@@ -1,0 +1,36 @@
+# Schedule
+
+Routes: `/medications/[medication]/schedule`, `POST …/occurrences/[occurrence]/skip`. A form reached from
+Medications and Home. Spec 7.3, 11.
+
+## Content, in order
+
+```text
+Schedule for {medication}                  (h1)
+Every      [ 7 ] days
+Starting   [ date ]        At  [ time ]    ({your time zone})
+
+Dose plan  — what your prescriber told you —
+  1.  [ 0.25 ] mg   for [ 4 ] doses
+  2.  [ 0.5  ] mg   for [ 4 ] doses
+  3.  [ 1    ] mg   from then on
+  [ Add a step ]
+
+Remind me  [x] When a dose is due
+           [ ] Again after [ 24 ] hours if I haven't logged it
+
+Coming up  {date} {amount} · {date} {amount} · {date} {amount}     (read-only preview)
+[ Save ]  Cancel
+
+Pause this schedule ›    Remove this schedule ›
+```
+
+## Fixed words
+- Under Dose plan: "glpbuddy follows the plan you enter. It does not suggest doses."
+- A step counts doses you logged; a skipped dose does not use one up. Said once, under the plan.
+- Skip (from Home): "Skip the dose due {date}? It stays in your timeline as skipped and your plan does not
+  move on."
+
+## States
+New; edit (the preview shows where in the plan you are: "Step 2, dose 3 of 4"); paused; one open-ended step;
+an interval of 1 day (pill); saving changes future doses only, and the form says so.

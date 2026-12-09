@@ -1,0 +1,55 @@
+# Estimated level
+
+Route: `/level?range=&effects=`. Spec 8, 10.3.
+
+## Content, in order
+
+```text
+Estimated level                            (h1)
+Estimated from the doses you logged and published averages for this medication.
+It is not a measurement of your body and not medical advice.
+
+Range   2 weeks | 1 month | 3 months | 6 months | All
+[ ] Show side effects
+
+{chart: one line per medication in its colour; a tick for each dose on the time axis;
+ the part after now dashed and labelled "Planned";
+ one medication: axis in its unit
+ several: axis "% of each medication's peak in this range"}
+
+Now       {medication}: about {amount} {unit}
+Peaks and troughs in this range
+  {medication}   Peak {amount} on {date}   Lowest {amount} on {date}
+Planned   {date}: about {amount} if you take {planned amount} on time
+
+How this is worked out ›
+  Each dose is assumed to be absorbed and then cleared at steady rates, using two published
+  averages for {medication}: a half-life of {n} hours and a time to peak of {n} hours.
+  Source: {document}, {section}, revised {date}. Catalogue version {v}.
+  It does not know your weight, your kidneys, where you injected or what you ate.
+```
+
+With "Show side effects": a marker per side effect on its medication's line, then
+
+```text
+Side effects in this range
+  {date} {effect} · {severity} · {n} days after a dose of {medication}
+When in the dosing interval
+  Nausea        early {n} · middle {n} · late {n}
+```
+
+## Fixed words
+The two sentences at the top and the whole "How this is worked out" block are fixed (spec 8.4; owner to
+confirm, spec 19). For a custom medication the first becomes "Estimated from the doses you logged and the
+half-life and time to peak you entered." and the source line becomes "Your own values."
+
+## States
+No doses; only custom medications without values ("Add a half-life and a time to peak to see an estimate",
+linking to the medication); one medication; several; a paused schedule (no planned part); side effects on
+with none in range.
+
+The chart is an SVG rendered on the server; the three text blocks are its numbers as text.
+
+
+## Must not appear
+A unit of concentration; a target band; "low", "high", "therapeutic", "enough"; any colour that grades.

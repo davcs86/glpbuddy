@@ -1,0 +1,36 @@
+# Side effects
+
+Routes: `/side-effects`, `/side-effects/new`, `/side-effects/[entry]`, `/side-effects/names`. Spec 10.
+
+## Content, in order
+
+```text
+Side effects                               (h1)          [ Log side effect ]
+Range   Last 30 days | Last 3 months | All
+
+By effect     Nausea 6 · Fatigue 3 · Headache 1               (counts, most logged first)
+Entries       {date} {time} · Nausea · mild · 2 days after a dose of {medication}   ›
+[ See them on the estimated level ]
+```
+
+**Log** (form):
+
+```text
+What did you feel?   [ ] Nausea [ ] Vomiting [ ] Diarrhoea [ ] Constipation [ ] Heartburn or reflux
+                     [ ] Stomach pain [ ] Bloating [ ] Burping [ ] Reduced appetite [ ] Fatigue
+                     [ ] Headache [ ] Dizziness [ ] Injection-site reaction [ ] Hair thinning
+                     [ ] {your own names}            [ Edit your own names ]
+How strong?          ( ) Mild ( ) Moderate ( ) Severe   (optional; one for all ticked)
+When                 [date] [time]
+Note                 [__________]
+[ Save ]
+```
+
+**Your own names** (form): add, rename, remove. Removing a name with entries is refused: "You have entries
+with this name."
+
+Fixed sentence under the list: "glpbuddy records what you felt and when. It cannot tell what caused it. If
+something worries you, contact your care team."
+
+## States
+Empty; several effects saved at once (one entry each); thirty own names (Add disabled, with the reason).

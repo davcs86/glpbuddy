@@ -1,0 +1,37 @@
+# Medications
+
+Routes: `/medications`, `/medications/new`, `/medications/[medication]`. Spec 7.1.
+
+## Content, in order
+
+```text
+Medications                                (h1)          [ Add medication ]
+
+  ● {name} · injection · {current amount} every 7 days          (series colour + its name)
+    Next dose {date}                     [ Schedule ]  [ Edit ]
+  ● {name} · pill · no schedule          [ Set a schedule ]  [ Edit ]
+
+Archived
+  {name} · {first dose} to {last dose} · {n} doses              [ Restore ]
+```
+
+**Add medication** (form):
+
+```text
+Which medication?   [ search: brand or generic name ]
+   Ozempic (semaglutide, injection) … / Something else
+— if from the list —
+Strength you take now   ( ) 0.25 mg ( ) 0.5 mg ( ) 1 mg …  ( ) Another amount [____]
+— if Something else —
+Name [______]   Taken as (•) Injection ( ) Pill   Unit (•) mg ( ) mcg ( ) units ( ) ml
+Half-life [___] hours   Time to peak [___] hours        (both optional)
+  Leave these empty and everything works except the estimated level.
+[ Save ]
+```
+
+**Edit** (form): the name of a custom medication, its two values, its colour; Archive behind a disclosure
+("Its schedule ends. Its doses stay on your timeline."). A medication with no doses can be deleted instead.
+
+## States
+Empty; eight active medications (Add is replaced by "Archive one to add another"); catalogue search with no
+match (offers "Something else"); only one of the two custom values typed (asks for both or neither).

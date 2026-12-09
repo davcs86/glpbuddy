@@ -1,0 +1,35 @@
+# Dose
+
+Routes: `/doses/new[?medication=&occurrence=]`, `/doses/[dose]`. A form reached from Home, Timeline and
+Medications. Spec 7.2, 7.3.
+
+## Content, in order
+
+```text
+Log dose | Edit dose                       (h1)
+Medication   [ {name} ▾ ]                  (hidden when there is one)
+Amount       [ 0.5 ] mg                    (prefilled from the plan, else the last dose)
+When         [ date ] [ time ]             (prefilled now)
+Site         {body map: eight labelled buttons; the suggested one is selected and says "Next"}
+             injections only
+Counts as    Your dose due {weekday} {date}   [ Don't link ]        (when one is within reach)
+Note         [__________]                  (optional)
+[ Save ]  Cancel
+
+— shown after Save, only when the dose is more than 12 hours from its due time —
+This dose is {n} days later|earlier than planned. What about your next doses?
+  ( ) Keep my usual day ({weekday})        next dose {date}
+  ( ) Count from this dose                 next dose {date}
+[ Continue ]                               (no default; one must be chosen)
+
+Delete this dose ›   [ Yes, delete this dose ]                      (edit only)
+```
+
+## Fixed words
+- Body map buttons: the site's full name, then "last used {date}" or "not used yet"; the suggestion adds
+  "Next". These are the accessible names.
+- The app does not say why to rotate sites.
+
+## States
+New; new from a due occurrence (linked); new with nothing to link; edit; the late-or-early question; an
+amount that is not one of the catalogue's strengths (accepted, no warning); pill (no Site).

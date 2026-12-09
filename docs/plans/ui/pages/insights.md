@@ -1,0 +1,29 @@
+# Insights
+
+Route: `/insights?from=&to=&medication=`. Spec 9.3, 10.2, 12.1.
+
+## Content, in order
+
+```text
+Insights                                   (h1)
+Range   3 months | 6 months | Since the start | Custom       Medication [ {name} ▾ ]
+
+By dose
+  Amount    Dates              Doses  Weeks  Weight at start → end   Change    Per week
+  0.25 mg   3 Sep – 24 Sep       4      4     {n} → {n}              {n}       {n}     ▬▬
+  0.5 mg    1 Oct – …            6      6     …
+
+By injection site
+  Site                    Injections  Last used   Side effects within 7 days after
+  Abdomen, upper left          5       {date}     Nausea 2 · Fatigue 1
+  Left thigh                   3       {date}     none logged
+
+Side effects by month     {month}: Nausea 4 · Headache 1
+Intake, weekly averages   {week}: protein {n} g · calories {n} kcal · water {n}, against your targets
+```
+
+Fixed sentence above the tables: "These are counts and differences from what you logged. They do not show
+that one dose or site works better than another."
+
+## States
+Each block has its own empty state; no weight (By dose shows counts only); only pills (no site block).
