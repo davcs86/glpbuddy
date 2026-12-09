@@ -1,0 +1,59 @@
+# Home
+
+Route: `/`. Spec 7.4. Rows arrive plan by plan; a row whose plan has not shipped is absent, never a stub.
+
+## Purpose
+Answer "when is my next dose, and where" at a glance, and log from here.
+
+## Content, in order
+
+```text
+A question about a dose                    (only while one is pending; spec 7.3)
+  Your dose on {date} was {n} days later than planned. Keep your usual day, or count from that dose?
+  [ Answer ]
+
+Next dose
+  {medication} · {planned amount}
+  Due {weekday} {time} · in 2 days 4 hours           |  Due since {weekday} {time}
+  [ Log dose ]                                        (the page's one primary action)
+  [ Skip this dose ]                                  (secondary, behind a confirm)
+  (one block per medication with a schedule, soonest first)
+
+Suggested site
+  {site name} · last used {date}        [ See all sites ]
+
+Estimated level now
+  {medication}: about {amount} {unit}
+  {small chart: last interval and next, planned part dashed}
+  Estimated from the doses you logged and published averages for this medication.
+  It is not a measurement of your body and not medical advice.
+
+Weight
+  {latest} · {date}
+  {change} since you started · {change} in the last 30 days
+  | in maintenance: {latest} · inside the band {low} to {high}
+  [ Add weight ]
+
+Today
+  Protein {n} of {target} g  [ + ]     Calories {n} of {target} kcal  [ + ]     Water {n} of {target}  [ + ]
+
+Latest entries
+  {time} {what}            (five rows)       [ Timeline ]
+```
+
+Wide layout: left = Next dose, Suggested site, Latest entries; right = Estimated level, Weight, Today.
+
+## States
+- **An account that only manages people**: one card, "This account manages people. It has no record of its
+  own." [ Manage people ] (spec 5.1). Nothing else.
+- **No profile yet**: the page redirects to `/welcome`.
+- **No medication yet**: "Add your medication to start." [ Add your medication ]
+- Medication but no schedule: the Next dose block says "No schedule" with [ Set a schedule ] and [ Log dose ].
+- No dose yet: no level block. No weight yet: the Weight block is "No weight yet" and [ Add weight ].
+- No targets: Today shows totals without "of".
+- Custom medication without values: no level line for it.
+- Schedule paused: "Paused" in place of the countdown.
+
+
+## Must not appear
+A streak, a score, a celebration, a colour that grades the weight change, the word "overdue" in red alone.

@@ -1,0 +1,47 @@
+# glpbuddy: page specs (pre-prototype)
+
+Date: 2026-12-09. Status: **draft for the owner**, written with the design spec
+(`docs/superpowers/specs/2026-12-09-glpbuddy-design.md`, "the spec" below).
+
+## What these are, and what they are not
+
+Each file under `pages/` says what one screen is for, what it shows and in which order, its fixed words and
+its states. That is enough to build a prototype from and to plan the methods a page needs.
+
+They are **not** measured specs. No number in these files is a layout measurement, and the sketches show
+order and content, not appearance. The look (palette, accents, icon, body map) is the owner's decision before
+plan 3 (spec 17 and 19).
+
+## The system these pages are built on
+
+The kit's: `@hom3lab/tenant-kit-ui` for everything visual, `@hom3lab/tenant-kit-server` for everything
+server-side (the `add-screen` skill). That fixes, for every page here:
+
+- a route under `ui/src/routes/(app)/`, outside the kit's `account/` and `admin/`;
+- data loaded on the server through the generated client with the person's session; the browser never calls
+  the API;
+- the kit's components (`PageHeader`, `Card`, `Table`, `Field`, `Input`, `Button`, `Alert`, `Dialog`,
+  `Badge`, `FormErrorSummary`), exactly one `h1` per page, tokens instead of raw colours;
+- forms as form actions, posted the way the kit's account page does, keeping their input until success;
+- an end-to-end test with an axe check per screen.
+
+The sketches use plain words for controls ("Range: 1 week | 1 month", a body map of labelled buttons, a
+chart). Where the kit's package has no such part, that is an open item (spec 17), not a licence to improvise.
+
+Rules these pages add to the kit's, from `docs/agents/glpbuddy-rules.md`: one primary action per screen;
+colour is never the only signal; nothing celebrates, scores or grades; every chart has its numbers as text;
+fixed words are copied, not reworded.
+
+## Words used everywhere
+
+| Thing | Word |
+|---|---|
+| A dose of an injection or a pill | "dose" (never "shot" or "jab" in fixed copy) |
+| The model's output | "estimated level" |
+| A scheduled dose not yet taken | "due", then "due since" |
+| A side effect's link to a dose | "after", "within 7 days of" (never "caused by") |
+| The person | "you" |
+
+## Pages
+
+See `route-map.md`.
