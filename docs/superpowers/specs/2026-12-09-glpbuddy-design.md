@@ -183,8 +183,8 @@ or look; nothing in the product or the repository uses the name.
 3. HBT's units (metric and imperial stored side by side as fixed-point integers), its PDF library, its
    log rule, and its design system's product-neutral rules: one primary action per screen, colour never the
    only signal, nothing celebratory, every chart with its numbers as text.
-4. HBT's repository and GHCR packages are public. This repository is private **(owner)**; how the platform
-   pulls its images is **(open)**, section 19.
+4. HBT's repository and GHCR packages are public. This repository is public too **(owner, 2026-12-09)**;
+   its two GHCR packages are made public once, as HBT's were, so the platform pulls without a credential.
 5. Web Push on iOS works only for a PWA added to the home screen (iOS 16.4 or later).
 
 ### 3.3 In Shotsy's pages
@@ -289,6 +289,11 @@ disabled **(verify: and nothing else, in particular no last sign-in or last acti
 raised with the owner as an anti-goal question)**. The kit knows no record table, so they cannot show a
 record.
 
+An account that holds `admin` and not `member` has no record. glpbuddy's navigation shows it none of
+glpbuddy's pages, and `/` answers it with one card, "This account manages people. It has no record of its
+own.", linking to the kit's administration **(call)**. Whether the kit's shell lets the home route depend on
+the person's roles is **(verify)**.
+
 ### 5.2 Accounts
 
 All of this is the kit's; the design states what glpbuddy relies on, and each line is **(verify)** in plan 1.
@@ -310,9 +315,10 @@ never see it **(call)**.
 ### 5.3 Sessions and tokens
 
 - Web sessions are the kit's. Every glpbuddy page that shows a record is sent `Cache-Control: no-store`.
-- Personal access tokens are the kit's (`/account/tokens`). A token carrying `record.read` or `record.write`
-  reaches its holder's own record through the API exactly as their session does. They are **not** accepted
-  on the MCP listener: `MCP_ACCEPT_ACCESS_TOKENS` stays unset **(call, 21)**.
+- Personal access tokens are the kit's (`/account/tokens`). glpbuddy builds nothing on them: the API's
+  listener is never routed and the MCP listener refuses them (`MCP_ACCEPT_ACCESS_TOKENS` stays unset, 21)
+  **(call)**. If the kit accepts them on a routed path of its own, a token carrying `record.read` or
+  `record.write` reaches its holder's own record and nothing else, because the method does (5.1) **(verify)**.
 
 ### 5.4 Modes
 
@@ -326,7 +332,8 @@ kit's (its `configure-identity` skill, "Lock-out").
 
 - **A person erases their record** (G13). `EraseMyRecord` deletes, in one transaction, every row of every
   record table of 6.3 that carries the caller's id, the profile and the push and ntfy rows included. The page
-  asks for the username typed out. A test erases a fully populated person and asserts that no tenant table
+  asks for the username typed out; that check is the page's, against the signed-in username, since no
+  request field may name a person (5.1). A test erases a fully populated person and asserts that no tenant table
   holds a row of theirs.
 - **The account itself** is a row in the kit's `users`, which the tenant may not alter. Whether the kit can
   delete a user, and whether a tenant foreign key with `ON DELETE CASCADE` to `users` is honoured when it
@@ -340,7 +347,10 @@ kit's (its `configure-identity` skill, "Lock-out").
   takes a user id, requires `tenantkit_users:manage`, is refused unless that person is disabled, and returns
   nothing. It is the one method that names a person, it lives in a separate `AdminRecordService` so the
   descriptor test of 5.1 covers the record service without an exception, and it is the offboarding path for
-  someone who left without erasing. The administrator destroys the record without ever reading it.
+  someone who left without erasing. The administrator destroys the record without ever reading it. Its page
+  is glpbuddy's, `/manage/erase` (outside the kit's `admin/`), listing disabled people from the kit's user
+  service. Whether a tenant contract may hold a second service, whether a tenant method may require the kit's
+  `tenantkit_users:manage`, and whether a tenant page may list the kit's users are **(verify)**.
 - A deleted row stays in the backup archives until they rotate; the erasure page says so in one sentence.
 
 ### 5.6 What disabling must also do
@@ -358,11 +368,16 @@ what)**. Their push subscriptions and ntfy topic stay stored and silent, and wor
 - `store: sqlite`. The kit opens the database and applies its own migration stream, then the tenant's
   numbered files, then the role migration. Tenant tables are `STRICT`. Ids are UUIDv7 **(call)**.
 - Every record table carries `user_id` (references `users (id)`, `ON DELETE CASCADE`), `created_at`,
-  `updated_at`, and the tables of entries carry an optional `note` and a `source` (`app` or `mcp`, 21).
+  `updated_at`, and the tables of entries carry an
+  optional `note`. Plan 11 adds a `source` column (`app` or `mcp`, 21) if the kit makes it knowable.
 - Instants are unix seconds UTC in INTEGER columns. Calendar dates are stored as dates.
 - Each person has an IANA time zone in their profile, set from the device at first use and editable.
-  "Today", day boundaries, schedule clock times and reminder times use it. Changing it moves future
-  scheduled doses to the same clock time in the new zone and changes no stored instant **(call)**.
+  "Today", day boundaries, schedule clock times and reminder times use it. Changing it materialises every
+  `pending` occurrence again at the same clock time in the new zone (6.5, 7.3) and changes no other stored
+  instant **(call)**.
+- The `profiles` row is created on a welcome page, `/welcome`, that every record page redirects to while the
+  row is missing. It asks for the time zone (prefilled from the browser, else a list) and the three units, and
+  shows once the sentences of 18, residual 4, on who can see what **(call)**.
 - Deletes are hard deletes.
 - Every entry can be edited and deleted at any time. An edit of a dose, a weight or a schedule recomputes
   what derives from it on the next read; nothing derived is stored (6.5).
@@ -395,11 +410,11 @@ first merge, while `0001` may still change (the `setup-tenant` skill, step 4).
 
 | Table | Purpose | Columns beyond the common ones |
 |---|---|---|
-| `profiles` | one row per person who opened the app | display name, time zone, unit preferences, theme, accent, height (optional), goal weight (optional), maintenance (on since, band; 9.4), daily targets for protein, calories and water (each optional) |
-| `medications` | a medication the person takes or took | catalogue entry id **or** custom name; route (`injection`, `oral`); unit (`mg`, `mcg`, `units`, `ml`); custom half-life and time to peak in hours (both optional, custom only); series colour slot; archived at |
-| `schedules` | one per medication at most (7.3) | medication, interval in days, anchor date, clock time, starts on, ends on (optional), paused flag, reminder settings (11) |
+| `profiles` | one row per person, created on the welcome page (6.1) | display name, time zone, unit preferences, theme, accent, height (optional), goal weight (optional), maintenance (on since, band, offer dismissed at; 9.4), daily targets for protein, calories and water (each optional) |
+| `medications` | a medication the person takes or took | catalogue entry id and the brand picked (optional) **or** custom name; route (`injection`, `oral`); unit (`mg`, `mcg`, `units`, `ml`); custom half-life and time to peak in hours (both optional, custom only); series colour slot; archived at |
+| `schedules` | one per medication at most (7.3) | medication, interval in days, anchor date, clock time, starts on, ends on (optional), paused flag, reminder settings (11), plan position: the step and the doses already taken in it when the schedule was saved (7.3) |
 | `schedule_steps` | the titration plan (7.3) | schedule, sequence, amount, number of doses (null on the last step) |
-| `doses` | every dose taken | medication, taken at, amount, site (injection only, optional), the occurrence it settles (optional) |
+| `doses` | every dose taken | medication, taken at, amount, site (injection only, optional), the occurrence it settles (optional), the late-dose question (none, pending until a time, answered: keep or count; 7.3) |
 | `occurrences` | materialised scheduled doses (7.3, 11) | schedule, due at, planned amount, state (`pending`, `done`, `skipped`, `expired`), reminder state and attempts; unique on (schedule, due at) |
 | `site_settings` | which sites a person uses (7.2) | site, enabled |
 | `weights` | weight | measured at, weight (three columns, 6.2) |
@@ -410,18 +425,19 @@ first merge, while `0001` may still change (the `setup-tenant` skill, step 4).
 | `ntfy_topics` | ntfy | one row per person, topic |
 
 BMI is never stored; it is computed from a weight and the profile's height, and shown only when a height is
-set. The starting weight is the earliest `weights` row, not a separate field **(call)**.
+set. The starting weight is the last weight on or before the start (9.1), else the earliest `weights` row; it is
+not a separate field **(call)**.
 
 ### 6.4 The contract
 
 Package `glpbuddy.v1`. One `RecordService` holds every method on a person's own record; its access rule is
 `record:read` for a method that only reads and `record:write` for one that changes anything
-**(call: two permissions, since the kit's skill asks for coarse scopes)**. Method groups, each with the
+**(call: two coarse permissions, so that the two token scopes of 5.1 map onto them one to one)**. Method groups, each with the
 create, get, list, update and delete its table needs:
 
 | Group | Methods beyond create, update and delete |
 |---|---|
-| Profile | `GetProfile`, `UpdateProfile` |
+| Profile | `GetProfile`, `CreateProfile`, `UpdateProfile` |
 | Medications | `ListCatalog`, `ListMedications`, `ArchiveMedication`, `RestoreMedication` |
 | Schedules | `GetSchedule`, `PutSchedule`, `PauseSchedule`, `ResumeSchedule`, `SkipOccurrence`, `ListUpcoming` |
 | Doses | `LogDose` (returns the occurrence it settled and whether the late-dose question applies), `AnswerLateDose`, `ListDoses` |
@@ -437,10 +453,13 @@ create, get, list, update and delete its table needs:
 
 - Every list method takes a time range and a page token; each entry table is indexed on
   `(user_id, <its time column>)`.
-- `GetTimeline` returns doses, weights, side effects and intakes merged in time order.
+- `GetTimeline` returns doses, skipped occurrences, weights, side effects and intakes merged in time order.
 - Daily summaries use the person's time zone for day boundaries.
-- A method returns `not_found` for another person's id and `invalid_argument` only from the contract's
-  rules. No error text carries a name or a value.
+- A method returns `not_found` for another person's id; `invalid_argument` for a broken contract rule or a
+  cross-field rule the method checks (both custom values or neither, a ninth medication, a side-effect name
+  still in use); `resource_exhausted` for a second export while one runs. No error text carries a name or a
+  value. Form actions turn each code into the page's fixed sentence; whether they may use the kit's
+  `toHttpError`, which maps to 401, 403, 429, 503 and 500 only, or must map codes themselves is **(verify)**.
 - `AdminRecordService` has the one method of 5.5.
 - The contract is additive from its first merge on: a method, a message or a field is never renamed,
   renumbered or removed. The method list above is therefore worth the owner's read before plan 3.
@@ -451,6 +470,13 @@ The estimated level series (8), the dose in effect on a day (9.2), progress per 
 weight trend (9.1), the next site (7.2) and the recap (12.3) are computed on read from the stored rows, so an
 edit or a delete can never leave a stale derivative **(call)**. Caps in the constants file bound each
 computation (range length, number of samples).
+
+**The one exception is `occurrences`** (7.3). They are stored because a reminder must be sent exactly once
+and a restart must not send one twice, which needs a row with a unique key. They are a cache of the schedule
+with a state: every write that can change them (a schedule edit or pause, a dose logged, edited, detached or
+deleted, a skip, an expiry, a time-zone change) re-derives the due time and planned amount of every `pending`
+row of that schedule in the same transaction **(call)**. `done`, `skipped` and `expired` rows are history
+and are not re-derived.
 
 ## 7. Medications, doses, sites and schedules
 
@@ -483,13 +509,19 @@ computation (range length, number of samples).
   are a starting point and nothing more; an entry whose two values cannot both be cited does not ship.
 - **A custom medication** is a name (1–60 characters), a route, a unit, and optionally a half-life and a
   time to peak typed by the person. Without both values it has no level curve; every other feature works.
-  With them, its curve is drawn with the label "your own values".
+  With them, its curve is drawn with the label "your own values". A pair for which `ka`
+  has no solution (8.1; a time to peak longer than about 1.44 half-lives) is refused at save with "This time
+  to peak is too long for this half-life to draw a curve." **(call)**.
 - A person adds a medication by picking a brand or generic name from the catalogue or choosing "Something
-  else". A medication with doses cannot be deleted, only archived; archiving ends its schedule and keeps its
+  else". The brand picked is stored and is the name shown wherever the medication is named. A medication with doses cannot be deleted, only archived; archiving ends its schedule and keeps its
   history **(call)**. Changing from one medication to another, or from an injection to a pill, is archiving
   one and adding the other; both stay on the timeline and the level chart.
-- Each medication gets one of eight series colour slots, used wherever several medications share a chart; a
-  ninth active medication is refused **(call: `MaxActiveMedications = 8`)**.
+- At most eight medications are active at once **(call: `MaxActiveMedications = 8`)**.
+- **One curve per substance and route.** The level (8) sums every dose of every medication row on the same
+  catalogue entry, archived rows included, so changing from one brand to another of the same substance keeps
+  one curve; each custom medication is its own curve **(call)**. The eight series colours belong to curves,
+  not rows; a ninth curve with a dose in the visible range is drawn in the neutral series colour and named in
+  the legend **(call)**.
 
 ### 7.2 Injection sites
 
@@ -508,26 +540,40 @@ computation (range length, number of samples).
 - A schedule is an **interval in whole days** (1 to 60; 7 for a weekly injection, 1 for a daily pill), an
   **anchor date**, a **clock time** in the person's time zone, and a **titration plan**: ordered steps, each
   an amount and a number of doses, the last step open-ended ("0.25 mg for 4 doses, then 0.5 mg for 4 doses,
-  then 1 mg"). A plan with one open-ended step is a fixed dose. The plan is the person's record of what their
+  then 1 mg"). A plan with one open-ended step is a fixed dose.
+- **Where the plan stands.** Saving a schedule records a position: the step, and how many of its doses are
+  already taken. It defaults to the first step with none taken; a person who starts mid-treatment, or who
+  edits the plan, sets it on the form ("step 2, 1 of its 4 doses taken") **(call)**. From then on the
+  position advances by one for each occurrence that becomes `done`. Editing the plan without touching the
+  position keeps the step number and the count, clamped to the new plan. The plan is the person's record of what their
   prescriber told them; the app offers the catalogue's strengths as choices and proposes no plan of its own.
 - The API materialises occurrences as rows, unique on (schedule, due time), from the anchor forward, up to a
   horizon in the constants file **(call: 60 days)**. A restart or a second worker tick never creates a
   duplicate. Editing a schedule deletes its `pending` occurrences and materialises them again; `done`,
   `skipped` and `expired` rows are history and stay.
-- **Logging a dose** settles the nearest `pending` occurrence of that medication that is due within half an
-  interval either side **(call)**; the form shows which one and lets the person detach it. A dose with no
-  schedule, or outside that window, settles nothing and is simply history.
+- **Logging a dose** settles the occurrence, `pending` or `expired`, whose due time is nearest the dose's
+  *taken at* and no more than half an interval from it **(call)**, so a dose taken on time but logged days
+  later still settles its own occurrence. The form shows which one and lets the person detach it. A dose with
+  no schedule, or outside every window, settles nothing and is simply history.
+- **Editing, detaching or deleting a dose** runs that match again for its medication: the occurrence it
+  settled goes back to `pending` if its expiry has not passed, else to `expired`, and a moved dose settles
+  whatever it now matches **(call)**.
 - **A late or early dose.** When a dose settles an occurrence more than 12 hours from its due time
   **(call)**, the form asks one question with two answers and no default: **keep my usual day** (the anchor
   is unchanged; the next dose stays on the usual day) or **count from this dose** (the anchor moves to the
-  day of this dose; later occurrences are materialised again from it). This is the whole of "shifted
-  injection day".
+  day of this dose; later occurrences are materialised again from it). This is the whole of "shifted injection day". Until it
+  is answered the dose holds the question as pending and the anchor does not move (the usual day is in
+  effect). Home shows it as a row above Next dose; it lapses, keeping the usual day, when the next occurrence
+  comes due **(call)**. A dose logged through MCP is asked this way (21). A dose already answered that is
+  moved keeps its answer; one that newly becomes late asks again.
 - **A skipped dose.** A `pending` occurrence can be marked `skipped`. It is history, it does not advance the
   titration plan, and it stops that occurrence's reminder.
 - **The titration plan counts doses taken**, not weeks elapsed: a step of "4 doses" ends after four
-  occurrences are `done`. Skipped and expired occurrences do not count **(call)**.
+  occurrences are `done` beyond the saved position. Skipped and expired occurrences do not count; an expired
+  one settled later by a dose (above) becomes `done` and counts **(call)**.
 - A schedule can be paused; pausing deletes its `pending` occurrences and resuming materialises them from the
-  resume date.
+  resume date. There is no "remove": a schedule with history is only ever paused. Archiving a medication
+  pauses its schedule; restoring the medication leaves the schedule paused at the same position **(call)**.
 - An occurrence nobody settled becomes `expired` one full interval after it was due, or when the next
   occurrence comes due, whichever is first **(call)**.
 
@@ -575,8 +621,10 @@ elimination **(owner)**.
 - The `GetLevels` RPC returns, per medication with a curve, samples at a fixed step chosen from the
   range (finer for a short range; the step and a cap on samples are constants), the catalogue version, and
   for each sample whether it is **recorded** (from doses taken) or **planned**.
-- **Planned** samples extend the series past now, assuming every `pending` occurrence inside the range is
-  taken on time at its planned amount. They are drawn dashed and listed under the word "Planned"; this is the
+- **Planned** samples extend the series from now to one dosing interval past now, for each curve with a
+  schedule, assuming every `pending` occurrence due after now is taken on time at its planned amount. An
+  overdue occurrence, `pending` but due before now, contributes nothing: the level never holds a dose nobody
+  logged **(call)**. They are drawn dashed and listed under the word "Planned"; this is the
   "predicted peaks and troughs" of the reference. A skipped occurrence contributes nothing.
 - Doses before `from` still contribute: the sum always runs over every dose of the medication within a
   look-back of 10 half-lives **(call)**, after which a dose's remainder is below 0.1 % of it.
@@ -609,6 +657,8 @@ high or enough.
 
 ### 9.1 Entries and trend
 
+- "The start", wherever a page uses it (the weight range "Since the start", the recap, Insights), is the day of
+  the person's first dose of any medication; before any dose, the day of their first weight **(call)**.
 - A weight has an instant and a value. Several a day are allowed; charts use the last one of each day.
 - The **trend** is the mean of the daily values in the 7 days ending on each day, drawn as a second line
   over the points **(call)**. The page states the change over the visible range and the average change per
@@ -630,7 +680,8 @@ high or enough.
 
 Both are tables with a bar per row, on the Insights page (12.1).
 
-- **By dose**: for each distinct amount of a medication, in order of first use: the dates it was in effect,
+- **By dose**: for each period during which one amount of a medication was in effect, in time order
+  (an amount that recurs after another is a new row) **(call)**: the dates it was in effect,
   the number of doses, the weeks, the weight at its start and end (trend values), the change, and the change
   per week.
 - **By site**: for each site: the number of injections, the date of the last one, and the side effects
@@ -645,7 +696,7 @@ Shotsy's pages say only that maintenance mode "adjusts benchmarks" once the goal
 design's reading **(call, see 19)**:
 
 - When the trend first reaches the goal weight, the weight page shows one dismissible card offering
-  maintenance mode. A person can also turn it on or off at any time in their profile. It is never automatic.
+  maintenance mode; its dismissal is kept on the profile. A person can also turn it on or off at any time in their profile. It is never automatic.
 - Turning it on stores the date and a **band**: a centre (default the goal weight) and a half-width (default
   2 kg or 5 lb as typed; both editable).
 - While it is on: the weight chart draws the band and replaces "distance to goal" with "inside the band",
@@ -677,7 +728,9 @@ by".
 The level chart has a switch, "Show side effects". With it on, each side effect in the range is a marker at
 its instant on the curve of the medication of its attributed dose, with the effect's name and severity in the
 readout and in a list under the chart. A second table gives, per effect, how many entries fell in each third
-of the dosing interval (days after a dose) **(call)**. This is the reference's "side effects correlation
+of the dosing interval (days after a dose) **(call)**: the
+schedule's interval, else the catalogue's usual interval; for a custom medication with no schedule the table
+is not shown. This is the reference's "side effects correlation
 chart"; the app shows the two things together and computes no correlation coefficient.
 
 ## 11. Reminders, Web Push and ntfy
@@ -702,7 +755,8 @@ is tenant code: the kit's skills describe no worker, no push and no ntfy.
   backoff; a reminder not sent within 30 minutes of its due time is never sent late. A dose that settles the
   occurrence before the send cancels it.
 - A person can set, per schedule, whether it reminds at all, and one optional second reminder a fixed number
-  of hours after the first if the occurrence is still `pending` (1 to 48 hours, default off) **(call)**.
+  of hours after the first if the occurrence is still `pending` (1 to 48 hours and less than the occurrence's
+  expiry, so at most 23 hours for a daily schedule; default off) **(call)**.
 - The home's "Next dose" row and the reminders read the same `occurrences` rows, so they never disagree.
 - On iOS the notification page explains that notifications need the app added to the home screen.
 - The UI serves a web app manifest, icons and a service worker that handles install, push and
@@ -727,7 +781,7 @@ state.
   table), side effects (list and counts), intake (weekly averages), the estimated level (chart, the 8.4
   sentence and the catalogue version).
 - Made by the API when it is downloaded, never stored. One export at a time per person; a second answers
-  `busy`. The header carries the person's display name and the range; notes are included only if the person
+  `resource_exhausted`, shown as "Another export is being made". The header carries the person's display name and the range; notes are included only if the person
   ticks "Include my notes".
 - Library: `codeberg.org/go-pdf/fpdf`, as HBT; charts are drawn by the API. The UI route streams the RPC's bytes to the browser.
 
@@ -753,7 +807,9 @@ person's own backup and is not an import format (non-goal). One export at a time
 Ports, listeners (the API's internal one on `:8080`, never routed; its MCP listener; the UI's), health
 routes, the uid, the read-only root filesystem, the data path, the log format, the service token between the
 UI and the API (`service_auth: token`), the identity variables (`AUTH_MODE`, `OIDC_*`, `MCP_OAUTH_*`) and the
-`admin` command of `glpbuddy-api` are the kit's, and the generated `platform-tenant.yml` already carries them.
+`admin` command of `glpbuddy-api` are the kit's, and the generated `platform-tenant.yml`
+carries what `tenantkit new` writes for them; what it leaves for `tenantkit check` to name is merged by hand
+(15) **(verify: which is which)**.
 This design names none of their values on purpose: plan 1 reads them from the generated tree.
 
 `tenantkit.yaml`, as the owner answered:
@@ -791,8 +847,10 @@ unset; a catalogue that fails its checks (7.1, 8.1). The UI gains no variable of
 
 Health: the kit's health routes are kept as generated. glpbuddy needs two more facts observable from
 outside: that the reminder worker ticked within 60 seconds, and that no due reminder is still unsent 15
-minutes after its due time. Whether a tenant can add to the kit's health answer or must serve its own route
-is **(verify)**; either way the platform's probe list gains one entry for reminders.
+minutes after its due time. The API's listener is never routed, so the platform can only probe through the UI's
+route. Whether a tenant can add the two facts to the kit's health answer, or the UI may serve a public health
+route of its own that passes them through, is **(verify)**; if neither, there is no reminder probe and the
+facts are log lines only **(open)**.
 
 ### 13.3 Logs and telemetry
 
@@ -860,8 +918,9 @@ are listed in `docs/platform/manifest-additions.md`:
   whether the schema the kit vendors has that kind is **(verify)**;
 - `roles: [admin, member]` and `groups: true` on each `oidc` client, which the kit's check asks for with
   `sso`;
-- the `mcp` route and its OIDC client, which `tenantkit` prints for the `mcp` part;
-- a probe for reminder health (13.2);
+- the `mcp` route and its OIDC client, if the manifest `tenantkit new` writes with `mcp` in `parts` lacks
+  them (the `add-part` skill describes them as printed by `tenantkit add`) **(verify)**;
+- a probe for reminder health, if 13.2 allows one;
 - rate limits on the password POSTs, if the generated manifest does not already carry them **(verify)**;
 - ntfy: how the platform renders `NTFY_*` for a tenant is not visible from HBT's manifest and is **(open)**;
   until it is settled the app runs on Web Push alone.
@@ -874,7 +933,7 @@ runs `glpbuddy-api admin create <username> --role admin` for the first administr
 Outbound from the API: the browser push services (FCM, Mozilla autopush, Apple) on 443, and the ntfy server
 when configured. The identity provider is reached as the kit arranges.
 
-Image visibility is **(open)**, section 19.
+Image visibility: public, as HBT's (3.2, item 4) **(owner)**.
 
 ## 16. Order of work
 
@@ -882,8 +941,9 @@ One design, several plans, each its own PR, each leaving something that works.
 
 1. **Generate**: fill `tenantkit.yaml` (13.1), delete the template's files, `tenantkit new`, the UI
    lockfile, replace the example `items` resource with the profile (the contract, migration `0001`,
-   `roles.yaml` of 5.1), merge `docs/agents/glpbuddy-rules.md` into the generated `AGENTS.md` and
-   `CLAUDE.md`, the access-matrix and descriptor tests, the profile screen, erasure. **This plan also
+   `roles.yaml` of 5.1), merge `docs/agents/glpbuddy-rules.md` into the generated `AGENTS.md` (the
+   `setup-tenant` skill, step 2) and into `CLAUDE.md` if the generated one is the tenant's to edit
+   **(verify)**, the access-matrix and descriptor tests, the profile screen, erasure. **This plan also
    settles every (verify) in this document**: its first task reads the generated tree and writes the answers
    into a "Kit facts" amendment at the top of this spec, and any answer that contradicts the design stops the
    plan for the owner.
@@ -936,7 +996,7 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
 | The kit's sign-in, account, token and administration pages | internet, through the platform | the kit's | accounts and roles; never a record | the kit's |
 | glpbuddy's pages and form actions | internet | the kit's session; `record:read` / `record:write` | the caller's own record | ids and `from`/`to`/`types`/`range` only; `no-store` on every page |
 | Downloads: the PDFs, the JSON and CSV export | internet | the same | the caller's own record, as a file | the range in the query; `Content-Disposition: attachment`, `no-store` |
-| The erasure page | internet | the same, plus the typed username and whatever fresh proof the kit allows (5.5) | deletes the caller's record | none |
+| The erasure page | internet | the same, plus whatever fresh proof the kit allows (5.5); the typed username is a check in the page, not authentication | deletes the caller's record | none |
 | The API's internal listener | the compose network only, never routed | the kit's service token and the person's session | everything, per caller | glpbuddy logs ids and enumerated facts only |
 | A personal access token on the API | wherever the kit accepts one | the token's scope, narrowing its holder's roles | the holder's own record | — |
 | **The MCP listener** | internet, its own route | an OAuth access token from the provider carrying the tenant's scope and `groups`; no personal access tokens (21) | the caller's own record, through the tools of 21 only | tool arguments and results are record data in transit; never logged |
@@ -969,24 +1029,22 @@ Residuals for the owner to accept:
 
 In the order they block work:
 
-1. **Image visibility** (3.2, item 4). A private repository's GHCR packages are private by default. Either
-   the packages are made public while the source stays private, or the platform pulls with a credential, or
-   the repository is public like HBT's. Blocks plan 2.
-2. **The contract's method list** (6.4): additive-only from its first merge. Worth a read before plan 3.
-3. **Whether an administrator may erase a disabled person's record** (5.5). Without it, a person who left
+1. **The contract's method list** (6.4): additive-only from its first merge. Worth a read before plan 3.
+2. **Whether an administrator may erase a disabled person's record** (5.5). Without it, a person who left
    without erasing leaves a record nobody can remove from inside the app.
-4. **What erasure does to the account**, and whether it can ask for fresh proof (5.5): depends on two
+3. **What erasure does to the account**, and whether it can ask for fresh proof (5.5): depends on two
    **(verify)** answers from plan 1. If the kit cannot delete a user, is an erased-and-disabled account
    acceptable, or is this a request to the kit first?
-5. **The sentence about the operator** (18, residual 4), and where a new person reads it.
-6. **The look** (17): palette, accents, icon, body map; and what to do about any component the kit's package
+4. **The sentence about the operator** (18, residual 4), and where a new person reads it.
+5. **The look** (17): palette, accents, icon, body map; and what to do about any component the kit's package
    lacks. Blocks plan 3.
-7. **The catalogue's entries and values** (7.1), reviewed in `docs/medications/catalog.md`. Blocks plan 6.
-8. **The level's fixed sentences** (8.4). Blocks plan 6.
-9. **Maintenance mode's meaning** (9.4) and **what "progress by site" charts** (9.3): both are the
+6. **The catalogue's entries and values** (7.1), reviewed in `docs/medications/catalog.md`. Blocks plan 6.
+7. **The level's fixed sentences** (8.4). Blocks plan 6.
+8. **Maintenance mode's meaning** (9.4) and **what "progress by site" charts** (9.3): both are the
    designer's reading of one line of marketing. Block plans 10 and 12.
-10. **ntfy on the platform** (15). Blocks only the ntfy half of plan 9.
-11. **The MCP tool list and its scopes** (21). Blocks plan 11.
+9. **ntfy on the platform** (15). Blocks only the ntfy half of plan 9.
+10. **The MCP tool list and its scopes** (21), including whether the write tools ship if a provider token
+    cannot be limited to reading. Blocks plan 11.
 
 ## 20. Left to the builder
 
@@ -1017,9 +1075,15 @@ below, see 19)**.
 - Every tool acts on the caller's own record because the method does (5.1); no tool has a parameter that
   names a person.
 - An entry created through MCP is stored with `source = mcp`, and the timeline marks it "added through MCP"
-  **(call)**, so a person can see what a client wrote in their name.
-- `LogDose` through MCP never answers the late-dose question: it keeps the usual day, and the app asks the
-  person the next time they open it **(call)**.
+  **(call)**, so a person can see what a client wrote in their name. This needs the service to know that a
+  call came through MCP; whether the kit puts the transport in the request context is **(verify)**. If it
+  does not, there is no `source` column and no write tool: a field the client sets would prove nothing
+  **(call)**.
+- **Read-only clients.** The provider's access token carries the tenant's scope (the `configure-identity`
+  skill). Whether a person can give a client `record.read` alone is **(verify)**. If not, every MCP client
+  gets read and write, and whether the write tools ship then is **(open)**, 19.
+- `LogDose` through MCP never answers the late-dose question: it leaves it pending (7.3), and the app asks
+  the person the next time they open it **(call)**.
 - `GetLevels` and `GetHome` return the fixed sentence of 8.4 with the numbers, in the result itself, so a
   client that repeats the number has the caveat beside it.
 - Tool descriptions say what a tool returns and that it is the caller's own health record. They contain no

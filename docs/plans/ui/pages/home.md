@@ -8,6 +8,10 @@ Answer "when is my next dose, and where" at a glance, and log from here.
 ## Content, in order
 
 ```text
+A question about a dose                    (only while one is pending; spec 7.3)
+  Your dose on {date} was {n} days later than planned. Keep your usual day, or count from that dose?
+  [ Answer ]
+
 Next dose
   {medication} · {planned amount}
   Due {weekday} {time} · in 2 days 4 hours           |  Due since {weekday} {time}
@@ -40,8 +44,10 @@ Latest entries
 Wide layout: left = Next dose, Suggested site, Latest entries; right = Estimated level, Weight, Today.
 
 ## States
-- **Welcome** (no medication): the first-use card "Who can see what you record" (`profile.md`), shown once,
-  then "Add your medication to start." [ Add your medication ]
+- **An account that only manages people**: one card, "This account manages people. It has no record of its
+  own." [ Manage people ] (spec 5.1). Nothing else.
+- **No profile yet**: the page redirects to `/welcome`.
+- **No medication yet**: "Add your medication to start." [ Add your medication ]
 - Medication but no schedule: the Next dose block says "No schedule" with [ Set a schedule ] and [ Log dose ].
 - No dose yet: no level block. No weight yet: the Weight block is "No weight yet" and [ Add weight ].
 - No targets: Today shows totals without "of".

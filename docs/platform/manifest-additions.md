@@ -22,7 +22,7 @@ settings:
   auth_mode: {type: string, enum: [local, oidc, both]}
 oidc:
   - {client: web, …, groups: true}
-  - {client: mcp, …, groups: true}   # as tenantkit prints it for the mcp part
+  - {client: mcp, …, groups: true}   # if `tenantkit new` did not already write it for the mcp part
 ```
 
 What the platform's owner must do, which no manifest does: create the groups' members, and run
@@ -40,6 +40,7 @@ services:
       VAPID_PRIVATE_KEY: "${secret.vapid_private_key}"
       VAPID_SUBJECT: "${route.<ui>.origin}"
 probes:
+  # Only if spec 13.2's (verify) allows a reminder health answer through the UI's route.
   - {name: reminders, route: <ui>, path: <the reminder health path of spec 13.2>, status: 200}
 ```
 

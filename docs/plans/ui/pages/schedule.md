@@ -15,6 +15,7 @@ Dose plan  — what your prescriber told you —
   2.  [ 0.5  ] mg   for [ 4 ] doses
   3.  [ 1    ] mg   from then on
   [ Add a step ]
+Where you are  Step [ 1 ▾ ], [ 0 ] of its doses already taken     (default: the start of the plan)
 
 Remind me  [x] When a dose is due
            [ ] Again after [ 24 ] hours if I haven't logged it
@@ -22,10 +23,12 @@ Remind me  [x] When a dose is due
 Coming up  {date} {amount} · {date} {amount} · {date} {amount}     (read-only preview)
 [ Save ]  Cancel
 
-Pause this schedule ›    Remove this schedule ›
+Pause this schedule ›
 ```
 
 ## Fixed words
+- Under Where you are: "Set this if you started before using glpbuddy or changed the plan."
+- There is no "remove": a schedule with history can only be paused (spec 7.3).
 - Under Dose plan: "glpbuddy follows the plan you enter. It does not suggest doses."
 - A step counts doses you logged; a skipped dose does not use one up. Said once, under the plan.
 - Skip (from Home): "Skip the dose due {date}? It stays in your timeline as skipped and your plan does not

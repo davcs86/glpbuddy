@@ -28,7 +28,7 @@ Who can see what you record
   {operator sentence: owner to confirm, spec 19}
 ```
 
-The last block is also the whole of the **first-use card** on Home, shown once, before "Add your medication".
+The last block is also shown once on the welcome page (`welcome.md`).
 
 ## Fixed words
 - Changing the time zone: "Future doses keep their clock time in the new time zone. Past entries do not move."
@@ -37,6 +37,6 @@ The last block is also the whole of the **first-use card** on Home, shown once, 
 - Changing units: "Your entries are kept exactly as you typed them and shown in the new unit."
 
 ## States
-First use (the row does not exist yet; defaults are shown and saved on the first change); maintenance off
+Maintenance off
 and on; no height (no BMI anywhere); an account holding only `admin` (this page is not in its navigation and
 answers as any record page does for it).

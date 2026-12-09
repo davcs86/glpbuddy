@@ -12,7 +12,8 @@ Amount       [ 0.5 ] mg                    (prefilled from the plan, else the la
 When         [ date ] [ time ]             (prefilled now)
 Site         {body map: eight labelled buttons; the suggested one is selected and says "Next"}
              injections only
-Counts as    Your dose due {weekday} {date}   [ Don't link ]        (when one is within reach)
+Counts as    Your dose due {weekday} {date}   [ Don't link ]        (the nearest within half an interval;
+                                                                  may be one already marked missed)
 Note         [__________]                  (optional)
 [ Save ]  Cancel
 
@@ -21,6 +22,7 @@ This dose is {n} days later|earlier than planned. What about your next doses?
   ( ) Keep my usual day ({weekday})        next dose {date}
   ( ) Count from this dose                 next dose {date}
 [ Continue ]                               (no default; one must be chosen)
+[ Decide later ]                           (keeps your usual day until you answer; Home asks again)
 
 Delete this dose ›   [ Yes, delete this dose ]                      (edit only)
 ```
