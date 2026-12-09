@@ -897,7 +897,8 @@ Tests the builder must include, through the kit's real interceptor chain (`newEn
 - Reminders: no duplicate after a restart mid-send; subscription removal on 410; no send after 30 minutes; a
   settled occurrence cancels its reminder; a disabled person gets none.
 - **MCP** (21): each tool reaches only the caller's record; a token without the scope is refused; a write
-  tool's entry carries `source = mcp`; no tool erases, exports or administers.
+  tool's entry carries `source = mcp`; no tool erases, exports or administers; an account holding only
+  `admin` gets `permission_denied` from every tool; the tool list exposes no `tenantkit_users:*` method.
 - glpbuddy's log lines contain no name, username, note, value, medication or side-effect name.
 - End to end (`ui/e2e/`), each with its axe check: add a catalogue medication and a custom one, set a
   schedule, log a dose of each, a weight, a side effect and an intake, read the timeline and the level,
@@ -1043,8 +1044,8 @@ In the order they block work:
 8. **Maintenance mode's meaning** (9.4) and **what "progress by site" charts** (9.3): both are the
    designer's reading of one line of marketing. Block plans 10 and 12.
 9. **ntfy on the platform** (15). Blocks only the ntfy half of plan 9.
-10. **The MCP tool list and its scopes** (21), including whether the write tools ship if a provider token
-    cannot be limited to reading. Blocks plan 11.
+10. **The MCP tool list** (21): which reads and which writes. Whether writes ship at all is decided (owner,
+    2026-12-09: yes, for people, not for administrators). Blocks plan 11.
 
 ## 20. Left to the builder
 
@@ -1061,13 +1062,22 @@ In the order they block work:
 
 ## 21. MCP tools
 
-The `mcp` part exposes marked methods of `RecordService` as tools **(owner: the part; call: everything
-below, see 19)**.
+The `mcp` part exposes marked methods of `RecordService` as tools **(owner: the part, and that write tools
+ship for people and not for administrators, 2026-12-09; call: the lists below, see 19)**.
+
+- **For people, never for administrators** **(owner)**. Every tool requires `record:read` or `record:write`,
+  which only `member` holds; no tool requires a `tenantkit_users:*` permission, and no token scope in
+  `roles.yaml` carries one, so an MCP client can never administer accounts, whoever's token it holds. An
+  account holding only `admin` gets `permission_denied` from every tool. An account holding both roles reaches
+  its own record through MCP and still cannot administer through it. Whether the kit marks any of its own
+  user-administration methods as MCP tools is **(verify)**; if it does, glpbuddy does not take it as written,
+  it raises it with the owner.
 
 - **Read tools**, scope `record.read`: `GetHome` (next doses, suggested site, level now, latest weight,
   today's intake), `ListDoses`, `ListUpcoming`, `GetSites`, `ListWeights`, `GetWeightSeries`, `GetLevels`,
   `ListSideEffects`, `GetDailyIntake`, `GetInsights`, `ListMedications`.
-- **Write tools**, scope `record.write`: `LogDose`, `LogWeight`, `LogSideEffects`, `LogIntake`,
+- **Write tools**, scope `record.write`, shipped even if a provider token cannot be limited to reading
+  **(owner)**: `LogDose`, `LogWeight`, `LogSideEffects`, `LogIntake`,
   `SkipOccurrence`.
 - **Never tools**: anything that edits or deletes an existing entry, changes a medication, a schedule or the
   profile, the documents, the reminder methods, `EraseMyRecord`, and `AdminRecordService`. An MCP client can
@@ -1080,8 +1090,8 @@ below, see 19)**.
   does not, there is no `source` column and no write tool: a field the client sets would prove nothing
   **(call)**.
 - **Read-only clients.** The provider's access token carries the tenant's scope (the `configure-identity`
-  skill). Whether a person can give a client `record.read` alone is **(verify)**. If not, every MCP client
-  gets read and write, and whether the write tools ship then is **(open)**, 19.
+  skill). Whether a person can give a client `record.read` alone is **(verify)**. If not, every MCP client the person authorises gets read and write; the write tools ship anyway
+  **(owner, 2026-12-09)**, and residual 7 of 18 covers it.
 - `LogDose` through MCP never answers the late-dose question: it leaves it pending (7.3), and the app asks
   the person the next time they open it **(call)**.
 - `GetLevels` and `GetHome` return the fixed sentence of 8.4 with the numbers, in the result itself, so a

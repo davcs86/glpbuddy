@@ -46,8 +46,9 @@ Design: `docs/superpowers/specs/2026-12-09-glpbuddy-design.md` ("the spec"). Pag
 8. **Every chart has its numbers as text** on the same page.
 9. **Derived values are computed on read and never stored**: the level, the trend, progress, the next site,
    the recap.
-10. **MCP can add and read, never rewrite or remove** (spec 21). A method is marked as a tool only if the
-    spec lists it.
+10. **MCP can add and read, never rewrite or remove, and never administer** (spec 21). Tools are for people
+    (`member`); no tool and no token scope carries a `tenantkit_users:*` permission. A method is marked as a
+    tool only if the spec lists it.
 11. **Limits live in one place each**: request bounds in the contract's validation rules, everything else in
     `api/internal/constants/constants.go`.
 12. **Not a copy of the reference app.** No name, wording, artwork or screen layout taken from Shotsy; the
