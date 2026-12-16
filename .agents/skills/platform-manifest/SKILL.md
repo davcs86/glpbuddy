@@ -1,4 +1,5 @@
 ---
+# tenantkit: generated, do not edit
 name: platform-manifest
 description: Edit a tenant-kit tenant's platform-tenant.yml - the manifest the edge platform runs the tenant from - and prove it with the contract test against the platform's schema and tenantkit check. Use when a tenant changes what it asks of the platform - images, secrets, settings, routes, OIDC clients, roles, resources - or after tenantkit add or a new identity source prints entries to merge.
 ---
@@ -18,13 +19,56 @@ updating the tenant; the platform decides where it runs and under which host nam
 - Every service has a `mem_limit`. Host ports, host paths, capabilities and running as root cannot be written.
 - A secret the tenant generates is `{source: generated, kind: token}` with the `min_length` (and `pattern`) the
   service checks at start; one the platform's owner supplies is `{source: owner, type: string}`.
-- The API's internal listener (`:8080`) is never routed. Only the UI and, with `mcp`, the API's MCP listener are.
+- The API's internal listener (`ports.api` in `tenantkit.yaml`, 8080 by default) is never routed. Only the UI
+  (`ports.ui`, 3000) and, with `mcp`, the API's MCP listener (`ports.mcp`, 8081) are, each route on that port. A
+  tenant listener (`listeners`) is routed only by a route you add (`service: api`, its port); tenantkit writes none.
+- `images.<key>.repository` is `<registry>/<name>-<key>` unless `image.repositories` names the image's repository.
+  With `store: sqlite`, `backup:` lists `{volume: data, sqlite: <name>.db, uid: 10001}` unless `backup: false`, which
+  leaves it out (remove it by hand from an existing manifest). `tenantkit check` names each route port, repository or
+  backup entry that `tenantkit.yaml` needs and the manifest lacks.
 - A declared `pattern` must read alike in the platform's regular expressions and in JavaScript: no inline flags, no
   `{,`, at most 256 characters, and no repeated group holding an alternation or a variable count; tenantkit names a
   pattern the platform would refuse.
 - With `ldap: true` the platform sets every `LDAP_*` setting on the service keyed `api` and mounts the directory's
   CA itself: the manifest must not set or mount them.
 - With `sso` or `ldap`, `roles:` lists every role in `api/acl/roles.yaml` (the `add-role-or-permission` skill).
+- `AUTH_MODE: "${setting.auth_mode}"` goes to every service that reads it: `api` and `ui` as generated, and any service
+  of your own that runs the API image's admin CLI (a profile service such as `admin`), so the CLI refuses and allows
+  what the API does. `check` accepts env beyond the generated entries.
+- Each `bind` variable of `tenantkit.yaml` (but a `when_unset: all` one) is passed to `api`: a new manifest writes it
+  empty (all interfaces, or an off listener unstarted); give it an address or a setting such as
+  `API_ADDR: "${setting.api_addr}"`. `check` names a missing one.
+- With `audit: {usernames: hashed}`, `secrets:` declares the generated `audit_key` and `api` gets
+  `AUDIT_KEY: "${secret.audit_key}"`; `check` names both.
+- `SERVICE_KEYS`, needed when `api/acl/roles.yaml` declares `service_classes`, is an object setting whose value the
+  platform's registry gives (adding a caller is instance configuration), passed whole as JSON:
+
+  ```yaml
+  settings:
+    service_keys:
+      type: object
+      schema:
+        type: object
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          required: [key, class]
+          properties:
+            key: {type: string, minLength: 32}
+            class: {type: string, enum: [app]}
+  services:
+    api:
+      env:
+        SERVICE_KEYS: {json: "${setting.service_keys}"}
+  ```
+
+  Each entry is `{"<name>": {"key": "<at least 32 characters>", "class": "<a service_classes class>"}}`; `serve`
+  refuses an unknown class or field, a name given twice, the name `internal` and a short key, naming the service and
+  never a key. A setting with no default needs its registry value before the first deploy. The manifest is the one
+  place a tenant sets it: the kit's smoke and end-to-end scripts give the API they start a throwaway key of each
+  class.
+- The UI's `mem_limit` is yours (128m as generated); `check` accepts any value the platform's schema does, and the UI
+  smoke runs at it.
 
 ## Steps
 

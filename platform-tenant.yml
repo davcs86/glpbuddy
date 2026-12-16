@@ -1,0 +1,59 @@
+# Manifest for the edge platform. Yours to extend; `tenantkit check` requires the entries your parts need.
+schema: 1
+name: glpbuddy
+# One directory group glpbuddy-<role> per role; a person needs one, and the group glpbuddy, to sign in.
+roles: [admin, member]
+images:
+  api: {repository: ghcr.io/davcs86/glpbuddy-api}
+  ui: {repository: ghcr.io/davcs86/glpbuddy-ui}
+secrets:
+  internal_api_token: {source: generated, kind: token, length: 48, min_length: 32}
+  # Keys the hash a refused sign-in's audit line holds instead of the username (tenantkit.yaml's audit).
+  audit_key: {source: generated, kind: token, length: 48, min_length: 32}
+  session_seal_key: {source: generated, kind: token, length: 48, min_length: 32}
+settings:
+  auth_mode: {type: string, enum: [local, oidc, both], default: both}
+routes:
+  ui: {service: ui, port: 3000}
+  # MCP clients reach the API's MCP listener only; its other listener is never routed.
+  mcp:
+    service: api
+    port: 8081
+    kind: mcp
+    path: /mcp
+    body_limit: 1048576
+    rate_limits:
+      - {name: mcp}
+oidc:
+  - {client: web, route: ui, redirect_path: /auth/callback, groups: true}
+  - {client: mcp, name: mcp, route: mcp, scopes: [glpbuddy], groups: true}
+services:
+  api:
+    image: api
+    env:
+      INTERNAL_API_TOKEN: "${secret.internal_api_token}"
+      AUDIT_KEY: "${secret.audit_key}"
+      OIDC_ISSUER: "${platform.sso_issuer}"
+      AUTH_MODE: "${setting.auth_mode}"
+      MCP_OAUTH_ISSUER: "${platform.sso_issuer}"
+      MCP_OAUTH_RESOURCE: "${route.mcp.origin}/mcp"
+    volumes: {data: /data}
+    needs_sso_issuer: true
+    mem_limit: 96m
+  ui:
+    image: ui
+    env:
+      INTERNAL_API_TOKEN: "${secret.internal_api_token}"
+      API_BASE_URL: "http://${service.api.host}:8080"
+      ORIGIN: "${route.ui.origin}"
+      OIDC_ISSUER: "${platform.sso_issuer}"
+      OIDC_CLIENT_ID: "${oidc.web.id}"
+      OIDC_CLIENT_SECRET: "${oidc.web.secret}"
+      SESSION_SEAL_KEY: "${secret.session_seal_key}"
+      AUTH_MODE: "${setting.auth_mode}"
+    depends_on: [api]
+    needs_sso_issuer: true
+    mem_limit: 128m
+    healthcheck: {http: {port: 3000, path: /healthz, runtime: node}}
+backup:
+  - {volume: data, sqlite: glpbuddy.db, uid: 10001}
