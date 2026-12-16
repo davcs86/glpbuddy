@@ -6,6 +6,7 @@ export const nav: NavEntry[] = [
 	{ href: '/timeline', label: 'Timeline', primary: true },
 	{ href: '/medications', label: 'Medications' },
 	{ href: '/weight', label: 'Weight' },
+	{ href: '/level', label: 'Level' },
 	{ href: '/sites', label: 'Sites' },
 	{ href: '/profile', label: 'Profile' }
 ];

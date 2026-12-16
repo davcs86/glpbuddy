@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ticksFor } from '../chart.js';
 	import { formatTick, type WeightUnitName } from '../weight.js';
 
 	// The weight chart (design spec 9.1, 9.2; COMPONENTS §12): daily values joined in segments coloured by the dose in
@@ -41,16 +42,7 @@
 
 	const scale = $derived.by(() => {
 		const all = [...days.flatMap((d) => [d.value, d.trend]), ...(goal ? [goal.value] : [])];
-		let lo = Math.min(...all);
-		let hi = Math.max(...all);
-		if (hi - lo < 1) [lo, hi] = [lo - 0.5, hi + 0.5];
-		const raw = (hi - lo) / 3;
-		const step = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].find((s) => s >= raw) ?? 200;
-		const low = Math.floor(lo / step) * step;
-		const high = Math.ceil(hi / step) * step;
-		const ticks: number[] = [];
-		for (let v = low; v <= high + step / 2; v += step) ticks.push(Math.round(v * 10) / 10);
-		return { low, high, ticks };
+		return ticksFor(Math.min(...all), Math.max(...all));
 	});
 	const y = (v: number) => T + ((scale.high - v) / (scale.high - scale.low)) * (H - T - B);
 

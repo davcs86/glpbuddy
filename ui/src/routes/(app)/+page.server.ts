@@ -16,6 +16,7 @@ import { Site } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { siteLabel } from '../../lib/dose.js';
 import { doseView, formatDate, medications, msOf, namesOf, siteValue } from '../../lib/server/records.js';
 import { lateRow, nextDoseViews, skippedView } from '../../lib/server/schedules.js';
+import { levelView } from '../../lib/server/levels.js';
 import { massView, weightView } from '../../lib/server/weights.js';
 import { formatChange, formatMass, weightUnitName } from '../../lib/weight.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -62,6 +63,7 @@ export const load: PageServerLoad = async (event) => {
 							lastUsed: used === undefined ? '' : formatDate(used, zone)
 						},
 			nextDoses: nextDoseViews(home.nextDoses, names, zone, Date.now()),
+			level: levelView(home.level, zone),
 			questions: home.lateQuestions.map((d) => lateRow(d, zone)),
 			weight:
 				w?.latest && latestWeight

@@ -137,5 +137,39 @@ for (const theme of ['light', 'dark'] as const) {
 			const weight = await page.getByRole('link', { name: /79\.6 kg$/ }).getAttribute('href');
 			await check(['/weight', weight ?? '', '/profile', '/timeline', '/']);
 		});
+
+		test(`the level pages pass axe`, async ({ browser, context, page }) => {
+			test.setTimeout(60_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			// No medication, then one curve, then two medications in different units (the percentage axis).
+			await check(['/level']);
+			const dose = async (amount: string, days: number, medication?: string) => {
+				await page.goto('/doses/new');
+				if (medication) await page.getByRole('radio', { name: medication }).check();
+				await page.getByLabel('Amount').fill(amount);
+				await page
+					.getByLabel('Date')
+					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000));
+				await page.getByLabel('Time').fill('09:00');
+				await page.getByRole('button', { name: 'Save' }).click();
+				await expect(page).toHaveURL('/timeline');
+			};
+			await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+			await dose('0.25', -5);
+			await check(['/level', '/']);
+			await page.goto('/medications/new');
+			await page.getByRole('radio', { name: 'Something else' }).check();
+			await page.getByLabel('Name', { exact: true }).fill('My pen');
+			await page.getByRole('radio', { name: 'Injection', exact: true }).check();
+			await page.getByRole('radio', { name: 'units' }).check();
+			await page.getByLabel('Half-life, in hours').fill('24');
+			await page.getByLabel('Time to peak, in hours').fill('6');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/medications');
+			await dose('20', -1, 'My pen');
+			await check(['/level', '/']);
+		});
 	});
 }

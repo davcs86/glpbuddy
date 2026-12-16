@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import LevelChart from '../../lib/components/LevelChart.svelte';
 	import ProfileFields from '../../lib/components/ProfileFields.svelte';
 	import RecordSheet from '../../lib/components/RecordSheet.svelte';
 	import { inSheet, QUESTION_TITLE } from '../../lib/sheet.js';
@@ -123,6 +124,33 @@
 						{data.suggested.lastUsed ? `last used ${data.suggested.lastUsed}` : 'not used yet'}
 					</p>
 					<Button href="/sites" variant="outline">See all sites</Button>
+				</Card.Content>
+			</Card.Root>
+		{/if}
+		{#if data.level && data.level.curves.length > 0}
+			<Card.Root>
+				<Card.Header><Card.Title level={2}>Estimated level now</Card.Title></Card.Header>
+				<Card.Content class="flex flex-col gap-2">
+					<div id="home-level" class="flex flex-col gap-1">
+						{#each data.level.curves as c (c.key)}
+							<p>{c.now}</p>
+						{/each}
+					</div>
+					<LevelChart
+						from={data.level.from}
+						to={data.level.to}
+						now={data.level.now}
+						curves={data.level.curves}
+						percent={data.level.percent}
+						label="Estimated level over the last interval and the next"
+						describedby="home-level"
+						compact
+					/>
+					<p class="text-muted-foreground">{data.level.disclaimer}</p>
+					{#if data.level.customDisclaimer}
+						<p class="text-muted-foreground">{data.level.customDisclaimer}</p>
+					{/if}
+					<Button href="/level" variant="outline">Estimated level</Button>
 				</Card.Content>
 			</Card.Root>
 		{/if}
