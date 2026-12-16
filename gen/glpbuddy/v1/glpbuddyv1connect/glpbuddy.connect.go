@@ -96,6 +96,30 @@ const (
 	GlpbuddyServiceGetTimelineProcedure = "/glpbuddy.v1.GlpbuddyService/GetTimeline"
 	// GlpbuddyServiceGetHomeProcedure is the fully-qualified name of the GlpbuddyService's GetHome RPC.
 	GlpbuddyServiceGetHomeProcedure = "/glpbuddy.v1.GlpbuddyService/GetHome"
+	// GlpbuddyServiceGetScheduleProcedure is the fully-qualified name of the GlpbuddyService's
+	// GetSchedule RPC.
+	GlpbuddyServiceGetScheduleProcedure = "/glpbuddy.v1.GlpbuddyService/GetSchedule"
+	// GlpbuddyServicePutScheduleProcedure is the fully-qualified name of the GlpbuddyService's
+	// PutSchedule RPC.
+	GlpbuddyServicePutScheduleProcedure = "/glpbuddy.v1.GlpbuddyService/PutSchedule"
+	// GlpbuddyServicePauseScheduleProcedure is the fully-qualified name of the GlpbuddyService's
+	// PauseSchedule RPC.
+	GlpbuddyServicePauseScheduleProcedure = "/glpbuddy.v1.GlpbuddyService/PauseSchedule"
+	// GlpbuddyServiceResumeScheduleProcedure is the fully-qualified name of the GlpbuddyService's
+	// ResumeSchedule RPC.
+	GlpbuddyServiceResumeScheduleProcedure = "/glpbuddy.v1.GlpbuddyService/ResumeSchedule"
+	// GlpbuddyServiceSkipOccurrenceProcedure is the fully-qualified name of the GlpbuddyService's
+	// SkipOccurrence RPC.
+	GlpbuddyServiceSkipOccurrenceProcedure = "/glpbuddy.v1.GlpbuddyService/SkipOccurrence"
+	// GlpbuddyServiceListUpcomingProcedure is the fully-qualified name of the GlpbuddyService's
+	// ListUpcoming RPC.
+	GlpbuddyServiceListUpcomingProcedure = "/glpbuddy.v1.GlpbuddyService/ListUpcoming"
+	// GlpbuddyServiceAnswerLateDoseProcedure is the fully-qualified name of the GlpbuddyService's
+	// AnswerLateDose RPC.
+	GlpbuddyServiceAnswerLateDoseProcedure = "/glpbuddy.v1.GlpbuddyService/AnswerLateDose"
+	// GlpbuddyServiceMatchDoseProcedure is the fully-qualified name of the GlpbuddyService's MatchDose
+	// RPC.
+	GlpbuddyServiceMatchDoseProcedure = "/glpbuddy.v1.GlpbuddyService/MatchDose"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -144,6 +168,22 @@ type GlpbuddyServiceClient interface {
 	GetTimeline(context.Context, *connect.Request[v1.GetTimelineRequest]) (*connect.Response[v1.GetTimelineResponse], error)
 	// Returns what Home shows: the suggested site and the latest entries.
 	GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error)
+	// Returns the schedule of one of the caller's medications; not_found when it has none.
+	GetSchedule(context.Context, *connect.Request[v1.GetScheduleRequest]) (*connect.Response[v1.GetScheduleResponse], error)
+	// Creates or replaces a medication's schedule; future doses follow it and history stays.
+	PutSchedule(context.Context, *connect.Request[v1.PutScheduleRequest]) (*connect.Response[v1.PutScheduleResponse], error)
+	// Pauses a medication's schedule: its pending doses go, its history stays.
+	PauseSchedule(context.Context, *connect.Request[v1.PauseScheduleRequest]) (*connect.Response[v1.PauseScheduleResponse], error)
+	// Resumes a paused schedule from today.
+	ResumeSchedule(context.Context, *connect.Request[v1.ResumeScheduleRequest]) (*connect.Response[v1.ResumeScheduleResponse], error)
+	// Marks a pending scheduled dose skipped; the dose plan does not move on.
+	SkipOccurrence(context.Context, *connect.Request[v1.SkipOccurrenceRequest]) (*connect.Response[v1.SkipOccurrenceResponse], error)
+	// Lists the caller's pending scheduled doses in a range, soonest first, a page at a time.
+	ListUpcoming(context.Context, *connect.Request[v1.ListUpcomingRequest]) (*connect.Response[v1.ListUpcomingResponse], error)
+	// Answers a dose's late-or-early question: keep the usual day, or count from this dose.
+	AnswerLateDose(context.Context, *connect.Request[v1.AnswerLateDoseRequest]) (*connect.Response[v1.AnswerLateDoseResponse], error)
+	// Returns the scheduled dose that a dose of the medication taken then would settle.
+	MatchDose(context.Context, *connect.Request[v1.MatchDoseRequest]) (*connect.Response[v1.MatchDoseResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -289,6 +329,54 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("GetHome")),
 			connect.WithClientOptions(opts...),
 		),
+		getSchedule: connect.NewClient[v1.GetScheduleRequest, v1.GetScheduleResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetScheduleProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetSchedule")),
+			connect.WithClientOptions(opts...),
+		),
+		putSchedule: connect.NewClient[v1.PutScheduleRequest, v1.PutScheduleResponse](
+			httpClient,
+			baseURL+GlpbuddyServicePutScheduleProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("PutSchedule")),
+			connect.WithClientOptions(opts...),
+		),
+		pauseSchedule: connect.NewClient[v1.PauseScheduleRequest, v1.PauseScheduleResponse](
+			httpClient,
+			baseURL+GlpbuddyServicePauseScheduleProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("PauseSchedule")),
+			connect.WithClientOptions(opts...),
+		),
+		resumeSchedule: connect.NewClient[v1.ResumeScheduleRequest, v1.ResumeScheduleResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceResumeScheduleProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ResumeSchedule")),
+			connect.WithClientOptions(opts...),
+		),
+		skipOccurrence: connect.NewClient[v1.SkipOccurrenceRequest, v1.SkipOccurrenceResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceSkipOccurrenceProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("SkipOccurrence")),
+			connect.WithClientOptions(opts...),
+		),
+		listUpcoming: connect.NewClient[v1.ListUpcomingRequest, v1.ListUpcomingResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceListUpcomingProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ListUpcoming")),
+			connect.WithClientOptions(opts...),
+		),
+		answerLateDose: connect.NewClient[v1.AnswerLateDoseRequest, v1.AnswerLateDoseResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceAnswerLateDoseProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("AnswerLateDose")),
+			connect.WithClientOptions(opts...),
+		),
+		matchDose: connect.NewClient[v1.MatchDoseRequest, v1.MatchDoseResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceMatchDoseProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("MatchDose")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -316,6 +404,14 @@ type glpbuddyServiceClient struct {
 	putSiteSettings         *connect.Client[v1.PutSiteSettingsRequest, v1.PutSiteSettingsResponse]
 	getTimeline             *connect.Client[v1.GetTimelineRequest, v1.GetTimelineResponse]
 	getHome                 *connect.Client[v1.GetHomeRequest, v1.GetHomeResponse]
+	getSchedule             *connect.Client[v1.GetScheduleRequest, v1.GetScheduleResponse]
+	putSchedule             *connect.Client[v1.PutScheduleRequest, v1.PutScheduleResponse]
+	pauseSchedule           *connect.Client[v1.PauseScheduleRequest, v1.PauseScheduleResponse]
+	resumeSchedule          *connect.Client[v1.ResumeScheduleRequest, v1.ResumeScheduleResponse]
+	skipOccurrence          *connect.Client[v1.SkipOccurrenceRequest, v1.SkipOccurrenceResponse]
+	listUpcoming            *connect.Client[v1.ListUpcomingRequest, v1.ListUpcomingResponse]
+	answerLateDose          *connect.Client[v1.AnswerLateDoseRequest, v1.AnswerLateDoseResponse]
+	matchDose               *connect.Client[v1.MatchDoseRequest, v1.MatchDoseResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -428,6 +524,46 @@ func (c *glpbuddyServiceClient) GetHome(ctx context.Context, req *connect.Reques
 	return c.getHome.CallUnary(ctx, req)
 }
 
+// GetSchedule calls glpbuddy.v1.GlpbuddyService.GetSchedule.
+func (c *glpbuddyServiceClient) GetSchedule(ctx context.Context, req *connect.Request[v1.GetScheduleRequest]) (*connect.Response[v1.GetScheduleResponse], error) {
+	return c.getSchedule.CallUnary(ctx, req)
+}
+
+// PutSchedule calls glpbuddy.v1.GlpbuddyService.PutSchedule.
+func (c *glpbuddyServiceClient) PutSchedule(ctx context.Context, req *connect.Request[v1.PutScheduleRequest]) (*connect.Response[v1.PutScheduleResponse], error) {
+	return c.putSchedule.CallUnary(ctx, req)
+}
+
+// PauseSchedule calls glpbuddy.v1.GlpbuddyService.PauseSchedule.
+func (c *glpbuddyServiceClient) PauseSchedule(ctx context.Context, req *connect.Request[v1.PauseScheduleRequest]) (*connect.Response[v1.PauseScheduleResponse], error) {
+	return c.pauseSchedule.CallUnary(ctx, req)
+}
+
+// ResumeSchedule calls glpbuddy.v1.GlpbuddyService.ResumeSchedule.
+func (c *glpbuddyServiceClient) ResumeSchedule(ctx context.Context, req *connect.Request[v1.ResumeScheduleRequest]) (*connect.Response[v1.ResumeScheduleResponse], error) {
+	return c.resumeSchedule.CallUnary(ctx, req)
+}
+
+// SkipOccurrence calls glpbuddy.v1.GlpbuddyService.SkipOccurrence.
+func (c *glpbuddyServiceClient) SkipOccurrence(ctx context.Context, req *connect.Request[v1.SkipOccurrenceRequest]) (*connect.Response[v1.SkipOccurrenceResponse], error) {
+	return c.skipOccurrence.CallUnary(ctx, req)
+}
+
+// ListUpcoming calls glpbuddy.v1.GlpbuddyService.ListUpcoming.
+func (c *glpbuddyServiceClient) ListUpcoming(ctx context.Context, req *connect.Request[v1.ListUpcomingRequest]) (*connect.Response[v1.ListUpcomingResponse], error) {
+	return c.listUpcoming.CallUnary(ctx, req)
+}
+
+// AnswerLateDose calls glpbuddy.v1.GlpbuddyService.AnswerLateDose.
+func (c *glpbuddyServiceClient) AnswerLateDose(ctx context.Context, req *connect.Request[v1.AnswerLateDoseRequest]) (*connect.Response[v1.AnswerLateDoseResponse], error) {
+	return c.answerLateDose.CallUnary(ctx, req)
+}
+
+// MatchDose calls glpbuddy.v1.GlpbuddyService.MatchDose.
+func (c *glpbuddyServiceClient) MatchDose(ctx context.Context, req *connect.Request[v1.MatchDoseRequest]) (*connect.Response[v1.MatchDoseResponse], error) {
+	return c.matchDose.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -474,6 +610,22 @@ type GlpbuddyServiceHandler interface {
 	GetTimeline(context.Context, *connect.Request[v1.GetTimelineRequest]) (*connect.Response[v1.GetTimelineResponse], error)
 	// Returns what Home shows: the suggested site and the latest entries.
 	GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error)
+	// Returns the schedule of one of the caller's medications; not_found when it has none.
+	GetSchedule(context.Context, *connect.Request[v1.GetScheduleRequest]) (*connect.Response[v1.GetScheduleResponse], error)
+	// Creates or replaces a medication's schedule; future doses follow it and history stays.
+	PutSchedule(context.Context, *connect.Request[v1.PutScheduleRequest]) (*connect.Response[v1.PutScheduleResponse], error)
+	// Pauses a medication's schedule: its pending doses go, its history stays.
+	PauseSchedule(context.Context, *connect.Request[v1.PauseScheduleRequest]) (*connect.Response[v1.PauseScheduleResponse], error)
+	// Resumes a paused schedule from today.
+	ResumeSchedule(context.Context, *connect.Request[v1.ResumeScheduleRequest]) (*connect.Response[v1.ResumeScheduleResponse], error)
+	// Marks a pending scheduled dose skipped; the dose plan does not move on.
+	SkipOccurrence(context.Context, *connect.Request[v1.SkipOccurrenceRequest]) (*connect.Response[v1.SkipOccurrenceResponse], error)
+	// Lists the caller's pending scheduled doses in a range, soonest first, a page at a time.
+	ListUpcoming(context.Context, *connect.Request[v1.ListUpcomingRequest]) (*connect.Response[v1.ListUpcomingResponse], error)
+	// Answers a dose's late-or-early question: keep the usual day, or count from this dose.
+	AnswerLateDose(context.Context, *connect.Request[v1.AnswerLateDoseRequest]) (*connect.Response[v1.AnswerLateDoseResponse], error)
+	// Returns the scheduled dose that a dose of the medication taken then would settle.
+	MatchDose(context.Context, *connect.Request[v1.MatchDoseRequest]) (*connect.Response[v1.MatchDoseResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -615,6 +767,54 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("GetHome")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceGetScheduleHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetScheduleProcedure,
+		svc.GetSchedule,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetSchedule")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServicePutScheduleHandler := connect.NewUnaryHandler(
+		GlpbuddyServicePutScheduleProcedure,
+		svc.PutSchedule,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("PutSchedule")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServicePauseScheduleHandler := connect.NewUnaryHandler(
+		GlpbuddyServicePauseScheduleProcedure,
+		svc.PauseSchedule,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("PauseSchedule")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceResumeScheduleHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceResumeScheduleProcedure,
+		svc.ResumeSchedule,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ResumeSchedule")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceSkipOccurrenceHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceSkipOccurrenceProcedure,
+		svc.SkipOccurrence,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("SkipOccurrence")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceListUpcomingHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceListUpcomingProcedure,
+		svc.ListUpcoming,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ListUpcoming")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceAnswerLateDoseHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceAnswerLateDoseProcedure,
+		svc.AnswerLateDose,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("AnswerLateDose")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceMatchDoseHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceMatchDoseProcedure,
+		svc.MatchDose,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("MatchDose")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -661,6 +861,22 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceGetTimelineHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceGetHomeProcedure:
 			glpbuddyServiceGetHomeHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetScheduleProcedure:
+			glpbuddyServiceGetScheduleHandler.ServeHTTP(w, r)
+		case GlpbuddyServicePutScheduleProcedure:
+			glpbuddyServicePutScheduleHandler.ServeHTTP(w, r)
+		case GlpbuddyServicePauseScheduleProcedure:
+			glpbuddyServicePauseScheduleHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceResumeScheduleProcedure:
+			glpbuddyServiceResumeScheduleHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceSkipOccurrenceProcedure:
+			glpbuddyServiceSkipOccurrenceHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceListUpcomingProcedure:
+			glpbuddyServiceListUpcomingHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceAnswerLateDoseProcedure:
+			glpbuddyServiceAnswerLateDoseHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceMatchDoseProcedure:
+			glpbuddyServiceMatchDoseHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -756,4 +972,36 @@ func (UnimplementedGlpbuddyServiceHandler) GetTimeline(context.Context, *connect
 
 func (UnimplementedGlpbuddyServiceHandler) GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetHome is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetSchedule(context.Context, *connect.Request[v1.GetScheduleRequest]) (*connect.Response[v1.GetScheduleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetSchedule is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) PutSchedule(context.Context, *connect.Request[v1.PutScheduleRequest]) (*connect.Response[v1.PutScheduleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.PutSchedule is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) PauseSchedule(context.Context, *connect.Request[v1.PauseScheduleRequest]) (*connect.Response[v1.PauseScheduleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.PauseSchedule is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ResumeSchedule(context.Context, *connect.Request[v1.ResumeScheduleRequest]) (*connect.Response[v1.ResumeScheduleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ResumeSchedule is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) SkipOccurrence(context.Context, *connect.Request[v1.SkipOccurrenceRequest]) (*connect.Response[v1.SkipOccurrenceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.SkipOccurrence is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ListUpcoming(context.Context, *connect.Request[v1.ListUpcomingRequest]) (*connect.Response[v1.ListUpcomingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListUpcoming is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) AnswerLateDose(context.Context, *connect.Request[v1.AnswerLateDoseRequest]) (*connect.Response[v1.AnswerLateDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.AnswerLateDose is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) MatchDose(context.Context, *connect.Request[v1.MatchDoseRequest]) (*connect.Response[v1.MatchDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.MatchDose is not implemented"))
 }

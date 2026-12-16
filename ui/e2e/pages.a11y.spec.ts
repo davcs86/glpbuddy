@@ -56,7 +56,7 @@ for (const theme of ['light', 'dark'] as const) {
 	test.describe(`${theme} theme`, () => {
 		test.use({ colorScheme: theme });
 
-		test(`the medication, dose, site and timeline pages pass axe`, async ({ browser, context, page }) => {
+		test(`the medication, dose, schedule, site and timeline pages pass axe`, async ({ browser, context, page }) => {
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
 			await freshMember(browser, page);
 			const empty = ['/medications', '/sites', '/timeline', '/medications/new'];
@@ -86,6 +86,20 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.goto('/medications');
 			const med = await page.getByRole('link', { name: 'Edit Ozempic' }).getAttribute('href');
 			await check(['/', '/medications', med ?? '', '/doses/new', dose ?? '', '/sites', '/timeline']);
+			// A schedule from two days ago: the dose just logged settles that day's dose late, and asks.
+			const schedule = `${med}/schedule`;
+			await check([schedule]);
+			await page.goto(schedule);
+			const twoDaysAgo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(
+				Date.now() - 2 * 86_400_000
+			);
+			await page.getByLabel('Starting').fill(twoDaysAgo);
+			await page.getByLabel('At', { exact: true }).fill('09:00');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/medications');
+			await page.goto('/');
+			const skip = await page.getByRole('link', { name: 'Skip this dose' }).getAttribute('href');
+			await check([schedule, skip ?? '', `${dose}/question`, '/']);
 		});
 	});
 }

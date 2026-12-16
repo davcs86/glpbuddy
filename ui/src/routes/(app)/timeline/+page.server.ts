@@ -10,6 +10,7 @@ import {
 	zonedToMs,
 	type DoseView
 } from '../../../lib/server/records.js';
+import { skippedView } from '../../../lib/server/schedules.js';
 import type { PageServerLoad } from './$types';
 
 const RANGES = ['7d', '30d', 'custom'] as const;
@@ -46,12 +47,15 @@ export const load: PageServerLoad = async (event) => {
 			types: [EntryType.DOSE],
 			pageToken: q.get('page') ?? ''
 		});
-		const days: { day: string; label: string; doses: DoseView[] }[] = [];
+		type Row = (DoseView & { kind: 'dose' }) | (ReturnType<typeof skippedView> & { kind: 'skipped' });
+		const days: { day: string; label: string; rows: Row[] }[] = [];
 		for (const e of res.entries) {
-			if (e.entry.case !== 'dose') continue;
-			const d = doseView(e.entry.value, names, zone);
-			if (days.at(-1)?.day !== d.day) days.push({ day: d.day, label: d.dayLabel, doses: [] });
-			days.at(-1)?.doses.push(d);
+			let row: Row;
+			if (e.entry.case === 'dose') row = { kind: 'dose', ...doseView(e.entry.value, names, zone) };
+			else if (e.entry.case === 'skipped') row = { kind: 'skipped', ...skippedView(e.entry.value, names, zone) };
+			else continue;
+			if (days.at(-1)?.day !== row.day) days.push({ day: row.day, label: row.dayLabel, rows: [] });
+			days.at(-1)?.rows.push(row);
 		}
 		let ever = days.length > 0;
 		if (!ever) ever = (await glp(event).getTimeline({ pageSize: 1 })).entries.length > 0;

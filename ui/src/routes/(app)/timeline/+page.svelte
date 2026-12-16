@@ -68,16 +68,23 @@
 					<h2 id="day-{day.day}" class="font-heading">{day.label}</h2>
 					<Card.Root>
 						<Card.Content class="flex flex-col divide-y">
-							{#each day.doses as d (d.id)}
-								<a
-									href="/doses/{d.id}"
-									data-drawer="Edit dose"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.time}</span>
-									<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
-								</a>
+							{#each day.rows as d (d.id)}
+								{#if d.kind === 'dose'}
+									<a
+										href="/doses/{d.id}"
+										data-drawer="Edit dose"
+										onclick={inSheet}
+										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
+									>
+										<span class="tabular-nums text-muted-foreground">{d.time}</span>
+										<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
+									</a>
+								{:else}
+									<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">
+										<span class="tabular-nums text-muted-foreground">{d.time}</span>
+										<span>Skipped · {d.medication} {d.amount}</span>
+									</p>
+								{/if}
 							{/each}
 						</Card.Content>
 					</Card.Root>

@@ -2,7 +2,8 @@ import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code } from '@connectrpc/connect';
 import { fail } from '@sveltejs/kit';
 import { codeOf, glp, profileOf, profileOrRedirect } from '../../../lib/server/glp.js';
-import { medicationView } from '../../../lib/server/records.js';
+import { medicationView, namesOf } from '../../../lib/server/records.js';
+import { nextDoseViews } from '../../../lib/server/schedules.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -11,7 +12,15 @@ export const load: PageServerLoad = async (event) => {
 		const res = await glp(event).listMedications({ includeArchived: true });
 		const all = res.medications.map((m) => medicationView(m, timeZone));
 		const active = all.filter((m) => !m.archived);
-		return { active, archived: all.filter((m) => m.archived), full: active.length >= res.maxActive };
+		const home = await glp(event).getHome({});
+		const next = new Map(
+			nextDoseViews(home.nextDoses, namesOf(all), timeZone, Date.now()).map((n) => [n.medicationId, n])
+		);
+		return {
+			active: active.map((m) => ({ ...m, schedule: next.get(m.id) ?? null })),
+			archived: all.filter((m) => m.archived),
+			full: active.length >= res.maxActive
+		};
 	} catch (err) {
 		throw toHttpError(err);
 	}

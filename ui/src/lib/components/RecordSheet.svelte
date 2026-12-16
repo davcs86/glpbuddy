@@ -7,10 +7,16 @@
 	import EditMedication from '../../routes/(app)/medications/[medication]/+page.svelte';
 	import NewDose from '../../routes/(app)/doses/new/+page.svelte';
 	import EditDose from '../../routes/(app)/doses/[dose]/+page.svelte';
+	import Question from '../../routes/(app)/doses/[dose]/question/+page.svelte';
+	import Schedule from '../../routes/(app)/medications/[medication]/schedule/+page.svelte';
+	import Skip from '../../routes/(app)/medications/[medication]/schedule/occurrences/[occurrence]/skip/+page.svelte';
 
 	// The record form a page opened with inSheet, drawn over it; a fixed path wins over a parameter.
 	const forms: [RegExp, Component<any>][] = [
 		[/^\/medications\/new$/, NewMedication],
+		[/^\/medications\/[^/]+\/schedule$/, Schedule],
+		[/^\/medications\/[^/]+\/schedule\/occurrences\/[^/]+\/skip$/, Skip],
+		[/^\/doses\/[^/]+\/question$/, Question],
 		[/^\/medications\/[^/]+$/, EditMedication],
 		[/^\/doses\/new$/, NewDose],
 		[/^\/doses\/[^/]+$/, EditDose]

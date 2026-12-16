@@ -156,8 +156,10 @@ func inTx(ctx context.Context, db *kitstore.DB, op string, f func(tx *sql.Tx) er
 		}
 	}()
 	if err = f(tx); err != nil {
-		if errors.Is(err, sql.ErrNoRows) || errors.Is(err, ErrTooManyActive) || errors.Is(err, ErrHasDoses) {
-			return err
+		for _, sentinel := range []error{sql.ErrNoRows, ErrTooManyActive, ErrHasDoses, ErrArchived, ErrNotPending, ErrNoQuestion} {
+			if errors.Is(err, sentinel) {
+				return err
+			}
 		}
 		return fmt.Errorf("store: %s: %w", op, err)
 	}
@@ -209,12 +211,17 @@ func affectedOne(res sql.Result, err error, op string) error {
 	return nil
 }
 
-// ArchiveMedication archives userID's medication id, or returns sql.ErrNoRows; archiving twice keeps the first time.
-func ArchiveMedication(ctx context.Context, db *kitstore.DB, userID, id string) error {
-	now := time.Now().Unix()
-	res, err := db.Writer().ExecContext(ctx, `UPDATE medications SET archived_at = coalesce(archived_at, ?), updated_at = ?
-		WHERE user_id = ? AND id = ?`, now, now, userID, id)
-	return affectedOne(res, err, "archive medication")
+// ArchiveMedication archives userID's medication id and pauses its schedule, or returns sql.ErrNoRows; archiving
+// twice keeps the first time.
+func ArchiveMedication(ctx context.Context, db *kitstore.DB, userID, id string, now time.Time) error {
+	return inTx(ctx, db, "archive medication", func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE medications SET archived_at = coalesce(archived_at, ?), updated_at = ?
+			WHERE user_id = ? AND id = ?`, now.Unix(), now.Unix(), userID, id)
+		if err := affectedOne(res, err, "archive medication"); err != nil {
+			return err
+		}
+		return pause(ctx, tx, userID, id, now, false)
+	})
 }
 
 // RestoreMedication makes userID's medication id active, keeping its colour slot when free; sql.ErrNoRows, or

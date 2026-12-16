@@ -1,21 +1,32 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { Field, FormErrorSummary, Input, RadioGroup, Textarea } from '@hom3lab/tenant-kit-ui';
+	import { Checkbox, Field, FormErrorSummary, Input, RadioGroup, Textarea } from '@hom3lab/tenant-kit-ui';
 	import type { SiteView } from '../dose.js';
 	import BodyMap from './BodyMap.svelte';
 
 	// The fields of a dose (the dose page spec), for logging one and editing one; the page draws the buttons.
 	type Med = { id: string; name: string; route: string; routeWord: string; unit: string; amount: string };
-	type Values = { medication: string; amount: string; date: string; time: string; site: string; note: string };
+	type Values = {
+		medication: string;
+		amount: string;
+		date: string;
+		time: string;
+		site: string;
+		note: string;
+		unlinked: boolean;
+	};
 	let {
 		medications,
 		sites,
+		matches = {},
 		values,
 		errors = {},
 		actions
 	}: {
 		medications: Med[];
 		sites: SiteView[];
+		/** Per medication, the scheduled dose this one would settle, at the time the form opened with. */
+		matches?: Record<string, { label: string }>;
 		values: Values;
 		errors?: Record<string, string>;
 		actions: Snippet;
@@ -26,6 +37,7 @@
 	let amount = $derived(values.amount);
 	let site = $derived(values.site);
 	const chosen = $derived(medications.find((m) => m.id === medication));
+	const match = $derived(matches[medication]);
 	const anyInjection = $derived(medications.some((m) => m.route === 'injection'));
 	// Until JavaScript runs the site shows whenever an injection is offered, and the server drops a site posted
 	// for a pill; once it runs, the site follows the medication chosen.
@@ -82,6 +94,13 @@
 </fieldset>
 {#if showSite}
 	<BodyMap {sites} mode="select" bind:value={site} error={errors.site} />
+{/if}
+{#if match}
+	<div class="flex flex-col gap-1">
+		<p class="text-(length:--font-size-secondary-sm) text-muted-foreground">Counts as</p>
+		<p>{match.label}</p>
+		<Checkbox name="unlinked" checked={values.unlinked}>Don't link</Checkbox>
+	</div>
 {/if}
 <Field label="Note" hint="Optional" error={errors.note}>
 	{#snippet children(control)}

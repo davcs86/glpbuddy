@@ -173,7 +173,7 @@ func (s *Service) UpdateMedication(ctx context.Context, req *connect.Request[api
 }
 
 func (s *Service) ArchiveMedication(ctx context.Context, req *connect.Request[apiv1.ArchiveMedicationRequest]) (*connect.Response[apiv1.ArchiveMedicationResponse], error) {
-	switch err := store.ArchiveMedication(ctx, s.db, caller(ctx), req.Msg.GetId()); {
+	switch err := store.ArchiveMedication(ctx, s.db, caller(ctx), req.Msg.GetId(), s.now()); {
 	case errors.Is(err, sql.ErrNoRows):
 		return nil, notFound()
 	case err != nil:

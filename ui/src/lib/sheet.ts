@@ -29,6 +29,20 @@ export async function inSheet(e: MouseEvent) {
 	await goto(href, { state: { record } as App.PageState, shallow: true });
 }
 
+/** The late-or-early question's title (the home page spec's row heading). */
+export const QUESTION_TITLE = 'A question about a dose';
+
+const QUESTION = /^\/doses\/[^/]+\/question$/;
+
+/** Opens path in the sheet over the page, as a click on its link would. */
+async function openInSheet(path: string, title: string) {
+	const result = await preloadData(path);
+	if (result.type !== 'loaded' || result.status !== 200) return goto(path);
+	earlier = page.form;
+	const record: OpenSheet = { href: path, title, data: result.data };
+	await goto(path, { state: { record } as App.PageState, shallow: true });
+}
+
 const OFFLINE = "No connection, so this wasn't saved. Try again when you're back online.";
 const SERVER_ERROR = "Something went wrong on our side and this wasn't saved. Try again in a moment.";
 
@@ -50,5 +64,8 @@ export function savedInSheet(message: string): SubmitFunction {
 			await invalidateAll();
 			toast.dismiss();
 			toast(message);
+			// A dose that asks the late-or-early question: the question opens next, over the refreshed page.
+			if (result.type === 'redirect' && QUESTION.test(result.location))
+				await openInSheet(result.location, QUESTION_TITLE);
 		};
 }

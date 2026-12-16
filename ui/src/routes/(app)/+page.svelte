@@ -2,7 +2,7 @@
 	import { Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import ProfileFields from '../../lib/components/ProfileFields.svelte';
 	import RecordSheet from '../../lib/components/RecordSheet.svelte';
-	import { inSheet } from '../../lib/sheet.js';
+	import { inSheet, QUESTION_TITLE } from '../../lib/sheet.js';
 	import { OPERATOR_SENTENCE } from '../../lib/glp.js';
 	import { appName } from '../../lib/app.js';
 
@@ -36,13 +36,74 @@
 			<Button type="submit" size="lg">Start</Button>
 		</form>
 	{:else}
-		<PageHeader title="Home" description={signedIn}>
-			{#snippet actions()}
-				{#if data.hasMedication}
-					<Button href="/doses/new" data-drawer="Log dose" onclick={inSheet}>Log dose</Button>
-				{/if}
-			{/snippet}
-		</PageHeader>
+		<PageHeader title="Home" description={signedIn} />
+		{#if data.questions.length > 0}
+			<Card.Root>
+				<Card.Header><Card.Title level={2}>{QUESTION_TITLE}</Card.Title></Card.Header>
+				<Card.Content class="flex flex-col gap-3.5">
+					{#each data.questions as q (q.id)}
+						<div class="flex flex-col gap-2">
+							<p>
+								Your dose on {q.date} was {q.words} than planned. Keep your usual day, or count from that dose?
+							</p>
+							<Button href="/doses/{q.id}/question" variant="outline" data-drawer={QUESTION_TITLE} onclick={inSheet}>
+								Answer
+							</Button>
+						</div>
+					{/each}
+				</Card.Content>
+			</Card.Root>
+		{/if}
+		{#if data.nextDoses.length > 0}
+			<Card.Root>
+				<Card.Header><Card.Title level={2}>Next dose</Card.Title></Card.Header>
+				<Card.Content class="flex flex-col divide-y">
+					{#each data.nextDoses as n, i (n.medicationId)}
+						<div class="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0">
+							<p class="wrap-anywhere">
+								<span class="font-semibold">{n.name}</span>{n.next ? ` · ${n.next.amount}` : ''}
+							</p>
+							{#if n.next}
+								<p>{n.next.line}</p>
+							{:else if n.paused}
+								<p>Paused</p>
+							{:else if !n.scheduled}
+								<p>No schedule</p>
+							{/if}
+							<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+								<Button
+									href="/doses/new?medication={n.medicationId}"
+									variant={i === 0 ? 'default' : 'outline'}
+									data-drawer="Log dose"
+									onclick={inSheet}
+								>
+									Log dose<span class="sr-only"> {n.name}</span>
+								</Button>
+								{#if n.next}
+									<Button
+										href="/medications/{n.medicationId}/schedule/occurrences/{n.next.id}/skip"
+										variant="outline"
+										data-drawer="Skip this dose"
+										onclick={inSheet}
+									>
+										Skip this dose<span class="sr-only"> {n.name}</span>
+									</Button>
+								{:else if !n.scheduled}
+									<Button
+										href="/medications/{n.medicationId}/schedule"
+										variant="outline"
+										data-drawer="Schedule for {n.name}"
+										onclick={inSheet}
+									>
+										Set a schedule<span class="sr-only"> {n.name}</span>
+									</Button>
+								{/if}
+							</div>
+						</div>
+					{/each}
+				</Card.Content>
+			</Card.Root>
+		{/if}
 		{#if !data.hasMedication}
 			<Card.Root>
 				<Card.Content class="flex flex-col gap-2">
@@ -71,15 +132,22 @@
 				<Card.Content class="flex flex-col gap-2">
 					<div class="flex flex-col divide-y">
 						{#each data.latest as d (d.id)}
-							<a
-								href="/doses/{d.id}"
-								data-drawer="Edit dose"
-								onclick={inSheet}
-								class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-							>
-								<span class="tabular-nums text-muted-foreground">{d.when}</span>
-								<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
-							</a>
+							{#if d.kind === 'dose'}
+								<a
+									href="/doses/{d.id}"
+									data-drawer="Edit dose"
+									onclick={inSheet}
+									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
+								>
+									<span class="tabular-nums text-muted-foreground">{d.when}</span>
+									<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
+								</a>
+							{:else}
+								<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">
+									<span class="tabular-nums text-muted-foreground">{d.when}</span>
+									<span>Skipped · {d.medication} {d.amount}</span>
+								</p>
+							{/if}
 						{/each}
 					</div>
 					<Button href="/timeline" variant="outline">Timeline</Button>

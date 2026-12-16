@@ -2,6 +2,9 @@ package service
 
 import (
 	"context"
+	"database/sql"
+	"errors"
+	"slices"
 
 	"connectrpc.com/connect"
 
@@ -11,6 +14,9 @@ import (
 )
 
 func (s *Service) GetHome(ctx context.Context, _ *connect.Request[apiv1.GetHomeRequest]) (*connect.Response[apiv1.GetHomeResponse], error) {
+	if err := s.sync(ctx); err != nil {
+		return nil, err
+	}
 	active, injection, err := store.HasActiveMedication(ctx, s.db, caller(ctx))
 	if err != nil {
 		return nil, s.internal(ctx, "get home", err)
@@ -26,10 +32,72 @@ func (s *Service) GetHome(ctx context.Context, _ *connect.Request[apiv1.GetHomeR
 			res.SuggestedLastUsed = instant(u.LastUsed)
 		}
 	}
-	doses, _, err := s.listDoses(ctx, page{limit: constants.HomeLatestEntries})
-	if err != nil {
+	if res.NextDoses, err = s.nextDoses(ctx); err != nil {
 		return nil, err
 	}
-	res.Latest = entriesOf(doses)
+	late, err := store.LateQuestions(ctx, s.db, caller(ctx), s.now().Unix())
+	if err != nil {
+		return nil, s.internal(ctx, "get home", err)
+	}
+	for _, d := range late {
+		msg, err := s.fullDoseMsg(ctx, d)
+		if err != nil {
+			return nil, err
+		}
+		res.LateQuestions = append(res.LateQuestions, msg)
+	}
+	if res.Latest, _, err = s.listEntries(ctx, page{limit: constants.HomeLatestEntries}); err != nil {
+		return nil, err
+	}
 	return connect.NewResponse(res), nil
+}
+
+// nextDoses is one NextDose per active medication: scheduled ones by their next due time, then paused ones, then
+// unscheduled ones, each group in the medications' order.
+func (s *Service) nextDoses(ctx context.Context) ([]*apiv1.NextDose, error) {
+	meds, err := store.ListMedications(ctx, s.db, caller(ctx), false)
+	if err != nil {
+		return nil, s.internal(ctx, "next doses", err)
+	}
+	out := make([]*apiv1.NextDose, 0, len(meds))
+	for _, m := range meds {
+		nd := &apiv1.NextDose{MedicationId: m.ID, Unit: m.Unit}
+		sc, err := store.GetSchedule(ctx, s.db, caller(ctx), m.ID)
+		if errors.Is(err, sql.ErrNoRows) {
+			out = append(out, nd)
+			continue
+		}
+		if err != nil {
+			return nil, s.internal(ctx, "next doses", err)
+		}
+		nd.Scheduled, nd.Paused, nd.IntervalDays = true, sc.Paused, int32(sc.IntervalDays)
+		nd.AmountMinor = sc.Steps[sc.Current().Step-1].AmountMinor
+		next, err := store.ListUpcoming(ctx, s.db, caller(ctx), m.ID, store.Range{}, 1)
+		if err != nil {
+			return nil, s.internal(ctx, "next doses", err)
+		}
+		if len(next) > 0 {
+			nd.Next = occurrenceMsg(next[0])
+		}
+		out = append(out, nd)
+	}
+	rank := func(n *apiv1.NextDose) int {
+		switch {
+		case n.GetNext() != nil:
+			return 0
+		case n.GetScheduled():
+			return 1
+		}
+		return 2
+	}
+	slices.SortStableFunc(out, func(a, b *apiv1.NextDose) int {
+		if ra, rb := rank(a), rank(b); ra != rb {
+			return ra - rb
+		}
+		if a.GetNext() != nil {
+			return a.GetNext().GetDueAt().AsTime().Compare(b.GetNext().GetDueAt().AsTime())
+		}
+		return 0
+	})
+	return out, nil
 }

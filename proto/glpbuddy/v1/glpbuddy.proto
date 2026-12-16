@@ -121,6 +121,45 @@ service GlpbuddyService {
   rpc GetHome(GetHomeRequest) returns (GetHomeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
   }
+  // Returns the schedule of one of the caller's medications; not_found when it has none.
+  rpc GetSchedule(GetScheduleRequest) returns (GetScheduleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Creates or replaces a medication's schedule; future doses follow it and history stays.
+  rpc PutSchedule(PutScheduleRequest) returns (PutScheduleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Pauses a medication's schedule: its pending doses go, its history stays.
+  rpc PauseSchedule(PauseScheduleRequest) returns (PauseScheduleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Resumes a paused schedule from today.
+  rpc ResumeSchedule(ResumeScheduleRequest) returns (ResumeScheduleResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Marks a pending scheduled dose skipped; the dose plan does not move on.
+  rpc SkipOccurrence(SkipOccurrenceRequest) returns (SkipOccurrenceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Lists the caller's pending scheduled doses in a range, soonest first, a page at a time.
+  rpc ListUpcoming(ListUpcomingRequest) returns (ListUpcomingResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Answers a dose's late-or-early question: keep the usual day, or count from this dose.
+  rpc AnswerLateDose(AnswerLateDoseRequest) returns (AnswerLateDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Returns the scheduled dose that a dose of the medication taken then would settle.
+  rpc MatchDose(MatchDoseRequest) returns (MatchDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -403,6 +442,12 @@ message Dose {
   // Unspecified for a pill, or an injection whose site was not given.
   Site site = 6;
   string note = 7;
+  // The scheduled dose it settles; unset when none.
+  Occurrence settles = 8;
+  // Set when it settles a scheduled dose more than 12 hours from its due time.
+  LateQuestion late_question = 9;
+  // Whether the person chose not to link it to a scheduled dose.
+  bool unlinked = 10;
 }
 
 // A dose as the person writes it.
@@ -428,6 +473,8 @@ message DoseFields {
   // Injections only, and optional there.
   Site site = 4 [(buf.validate.field).enum.defined_only = true];
   string note = 5 [(buf.validate.field).string.max_len = 500];
+  // "Don't link": the dose settles no scheduled dose.
+  bool unlinked = 6;
 }
 
 message LogDoseRequest {
@@ -532,6 +579,8 @@ enum EntryType {
 message TimelineEntry {
   oneof entry {
     Dose dose = 1;
+    // A skipped scheduled dose, at its due time.
+    Occurrence skipped = 2;
   }
 }
 
@@ -576,4 +625,246 @@ message GetHomeResponse {
   repeated TimelineEntry latest = 3;
   // Whether the caller has an active medication.
   bool has_medication = 4;
+  // One per active medication: scheduled ones by their next due time, then paused ones, then unscheduled ones.
+  repeated NextDose next_doses = 5;
+  // Doses whose late-or-early question waits for an answer.
+  repeated Dose late_questions = 6;
+}
+
+// What Home says about one active medication's next dose.
+message NextDose {
+  string medication_id = 1;
+  bool scheduled = 2;
+  bool paused = 3;
+  int32 interval_days = 4;
+  // The amount of the plan's current step, in the unit's minor unit.
+  int64 amount_minor = 5;
+  string unit = 6;
+  // The earliest pending scheduled dose; unset when none.
+  Occurrence next = 7;
+}
+
+enum OccurrenceState {
+  OCCURRENCE_STATE_UNSPECIFIED = 0;
+  OCCURRENCE_STATE_PENDING = 1;
+  OCCURRENCE_STATE_DONE = 2;
+  OCCURRENCE_STATE_SKIPPED = 3;
+  OCCURRENCE_STATE_EXPIRED = 4;
+}
+
+// A scheduled dose.
+message Occurrence {
+  string id = 1;
+  string medication_id = 2;
+  google.protobuf.Timestamp due_at = 3;
+  // In the unit's minor unit.
+  int64 planned_amount_minor = 4;
+  string unit = 5;
+  OccurrenceState state = 6;
+}
+
+// The late-or-early question's state; unspecified means none.
+enum LateState {
+  LATE_STATE_UNSPECIFIED = 0;
+  LATE_STATE_PENDING = 1;
+  LATE_STATE_KEEP = 2;
+  LATE_STATE_COUNT = 3;
+}
+
+message LateQuestion {
+  LateState state = 1;
+  // While pending: the next dose if the usual day is kept, and if counted from this dose.
+  google.protobuf.Timestamp keep_next_at = 2;
+  google.protobuf.Timestamp count_next_at = 3;
+}
+
+// One step of a dose plan.
+message ScheduleStep {
+  int64 amount_minor = 1 [(buf.validate.field).int64 = {
+    gt: 0
+    lte: 1000000000
+  }];
+  // How many doses; 0 on the last step, which goes on from then on.
+  int32 doses = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1000
+  }];
+}
+
+// Where a dose plan stands: the step, from 1, and how many of its doses are taken.
+message SchedulePosition {
+  int32 step = 1 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 20
+  }];
+  int32 taken = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1000
+  }];
+}
+
+message Schedule {
+  string id = 1;
+  string medication_id = 2;
+  int32 interval_days = 3;
+  // The usual day, "2006-01-02", in the caller's time zone.
+  string anchor_date = 4;
+  // "15:04", in the caller's time zone.
+  string clock_time = 5;
+  repeated ScheduleStep steps = 6;
+  // Where the plan stands now.
+  SchedulePosition position = 7;
+  bool paused = 8;
+  bool remind = 9;
+  // 0 when off.
+  int32 second_reminder_hours = 10;
+}
+
+message GetScheduleRequest {
+  string medication_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message GetScheduleResponse {
+  Schedule schedule = 1;
+}
+
+message PutScheduleRequest {
+  option (buf.validate.message).cel = {
+    id: "steps.last_open"
+    message: "the last step, and only it, has 0 doses"
+    expression: "size(this.steps) > 0 && this.steps[size(this.steps) - 1].doses == 0 && this.steps.exists_one(s, s.doses == 0)"
+  };
+  option (buf.validate.message).cel = {
+    id: "second_reminder_hours.before_expiry"
+    message: "second_reminder_hours is not less than the interval"
+    expression: "this.second_reminder_hours < this.interval_days * 24"
+  };
+  string medication_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  int32 interval_days = 2 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 60
+  }];
+  // The usual day, "2006-01-02", from 2000 to 2100.
+  string anchor_date = 3 [
+    (buf.validate.field).string.pattern = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+    (buf.validate.field).cel = {
+      id: "anchor_date.range"
+      message: "anchor_date is outside 2000 to 2100"
+      expression: "this >= '2000-01-01' && this <= '2100-12-31'"
+    }
+  ];
+  // "15:04".
+  string clock_time = 4 [(buf.validate.field).string.pattern = "^([01][0-9]|2[0-3]):[0-5][0-9]$"];
+  repeated ScheduleStep steps = 5 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 20
+  }];
+  // Unset: the start of the plan for a new schedule, where it stands now for an existing one.
+  SchedulePosition position = 6;
+  bool remind = 7;
+  // 0 for none; else less than the interval.
+  int32 second_reminder_hours = 8 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 48
+  }];
+}
+
+message PutScheduleResponse {
+  Schedule schedule = 1;
+}
+
+message PauseScheduleRequest {
+  string medication_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message PauseScheduleResponse {}
+
+message ResumeScheduleRequest {
+  string medication_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message ResumeScheduleResponse {}
+
+message SkipOccurrenceRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message SkipOccurrenceResponse {
+  Occurrence occurrence = 1;
+}
+
+message ListUpcomingRequest {
+  // One medication's; empty for every medication's.
+  string medication_id = 1 [(buf.validate.field).string.max_len = 64];
+  // Inclusive; unset for no lower bound.
+  google.protobuf.Timestamp from = 2;
+  // Exclusive; unset for no upper bound.
+  google.protobuf.Timestamp to = 3;
+  string page_token = 4 [(buf.validate.field).string.max_len = 128];
+  // 0 for the default.
+  int32 page_size = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListUpcomingResponse {
+  repeated Occurrence occurrences = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message AnswerLateDoseRequest {
+  string dose_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  LateState answer = 2 [(buf.validate.field).enum = {
+    in: [
+      2,
+      3
+    ]
+  }];
+}
+
+message AnswerLateDoseResponse {
+  Dose dose = 1;
+}
+
+message MatchDoseRequest {
+  string medication_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  google.protobuf.Timestamp taken_at = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).timestamp.gte = {seconds: 946684800},
+    (buf.validate.field).cel = {
+      id: "taken_at.not_ahead"
+      message: "taken_at is more than a day ahead"
+      expression: "this <= now + duration('86400s')"
+    }
+  ];
+  // The dose being edited, whose own link counts as free; empty for a new dose.
+  string dose_id = 3 [(buf.validate.field).string.max_len = 64];
+}
+
+message MatchDoseResponse {
+  // Unset when the dose would settle none.
+  Occurrence occurrence = 1;
 }

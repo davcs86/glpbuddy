@@ -1,0 +1,168 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { addMedication, freshMember, hydrated } from './glp-setup';
+
+/** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
+function madridDate(days: number) {
+	const now = new Date(Date.now() + days * 86_400_000);
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now);
+}
+
+async function axeClean(page: Page) {
+	for (const width of [390, 1280]) {
+		await page.setViewportSize({ width, height: 844 });
+		expect((await new AxeBuilder({ page }).analyze()).violations, `axe at ${width} px`).toEqual([]);
+	}
+}
+
+/** Saves a one-step schedule for medication on its page: every 7 days from start (days from today) at 09:00. */
+async function weekly(page: Page, medication: string, start: number) {
+	await page.goto('/medications');
+	const href = await page.getByRole('link', { name: `Set a schedule ${medication}` }).getAttribute('href');
+	await page.goto(href ?? '');
+	await expect(page.getByRole('heading', { level: 1, name: `Schedule for ${medication}` })).toBeVisible();
+	await page.getByLabel('Every', { exact: true }).fill('7');
+	await page.getByLabel('Starting').fill(madridDate(start));
+	await page.getByLabel('At', { exact: true }).fill('09:00');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+}
+
+const nextDose = (page: Page) => page.getByRole('heading', { level: 2, name: 'Next dose' }).locator('xpath=../..');
+
+test('a titrated schedule set from Medications shows the next dose and its countdown on Home', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/medications');
+	await expect(page.getByText('no schedule')).toBeVisible();
+	await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
+	await expect(sheet).toBeVisible();
+	await expect(sheet.getByText('glpbuddy follows the plan you enter. It does not suggest doses.')).toBeVisible();
+	await expect(sheet.getByLabel('Every', { exact: true })).toHaveValue('7');
+	await expect(sheet.getByLabel('Step 1, in mg')).toHaveValue('0.25');
+	await sheet.getByLabel('Starting').fill(madridDate(2));
+	await sheet.getByLabel('At', { exact: true }).fill('09:00');
+	await sheet.getByRole('button', { name: 'Add a step' }).click();
+	await sheet.getByLabel('Step 1, doses').fill('4');
+	await sheet.getByLabel('Step 2, in mg').fill('0.5');
+	await expect(sheet.getByText('from then on')).toBeVisible();
+	await axeClean(page);
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText('Schedule saved')).toBeVisible();
+	await expect(page.getByText('Ozempic · injection · 0.25 mg every 7 days')).toBeVisible();
+	await expect(page.getByText(/^Next dose \d+ \w+ \d{4}$/)).toBeVisible();
+
+	await hydrated(page, '/');
+	const block = nextDose(page);
+	await expect(block.getByText('Ozempic · 0.25 mg')).toBeVisible();
+	await expect(block.getByText(/^Due \w+ 09:00 · in (1 day|\d days)( \d+ hours?)?$/)).toBeVisible();
+
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Schedule Ozempic' }).click();
+	await expect(sheet.getByText('Step 1, dose 1 of 4')).toBeVisible();
+	await expect(sheet.getByText('Saving changes future doses only.')).toBeVisible();
+});
+
+test('a late dose asks the question; "Decide later" leaves it on Home, "Count from this dose" moves the next dose', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await weekly(page, 'Ozempic', -2);
+	await hydrated(page, '/');
+	await expect(nextDose(page).getByText(/^Due since \w+ 09:00$/)).toBeVisible();
+	await nextDose(page).getByRole('link', { name: 'Log dose' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await expect(sheet.getByText(/^Your dose due \w+ \d+ \w+$/)).toBeVisible();
+	await expect(sheet.getByLabel('Amount')).toHaveValue('0.25');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	const question = page.getByRole('dialog', { name: 'A question about a dose' });
+	await expect(question.getByText(/^This dose is [23] days later than planned\. What about your next doses\?$/)).toBeVisible();
+	await axeClean(page);
+	await question.getByRole('link', { name: 'Decide later' }).click();
+	await expect(question).toBeHidden();
+	const row = page.getByText(/^Your dose on \d+ \w+ \d{4} was [23] days later than planned\./);
+	await expect(row).toBeVisible();
+	await page.getByRole('link', { name: 'Answer' }).click();
+	await question.getByRole('button', { name: 'Continue' }).click();
+	await expect(question.getByText('Choose one').first()).toBeVisible();
+	await question.getByRole('radio', { name: /^Count from this dose/ }).check();
+	await question.getByRole('button', { name: 'Continue' }).click();
+	await expect(question).toBeHidden();
+	await expect(row).toBeHidden();
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in [67] days/)).toBeVisible();
+});
+
+test('a dose is skipped from Home behind its confirm and stays on the timeline as skipped', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await weekly(page, 'Ozempic', 1);
+	await hydrated(page, '/');
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in /)).toBeVisible();
+	await nextDose(page).getByRole('link', { name: 'Skip this dose' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Skip this dose' });
+	await expect(
+		sheet.getByText(/^Skip the dose due \w+ \d+ \w+\? It stays in your timeline as skipped and your plan does not move on\.$/)
+	).toBeVisible();
+	await axeClean(page);
+	await sheet.getByRole('button', { name: 'Skip this dose' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText('Dose skipped')).toBeVisible();
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toBeVisible();
+	await page.goto('/timeline');
+	await expect(page.getByText('Skipped · Ozempic 0.25 mg')).toBeVisible();
+});
+
+test('a schedule is paused and resumed', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await weekly(page, 'Ozempic', 1);
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Schedule Ozempic' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
+	await sheet.getByRole('button', { name: 'Pause this schedule' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText('Schedule paused')).toBeVisible();
+	await page.goto('/');
+	await expect(nextDose(page).getByText('Paused', { exact: true })).toBeVisible();
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Schedule Ozempic' }).click();
+	await sheet.getByRole('button', { name: 'Resume this schedule' }).click();
+	await expect(sheet).toBeHidden();
+	await page.goto('/');
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in /)).toBeVisible();
+});
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('the schedule form is a page: a step is added and the schedule saved', async ({ browser, page }) => {
+		await freshMember(browser, page);
+		await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+		await page.goto('/medications');
+		await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
+		await expect(page.getByRole('heading', { level: 1, name: 'Schedule for Ozempic' })).toBeVisible();
+		await page.getByLabel('Step 1, in mg').fill('0.25');
+		await page.getByRole('button', { name: 'Add a step' }).click();
+		await expect(page.getByLabel('Step 2, in mg')).toBeVisible();
+		await page.getByLabel('Step 1, doses').fill('4');
+		await page.getByLabel('Step 2, in mg').fill('0.5');
+		await page.getByLabel('Every', { exact: true }).fill('0');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('Enter a whole number of days from 1 to 60').first()).toBeVisible();
+		await expect(page.getByLabel('Step 2, in mg')).toHaveValue('0.5');
+		await page.getByLabel('Every', { exact: true }).fill('7');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/medications');
+		await expect(page.getByText('Ozempic · injection · 0.25 mg every 7 days')).toBeVisible();
+	});
+});
