@@ -3,6 +3,7 @@
 	import { Alert, Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import ProfileFields from '../../../lib/components/ProfileFields.svelte';
 	import BodyFields from '../../../lib/components/BodyFields.svelte';
+	import TargetFields from '../../../lib/components/TargetFields.svelte';
 	import { heightUnitName, weightUnitName } from '../../../lib/weight.js';
 	import { OPERATOR_SENTENCE } from '../../../lib/glp.js';
 	import { appName } from '../../../lib/app.js';
@@ -37,6 +38,7 @@
 			goalKept={values.goalKept}
 			errors={form?.errors}
 		/>
+		<TargetFields targets={values.targets} errors={form?.errors} />
 		<p class="text-muted-foreground">
 			Future doses keep their clock time in the new time zone. Past entries do not move.
 		</p>

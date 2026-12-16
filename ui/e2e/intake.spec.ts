@@ -1,0 +1,210 @@
+import { expect, test, type Page } from '@playwright/test';
+import { createMember, freshMember, hydrated, signInMember, welcome } from './glp-setup';
+
+const SENTENCE = 'Type the numbers from wherever you track food. glpbuddy has no food list.';
+
+/** The card under a level-2 heading. */
+const card = (page: Page, heading: string) =>
+	page.getByRole('heading', { level: 2, name: heading, exact: true }).locator('xpath=../..');
+
+/** Today's date as the Day column shows it in Madrid, the zone freshMember's welcome picks. */
+const madridToday = () =>
+	new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', year: 'numeric' }).format(
+		Date.now()
+	);
+
+/** Saves the profile form and waits for its answer. */
+async function save(page: Page) {
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved')).toBeVisible();
+}
+
+test('the Today block adds each kind and shows totals without targets', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/intake');
+	await expect(page.getByRole('heading', { level: 1, name: 'Intake' })).toBeVisible();
+	const today = card(page, 'Today');
+	await expect(today.getByText('Protein 0 g', { exact: true })).toBeVisible();
+	await expect(today.getByText('Calories 0 kcal', { exact: true })).toBeVisible();
+	await expect(today.getByText('Water 0 ml', { exact: true })).toBeVisible();
+	await expect(page.getByText('Nothing logged today.')).toBeVisible();
+
+	await page.getByRole('link', { name: 'Add protein' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Add protein' });
+	await expect(sheet.getByText(SENTENCE)).toBeVisible();
+	await sheet.getByLabel('Protein (g)').fill('30');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText('Protein added').last()).toBeVisible();
+	await expect(today.getByText('Protein 30 g', { exact: true })).toBeVisible();
+	await expect(card(page, 'Entries today').getByRole('link', { name: /Protein 30 g$/ })).toBeVisible();
+
+	await page.getByRole('link', { name: 'Add calories' }).click();
+	const calories = page.getByRole('dialog', { name: 'Add calories' });
+	await calories.getByLabel('Calories (kcal)').fill('450');
+	await calories.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Calories added').last()).toBeVisible();
+	await expect(today.getByText('Calories 450 kcal', { exact: true })).toBeVisible();
+
+	await page.getByRole('link', { name: 'Add water' }).click();
+	const water = page.getByRole('dialog', { name: 'Add water' });
+	await water.getByLabel('Water (ml)').fill('300');
+	await water.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Water added').last()).toBeVisible();
+	await expect(today.getByText('Water 300 ml', { exact: true })).toBeVisible();
+});
+
+test('targets set in Profile read "of" on the Intake page', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/profile');
+	await page.getByLabel('Protein (g)').fill('120');
+	await page.getByLabel('Calories (kcal)').fill('1800');
+	await page.getByLabel('Water (ml)').fill('2000');
+	await save(page);
+	await page.goto('/intake');
+	const today = card(page, 'Today');
+	await expect(today.getByText('Protein 0 of 120 g', { exact: true })).toBeVisible();
+	await expect(today.getByText('Calories 0 of 1800 kcal', { exact: true })).toBeVisible();
+	await expect(today.getByText('Water 0 of 2000 ml', { exact: true })).toBeVisible();
+	const rows = page.getByRole('region', { name: 'Last 7 days' }).getByRole('row');
+	await expect(rows).toHaveCount(8);
+	await expect(rows.nth(1)).toContainText(madridToday());
+	await expect(rows.nth(1)).toContainText('0 of 120 g');
+	await page.getByRole('link', { name: 'Set daily targets' }).click();
+	await expect(page).toHaveURL('/profile');
+});
+
+test('quick adds log water now', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/intake');
+	const today = card(page, 'Today');
+	await page.getByRole('button', { name: '+250 ml' }).click();
+	await expect(page.getByText('Water added').last()).toBeVisible();
+	await expect(today.getByText('Water 250 ml', { exact: true })).toBeVisible();
+	await page.getByRole('button', { name: '+500 ml' }).click();
+	await expect(today.getByText('Water 750 ml', { exact: true })).toBeVisible();
+	await expect(card(page, 'Entries today').getByRole('link')).toHaveCount(2);
+});
+
+test('water in US fl oz', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/intake');
+	const today = card(page, 'Today');
+	await page.getByRole('button', { name: '+250 ml' }).click();
+	await expect(today.getByText('Water 250 ml', { exact: true })).toBeVisible();
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'US fl oz' }).check();
+	await save(page);
+	await hydrated(page, '/intake');
+	await expect(page.getByRole('button', { name: '+8 fl oz' })).toBeVisible();
+	await expect(page.getByRole('button', { name: '+16 fl oz' })).toBeVisible();
+	await expect(card(page, 'Entries today').getByRole('link', { name: /Water 8\.45 fl oz$/ })).toBeVisible();
+	await page.getByRole('button', { name: '+8 fl oz' }).click();
+	await expect(today.getByText('Water 16.45 fl oz', { exact: true })).toBeVisible();
+	await page.getByRole('button', { name: '+8 fl oz' }).click();
+	await expect(today.getByText('Water 24.45 fl oz', { exact: true })).toBeVisible();
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'ml', exact: true }).check();
+	await save(page);
+	await page.goto('/intake');
+	await expect(card(page, 'Today').getByText('Water 724 ml', { exact: true })).toBeVisible();
+});
+
+test('edit and delete an entry', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/intake');
+	await page.getByRole('link', { name: 'Add protein' }).click();
+	const add = page.getByRole('dialog', { name: 'Add protein' });
+	await add.getByLabel('Protein (g)').fill('30');
+	await add.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Protein added').last()).toBeVisible();
+	const entries = card(page, 'Entries today');
+	await entries.getByRole('link', { name: /Protein 30 g$/ }).click();
+	const edit = page.getByRole('dialog', { name: 'Edit protein' });
+	await expect(edit.getByText(SENTENCE)).toBeVisible();
+	await expect(edit.getByLabel('Protein (g)')).toHaveValue('30');
+	await edit.getByLabel('Protein (g)').fill('35');
+	await edit.getByLabel('Time').fill('00:00');
+	await edit.getByRole('button', { name: 'Save' }).click();
+	await expect(edit).toBeHidden();
+	await expect(page.getByText('Protein saved').last()).toBeVisible();
+	await expect(entries.getByRole('link', { name: /^00:00 Protein 35 g$/ })).toBeVisible();
+
+	await entries.getByRole('link', { name: /Protein 35 g$/ }).click();
+	await edit.getByText('Delete this entry', { exact: true }).click();
+	await expect(edit.getByText('The entry is removed from your record.')).toBeVisible();
+	await edit.getByRole('button', { name: 'Yes, delete this entry' }).click();
+	await expect(edit).toBeHidden();
+	await expect(page.getByText('Protein deleted').last()).toBeVisible();
+	await expect(entries.getByRole('link')).toHaveCount(0);
+	await expect(page.getByText('Nothing logged today.')).toBeVisible();
+});
+
+test('saving the profile keeps the daily targets', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/profile');
+	await page.getByLabel('Protein (g)').fill('120');
+	await page.getByLabel('Calories (kcal)').fill('1800');
+	await page.getByLabel('Water (ml)').fill('2000');
+	await save(page);
+	// The unit switches in the same save that leaves the water field as it was drawn: 2000 ml is kept, shown 67.63.
+	await page.getByRole('radio', { name: 'US fl oz' }).check();
+	await save(page);
+	await expect(page.getByLabel('Water (US fl oz)')).toHaveValue('67.63');
+	await expect(page.getByLabel('Protein (g)')).toHaveValue('120');
+	await expect(page.getByLabel('Calories (kcal)')).toHaveValue('1800');
+	await save(page);
+	await page.getByRole('radio', { name: 'ml', exact: true }).check();
+	await save(page);
+	await expect(page.getByLabel('Water (ml)')).toHaveValue('2000');
+	await expect(page.getByLabel('Protein (g)')).toHaveValue('120');
+	await expect(page.getByLabel('Calories (kcal)')).toHaveValue('1800');
+	await page.getByLabel('Protein (g)').fill('');
+	await save(page);
+	await page.goto('/intake');
+	await expect(card(page, 'Today').getByText('Protein 0 g', { exact: true })).toBeVisible();
+	await expect(card(page, 'Today').getByText('Water 0 of 2000 ml', { exact: true })).toBeVisible();
+});
+
+test('an unknown kind is not found, and so is another person\'s entry', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	expect((await page.goto('/intake/new?kind=sugar'))?.status()).toBe(404);
+	expect((await page.goto('/intake/new'))?.status()).toBe(404);
+	await page.goto('/intake/new?kind=protein');
+	await page.getByLabel('Protein (g)').fill('30');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/intake');
+	const href = await card(page, 'Entries today').getByRole('link', { name: /Protein 30 g$/ }).getAttribute('href');
+	expect((await page.goto(href ?? ''))?.status()).toBe(200);
+
+	const other = await (await browser.newContext()).newPage();
+	await signInMember(other, await createMember(browser));
+	await welcome(other);
+	expect((await other.goto(href ?? ''))?.status()).toBe(404);
+	expect((await other.goto('/intake/00000000000000000000000000000000'))?.status()).toBe(404);
+	await other.context().close();
+});
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+	test('the add form is its own page and refuses an empty amount', async ({ browser, page }) => {
+		await freshMember(browser, page);
+		await page.goto('/intake/new?kind=protein');
+		await expect(page.getByRole('heading', { level: 1, name: 'Add protein' })).toBeVisible();
+		await expect(page.getByText(SENTENCE)).toBeVisible();
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('Enter an amount from 1 to 1000 g').first()).toBeVisible();
+		await page.getByLabel('Protein (g)').fill('30');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/intake');
+		await expect(card(page, 'Entries today').getByRole('link', { name: /Protein 30 g$/ })).toBeVisible();
+	});
+
+	test('a quick add posts and lands back on the Intake page with the new total', async ({ browser, page }) => {
+		await freshMember(browser, page);
+		await page.goto('/intake');
+		await page.getByRole('button', { name: '+250 ml' }).click();
+		await expect(page).toHaveURL('/intake');
+		await expect(card(page, 'Today').getByText('Water 250 ml', { exact: true })).toBeVisible();
+	});
+});

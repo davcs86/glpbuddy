@@ -9,8 +9,10 @@ import {
 	type Profile
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { MAX_DISPLAY_NAME } from '../glp.js';
+import { waterUnitName } from '../intake.js';
 import { heightUnitName, lengthFields, massFields, weightUnitName, type Kept, type PairFields } from '../weight.js';
 import { server } from './api.js';
+import { readTargets, targetValues, type TargetValues } from './intakes.js';
 import { keptLength, keptMass, lengthView, massView, pairOf, readKept, readLength, readMass } from './weights.js';
 
 /** glpbuddy's API as the signed-in person. */
@@ -38,6 +40,8 @@ export type ProfileView = {
 	/** The stored height and goal as typed, re-sent while their fields are not edited. */
 	heightKept: Kept | null;
 	goalKept: Kept | null;
+	/** The daily targets as the Daily targets fields show them. */
+	targets: TargetValues;
 };
 
 const weight: Record<string, WeightUnit> = { kg: WeightUnit.KG, lb: WeightUnit.LB, st_lb: WeightUnit.ST_LB };
@@ -59,7 +63,8 @@ export function profileView(p: Profile | undefined): ProfileView {
 		heightShown: heightUnitName(heightUnit),
 		goalShown: weightUnitName(weightUnit),
 		heightKept: keptLength(p?.height, p?.heightTypedUnit ?? HeightUnit.CM, heightUnitName(heightUnit)),
-		goalKept: keptMass(p?.goalWeight, p?.goalTypedUnit ?? WeightUnit.KG, weightUnitName(weightUnit))
+		goalKept: keptMass(p?.goalWeight, p?.goalTypedUnit ?? WeightUnit.KG, weightUnitName(weightUnit)),
+		targets: targetValues(p?.targets, waterUnitName(nameOf(water, p?.waterUnit)))
 	};
 }
 
@@ -90,6 +95,7 @@ export const zones = (): string[] => Intl.supportedValuesOf('timeZone');
 export function readProfileForm(form: FormData) {
 	const heightShown = heightUnitName(String(form.get('height_shown') ?? ''));
 	const goalShown = weightUnitName(String(form.get('goal_shown') ?? ''));
+	const targets = readTargets(form);
 	const values: ProfileView = {
 		displayName: String(form.get('display_name') ?? '').trim(),
 		timeZone: String(form.get('time_zone') ?? ''),
@@ -101,7 +107,8 @@ export function readProfileForm(form: FormData) {
 		heightShown,
 		goalShown,
 		heightKept: readKept(form, 'height'),
-		goalKept: readKept(form, 'goal')
+		goalKept: readKept(form, 'goal'),
+		targets: targets.values
 	};
 	const errors: Record<string, string> = {};
 	if (values.displayName === '') errors.displayName = 'Enter your name';
@@ -117,6 +124,7 @@ export function readProfileForm(form: FormData) {
 	const goalRead = blank(values.goal) ? undefined : readMass(values.goal, goalShown, 'a goal', values.goalKept);
 	if (heightRead && !heightRead.ok) errors.height = heightRead.error;
 	if (goalRead && !goalRead.ok) errors.goal = goalRead.error;
+	Object.assign(errors, targets.errors);
 	const settings = {
 		height: heightRead?.ok ? heightRead.input : undefined,
 		goalWeight: goalRead?.ok ? goalRead.input : undefined,
@@ -124,7 +132,8 @@ export function readProfileForm(form: FormData) {
 		timeZone: values.timeZone,
 		weightUnit: weight[values.weightUnit],
 		heightUnit: height[values.heightUnit],
-		waterUnit: water[values.waterUnit]
+		waterUnit: water[values.waterUnit],
+		targets: targets.input
 	};
 	return { values, errors, settings, ok: Object.keys(errors).length === 0 };
 }
