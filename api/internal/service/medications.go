@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"math"
 	"slices"
 
 	"connectrpc.com/connect"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/davcs86/glpbuddy/api/internal/catalog"
 	"github.com/davcs86/glpbuddy/api/internal/constants"
+	"github.com/davcs86/glpbuddy/api/internal/level"
 	"github.com/davcs86/glpbuddy/api/internal/store"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
@@ -37,13 +37,13 @@ func checkBrand(e catalog.Entry, brand string) error {
 	return nil
 }
 
-// customValues checks a custom medication's hours: both or neither, and a time to peak a curve can reach (design
-// spec 7.1: ka has a solution only below half-life / ln 2).
+// customValues checks a custom medication's hours: both or neither, and a time to peak the catalogue's own solver
+// can reach, so one rule judges a custom pair and a catalogue entry (design spec 7.1, 8.1).
 func customValues(c *apiv1.CustomMedication) error {
 	if (c.HalfLifeHours == nil) != (c.TimeToPeakHours == nil) {
 		return invalid("custom_values_both_or_neither")
 	}
-	if c.HalfLifeHours != nil && c.GetTimeToPeakHours() >= c.GetHalfLifeHours()/math.Ln2 {
+	if _, ok := level.SolveKa(c.GetHalfLifeHours(), c.GetTimeToPeakHours()); c.HalfLifeHours != nil && !ok {
 		return invalid("time_to_peak_too_long")
 	}
 	return nil

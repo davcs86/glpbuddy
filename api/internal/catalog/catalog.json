@@ -1,11 +1,29 @@
 {
   "version": 1,
   "entries": [
-    {"id": "semaglutide-injection", "generic_name": "semaglutide", "brands": ["Ozempic", "Wegovy"], "route": "injection", "unit": "mg", "strengths_minor": [250, 500, 1000, 1700, 2000, 2400], "usual_interval_days": 7},
-    {"id": "tirzepatide-injection", "generic_name": "tirzepatide", "brands": ["Mounjaro", "Zepbound"], "route": "injection", "unit": "mg", "strengths_minor": [2500, 5000, 7500, 10000, 12500, 15000], "usual_interval_days": 7},
-    {"id": "liraglutide-injection", "generic_name": "liraglutide", "brands": ["Victoza", "Saxenda"], "route": "injection", "unit": "mg", "strengths_minor": [600, 1200, 1800, 2400, 3000], "usual_interval_days": 1},
-    {"id": "dulaglutide-injection", "generic_name": "dulaglutide", "brands": ["Trulicity"], "route": "injection", "unit": "mg", "strengths_minor": [750, 1500, 3000, 4500], "usual_interval_days": 7},
-    {"id": "semaglutide-oral", "generic_name": "semaglutide", "brands": ["Rybelsus", "Wegovy pill"], "route": "oral", "unit": "mg", "strengths_minor": [1500, 3000, 4000, 7000, 9000, 14000, 25000], "usual_interval_days": 1},
-    {"id": "orforglipron-oral", "generic_name": "orforglipron", "brands": [], "route": "oral", "unit": "mg", "strengths_minor": [], "usual_interval_days": 1}
+    {"id": "semaglutide-injection", "generic_name": "semaglutide", "brands": ["Ozempic", "Wegovy"], "route": "injection", "unit": "mg", "strengths_minor": [250, 500, 1000, 1700, 2000, 2400], "usual_interval_days": 7,
+     "half_life_hours": 168, "time_to_peak_hours": 48,
+     "half_life_citation": {"document": "OZEMPIC (semaglutide) injection prescribing information", "section": "12.3", "revised": "5/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=adec4fd2-6858-4c99-91d4-531f5f2a2d79"},
+     "time_to_peak_citation": {"document": "OZEMPIC (semaglutide) injection prescribing information", "section": "12.3", "revised": "5/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=adec4fd2-6858-4c99-91d4-531f5f2a2d79"}},
+    {"id": "tirzepatide-injection", "generic_name": "tirzepatide", "brands": ["Mounjaro", "Zepbound"], "route": "injection", "unit": "mg", "strengths_minor": [2500, 5000, 7500, 10000, 12500, 15000], "usual_interval_days": 7,
+     "half_life_hours": 120, "time_to_peak_hours": 24,
+     "half_life_citation": {"document": "MOUNJARO (tirzepatide) injection prescribing information", "section": "12.3", "revised": "12/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d7da5d-ad07-4228-955f-cf7e355c8cc0"},
+     "time_to_peak_citation": {"document": "ZEPBOUND (tirzepatide) injection prescribing information", "section": "12.3", "revised": "12/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b"}},
+    {"id": "liraglutide-injection", "generic_name": "liraglutide", "brands": ["Victoza", "Saxenda"], "route": "injection", "unit": "mg", "strengths_minor": [600, 1200, 1800, 2400, 3000], "usual_interval_days": 1,
+     "half_life_hours": 13, "time_to_peak_hours": 11,
+     "half_life_citation": {"document": "VICTOZA (liraglutide) injection prescribing information", "section": "12.3", "revised": "10/2025", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5a9ef4ea-c76a-4d34-a604-27c5b505f5a4"},
+     "time_to_peak_citation": {"document": "SAXENDA (liraglutide) injection prescribing information", "section": "12.3", "revised": "6/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3946d389-0926-4f77-a708-0acb8153b143"}},
+    {"id": "dulaglutide-injection", "generic_name": "dulaglutide", "brands": ["Trulicity"], "route": "injection", "unit": "mg", "strengths_minor": [750, 1500, 3000, 4500], "usual_interval_days": 7,
+     "half_life_hours": 120, "time_to_peak_hours": 48,
+     "half_life_citation": {"document": "TRULICITY (dulaglutide) injection prescribing information", "section": "12.3", "revised": "11/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=463050bd-2b1c-40f5-b3c3-0a04bb433309"},
+     "time_to_peak_citation": {"document": "TRULICITY (dulaglutide) injection prescribing information", "section": "12.3", "revised": "11/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=463050bd-2b1c-40f5-b3c3-0a04bb433309"}},
+    {"id": "semaglutide-oral", "generic_name": "semaglutide", "brands": ["Rybelsus", "Wegovy pill"], "route": "oral", "unit": "mg", "strengths_minor": [1500, 3000, 4000, 7000, 9000, 14000, 25000], "usual_interval_days": 1,
+     "half_life_hours": 168, "time_to_peak_hours": 1,
+     "half_life_citation": {"document": "RYBELSUS (semaglutide) tablets prescribing information", "section": "12.3", "revised": "1/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27f15fac-7d98-4114-a2ec-92494a91da98"},
+     "time_to_peak_citation": {"document": "RYBELSUS (semaglutide) tablets prescribing information", "section": "12.3", "revised": "1/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27f15fac-7d98-4114-a2ec-92494a91da98"}},
+    {"id": "orforglipron-oral", "generic_name": "orforglipron", "brands": ["Foundayo"], "route": "oral", "unit": "mg", "strengths_minor": [], "usual_interval_days": 1,
+     "half_life_hours": 39, "time_to_peak_hours": 6,
+     "half_life_citation": {"document": "FOUNDAYO (orforglipron) tablets prescribing information", "section": "12.3", "revised": "7/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ac446c5-feba-474f-a103-23facb9b5c62"},
+     "time_to_peak_citation": {"document": "FOUNDAYO (orforglipron) tablets prescribing information", "section": "12.3", "revised": "7/2026", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ac446c5-feba-474f-a103-23facb9b5c62"}}
   ]
 }
