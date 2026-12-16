@@ -5,6 +5,8 @@ package hooks
 import (
 	"context"
 	"database/sql"
+
+	"github.com/davcs86/glpbuddy/api/internal/store"
 )
 
 // RoleLoss is the role-loss hook (spec 2026-12-09 §6.9, decision 26): the place to delete or change the tenant's own
@@ -19,7 +21,8 @@ import (
 //   - when the user is disabled, or their last single sign-on or directory identity is unlinked, with every role the
 //     user held as oldRoles and newRoles empty. Here an error aborts the disable or the unlink.
 //
-// Either run may repeat after a failure, so it must be safe to run twice. This default does nothing.
-func RoleLoss(ctx context.Context, tx *sql.Tx, userID string, oldRoles, newRoles []string) error {
-	return nil
+// Either run may repeat after a failure, so it must be safe to run twice. glpbuddy deletes the person's push devices
+// and ntfy topic, whatever the roles (design spec 5.6).
+func RoleLoss(ctx context.Context, tx *sql.Tx, userID string, _, _ []string) error {
+	return store.RemoveNotifications(ctx, tx, userID)
 }

@@ -11,6 +11,8 @@ secrets:
   # Keys the hash a refused sign-in's audit line holds instead of the username (tenantkit.yaml's audit).
   audit_key: {source: generated, kind: token, length: 48, min_length: 32}
   session_seal_key: {source: generated, kind: token, length: 48, min_length: 32}
+  # Generated once. Rotating it invalidates every push subscription.
+  vapid_private_key: {source: generated, kind: p256_scalar, pattern: '^[A-Za-z0-9_-]{43}$'}
 settings:
   auth_mode: {type: string, enum: [local, oidc, both], default: both}
 routes:
@@ -44,6 +46,8 @@ services:
       AUTH_MODE: "${setting.auth_mode}"
       MCP_OAUTH_ISSUER: "${platform.sso_issuer}"
       MCP_OAUTH_RESOURCE: "${route.mcp.origin}/mcp"
+      VAPID_PRIVATE_KEY: "${secret.vapid_private_key}"
+      VAPID_SUBJECT: "${route.ui.origin}"
     volumes: {data: /data}
     needs_sso_issuer: true
     mem_limit: 96m

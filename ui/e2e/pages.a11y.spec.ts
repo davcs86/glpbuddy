@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { origin } from './env';
-import { addMedication, freshMember } from './glp-setup';
+import { fakePush, setPermission } from './fake-push';
+import { addMedication, freshMember, hydrated } from './glp-setup';
 import { viewport, WIDTHS } from './views';
 
 /** The controls under 44 × 44 px and the text under 12 px on the page, as the kit's targets.spec.ts measures them. */
@@ -182,6 +183,26 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.goto('/intake');
 			const entry = await page.getByRole('link', { name: /Protein 30 g$/ }).getAttribute('href');
 			await check(['/intake', entry ?? '', '/profile', '/', '/timeline']);
+		});
+
+		test(`the notifications page passes axe`, async ({ browser, context, page }) => {
+			test.setTimeout(60_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await fakePush(context);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			// Off, then on with a device, then ntfy on, then blocked by the browser.
+			await check(['/notifications']);
+			await hydrated(page, '/notifications');
+			await page.getByRole('button', { name: 'Turn on reminders on this device' }).click();
+			await expect(page.getByText('On · ', { exact: false }).first()).toBeVisible();
+			await check(['/notifications']);
+			await hydrated(page, '/notifications');
+			await page.getByRole('region', { name: 'ntfy', exact: true }).getByRole('button', { name: 'Turn on' }).click();
+			await expect(page.getByText(/^On: server /)).toBeVisible();
+			await check(['/notifications']);
+			await setPermission(page, 'denied');
+			await check(['/notifications']);
 		});
 
 		test(`the level pages pass axe`, async ({ browser, context, page }) => {

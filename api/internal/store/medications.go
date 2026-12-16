@@ -156,7 +156,7 @@ func inTx(ctx context.Context, db *kitstore.DB, op string, f func(tx *sql.Tx) er
 		}
 	}()
 	if err = f(tx); err != nil {
-		for _, sentinel := range []error{sql.ErrNoRows, ErrTooManyActive, ErrHasDoses, ErrArchived, ErrNotPending, ErrNoQuestion} {
+		for _, sentinel := range []error{sql.ErrNoRows, ErrTooManyActive, ErrHasDoses, ErrArchived, ErrNotPending, ErrNoQuestion, ErrTooManyDevices} {
 			if errors.Is(err, sentinel) {
 				return err
 			}

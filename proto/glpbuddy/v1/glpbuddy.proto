@@ -263,6 +263,36 @@ service GlpbuddyService {
   rpc GetDailyIntake(GetDailyIntakeRequest) returns (GetDailyIntakeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
   }
+
+  // Returns the caller's push devices and ntfy topic, and whether this server offers each.
+  rpc GetNotificationSettings(GetNotificationSettingsRequest) returns (GetNotificationSettingsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Registers the caller's browser for reminders, or refreshes its keys and label when the endpoint is already theirs.
+  rpc RegisterPushDevice(RegisterPushDeviceRequest) returns (RegisterPushDeviceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Removes one of the caller's push devices.
+  rpc RemovePushDevice(RemovePushDeviceRequest) returns (RemovePushDeviceResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Turns ntfy on for the caller and returns the topic, keeping an existing one.
+  rpc EnableNtfy(EnableNtfyRequest) returns (EnableNtfyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Replaces the caller's ntfy topic with a new one; failed_precondition ntfy_off when ntfy is off.
+  rpc RegenerateNtfyTopic(RegenerateNtfyTopicRequest) returns (RegenerateNtfyTopicResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Turns ntfy off for the caller, deleting the topic.
+  rpc DisableNtfy(DisableNtfyRequest) returns (DisableNtfyResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
 }
 
 message GetStatusRequest {}
@@ -1736,3 +1766,73 @@ message GetDailyIntakeResponse {
   repeated DailyIntake days = 1;
   IntakeTargets targets = 2;
 }
+
+// One browser the caller turned reminders on for; the endpoint and keys are never returned.
+message PushDevice {
+  string id = 1;
+  string label = 2;
+  google.protobuf.Timestamp added_at = 3;
+}
+
+message GetNotificationSettingsRequest {}
+
+message GetNotificationSettingsResponse {
+  bool push_available = 1;
+  // The server's VAPID public key, base64url; empty when push is not available.
+  string vapid_public_key = 2;
+  // Oldest first.
+  repeated PushDevice devices = 3;
+  bool ntfy_available = 4;
+  string ntfy_server = 5;
+  // Empty when ntfy is off or not available.
+  string ntfy_topic = 6;
+}
+
+message RegisterPushDeviceRequest {
+  string endpoint = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 2048
+    prefix: "https://"
+  }];
+  string p256dh = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 128
+  }];
+  string auth = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  string label = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 40
+  }];
+}
+
+message RegisterPushDeviceResponse {
+  PushDevice device = 1;
+}
+
+message RemovePushDeviceRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message RemovePushDeviceResponse {}
+
+message EnableNtfyRequest {}
+
+message EnableNtfyResponse {
+  string topic = 1;
+}
+
+message RegenerateNtfyTopicRequest {}
+
+message RegenerateNtfyTopicResponse {
+  string topic = 1;
+}
+
+message DisableNtfyRequest {}
+
+message DisableNtfyResponse {}

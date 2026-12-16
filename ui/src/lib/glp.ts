@@ -34,6 +34,9 @@ export const MAX_SCHEDULE_STEPS = 20;
 export const MAX_STEP_DOSES = 1000;
 export const MAX_SECOND_REMINDER_HOURS = 48;
 
+/** The most push devices one person may hold; mirrors MaxPushDevices in api/internal/constants/constants.go. */
+export const MAX_PUSH_DEVICES = 10;
+
 /** The weight and height bounds the API accepts (its contract's rules): 20 to 500 kg, 50 to 272 cm, each both ways. */
 export const MIN_WEIGHT_GRAMS = 20_000;
 export const MAX_WEIGHT_GRAMS = 500_000;

@@ -79,3 +79,53 @@ const SideEffectAttributionWindow = 7 * 24 * time.Hour
 
 // MaxLevelSideEffects caps the side effects one level read returns; the newest are kept.
 const MaxLevelSideEffects = 2000
+
+// PushSendTimeout and NtfySendTimeout bound one outbound request, connection included.
+const (
+	PushSendTimeout = 10 * time.Second
+	NtfySendTimeout = 10 * time.Second
+)
+
+// PushJWTLifetime is how long a VAPID token stays valid; RFC 8292 allows at most 24 h.
+const PushJWTLifetime = 12 * time.Hour
+
+// OutboundResponseMaxBytes is the most of a push service's or ntfy's answer that is read.
+const OutboundResponseMaxBytes = 4096
+
+// MaxPushEndpointLen is the longest push endpoint accepted, the contract's bound on RegisterPushDevice.
+const MaxPushEndpointLen = 2048
+
+// The outbound push transport's bounds: idle connections kept, connections per host, response header size.
+const (
+	OutboundIdleConnTimeout        = 30 * time.Second
+	OutboundMaxIdleConnsPerHost    = 1
+	OutboundMaxConnsPerHost        = 8
+	OutboundMaxResponseHeaderBytes = 8192
+)
+
+// MaxPushDevices is how many push devices one person may hold.
+const MaxPushDevices = 10
+
+// NtfyTopicRandomLen is the length of the random part of an ntfy topic, after the prefix and a hyphen.
+const NtfyTopicRandomLen = 22
+
+// The reminder worker (design spec 11, 13.3): it ticks every ReminderTick and sends a reminder only within
+// ReminderWindow of its time; its checks fail after ReminderTickStale without a tick or ReminderUnsentStale unsent.
+const (
+	ReminderTick        = 30 * time.Second
+	ReminderWindow      = 30 * time.Minute
+	ReminderTickStale   = 60 * time.Second
+	ReminderUnsentStale = 15 * time.Minute
+)
+
+// ReminderRetryDelays are the waits after each failed attempt of a delivery; after the last it is failed.
+var ReminderRetryDelays = []time.Duration{30 * time.Second, 2 * time.Minute, 10 * time.Minute}
+
+// ReminderSettleTimeout bounds storing an outcome once shutdown began; ReminderSendConcurrency bounds sends in flight.
+const (
+	ReminderSettleTimeout   = 2 * time.Second
+	ReminderSendConcurrency = 4
+)
+
+// MaxNtfyTopicPrefixLen is the longest NTFY_TOPIC_PREFIX accepted (design spec 13.3).
+const MaxNtfyTopicPrefixLen = 32

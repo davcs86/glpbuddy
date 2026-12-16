@@ -386,6 +386,15 @@ func TestOtherPersonsIdsAreNotFound(t *testing.T) {
 			t.Errorf("%s with another person's id: %v; with an unknown id: %v; want the same not_found", name, theirs, unknown)
 		}
 	}
+	anasDevice, _, _ := registerDevice(t, e, ana, 1)
+	_, theirs := e.client.RemovePushDevice(ctx, as(ben, &apiv1.RemovePushDeviceRequest{Id: anasDevice.GetId()}))
+	_, unknown := e.client.RemovePushDevice(ctx, as(ben, &apiv1.RemovePushDeviceRequest{Id: "no-such-device"}))
+	if connect.CodeOf(theirs) != connect.CodeNotFound || theirs.Error() != unknown.Error() {
+		t.Errorf("RemovePushDevice with another person's id: %v; with an unknown id: %v; want the same not_found", theirs, unknown)
+	}
+	if got := notificationSettings(t, e, ana).GetDevices(); len(got) != 1 || got[0].GetId() != anasDevice.GetId() {
+		t.Fatalf("ana's devices %v, want her device kept", got)
+	}
 	weight := logWeight(t, e, ana, weighed(time.Now(), grams(80000)))
 	logWeight(t, e, ben, weighed(time.Now(), grams(70000)))
 	weightCalls := map[string]func(medID, weightID string) error{
