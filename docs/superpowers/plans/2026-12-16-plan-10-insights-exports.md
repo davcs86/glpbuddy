@@ -78,7 +78,8 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
    travel base64 (4/3 larger) inside the UI's 128 MB and the API's 96 MB. **Recommended:** `MaxExportBytes = 8 << 20`
    for any one file; `MaxExportRows = 100_000` rows read for the data export; `MaxPdfRowsPerSection = 3000` (the dose,
    weight and side-effect tables); `MaxInsightsDays = 3660` (as `MaxWeightSeriesDays`) and `MaxInsightsEntries =
-   20_000` read per kind (doses, side effects, intakes; the newest kept, as `MaxLevelDoses`). Past a file or row cap
+   100_000` read per kind (doses, side effects, intakes); a range holding more is refused `invalid_argument`
+   `insights_too_large`, never cut short, so no total is understated. Past a file or row cap
    the export is refused `failed_precondition` `export_too_large`, never truncated. The UI waits `EXPORT_TIMEOUT_MS =
    30_000` for an export call instead of the kit's 5 s default. (Tasks 1, 3, 5, 6.)
 6. **Reading progress by dose** (9.3). **Recommended:** periods come from the dose in effect of 9.2 for the chosen
@@ -116,7 +117,7 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
     sections ticked, notes not; the PDF is refused `failed_precondition` `no_profile` without a profile (the UI never
     sends one). (Tasks 5, 6.)
 12. **Words the page specs lack.** **Recommended:** Insights — custom range fields "From", "To" and an outline [Show];
-    its refusal "Choose a start on or before the end, at most 10 years apart."; dates "3 Sep – 24 Sep" and "1 Oct – …"
+    its refusals "Choose a start on or before the end, at most 10 years apart." and (`insights_too_large`) "This range holds too many entries to summarise. Choose a shorter range."; dates "3 Sep – 24 Sep" and "1 Oct – …"
     for a period still in effect today; weeks to one decimal without a trailing ".0"; empty states "No doses in this
     range.", "No injections in this range.", "No side effects in this range.", "No intake in this range."; a month
     "September 2026"; a week "Week of 1 Sep"; a kind not logged that week left out of its line; navigation "Insights"
@@ -150,7 +151,7 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
   version; one export at a time per person, a second `resource_exhausted`; the data export holds both unit columns and
   the typed unit as stored and instants as RFC 3339 UTC; it is not an import format.
 - **Constants** (`api/internal/constants/constants.go`): `MaxPdfRangeDays = 366`, `MaxInsightsDays = 3660`,
-  `InsightsThreeMonthsDays = 91`, `InsightsSixMonthsDays = 182`, `MaxInsightsEntries = 20_000`, `MaxExportBytes = 8 <<
+  `InsightsThreeMonthsDays = 91`, `InsightsSixMonthsDays = 182`, `MaxInsightsEntries = 100_000`, `MaxExportBytes = 8 <<
   20`, `MaxExportRows = 100_000`, `MaxPdfRowsPerSection = 3000`, `ExportSchemaVersion = 1`. UI
   (`ui/src/lib/server/constants.ts`): `EXPORT_TIMEOUT_MS = 30_000`, `PDF_DEFAULT_DAYS = 90`; `ui/src/lib/glp.ts` mirrors
   `MAX_PDF_RANGE_DAYS = 366` (as plan 8 mirrors bounds).
@@ -292,7 +293,7 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
 - [ ] **Step 4: implement** the constants (`MaxInsightsDays`, `InsightsThreeMonthsDays`, `InsightsSixMonthsDays`,
   `MaxInsightsEntries`), `AttributedDose.Site`, the `insights` package and `GetInsights`: weights from
   `WeightsBetween` from 6 days before `from` into `weight.Series`; doses of the medication from `DoseAmounts` before the
-  range's end; injections from `ListDoses` over the range (limit `MaxInsightsEntries`, sites only); `Felt` from
+  range's end; injections from `ListDoses` over the range (limit `MaxInsightsEntries` + 1, sites only; each kind read the same way, and more than `MaxInsightsEntries` rows of any kind refuses the call `insights_too_large`); `Felt` from
   `SideEffectsBetween`; intakes from `ListIntakes` over the range.
 - [ ] **Step 5: run** (after `. /opt/tkcodegen/env.sh` and `export
   GOPATH=/tmp/claude-0/s/371016738060/scratchpad/kit-dl/gopath PW_CHROMIUM=/opt/pw-browsers/chromium`):

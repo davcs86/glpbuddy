@@ -170,9 +170,12 @@ func (s *Service) insights(ctx context.Context, userID string, loc *time.Locatio
 	res.HasInjections = slices.ContainsFunc(meds, func(m store.Medication) bool { return m.Route == "injection" })
 
 	r := store.Range{From: &start, To: &end}
-	logged, err := store.ListDoses(ctx, s.db, userID, r, constants.MaxInsightsEntries)
+	logged, err := store.ListDoses(ctx, s.db, userID, r, s.insightsMax+1)
 	if err != nil {
 		return nil, err
+	}
+	if len(logged) > s.insightsMax {
+		return nil, invalid("insights_too_large")
 	}
 	var injections []insights.Injection
 	for _, d := range logged {
@@ -180,9 +183,12 @@ func (s *Service) insights(ctx context.Context, userID string, loc *time.Locatio
 			injections = append(injections, insights.Injection{At: timeUnix(d.TakenAt), Site: d.Site})
 		}
 	}
-	effects, err := store.SideEffectsBetween(ctx, s.db, userID, start, end-1, constants.MaxInsightsEntries)
+	effects, err := store.SideEffectsBetween(ctx, s.db, userID, start, end-1, s.insightsMax+1)
 	if err != nil {
 		return nil, err
+	}
+	if len(effects) > s.insightsMax {
+		return nil, invalid("insights_too_large")
 	}
 	felt := make([]insights.Felt, 0, len(effects))
 	for _, e := range effects {
@@ -203,9 +209,12 @@ func (s *Service) insights(ctx context.Context, userID string, loc *time.Locatio
 		res.SideEffectsByMonth = append(res.SideEffectsByMonth, &apiv1.MonthEffects{Month: m.Month, Counts: effectCounts(m.Counts)})
 	}
 
-	taken, err := store.ListIntakes(ctx, s.db, userID, r, constants.MaxInsightsEntries)
+	taken, err := store.ListIntakes(ctx, s.db, userID, r, s.insightsMax+1)
 	if err != nil {
 		return nil, err
+	}
+	if len(taken) > s.insightsMax {
+		return nil, invalid("insights_too_large")
 	}
 	intakes := make([]insights.IntakeEntry, 0, len(taken))
 	for _, in := range taken {

@@ -16,6 +16,7 @@ import (
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
 
 	"github.com/davcs86/glpbuddy/api/internal/catalog"
+	"github.com/davcs86/glpbuddy/api/internal/constants"
 	"github.com/davcs86/glpbuddy/api/internal/store"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 	apiv1connect "github.com/davcs86/glpbuddy/gen/glpbuddy/v1/glpbuddyv1connect"
@@ -30,6 +31,8 @@ type Service struct {
 	log      *slog.Logger
 	now      func() time.Time
 	authMode string
+	// insightsMax is how many entries of one kind an insights call reads before it refuses.
+	insightsMax int
 
 	notifications Notifications
 }
@@ -43,11 +46,14 @@ func WithClock(now func() time.Time) Option { return func(s *Service) { s.now = 
 // WithAuthMode sets the sign-in mode (local, oidc or both); without it New reads AUTH_MODE, as the kit does.
 func WithAuthMode(mode string) Option { return func(s *Service) { s.authMode = mode } }
 
+// WithInsightsMaxEntries replaces the entry cap of an insights call (tests set a small one).
+func WithInsightsMaxEntries(n int) Option { return func(s *Service) { s.insightsMax = n } }
+
 var _ apiv1connect.GlpbuddyServiceHandler = (*Service)(nil)
 
 // New returns the service over db; log receives the causes of internal errors.
 func New(db *kitstore.DB, log *slog.Logger, opts ...Option) *Service {
-	s := &Service{db: db, log: log, now: time.Now, authMode: cmp.Or(os.Getenv("AUTH_MODE"), "both")}
+	s := &Service{db: db, log: log, now: time.Now, insightsMax: constants.MaxInsightsEntries, authMode: cmp.Or(os.Getenv("AUTH_MODE"), "both")}
 	for _, o := range opts {
 		o(s)
 	}

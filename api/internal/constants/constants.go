@@ -46,8 +46,9 @@ const (
 // MaxInsightsDays caps an insights range, "since the start" and a custom one.
 const MaxInsightsDays = 3660
 
-// MaxInsightsEntries caps the doses, side effects and intakes one insights call reads; the newest are kept.
-const MaxInsightsEntries = 20_000
+// MaxInsightsEntries caps the doses, side effects and intakes of one kind an insights call reads; a range holding
+// more is refused, never cut short.
+const MaxInsightsEntries = 100_000
 
 // HomeWeightChangeDays is the window of Home's second weight change (design spec 7.4, row 4).
 const HomeWeightChangeDays = 30

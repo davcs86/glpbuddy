@@ -7,6 +7,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/davcs86/glpbuddy/api/internal/service"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
 
@@ -237,5 +238,27 @@ func TestInsightsAttributeToTheLatestDose(t *testing.T) {
 	got := insightsOf(t, e, tk, custom("2026-09-01", "2026-09-30"))
 	if len(got.GetBySite()) != 1 || len(got.GetBySite()[0].GetSideEffects()) != 0 || len(got.GetSideEffectsByMonth()) != 1 {
 		t.Errorf("sites %v, months %v; want the effect after a pill counted by month only", got.GetBySite(), got.GetSideEffectsByMonth())
+	}
+}
+
+func TestInsightsRefuseARangeOverTheEntryCap(t *testing.T) {
+	c := &clock{t: insightsNow}
+	e := newEnv(t, service.WithClock(c.now), service.WithInsightsMaxEntries(3))
+	_, tk := e.signIn(t, "pat", "member")
+	if _, err := e.client.CreateProfile(context.Background(), as(tk, &apiv1.CreateProfileRequest{Settings: settings("Europe/Madrid")})); err != nil {
+		t.Fatal(err)
+	}
+	for _, day := range []string{"2026-09-07", "2026-09-08", "2026-09-09"} {
+		logIntake(t, e, tk, protein(utc(day+" 08:00"), 100))
+	}
+	got := insightsOf(t, e, tk, custom("2026-09-01", "2026-09-30"))
+	if w := got.GetIntakeByWeek(); len(w) != 1 || w[0].GetProteinGrams() != 100 {
+		t.Fatalf("weeks %v, want the three entries summarised exactly", w)
+	}
+	logIntake(t, e, tk, protein(utc("2026-09-10 08:00"), 100))
+	_, err := e.client.GetInsights(context.Background(), as(tk, custom("2026-09-01", "2026-09-30")))
+	wantRefusal(t, "four entries over a cap of three", err, "insights_too_large")
+	if got := insightsOf(t, e, tk, custom("2026-09-08", "2026-09-30")); len(got.GetIntakeByWeek()) != 1 {
+		t.Errorf("a shorter range holding three entries: %v, want it summarised", got.GetIntakeByWeek())
 	}
 }
