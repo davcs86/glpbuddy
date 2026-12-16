@@ -1,32 +1,48 @@
 # `platform-tenant.yml`: what glpbuddy adds to the generated manifest
 
-Status: **draft** (2026-12-09), from the design spec, section 15. `tenantkit new` writes `platform-tenant.yml`
-once, for the answers in `tenantkit.yaml`; it then belongs to this repository. Nothing here is written into a
-manifest yet, because a hand-made one would only get in the generator's way.
+Status: **draft**, revised 2026-12-16 against tenantkit v1.4.1 (design spec, section 15). `tenantkit new` writes
+`platform-tenant.yml` once, for the answers in `tenantkit.yaml`; it then belongs to this repository.
 
-The entries below are merged by hand in the plan that needs each, validated with
-`scripts/platform-manifest-test.sh` and `go tool tenantkit check`, and handed to the platform's owner as the
-`platform-manifest` skill describes. Key names inside `${...}` follow what the generated manifest uses; where
-this file writes `<ui>` or `<api>`, read the generated key.
+## What the kit already writes
 
-None of it was validated: the schema the kit vendors was not readable in the session that wrote this.
+Generated from the `tenantkit.yaml` of spec 13.1 (read in a throwaway tree, 2026-12-16), nothing to add:
+`roles: [admin, member]`; both images; the secrets `internal_api_token` and `session_seal_key`; the setting
+`auth_mode` (default `both`); the routes `ui` (port 3000) and `mcp` (the API's port 8081 at `/mcp`, body limit
+1 MiB, zone `mcp`); the OIDC clients `web` and `mcp`, both `groups: true`; both services with their environment,
+`needs_sso_issuer`, `mem_limit` (API 96m, UI 128m) and the UI's health check; the backup of `glpbuddy.db`.
+
+The vendored schema is `homelab-platform` v0.3.0; `scripts/platform-manifest-test.sh` checks against it.
 
 ## Plan 1 (generate)
 
-`tenantkit check` names these itself for `identity: [local, sso]` and the `mcp` part; they are listed so the
-platform's owner knows what is coming.
-
 ```yaml
-roles: [admin, member]            # one directory group glpbuddy-<role> each, beside the group glpbuddy
-settings:
-  auth_mode: {type: string, enum: [local, oidc, both]}
+secrets:
+  audit_key: …            # as `tenantkit check` prints it for `audit: {usernames: hashed}`
+services:
+  api:
+    env:
+      AUDIT_KEY: …        # likewise
 oidc:
-  - {client: web, …, groups: true}
-  - {client: mcp, …, groups: true}   # if `tenantkit new` did not already write it for the mcp part
+  - {client: mcp, name: mcp, route: mcp, scopes: [glpbuddy, record.read, record.write, catalog.read], groups: true}
+routes:
+  ui:
+    service: ui
+    port: 3000
+    rate_limits:
+      - {name: login, methods: [POST], paths: [/login, /account]}
+      - {name: login_hourly, methods: [POST], paths: [/login, /account]}
+probes:
+  - {name: ui-public, route: ui, path: /healthz, status: 200, certificate: true}
+  - {name: api-public, route: ui, path: /healthz/api, status: 200}
 ```
 
-What the platform's owner must do, which no manifest does: create the groups' members, and run
-`glpbuddy-api admin create <username> --role admin` on the running service for the first administrator.
+- The `mcp` client's scopes: a token must carry `glpbuddy`, `groups` and at least one scope of `roles.yaml`, which
+  narrows the caller's roles (kit). Whether the platform's provider then issues those scopes to a client that asks
+  for them is to verify with the platform's owner in plan 2.
+- The rate limits and probes copy HBT's manifest. `/healthz/api` passes the API's `/healthz` through, which from
+  plan 9 includes the reminder checks, so no separate reminder probe exists.
+- What the platform's owner does that no manifest does: put people in the groups `glpbuddy`, `glpbuddy-member` and
+  `glpbuddy-admin`, and run `glpbuddy-api admin create <username> --role admin` for the first administrator.
 
 ## Plan 9 (reminders)
 
@@ -35,27 +51,17 @@ secrets:
   # Generated once. Rotating it invalidates every push subscription.
   vapid_private_key: {source: generated, kind: p256_scalar, pattern: '^[A-Za-z0-9_-]{43}$'}
 services:
-  <api>:
+  api:
     env:
       VAPID_PRIVATE_KEY: "${secret.vapid_private_key}"
-      VAPID_SUBJECT: "${route.<ui>.origin}"
-probes:
-  # Only if spec 13.2's (verify) allows a reminder health answer through the UI's route.
-  - {name: reminders, route: <ui>, path: <the reminder health path of spec 13.2>, status: 200}
+      VAPID_SUBJECT: "${route.ui.origin}"
 ```
 
-- `kind: p256_scalar` is copied from HBT's manifest. Whether the kit's vendored schema has it: to verify.
+- The vendored schema allows `kind: p256_scalar` (kit).
 - Outbound 443 from the API to the browser push services (FCM, Mozilla autopush, Apple).
-- ntfy (`NTFY_URL`, `NTFY_TOKEN`, `NTFY_TOPIC_PREFIX`, `NTFY_PUBLIC_URL`): not drafted. How the platform
-  gives a tenant an ntfy user, a token and a network path is an open item for the owner (spec 19).
-
-## To check against the generated manifest, not to add blindly
-
-- Rate limits on the password POSTs (HBT declares `login` and `login_hourly` zones on its UI route).
-- `mem_limit` of each service. HBT runs a Go API in 96 MB and a SvelteKit UI in 192 MB; the PDF and the
-  export are the API's largest allocations and are capped in the constants file.
-- The backup entry for the SQLite volume.
+- ntfy (`NTFY_URL`, `NTFY_TOKEN`, `NTFY_TOPIC_PREFIX`, `NTFY_PUBLIC_URL`): not drafted. How the platform gives a
+  tenant an ntfy user, a token and a network path is an open item for the owner (spec 19).
 
 ## Not asked for
 
-No `ldap`, no `MCP_ACCEPT_ACCESS_TOKENS`, no owner-supplied secret, no second volume.
+No `ldap`, no `MCP_ACCEPT_ACCESS_TOKENS`, no owner-supplied secret, no second volume, no tenant listener.

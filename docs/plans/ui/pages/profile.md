@@ -1,7 +1,7 @@
 # Profile
 
-Route: `/profile`. Spec 5.2, 6.1, 6.2, 9.1, 9.4. The kit owns `/account` (password, single sign-on linking,
-personal access tokens); this page holds only what is glpbuddy's and links there.
+Route: `/profile`. Spec 5.2, 6.1, 6.2, 9.1, 9.4. The kit owns `/account` (password, single sign-on linking; glpbuddy adds its signed-in devices section there,
+spec 5.3); this page holds only what is glpbuddy's and links there.
 
 ## Content, in order
 
@@ -18,8 +18,9 @@ Body           Height [____]  (optional; used only to show BMI)
                Goal weight [____]  (optional)
 Maintenance    Off  [ Turn on… ]        |  On since {date}. Band {low} to {high}.  [ Edit ] [ Turn off ]
 Daily targets  Protein [___] g   Calories [___] kcal   Water [___]   (each optional)
-Appearance     Theme: System | Light | Dark        Accent: {named swatches, each with its name}
-Sign-in        Password, single sign-on and access tokens are on your account page.   [ Account ]
+
+Sign-in        Password, single sign-on and your signed-in devices are on your account page.   [ Account ]
+               (Light, Dark or Auto is the kit's "Change theme", in the menu, for this device.)
 Your data      [ Export ]   [ Erase everything I recorded… ]
 
 Who can see what you record

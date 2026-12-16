@@ -9,13 +9,17 @@ Each file under `pages/` says what one screen is for, what it shows and in which
 its states. That is enough to build a prototype from and to plan the methods a page needs.
 
 They are **not** measured specs. No number in these files is a layout measurement, and the sketches show
-order and content, not appearance. The look (palette, accents, icon, body map) is the owner's decision before
+order and content, not appearance. The look (the palette, the icon, the body map) is the owner's decision before
 plan 3 (spec 17 and 19).
 
 ## The system these pages are built on
 
-The kit's: `@hom3lab/tenant-kit-ui` for everything visual, `@hom3lab/tenant-kit-server` for everything
-server-side (the `add-screen` skill). That fixes, for every page here:
+The kit's design system, vendored at `.agents/design-system/` once the tenant is generated, and implemented by
+`@hom3lab/tenant-kit-ui`; `@hom3lab/tenant-kit-server` for everything server-side (the `add-screen` skill). It is
+HBT's design system made product-neutral, so these pages follow it already: forms in sheets over their own pages,
+`Tabs` for ranges, `RadioGroup` rows for one choice, `ToggleGroup` chips for filters, a phone tab bar of three
+primary entries then More, and charts as the tenant's own SVG with a "Chart data" collapsible table. That fixes,
+for every page here:
 
 - a route under `ui/src/routes/(app)/`, outside the kit's `account/` and `admin/`;
 - data loaded on the server through the generated client with the person's session; the browser never calls
