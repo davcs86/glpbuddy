@@ -496,6 +496,9 @@ func TestChannelsAreIndependent(t *testing.T) {
 	go func() { done <- w.Tick(ctx) }()
 	r.ntfy.waitFor(t, "/"+r.topic, constants.NtfySendTimeout)
 	r.push.waitFor(t, r.devicePath, constants.PushSendTimeout)
+	for deadline := time.Now().Add(constants.NtfySendTimeout); r.states(t, "ntfy") != "sent" && time.Now().Before(deadline); {
+		time.Sleep(10 * time.Millisecond)
+	}
 	cancel()
 	<-done
 	if r.states(t, "ntfy") != "sent" {
