@@ -17,17 +17,22 @@ import { siteLabel } from '../../lib/dose.js';
 import { doseView, formatDate, medications, msOf, namesOf, siteValue } from '../../lib/server/records.js';
 import { lateRow, nextDoseViews, skippedView } from '../../lib/server/schedules.js';
 import { levelView } from '../../lib/server/levels.js';
+import { dayTotalsView, intakeView } from '../../lib/server/intakes.js';
+import { INTAKE_KINDS, waterUnitName } from '../../lib/intake.js';
+import { create } from '@bufbuild/protobuf';
+import { DailyIntakeSchema } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { sideEffectView } from '../../lib/server/sideEffects.js';
 import { massView, weightView } from '../../lib/server/weights.js';
 import { formatChange, formatMass, weightUnitName } from '../../lib/weight.js';
 import type { Actions, PageServerLoad } from './$types';
 
-/** A latest entry: a dose, a skipped scheduled dose, a weight or a side effect. */
+/** A latest entry: a dose, a skipped scheduled dose, a weight, a side effect or an intake. */
 type Latest =
 	| (ReturnType<typeof doseView> & { kind: 'dose' })
 	| (ReturnType<typeof skippedView> & { kind: 'skipped' })
 	| (ReturnType<typeof weightView> & { kind: 'weight' })
-	| (ReturnType<typeof sideEffectView> & { kind: 'side_effect' });
+	| (ReturnType<typeof sideEffectView> & { kind: 'side_effect' })
+	| (Omit<ReturnType<typeof intakeView>, 'kind'> & { kind: 'intake' });
 
 // Home: the one card for an account that manages people, the welcome form for a person with no profile yet, else
 // the person's home: the rows of design spec 7.4 whose plans have shipped (the welcome form lives here so that
@@ -49,6 +54,8 @@ export const load: PageServerLoad = async (event) => {
 		const home = await glp(event).getHome({});
 		const unit = weightUnitName(profile.weightUnit);
 		const w = home.weight;
+		const waterUnit = waterUnitName(profile.waterUnit);
+		const totals = dayTotalsView(home.intake?.today ?? create(DailyIntakeSchema), home.intake?.targets, waterUnit);
 		const latestWeight = massView(w?.latest?.weight);
 		const since = massView(w?.changeSinceStart);
 		const month = massView(w?.changeLast30Days);
@@ -79,12 +86,19 @@ export const load: PageServerLoad = async (event) => {
 								.join(' · ')
 						}
 					: null,
+			intake: INTAKE_KINDS.map((k) => ({
+				kind: k.value,
+				text: `${k.label} ${totals[k.value]}`,
+				add: `Add ${k.value}`,
+				href: `/intake/new?kind=${k.value}`
+			})),
 			latest: home.latest.flatMap((e): Latest[] => {
 				if (e.entry.case === 'dose') return [{ kind: 'dose', ...doseView(e.entry.value, names, zone) }];
 				if (e.entry.case === 'skipped') return [{ kind: 'skipped', ...skippedView(e.entry.value, names, zone) }];
 				if (e.entry.case === 'weight') return [{ kind: 'weight', ...weightView(e.entry.value, unit, zone) }];
 				if (e.entry.case === 'sideEffect')
 					return [{ kind: 'side_effect', ...sideEffectView(e.entry.value, names, zone) }];
+				if (e.entry.case === 'intake') return [{ ...intakeView(e.entry.value, waterUnit, zone), kind: 'intake' }];
 				return [];
 			})
 		};

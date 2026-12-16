@@ -181,7 +181,7 @@ for (const theme of ['light', 'dark'] as const) {
 			await expect(page.getByText('Saved')).toBeVisible();
 			await page.goto('/intake');
 			const entry = await page.getByRole('link', { name: /Protein 30 g$/ }).getAttribute('href');
-			await check(['/intake', entry ?? '', '/profile']);
+			await check(['/intake', entry ?? '', '/profile', '/', '/timeline']);
 		});
 
 		test(`the level pages pass axe`, async ({ browser, context, page }) => {

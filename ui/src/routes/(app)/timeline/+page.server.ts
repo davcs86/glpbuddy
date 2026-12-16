@@ -2,6 +2,7 @@ import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { EntryType } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
+import { dayTotalsView, intakeView } from '../../../lib/server/intakes.js';
 import {
 	doseView,
 	localFields,
@@ -13,6 +14,7 @@ import {
 import { skippedView } from '../../../lib/server/schedules.js';
 import { sideEffectView } from '../../../lib/server/sideEffects.js';
 import { weightView } from '../../../lib/server/weights.js';
+import { waterUnitName } from '../../../lib/intake.js';
 import { weightUnitName } from '../../../lib/weight.js';
 import type { PageServerLoad } from './$types';
 
@@ -21,7 +23,8 @@ const RANGES = ['7d', '30d', 'custom'] as const;
 const KINDS = [
 	{ value: 'dose', label: 'Doses', type: EntryType.DOSE },
 	{ value: 'weight', label: 'Weight', type: EntryType.WEIGHT },
-	{ value: 'side_effect', label: 'Side effects', type: EntryType.SIDE_EFFECT }
+	{ value: 'side_effect', label: 'Side effects', type: EntryType.SIDE_EFFECT },
+	{ value: 'intake', label: 'Intake', type: EntryType.INTAKE }
 ] as const;
 type Range = (typeof RANGES)[number];
 
@@ -38,6 +41,7 @@ export const load: PageServerLoad = async (event) => {
 	const profile = await profileOrRedirect(event);
 	const zone = profile.timeZone;
 	const unit = weightUnitName(profile.weightUnit);
+	const water = waterUnitName(profile.waterUnit);
 	const q = event.url.searchParams;
 	const picked = KINDS.filter((k) => q.getAll('types').includes(k.value));
 	const range: Range = (RANGES as readonly string[]).includes(q.get('range') ?? '') ? (q.get('range') as Range) : '30d';
@@ -63,8 +67,9 @@ export const load: PageServerLoad = async (event) => {
 			| (DoseView & { kind: 'dose' })
 			| (ReturnType<typeof skippedView> & { kind: 'skipped' })
 			| (ReturnType<typeof weightView> & { kind: 'weight' })
-			| (ReturnType<typeof sideEffectView> & { kind: 'side_effect' });
-		const days: { day: string; label: string; rows: Row[] }[] = [];
+			| (ReturnType<typeof sideEffectView> & { kind: 'side_effect' })
+			| (Omit<ReturnType<typeof intakeView>, 'kind'> & { kind: 'intake' });
+		const days: { day: string; label: string; rows: Row[]; total?: ReturnType<typeof dayTotalsView> }[] = [];
 		for (const e of res.entries) {
 			let row: Row;
 			if (e.entry.case === 'dose') row = { kind: 'dose', ...doseView(e.entry.value, names, zone) };
@@ -72,9 +77,14 @@ export const load: PageServerLoad = async (event) => {
 			else if (e.entry.case === 'weight') row = { kind: 'weight', ...weightView(e.entry.value, unit, zone) };
 			else if (e.entry.case === 'sideEffect')
 				row = { kind: 'side_effect', ...sideEffectView(e.entry.value, names, zone) };
+			else if (e.entry.case === 'intake') row = { ...intakeView(e.entry.value, water, zone), kind: 'intake' };
 			else continue;
 			if (days.at(-1)?.day !== row.day) days.push({ day: row.day, label: row.dayLabel, rows: [] });
 			days.at(-1)?.rows.push(row);
+		}
+		for (const t of res.dayTotals) {
+			const day = days.find((d) => d.day === t.date);
+			if (day) day.total = dayTotalsView(t, undefined, water);
 		}
 		let ever = days.length > 0;
 		if (!ever) ever = (await glp(event).getTimeline({ pageSize: 1 })).entries.length > 0;

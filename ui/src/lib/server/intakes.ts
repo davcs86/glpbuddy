@@ -82,6 +82,7 @@ export function intakeView(i: Intake, water: WaterUnitName, zone: string) {
 		kind,
 		label,
 		amount,
+		value: `${amount} ${unitWord(kind, water)}`,
 		text: `${label} ${amount} ${unitWord(kind, water)}`,
 		time: local.time,
 		day: local.date,

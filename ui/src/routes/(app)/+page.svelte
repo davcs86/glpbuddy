@@ -168,6 +168,29 @@
 				<Button href="/weight/new" variant="outline" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
 			</Card.Content>
 		</Card.Root>
+		<Card.Root>
+			<Card.Header><Card.Title level={2}>Today</Card.Title></Card.Header>
+			<Card.Content class="flex flex-col gap-2">
+				{#each data.intake as row (row.kind)}
+					<div class="flex items-center justify-between gap-3">
+						<span class="min-w-0 wrap-anywhere">{row.text}</span>
+						<Button
+							href={row.href}
+							variant="outline"
+							size="icon"
+							aria-label={row.add}
+							title={row.add}
+							data-drawer={row.add}
+							onclick={inSheet}
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+								<path d="M12 5v14M5 12h14" />
+							</svg>
+						</Button>
+					</div>
+				{/each}
+			</Card.Content>
+		</Card.Root>
 		{#if data.latest.length > 0}
 			<Card.Root>
 				<Card.Header><Card.Title level={2}>Latest entries</Card.Title></Card.Header>
@@ -203,6 +226,16 @@
 								>
 									<span class="tabular-nums text-muted-foreground">{d.when}</span>
 									<span>Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}</span>
+								</a>
+							{:else if d.kind === 'intake'}
+								<a
+									href="/intake/{d.id}"
+									data-drawer="Edit {d.label.toLowerCase()}"
+									onclick={inSheet}
+									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
+								>
+									<span class="tabular-nums text-muted-foreground">{d.when}</span>
+									<span>{d.label} · {d.value}</span>
 								</a>
 							{:else}
 								<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">
