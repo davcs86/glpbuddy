@@ -1,8 +1,10 @@
-# Roles and the permissions each holds; permissions are the ones the contracts name, and the kit's
-# tenantkit_users:read and tenantkit_users:manage, which open user administration.
+# Roles and the permissions each holds (design spec 5.1). admin administers people and never reaches a record;
+# catalog:read is reference data, held by admin only because the kit's smoke test signs in as the administrator.
 roles:
-  admin: [item:read, item:write, tenantkit_users:read, tenantkit_users:manage]
-  member: [item:read]
-# Scopes a personal access token can carry, each a set of permissions.
+  admin: [tenantkit_users:read, tenantkit_users:manage, record:erase_disabled, catalog:read]
+  member: [record:read, record:write, catalog:read]
+# Scopes a token can carry, each a set of permissions.
 scopes:
-  items.read: [item:read]
+  record.read: [record:read, catalog:read]
+  record.write: [record:read, record:write, catalog:read]
+  catalog.read: [catalog:read]

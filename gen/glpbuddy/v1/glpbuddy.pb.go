@@ -11,6 +11,7 @@ import (
 	_ "github.com/davcs86/homelab-tenant-kit/go/gen/tenantkit/auth/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -23,56 +24,203 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type Item struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
+type WeightUnit int32
 
-func (x *Item) Reset() {
-	*x = Item{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+const (
+	WeightUnit_WEIGHT_UNIT_UNSPECIFIED WeightUnit = 0
+	WeightUnit_WEIGHT_UNIT_KG          WeightUnit = 1
+	WeightUnit_WEIGHT_UNIT_LB          WeightUnit = 2
+	WeightUnit_WEIGHT_UNIT_ST_LB       WeightUnit = 3
+)
 
-func (x *Item) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Item) ProtoMessage() {}
-
-func (x *Item) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+// Enum value maps for WeightUnit.
+var (
+	WeightUnit_name = map[int32]string{
+		0: "WEIGHT_UNIT_UNSPECIFIED",
+		1: "WEIGHT_UNIT_KG",
+		2: "WEIGHT_UNIT_LB",
+		3: "WEIGHT_UNIT_ST_LB",
 	}
-	return mi.MessageOf(x)
+	WeightUnit_value = map[string]int32{
+		"WEIGHT_UNIT_UNSPECIFIED": 0,
+		"WEIGHT_UNIT_KG":          1,
+		"WEIGHT_UNIT_LB":          2,
+		"WEIGHT_UNIT_ST_LB":       3,
+	}
+)
+
+func (x WeightUnit) Enum() *WeightUnit {
+	p := new(WeightUnit)
+	*p = x
+	return p
 }
 
-// Deprecated: Use Item.ProtoReflect.Descriptor instead.
-func (*Item) Descriptor() ([]byte, []int) {
+func (x WeightUnit) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WeightUnit) Descriptor() protoreflect.EnumDescriptor {
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[0].Descriptor()
+}
+
+func (WeightUnit) Type() protoreflect.EnumType {
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[0]
+}
+
+func (x WeightUnit) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WeightUnit.Descriptor instead.
+func (WeightUnit) EnumDescriptor() ([]byte, []int) {
 	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Item) GetId() string {
-	if x != nil {
-		return x.Id
+type HeightUnit int32
+
+const (
+	HeightUnit_HEIGHT_UNIT_UNSPECIFIED HeightUnit = 0
+	HeightUnit_HEIGHT_UNIT_CM          HeightUnit = 1
+	HeightUnit_HEIGHT_UNIT_FT_IN       HeightUnit = 2
+)
+
+// Enum value maps for HeightUnit.
+var (
+	HeightUnit_name = map[int32]string{
+		0: "HEIGHT_UNIT_UNSPECIFIED",
+		1: "HEIGHT_UNIT_CM",
+		2: "HEIGHT_UNIT_FT_IN",
 	}
-	return ""
+	HeightUnit_value = map[string]int32{
+		"HEIGHT_UNIT_UNSPECIFIED": 0,
+		"HEIGHT_UNIT_CM":          1,
+		"HEIGHT_UNIT_FT_IN":       2,
+	}
+)
+
+func (x HeightUnit) Enum() *HeightUnit {
+	p := new(HeightUnit)
+	*p = x
+	return p
 }
 
-func (x *Item) GetTitle() string {
-	if x != nil {
-		return x.Title
+func (x HeightUnit) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (HeightUnit) Descriptor() protoreflect.EnumDescriptor {
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[1].Descriptor()
+}
+
+func (HeightUnit) Type() protoreflect.EnumType {
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[1]
+}
+
+func (x HeightUnit) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use HeightUnit.Descriptor instead.
+func (HeightUnit) EnumDescriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{1}
+}
+
+type WaterUnit int32
+
+const (
+	WaterUnit_WATER_UNIT_UNSPECIFIED WaterUnit = 0
+	WaterUnit_WATER_UNIT_ML          WaterUnit = 1
+	WaterUnit_WATER_UNIT_FLOZ        WaterUnit = 2
+)
+
+// Enum value maps for WaterUnit.
+var (
+	WaterUnit_name = map[int32]string{
+		0: "WATER_UNIT_UNSPECIFIED",
+		1: "WATER_UNIT_ML",
+		2: "WATER_UNIT_FLOZ",
 	}
-	return ""
+	WaterUnit_value = map[string]int32{
+		"WATER_UNIT_UNSPECIFIED": 0,
+		"WATER_UNIT_ML":          1,
+		"WATER_UNIT_FLOZ":        2,
+	}
+)
+
+func (x WaterUnit) Enum() *WaterUnit {
+	p := new(WaterUnit)
+	*p = x
+	return p
+}
+
+func (x WaterUnit) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WaterUnit) Descriptor() protoreflect.EnumDescriptor {
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[2].Descriptor()
+}
+
+func (WaterUnit) Type() protoreflect.EnumType {
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[2]
+}
+
+func (x WaterUnit) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WaterUnit.Descriptor instead.
+func (WaterUnit) EnumDescriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{2}
+}
+
+type Route int32
+
+const (
+	Route_ROUTE_UNSPECIFIED Route = 0
+	Route_ROUTE_INJECTION   Route = 1
+	Route_ROUTE_ORAL        Route = 2
+)
+
+// Enum value maps for Route.
+var (
+	Route_name = map[int32]string{
+		0: "ROUTE_UNSPECIFIED",
+		1: "ROUTE_INJECTION",
+		2: "ROUTE_ORAL",
+	}
+	Route_value = map[string]int32{
+		"ROUTE_UNSPECIFIED": 0,
+		"ROUTE_INJECTION":   1,
+		"ROUTE_ORAL":        2,
+	}
+)
+
+func (x Route) Enum() *Route {
+	p := new(Route)
+	*p = x
+	return p
+}
+
+func (x Route) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Route) Descriptor() protoreflect.EnumDescriptor {
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[3].Descriptor()
+}
+
+func (Route) Type() protoreflect.EnumType {
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[3]
+}
+
+func (x Route) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Route.Descriptor instead.
+func (Route) EnumDescriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{3}
 }
 
 type GetStatusRequest struct {
@@ -83,7 +231,7 @@ type GetStatusRequest struct {
 
 func (x *GetStatusRequest) Reset() {
 	*x = GetStatusRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[1]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -95,7 +243,7 @@ func (x *GetStatusRequest) String() string {
 func (*GetStatusRequest) ProtoMessage() {}
 
 func (x *GetStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[1]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -108,7 +256,7 @@ func (x *GetStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetStatusRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{1}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{0}
 }
 
 type GetStatusResponse struct {
@@ -120,7 +268,7 @@ type GetStatusResponse struct {
 
 func (x *GetStatusResponse) Reset() {
 	*x = GetStatusResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[2]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -132,7 +280,7 @@ func (x *GetStatusResponse) String() string {
 func (*GetStatusResponse) ProtoMessage() {}
 
 func (x *GetStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[2]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -145,7 +293,7 @@ func (x *GetStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetStatusResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{2}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetStatusResponse) GetOk() bool {
@@ -155,28 +303,33 @@ func (x *GetStatusResponse) GetOk() bool {
 	return false
 }
 
-type CreateItemRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+type Profile struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	DisplayName string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// An IANA time zone name.
+	TimeZone      string     `protobuf:"bytes,2,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	WeightUnit    WeightUnit `protobuf:"varint,3,opt,name=weight_unit,json=weightUnit,proto3,enum=glpbuddy.v1.WeightUnit" json:"weight_unit,omitempty"`
+	HeightUnit    HeightUnit `protobuf:"varint,4,opt,name=height_unit,json=heightUnit,proto3,enum=glpbuddy.v1.HeightUnit" json:"height_unit,omitempty"`
+	WaterUnit     WaterUnit  `protobuf:"varint,5,opt,name=water_unit,json=waterUnit,proto3,enum=glpbuddy.v1.WaterUnit" json:"water_unit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateItemRequest) Reset() {
-	*x = CreateItemRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[3]
+func (x *Profile) Reset() {
+	*x = Profile{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateItemRequest) String() string {
+func (x *Profile) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateItemRequest) ProtoMessage() {}
+func (*Profile) ProtoMessage() {}
 
-func (x *CreateItemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[3]
+func (x *Profile) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -187,39 +340,143 @@ func (x *CreateItemRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateItemRequest.ProtoReflect.Descriptor instead.
-func (*CreateItemRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{3}
+// Deprecated: Use Profile.ProtoReflect.Descriptor instead.
+func (*Profile) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *CreateItemRequest) GetTitle() string {
+func (x *Profile) GetDisplayName() string {
 	if x != nil {
-		return x.Title
+		return x.DisplayName
 	}
 	return ""
 }
 
-type CreateItemResponse struct {
+func (x *Profile) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
+}
+
+func (x *Profile) GetWeightUnit() WeightUnit {
+	if x != nil {
+		return x.WeightUnit
+	}
+	return WeightUnit_WEIGHT_UNIT_UNSPECIFIED
+}
+
+func (x *Profile) GetHeightUnit() HeightUnit {
+	if x != nil {
+		return x.HeightUnit
+	}
+	return HeightUnit_HEIGHT_UNIT_UNSPECIFIED
+}
+
+func (x *Profile) GetWaterUnit() WaterUnit {
+	if x != nil {
+		return x.WaterUnit
+	}
+	return WaterUnit_WATER_UNIT_UNSPECIFIED
+}
+
+// The settings a person writes; the same shape for creating and replacing.
+type ProfileSettings struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Item          *Item                  `protobuf:"bytes,1,opt,name=item,proto3" json:"item,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	TimeZone      string                 `protobuf:"bytes,2,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	WeightUnit    WeightUnit             `protobuf:"varint,3,opt,name=weight_unit,json=weightUnit,proto3,enum=glpbuddy.v1.WeightUnit" json:"weight_unit,omitempty"`
+	HeightUnit    HeightUnit             `protobuf:"varint,4,opt,name=height_unit,json=heightUnit,proto3,enum=glpbuddy.v1.HeightUnit" json:"height_unit,omitempty"`
+	WaterUnit     WaterUnit              `protobuf:"varint,5,opt,name=water_unit,json=waterUnit,proto3,enum=glpbuddy.v1.WaterUnit" json:"water_unit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateItemResponse) Reset() {
-	*x = CreateItemResponse{}
+func (x *ProfileSettings) Reset() {
+	*x = ProfileSettings{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProfileSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProfileSettings) ProtoMessage() {}
+
+func (x *ProfileSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProfileSettings.ProtoReflect.Descriptor instead.
+func (*ProfileSettings) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ProfileSettings) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *ProfileSettings) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
+}
+
+func (x *ProfileSettings) GetWeightUnit() WeightUnit {
+	if x != nil {
+		return x.WeightUnit
+	}
+	return WeightUnit_WEIGHT_UNIT_UNSPECIFIED
+}
+
+func (x *ProfileSettings) GetHeightUnit() HeightUnit {
+	if x != nil {
+		return x.HeightUnit
+	}
+	return HeightUnit_HEIGHT_UNIT_UNSPECIFIED
+}
+
+func (x *ProfileSettings) GetWaterUnit() WaterUnit {
+	if x != nil {
+		return x.WaterUnit
+	}
+	return WaterUnit_WATER_UNIT_UNSPECIFIED
+}
+
+type GetProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetProfileRequest) Reset() {
+	*x = GetProfileRequest{}
 	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateItemResponse) String() string {
+func (x *GetProfileRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateItemResponse) ProtoMessage() {}
+func (*GetProfileRequest) ProtoMessage() {}
 
-func (x *CreateItemResponse) ProtoReflect() protoreflect.Message {
+func (x *GetProfileRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -231,38 +488,32 @@ func (x *CreateItemResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateItemResponse.ProtoReflect.Descriptor instead.
-func (*CreateItemResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetProfileRequest.ProtoReflect.Descriptor instead.
+func (*GetProfileRequest) Descriptor() ([]byte, []int) {
 	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *CreateItemResponse) GetItem() *Item {
-	if x != nil {
-		return x.Item
-	}
-	return nil
-}
-
-type ListItemsRequest struct {
+type GetProfileResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       *Profile               `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListItemsRequest) Reset() {
-	*x = ListItemsRequest{}
+func (x *GetProfileResponse) Reset() {
+	*x = GetProfileResponse{}
 	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListItemsRequest) String() string {
+func (x *GetProfileResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListItemsRequest) ProtoMessage() {}
+func (*GetProfileResponse) ProtoMessage() {}
 
-func (x *ListItemsRequest) ProtoReflect() protoreflect.Message {
+func (x *GetProfileResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -274,32 +525,39 @@ func (x *ListItemsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListItemsRequest.ProtoReflect.Descriptor instead.
-func (*ListItemsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetProfileResponse.ProtoReflect.Descriptor instead.
+func (*GetProfileResponse) Descriptor() ([]byte, []int) {
 	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{5}
 }
 
-type ListItemsResponse struct {
+func (x *GetProfileResponse) GetProfile() *Profile {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
+type CreateProfileRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Items         []*Item                `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Settings      *ProfileSettings       `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListItemsResponse) Reset() {
-	*x = ListItemsResponse{}
+func (x *CreateProfileRequest) Reset() {
+	*x = CreateProfileRequest{}
 	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListItemsResponse) String() string {
+func (x *CreateProfileRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListItemsResponse) ProtoMessage() {}
+func (*CreateProfileRequest) ProtoMessage() {}
 
-func (x *ListItemsResponse) ProtoReflect() protoreflect.Message {
+func (x *CreateProfileRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -311,46 +569,625 @@ func (x *ListItemsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListItemsResponse.ProtoReflect.Descriptor instead.
-func (*ListItemsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateProfileRequest.ProtoReflect.Descriptor instead.
+func (*CreateProfileRequest) Descriptor() ([]byte, []int) {
 	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *ListItemsResponse) GetItems() []*Item {
+func (x *CreateProfileRequest) GetSettings() *ProfileSettings {
 	if x != nil {
-		return x.Items
+		return x.Settings
 	}
 	return nil
+}
+
+type CreateProfileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       *Profile               `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateProfileResponse) Reset() {
+	*x = CreateProfileResponse{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateProfileResponse) ProtoMessage() {}
+
+func (x *CreateProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateProfileResponse.ProtoReflect.Descriptor instead.
+func (*CreateProfileResponse) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CreateProfileResponse) GetProfile() *Profile {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
+type UpdateProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Settings      *ProfileSettings       `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateProfileRequest) Reset() {
+	*x = UpdateProfileRequest{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateProfileRequest) ProtoMessage() {}
+
+func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateProfileRequest.ProtoReflect.Descriptor instead.
+func (*UpdateProfileRequest) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *UpdateProfileRequest) GetSettings() *ProfileSettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+type UpdateProfileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       *Profile               `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateProfileResponse) Reset() {
+	*x = UpdateProfileResponse{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateProfileResponse) ProtoMessage() {}
+
+func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateProfileResponse.ProtoReflect.Descriptor instead.
+func (*UpdateProfileResponse) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UpdateProfileResponse) GetProfile() *Profile {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
+type CatalogEntry struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	GenericName string                 `protobuf:"bytes,2,opt,name=generic_name,json=genericName,proto3" json:"generic_name,omitempty"`
+	Brands      []string               `protobuf:"bytes,3,rep,name=brands,proto3" json:"brands,omitempty"`
+	Route       Route                  `protobuf:"varint,4,opt,name=route,proto3,enum=glpbuddy.v1.Route" json:"route,omitempty"`
+	// The unit doses are written in: mg, mcg, units or ml.
+	Unit          string `protobuf:"bytes,5,opt,name=unit,proto3" json:"unit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CatalogEntry) Reset() {
+	*x = CatalogEntry{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CatalogEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CatalogEntry) ProtoMessage() {}
+
+func (x *CatalogEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CatalogEntry.ProtoReflect.Descriptor instead.
+func (*CatalogEntry) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CatalogEntry) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CatalogEntry) GetGenericName() string {
+	if x != nil {
+		return x.GenericName
+	}
+	return ""
+}
+
+func (x *CatalogEntry) GetBrands() []string {
+	if x != nil {
+		return x.Brands
+	}
+	return nil
+}
+
+func (x *CatalogEntry) GetRoute() Route {
+	if x != nil {
+		return x.Route
+	}
+	return Route_ROUTE_UNSPECIFIED
+}
+
+func (x *CatalogEntry) GetUnit() string {
+	if x != nil {
+		return x.Unit
+	}
+	return ""
+}
+
+type ListCatalogRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogRequest) Reset() {
+	*x = ListCatalogRequest{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogRequest) ProtoMessage() {}
+
+func (x *ListCatalogRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogRequest.ProtoReflect.Descriptor instead.
+func (*ListCatalogRequest) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{11}
+}
+
+type ListCatalogResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*CatalogEntry        `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogResponse) Reset() {
+	*x = ListCatalogResponse{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogResponse) ProtoMessage() {}
+
+func (x *ListCatalogResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogResponse.ProtoReflect.Descriptor instead.
+func (*ListCatalogResponse) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListCatalogResponse) GetEntries() []*CatalogEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+// A fresh sign-in at the provider, as the UI server proved it; required when the caller has a single sign-on identity.
+type SsoProof struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Issuer        string                 `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	Subject       string                 `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
+	AuthTime      *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=auth_time,json=authTime,proto3" json:"auth_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SsoProof) Reset() {
+	*x = SsoProof{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SsoProof) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SsoProof) ProtoMessage() {}
+
+func (x *SsoProof) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SsoProof.ProtoReflect.Descriptor instead.
+func (*SsoProof) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *SsoProof) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *SsoProof) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+func (x *SsoProof) GetAuthTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AuthTime
+	}
+	return nil
+}
+
+type EraseMyRecordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SsoProof      *SsoProof              `protobuf:"bytes,1,opt,name=sso_proof,json=ssoProof,proto3" json:"sso_proof,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EraseMyRecordRequest) Reset() {
+	*x = EraseMyRecordRequest{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EraseMyRecordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EraseMyRecordRequest) ProtoMessage() {}
+
+func (x *EraseMyRecordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EraseMyRecordRequest.ProtoReflect.Descriptor instead.
+func (*EraseMyRecordRequest) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *EraseMyRecordRequest) GetSsoProof() *SsoProof {
+	if x != nil {
+		return x.SsoProof
+	}
+	return nil
+}
+
+type EraseMyRecordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EraseMyRecordResponse) Reset() {
+	*x = EraseMyRecordResponse{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EraseMyRecordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EraseMyRecordResponse) ProtoMessage() {}
+
+func (x *EraseMyRecordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EraseMyRecordResponse.ProtoReflect.Descriptor instead.
+func (*EraseMyRecordResponse) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{15}
+}
+
+type EraseDisabledUserRecordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EraseDisabledUserRecordRequest) Reset() {
+	*x = EraseDisabledUserRecordRequest{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EraseDisabledUserRecordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EraseDisabledUserRecordRequest) ProtoMessage() {}
+
+func (x *EraseDisabledUserRecordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EraseDisabledUserRecordRequest.ProtoReflect.Descriptor instead.
+func (*EraseDisabledUserRecordRequest) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *EraseDisabledUserRecordRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type EraseDisabledUserRecordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EraseDisabledUserRecordResponse) Reset() {
+	*x = EraseDisabledUserRecordResponse{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EraseDisabledUserRecordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EraseDisabledUserRecordResponse) ProtoMessage() {}
+
+func (x *EraseDisabledUserRecordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EraseDisabledUserRecordResponse.ProtoReflect.Descriptor instead.
+func (*EraseDisabledUserRecordResponse) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{17}
 }
 
 var File_glpbuddy_v1_glpbuddy_proto protoreflect.FileDescriptor
 
 const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\n" +
-	"\x1aglpbuddy/v1/glpbuddy.proto\x12\vglpbuddy.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1ftenantkit/auth/v1/options.proto\",\n" +
-	"\x04Item\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\"\x12\n" +
+	"\x1aglpbuddy/v1/glpbuddy.proto\x12\vglpbuddy.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1ftenantkit/auth/v1/options.proto\"\x12\n" +
 	"\x10GetStatusRequest\"#\n" +
 	"\x11GetStatusResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok\"5\n" +
-	"\x11CreateItemRequest\x12 \n" +
-	"\x05title\x18\x01 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x05title\";\n" +
-	"\x12CreateItemResponse\x12%\n" +
-	"\x04item\x18\x01 \x01(\v2\x11.glpbuddy.v1.ItemR\x04item\"\x12\n" +
-	"\x10ListItemsRequest\"<\n" +
-	"\x11ListItemsResponse\x12'\n" +
-	"\x05items\x18\x01 \x03(\v2\x11.glpbuddy.v1.ItemR\x05items2\xcc\x02\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"\xf4\x01\n" +
+	"\aProfile\x12!\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x12\x1b\n" +
+	"\ttime_zone\x18\x02 \x01(\tR\btimeZone\x128\n" +
+	"\vweight_unit\x18\x03 \x01(\x0e2\x17.glpbuddy.v1.WeightUnitR\n" +
+	"weightUnit\x128\n" +
+	"\vheight_unit\x18\x04 \x01(\x0e2\x17.glpbuddy.v1.HeightUnitR\n" +
+	"heightUnit\x125\n" +
+	"\n" +
+	"water_unit\x18\x05 \x01(\x0e2\x16.glpbuddy.v1.WaterUnitR\twaterUnit\"\xb6\x02\n" +
+	"\x0fProfileSettings\x12,\n" +
+	"\fdisplay_name\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18<R\vdisplayName\x12&\n" +
+	"\ttime_zone\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\btimeZone\x12D\n" +
+	"\vweight_unit\x18\x03 \x01(\x0e2\x17.glpbuddy.v1.WeightUnitB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\n" +
+	"weightUnit\x12D\n" +
+	"\vheight_unit\x18\x04 \x01(\x0e2\x17.glpbuddy.v1.HeightUnitB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\n" +
+	"heightUnit\x12A\n" +
+	"\n" +
+	"water_unit\x18\x05 \x01(\x0e2\x16.glpbuddy.v1.WaterUnitB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\twaterUnit\"\x13\n" +
+	"\x11GetProfileRequest\"D\n" +
+	"\x12GetProfileResponse\x12.\n" +
+	"\aprofile\x18\x01 \x01(\v2\x14.glpbuddy.v1.ProfileR\aprofile\"X\n" +
+	"\x14CreateProfileRequest\x12@\n" +
+	"\bsettings\x18\x01 \x01(\v2\x1c.glpbuddy.v1.ProfileSettingsB\x06\xbaH\x03\xc8\x01\x01R\bsettings\"G\n" +
+	"\x15CreateProfileResponse\x12.\n" +
+	"\aprofile\x18\x01 \x01(\v2\x14.glpbuddy.v1.ProfileR\aprofile\"X\n" +
+	"\x14UpdateProfileRequest\x12@\n" +
+	"\bsettings\x18\x01 \x01(\v2\x1c.glpbuddy.v1.ProfileSettingsB\x06\xbaH\x03\xc8\x01\x01R\bsettings\"G\n" +
+	"\x15UpdateProfileResponse\x12.\n" +
+	"\aprofile\x18\x01 \x01(\v2\x14.glpbuddy.v1.ProfileR\aprofile\"\x97\x01\n" +
+	"\fCatalogEntry\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
+	"\fgeneric_name\x18\x02 \x01(\tR\vgenericName\x12\x16\n" +
+	"\x06brands\x18\x03 \x03(\tR\x06brands\x12(\n" +
+	"\x05route\x18\x04 \x01(\x0e2\x12.glpbuddy.v1.RouteR\x05route\x12\x12\n" +
+	"\x04unit\x18\x05 \x01(\tR\x04unit\"\x14\n" +
+	"\x12ListCatalogRequest\"J\n" +
+	"\x13ListCatalogResponse\x123\n" +
+	"\aentries\x18\x01 \x03(\v2\x19.glpbuddy.v1.CatalogEntryR\aentries\"\x95\x01\n" +
+	"\bSsoProof\x12\"\n" +
+	"\x06issuer\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x04R\x06issuer\x12$\n" +
+	"\asubject\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\asubject\x12?\n" +
+	"\tauth_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\bauthTime\"J\n" +
+	"\x14EraseMyRecordRequest\x122\n" +
+	"\tsso_proof\x18\x01 \x01(\v2\x15.glpbuddy.v1.SsoProofR\bssoProof\"\x17\n" +
+	"\x15EraseMyRecordResponse\"D\n" +
+	"\x1eEraseDisabledUserRecordRequest\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"!\n" +
+	"\x1fEraseDisabledUserRecordResponse*h\n" +
+	"\n" +
+	"WeightUnit\x12\x1b\n" +
+	"\x17WEIGHT_UNIT_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eWEIGHT_UNIT_KG\x10\x01\x12\x12\n" +
+	"\x0eWEIGHT_UNIT_LB\x10\x02\x12\x15\n" +
+	"\x11WEIGHT_UNIT_ST_LB\x10\x03*T\n" +
+	"\n" +
+	"HeightUnit\x12\x1b\n" +
+	"\x17HEIGHT_UNIT_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eHEIGHT_UNIT_CM\x10\x01\x12\x15\n" +
+	"\x11HEIGHT_UNIT_FT_IN\x10\x02*O\n" +
+	"\tWaterUnit\x12\x1a\n" +
+	"\x16WATER_UNIT_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rWATER_UNIT_ML\x10\x01\x12\x13\n" +
+	"\x0fWATER_UNIT_FLOZ\x10\x02*C\n" +
+	"\x05Route\x12\x15\n" +
+	"\x11ROUTE_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fROUTE_INJECTION\x10\x01\x12\x0e\n" +
+	"\n" +
+	"ROUTE_ORAL\x10\x022\xa0\a\n" +
 	"\x0fGlpbuddyService\x12R\n" +
-	"\tGetStatus\x12\x1d.glpbuddy.v1.GetStatusRequest\x1a\x1e.glpbuddy.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12_\n" +
+	"\tGetStatus\x12\x1d.glpbuddy.v1.GetStatusRequest\x1a\x1e.glpbuddy.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12`\n" +
 	"\n" +
-	"CreateItem\x12\x1e.glpbuddy.v1.CreateItemRequest\x1a\x1f.glpbuddy.v1.CreateItemResponse\"\x10\x8a\xb5\x18\f\n" +
-	"\n" +
-	"item:write\x12\x83\x01\n" +
-	"\tListItems\x12\x1d.glpbuddy.v1.ListItemsRequest\x1a\x1e.glpbuddy.v1.ListItemsResponse\"7\x8a\xb5\x18\v\n" +
-	"\titem:read\x92\xb5\x18$\n" +
-	"\"List the items the caller may see.B8Z6github.com/davcs86/glpbuddy/gen/glpbuddy/v1;glpbuddyv1b\x06proto3"
+	"GetProfile\x12\x1e.glpbuddy.v1.GetProfileRequest\x1a\x1f.glpbuddy.v1.GetProfileResponse\"\x11\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x12j\n" +
+	"\rCreateProfile\x12!.glpbuddy.v1.CreateProfileRequest\x1a\".glpbuddy.v1.CreateProfileResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x12j\n" +
+	"\rUpdateProfile\x12!.glpbuddy.v1.UpdateProfileRequest\x1a\".glpbuddy.v1.UpdateProfileResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x12\xfe\x01\n" +
+	"\vListCatalog\x12\x1f.glpbuddy.v1.ListCatalogRequest\x1a .glpbuddy.v1.ListCatalogResponse\"\xab\x01\x8a\xb5\x18\x0e\n" +
+	"\fcatalog:read\x92\xb5\x18\x94\x01\n" +
+	"\x91\x01List the GLP-1 medications glpbuddy knows: each substance and route with its brand names and unit. Reference data only; it holds no one's record.\x12j\n" +
+	"\rEraseMyRecord\x12!.glpbuddy.v1.EraseMyRecordRequest\x1a\".glpbuddy.v1.EraseMyRecordResponse\"\x12\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x12\x91\x01\n" +
+	"\x17EraseDisabledUserRecord\x12+.glpbuddy.v1.EraseDisabledUserRecordRequest\x1a,.glpbuddy.v1.EraseDisabledUserRecordResponse\"\x1b\x8a\xb5\x18\x17\n" +
+	"\x15record:erase_disabledB8Z6github.com/davcs86/glpbuddy/gen/glpbuddy/v1;glpbuddyv1b\x06proto3"
 
 var (
 	file_glpbuddy_v1_glpbuddy_proto_rawDescOnce sync.Once
@@ -364,30 +1201,68 @@ func file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP() []byte {
 	return file_glpbuddy_v1_glpbuddy_proto_rawDescData
 }
 
-var file_glpbuddy_v1_glpbuddy_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_glpbuddy_v1_glpbuddy_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_glpbuddy_v1_glpbuddy_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_glpbuddy_v1_glpbuddy_proto_goTypes = []any{
-	(*Item)(nil),               // 0: glpbuddy.v1.Item
-	(*GetStatusRequest)(nil),   // 1: glpbuddy.v1.GetStatusRequest
-	(*GetStatusResponse)(nil),  // 2: glpbuddy.v1.GetStatusResponse
-	(*CreateItemRequest)(nil),  // 3: glpbuddy.v1.CreateItemRequest
-	(*CreateItemResponse)(nil), // 4: glpbuddy.v1.CreateItemResponse
-	(*ListItemsRequest)(nil),   // 5: glpbuddy.v1.ListItemsRequest
-	(*ListItemsResponse)(nil),  // 6: glpbuddy.v1.ListItemsResponse
+	(WeightUnit)(0),                         // 0: glpbuddy.v1.WeightUnit
+	(HeightUnit)(0),                         // 1: glpbuddy.v1.HeightUnit
+	(WaterUnit)(0),                          // 2: glpbuddy.v1.WaterUnit
+	(Route)(0),                              // 3: glpbuddy.v1.Route
+	(*GetStatusRequest)(nil),                // 4: glpbuddy.v1.GetStatusRequest
+	(*GetStatusResponse)(nil),               // 5: glpbuddy.v1.GetStatusResponse
+	(*Profile)(nil),                         // 6: glpbuddy.v1.Profile
+	(*ProfileSettings)(nil),                 // 7: glpbuddy.v1.ProfileSettings
+	(*GetProfileRequest)(nil),               // 8: glpbuddy.v1.GetProfileRequest
+	(*GetProfileResponse)(nil),              // 9: glpbuddy.v1.GetProfileResponse
+	(*CreateProfileRequest)(nil),            // 10: glpbuddy.v1.CreateProfileRequest
+	(*CreateProfileResponse)(nil),           // 11: glpbuddy.v1.CreateProfileResponse
+	(*UpdateProfileRequest)(nil),            // 12: glpbuddy.v1.UpdateProfileRequest
+	(*UpdateProfileResponse)(nil),           // 13: glpbuddy.v1.UpdateProfileResponse
+	(*CatalogEntry)(nil),                    // 14: glpbuddy.v1.CatalogEntry
+	(*ListCatalogRequest)(nil),              // 15: glpbuddy.v1.ListCatalogRequest
+	(*ListCatalogResponse)(nil),             // 16: glpbuddy.v1.ListCatalogResponse
+	(*SsoProof)(nil),                        // 17: glpbuddy.v1.SsoProof
+	(*EraseMyRecordRequest)(nil),            // 18: glpbuddy.v1.EraseMyRecordRequest
+	(*EraseMyRecordResponse)(nil),           // 19: glpbuddy.v1.EraseMyRecordResponse
+	(*EraseDisabledUserRecordRequest)(nil),  // 20: glpbuddy.v1.EraseDisabledUserRecordRequest
+	(*EraseDisabledUserRecordResponse)(nil), // 21: glpbuddy.v1.EraseDisabledUserRecordResponse
+	(*timestamppb.Timestamp)(nil),           // 22: google.protobuf.Timestamp
 }
 var file_glpbuddy_v1_glpbuddy_proto_depIdxs = []int32{
-	0, // 0: glpbuddy.v1.CreateItemResponse.item:type_name -> glpbuddy.v1.Item
-	0, // 1: glpbuddy.v1.ListItemsResponse.items:type_name -> glpbuddy.v1.Item
-	1, // 2: glpbuddy.v1.GlpbuddyService.GetStatus:input_type -> glpbuddy.v1.GetStatusRequest
-	3, // 3: glpbuddy.v1.GlpbuddyService.CreateItem:input_type -> glpbuddy.v1.CreateItemRequest
-	5, // 4: glpbuddy.v1.GlpbuddyService.ListItems:input_type -> glpbuddy.v1.ListItemsRequest
-	2, // 5: glpbuddy.v1.GlpbuddyService.GetStatus:output_type -> glpbuddy.v1.GetStatusResponse
-	4, // 6: glpbuddy.v1.GlpbuddyService.CreateItem:output_type -> glpbuddy.v1.CreateItemResponse
-	6, // 7: glpbuddy.v1.GlpbuddyService.ListItems:output_type -> glpbuddy.v1.ListItemsResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0,  // 0: glpbuddy.v1.Profile.weight_unit:type_name -> glpbuddy.v1.WeightUnit
+	1,  // 1: glpbuddy.v1.Profile.height_unit:type_name -> glpbuddy.v1.HeightUnit
+	2,  // 2: glpbuddy.v1.Profile.water_unit:type_name -> glpbuddy.v1.WaterUnit
+	0,  // 3: glpbuddy.v1.ProfileSettings.weight_unit:type_name -> glpbuddy.v1.WeightUnit
+	1,  // 4: glpbuddy.v1.ProfileSettings.height_unit:type_name -> glpbuddy.v1.HeightUnit
+	2,  // 5: glpbuddy.v1.ProfileSettings.water_unit:type_name -> glpbuddy.v1.WaterUnit
+	6,  // 6: glpbuddy.v1.GetProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	7,  // 7: glpbuddy.v1.CreateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
+	6,  // 8: glpbuddy.v1.CreateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	7,  // 9: glpbuddy.v1.UpdateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
+	6,  // 10: glpbuddy.v1.UpdateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	3,  // 11: glpbuddy.v1.CatalogEntry.route:type_name -> glpbuddy.v1.Route
+	14, // 12: glpbuddy.v1.ListCatalogResponse.entries:type_name -> glpbuddy.v1.CatalogEntry
+	22, // 13: glpbuddy.v1.SsoProof.auth_time:type_name -> google.protobuf.Timestamp
+	17, // 14: glpbuddy.v1.EraseMyRecordRequest.sso_proof:type_name -> glpbuddy.v1.SsoProof
+	4,  // 15: glpbuddy.v1.GlpbuddyService.GetStatus:input_type -> glpbuddy.v1.GetStatusRequest
+	8,  // 16: glpbuddy.v1.GlpbuddyService.GetProfile:input_type -> glpbuddy.v1.GetProfileRequest
+	10, // 17: glpbuddy.v1.GlpbuddyService.CreateProfile:input_type -> glpbuddy.v1.CreateProfileRequest
+	12, // 18: glpbuddy.v1.GlpbuddyService.UpdateProfile:input_type -> glpbuddy.v1.UpdateProfileRequest
+	15, // 19: glpbuddy.v1.GlpbuddyService.ListCatalog:input_type -> glpbuddy.v1.ListCatalogRequest
+	18, // 20: glpbuddy.v1.GlpbuddyService.EraseMyRecord:input_type -> glpbuddy.v1.EraseMyRecordRequest
+	20, // 21: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:input_type -> glpbuddy.v1.EraseDisabledUserRecordRequest
+	5,  // 22: glpbuddy.v1.GlpbuddyService.GetStatus:output_type -> glpbuddy.v1.GetStatusResponse
+	9,  // 23: glpbuddy.v1.GlpbuddyService.GetProfile:output_type -> glpbuddy.v1.GetProfileResponse
+	11, // 24: glpbuddy.v1.GlpbuddyService.CreateProfile:output_type -> glpbuddy.v1.CreateProfileResponse
+	13, // 25: glpbuddy.v1.GlpbuddyService.UpdateProfile:output_type -> glpbuddy.v1.UpdateProfileResponse
+	16, // 26: glpbuddy.v1.GlpbuddyService.ListCatalog:output_type -> glpbuddy.v1.ListCatalogResponse
+	19, // 27: glpbuddy.v1.GlpbuddyService.EraseMyRecord:output_type -> glpbuddy.v1.EraseMyRecordResponse
+	21, // 28: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:output_type -> glpbuddy.v1.EraseDisabledUserRecordResponse
+	22, // [22:29] is the sub-list for method output_type
+	15, // [15:22] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_glpbuddy_v1_glpbuddy_proto_init() }
@@ -400,13 +1275,14 @@ func file_glpbuddy_v1_glpbuddy_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_glpbuddy_v1_glpbuddy_proto_rawDesc), len(file_glpbuddy_v1_glpbuddy_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   7,
+			NumEnums:      4,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_glpbuddy_v1_glpbuddy_proto_goTypes,
 		DependencyIndexes: file_glpbuddy_v1_glpbuddy_proto_depIdxs,
+		EnumInfos:         file_glpbuddy_v1_glpbuddy_proto_enumTypes,
 		MessageInfos:      file_glpbuddy_v1_glpbuddy_proto_msgTypes,
 	}.Build()
 	File_glpbuddy_v1_glpbuddy_proto = out.File

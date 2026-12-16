@@ -36,22 +36,42 @@ const (
 	// GlpbuddyServiceGetStatusProcedure is the fully-qualified name of the GlpbuddyService's GetStatus
 	// RPC.
 	GlpbuddyServiceGetStatusProcedure = "/glpbuddy.v1.GlpbuddyService/GetStatus"
-	// GlpbuddyServiceCreateItemProcedure is the fully-qualified name of the GlpbuddyService's
-	// CreateItem RPC.
-	GlpbuddyServiceCreateItemProcedure = "/glpbuddy.v1.GlpbuddyService/CreateItem"
-	// GlpbuddyServiceListItemsProcedure is the fully-qualified name of the GlpbuddyService's ListItems
-	// RPC.
-	GlpbuddyServiceListItemsProcedure = "/glpbuddy.v1.GlpbuddyService/ListItems"
+	// GlpbuddyServiceGetProfileProcedure is the fully-qualified name of the GlpbuddyService's
+	// GetProfile RPC.
+	GlpbuddyServiceGetProfileProcedure = "/glpbuddy.v1.GlpbuddyService/GetProfile"
+	// GlpbuddyServiceCreateProfileProcedure is the fully-qualified name of the GlpbuddyService's
+	// CreateProfile RPC.
+	GlpbuddyServiceCreateProfileProcedure = "/glpbuddy.v1.GlpbuddyService/CreateProfile"
+	// GlpbuddyServiceUpdateProfileProcedure is the fully-qualified name of the GlpbuddyService's
+	// UpdateProfile RPC.
+	GlpbuddyServiceUpdateProfileProcedure = "/glpbuddy.v1.GlpbuddyService/UpdateProfile"
+	// GlpbuddyServiceListCatalogProcedure is the fully-qualified name of the GlpbuddyService's
+	// ListCatalog RPC.
+	GlpbuddyServiceListCatalogProcedure = "/glpbuddy.v1.GlpbuddyService/ListCatalog"
+	// GlpbuddyServiceEraseMyRecordProcedure is the fully-qualified name of the GlpbuddyService's
+	// EraseMyRecord RPC.
+	GlpbuddyServiceEraseMyRecordProcedure = "/glpbuddy.v1.GlpbuddyService/EraseMyRecord"
+	// GlpbuddyServiceEraseDisabledUserRecordProcedure is the fully-qualified name of the
+	// GlpbuddyService's EraseDisabledUserRecord RPC.
+	GlpbuddyServiceEraseDisabledUserRecordProcedure = "/glpbuddy.v1.GlpbuddyService/EraseDisabledUserRecord"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceClient interface {
 	// Reports that the service is up. Anyone may call.
 	GetStatus(context.Context, *connect.Request[v1.GetStatusRequest]) (*connect.Response[v1.GetStatusResponse], error)
-	// Adds an item.
-	CreateItem(context.Context, *connect.Request[v1.CreateItemRequest]) (*connect.Response[v1.CreateItemResponse], error)
-	// Lists the items the caller may see. Also an MCP tool, served when tenantkit.yaml's parts hold mcp.
-	ListItems(context.Context, *connect.Request[v1.ListItemsRequest]) (*connect.Response[v1.ListItemsResponse], error)
+	// Returns the caller's profile; not_found until the welcome page creates it.
+	GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error)
+	// Creates the caller's profile; already_exists when it exists.
+	CreateProfile(context.Context, *connect.Request[v1.CreateProfileRequest]) (*connect.Response[v1.CreateProfileResponse], error)
+	// Replaces the caller's profile settings.
+	UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error)
+	// Lists the medications glpbuddy ships: reference data, nobody's record.
+	ListCatalog(context.Context, *connect.Request[v1.ListCatalogRequest]) (*connect.Response[v1.ListCatalogResponse], error)
+	// Deletes everything the caller recorded. The account stays.
+	EraseMyRecord(context.Context, *connect.Request[v1.EraseMyRecordRequest]) (*connect.Response[v1.EraseMyRecordResponse], error)
+	// Deletes everything a disabled person recorded, without returning any of it.
+	EraseDisabledUserRecord(context.Context, *connect.Request[v1.EraseDisabledUserRecordRequest]) (*connect.Response[v1.EraseDisabledUserRecordResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -71,16 +91,40 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("GetStatus")),
 			connect.WithClientOptions(opts...),
 		),
-		createItem: connect.NewClient[v1.CreateItemRequest, v1.CreateItemResponse](
+		getProfile: connect.NewClient[v1.GetProfileRequest, v1.GetProfileResponse](
 			httpClient,
-			baseURL+GlpbuddyServiceCreateItemProcedure,
-			connect.WithSchema(glpbuddyServiceMethods.ByName("CreateItem")),
+			baseURL+GlpbuddyServiceGetProfileProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetProfile")),
 			connect.WithClientOptions(opts...),
 		),
-		listItems: connect.NewClient[v1.ListItemsRequest, v1.ListItemsResponse](
+		createProfile: connect.NewClient[v1.CreateProfileRequest, v1.CreateProfileResponse](
 			httpClient,
-			baseURL+GlpbuddyServiceListItemsProcedure,
-			connect.WithSchema(glpbuddyServiceMethods.ByName("ListItems")),
+			baseURL+GlpbuddyServiceCreateProfileProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("CreateProfile")),
+			connect.WithClientOptions(opts...),
+		),
+		updateProfile: connect.NewClient[v1.UpdateProfileRequest, v1.UpdateProfileResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceUpdateProfileProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateProfile")),
+			connect.WithClientOptions(opts...),
+		),
+		listCatalog: connect.NewClient[v1.ListCatalogRequest, v1.ListCatalogResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceListCatalogProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ListCatalog")),
+			connect.WithClientOptions(opts...),
+		),
+		eraseMyRecord: connect.NewClient[v1.EraseMyRecordRequest, v1.EraseMyRecordResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceEraseMyRecordProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("EraseMyRecord")),
+			connect.WithClientOptions(opts...),
+		),
+		eraseDisabledUserRecord: connect.NewClient[v1.EraseDisabledUserRecordRequest, v1.EraseDisabledUserRecordResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceEraseDisabledUserRecordProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("EraseDisabledUserRecord")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -88,9 +132,13 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 
 // glpbuddyServiceClient implements GlpbuddyServiceClient.
 type glpbuddyServiceClient struct {
-	getStatus  *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
-	createItem *connect.Client[v1.CreateItemRequest, v1.CreateItemResponse]
-	listItems  *connect.Client[v1.ListItemsRequest, v1.ListItemsResponse]
+	getStatus               *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
+	getProfile              *connect.Client[v1.GetProfileRequest, v1.GetProfileResponse]
+	createProfile           *connect.Client[v1.CreateProfileRequest, v1.CreateProfileResponse]
+	updateProfile           *connect.Client[v1.UpdateProfileRequest, v1.UpdateProfileResponse]
+	listCatalog             *connect.Client[v1.ListCatalogRequest, v1.ListCatalogResponse]
+	eraseMyRecord           *connect.Client[v1.EraseMyRecordRequest, v1.EraseMyRecordResponse]
+	eraseDisabledUserRecord *connect.Client[v1.EraseDisabledUserRecordRequest, v1.EraseDisabledUserRecordResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -98,24 +146,52 @@ func (c *glpbuddyServiceClient) GetStatus(ctx context.Context, req *connect.Requ
 	return c.getStatus.CallUnary(ctx, req)
 }
 
-// CreateItem calls glpbuddy.v1.GlpbuddyService.CreateItem.
-func (c *glpbuddyServiceClient) CreateItem(ctx context.Context, req *connect.Request[v1.CreateItemRequest]) (*connect.Response[v1.CreateItemResponse], error) {
-	return c.createItem.CallUnary(ctx, req)
+// GetProfile calls glpbuddy.v1.GlpbuddyService.GetProfile.
+func (c *glpbuddyServiceClient) GetProfile(ctx context.Context, req *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error) {
+	return c.getProfile.CallUnary(ctx, req)
 }
 
-// ListItems calls glpbuddy.v1.GlpbuddyService.ListItems.
-func (c *glpbuddyServiceClient) ListItems(ctx context.Context, req *connect.Request[v1.ListItemsRequest]) (*connect.Response[v1.ListItemsResponse], error) {
-	return c.listItems.CallUnary(ctx, req)
+// CreateProfile calls glpbuddy.v1.GlpbuddyService.CreateProfile.
+func (c *glpbuddyServiceClient) CreateProfile(ctx context.Context, req *connect.Request[v1.CreateProfileRequest]) (*connect.Response[v1.CreateProfileResponse], error) {
+	return c.createProfile.CallUnary(ctx, req)
+}
+
+// UpdateProfile calls glpbuddy.v1.GlpbuddyService.UpdateProfile.
+func (c *glpbuddyServiceClient) UpdateProfile(ctx context.Context, req *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error) {
+	return c.updateProfile.CallUnary(ctx, req)
+}
+
+// ListCatalog calls glpbuddy.v1.GlpbuddyService.ListCatalog.
+func (c *glpbuddyServiceClient) ListCatalog(ctx context.Context, req *connect.Request[v1.ListCatalogRequest]) (*connect.Response[v1.ListCatalogResponse], error) {
+	return c.listCatalog.CallUnary(ctx, req)
+}
+
+// EraseMyRecord calls glpbuddy.v1.GlpbuddyService.EraseMyRecord.
+func (c *glpbuddyServiceClient) EraseMyRecord(ctx context.Context, req *connect.Request[v1.EraseMyRecordRequest]) (*connect.Response[v1.EraseMyRecordResponse], error) {
+	return c.eraseMyRecord.CallUnary(ctx, req)
+}
+
+// EraseDisabledUserRecord calls glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord.
+func (c *glpbuddyServiceClient) EraseDisabledUserRecord(ctx context.Context, req *connect.Request[v1.EraseDisabledUserRecordRequest]) (*connect.Response[v1.EraseDisabledUserRecordResponse], error) {
+	return c.eraseDisabledUserRecord.CallUnary(ctx, req)
 }
 
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
 	GetStatus(context.Context, *connect.Request[v1.GetStatusRequest]) (*connect.Response[v1.GetStatusResponse], error)
-	// Adds an item.
-	CreateItem(context.Context, *connect.Request[v1.CreateItemRequest]) (*connect.Response[v1.CreateItemResponse], error)
-	// Lists the items the caller may see. Also an MCP tool, served when tenantkit.yaml's parts hold mcp.
-	ListItems(context.Context, *connect.Request[v1.ListItemsRequest]) (*connect.Response[v1.ListItemsResponse], error)
+	// Returns the caller's profile; not_found until the welcome page creates it.
+	GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error)
+	// Creates the caller's profile; already_exists when it exists.
+	CreateProfile(context.Context, *connect.Request[v1.CreateProfileRequest]) (*connect.Response[v1.CreateProfileResponse], error)
+	// Replaces the caller's profile settings.
+	UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error)
+	// Lists the medications glpbuddy ships: reference data, nobody's record.
+	ListCatalog(context.Context, *connect.Request[v1.ListCatalogRequest]) (*connect.Response[v1.ListCatalogResponse], error)
+	// Deletes everything the caller recorded. The account stays.
+	EraseMyRecord(context.Context, *connect.Request[v1.EraseMyRecordRequest]) (*connect.Response[v1.EraseMyRecordResponse], error)
+	// Deletes everything a disabled person recorded, without returning any of it.
+	EraseDisabledUserRecord(context.Context, *connect.Request[v1.EraseDisabledUserRecordRequest]) (*connect.Response[v1.EraseDisabledUserRecordResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -131,26 +207,58 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("GetStatus")),
 		connect.WithHandlerOptions(opts...),
 	)
-	glpbuddyServiceCreateItemHandler := connect.NewUnaryHandler(
-		GlpbuddyServiceCreateItemProcedure,
-		svc.CreateItem,
-		connect.WithSchema(glpbuddyServiceMethods.ByName("CreateItem")),
+	glpbuddyServiceGetProfileHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetProfileProcedure,
+		svc.GetProfile,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetProfile")),
 		connect.WithHandlerOptions(opts...),
 	)
-	glpbuddyServiceListItemsHandler := connect.NewUnaryHandler(
-		GlpbuddyServiceListItemsProcedure,
-		svc.ListItems,
-		connect.WithSchema(glpbuddyServiceMethods.ByName("ListItems")),
+	glpbuddyServiceCreateProfileHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceCreateProfileProcedure,
+		svc.CreateProfile,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("CreateProfile")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceUpdateProfileHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceUpdateProfileProcedure,
+		svc.UpdateProfile,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateProfile")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceListCatalogHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceListCatalogProcedure,
+		svc.ListCatalog,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ListCatalog")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceEraseMyRecordHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceEraseMyRecordProcedure,
+		svc.EraseMyRecord,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("EraseMyRecord")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceEraseDisabledUserRecordHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceEraseDisabledUserRecordProcedure,
+		svc.EraseDisabledUserRecord,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("EraseDisabledUserRecord")),
 		connect.WithHandlerOptions(opts...),
 	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
 			glpbuddyServiceGetStatusHandler.ServeHTTP(w, r)
-		case GlpbuddyServiceCreateItemProcedure:
-			glpbuddyServiceCreateItemHandler.ServeHTTP(w, r)
-		case GlpbuddyServiceListItemsProcedure:
-			glpbuddyServiceListItemsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetProfileProcedure:
+			glpbuddyServiceGetProfileHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceCreateProfileProcedure:
+			glpbuddyServiceCreateProfileHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceUpdateProfileProcedure:
+			glpbuddyServiceUpdateProfileHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceListCatalogProcedure:
+			glpbuddyServiceListCatalogHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceEraseMyRecordProcedure:
+			glpbuddyServiceEraseMyRecordHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceEraseDisabledUserRecordProcedure:
+			glpbuddyServiceEraseDisabledUserRecordHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -164,10 +272,26 @@ func (UnimplementedGlpbuddyServiceHandler) GetStatus(context.Context, *connect.R
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetStatus is not implemented"))
 }
 
-func (UnimplementedGlpbuddyServiceHandler) CreateItem(context.Context, *connect.Request[v1.CreateItemRequest]) (*connect.Response[v1.CreateItemResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.CreateItem is not implemented"))
+func (UnimplementedGlpbuddyServiceHandler) GetProfile(context.Context, *connect.Request[v1.GetProfileRequest]) (*connect.Response[v1.GetProfileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetProfile is not implemented"))
 }
 
-func (UnimplementedGlpbuddyServiceHandler) ListItems(context.Context, *connect.Request[v1.ListItemsRequest]) (*connect.Response[v1.ListItemsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListItems is not implemented"))
+func (UnimplementedGlpbuddyServiceHandler) CreateProfile(context.Context, *connect.Request[v1.CreateProfileRequest]) (*connect.Response[v1.CreateProfileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.CreateProfile is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.UpdateProfile is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ListCatalog(context.Context, *connect.Request[v1.ListCatalogRequest]) (*connect.Response[v1.ListCatalogResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListCatalog is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) EraseMyRecord(context.Context, *connect.Request[v1.EraseMyRecordRequest]) (*connect.Response[v1.EraseMyRecordResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.EraseMyRecord is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) EraseDisabledUserRecord(context.Context, *connect.Request[v1.EraseDisabledUserRecordRequest]) (*connect.Response[v1.EraseDisabledUserRecordResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord is not implemented"))
 }

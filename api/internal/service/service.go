@@ -4,51 +4,132 @@ package service
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"log/slog"
+	"time"
 
 	"connectrpc.com/connect"
+	"github.com/davcs86/homelab-tenant-kit/go/principal"
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
 
+	"github.com/davcs86/glpbuddy/api/internal/catalog"
 	"github.com/davcs86/glpbuddy/api/internal/store"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 	apiv1connect "github.com/davcs86/glpbuddy/gen/glpbuddy/v1/glpbuddyv1connect"
 )
 
+// ssoProofMaxAge bounds how old a fresh sign-in may be when it confirms an erasure (design spec 5.5).
+const ssoProofMaxAge = 5 * time.Minute
+
 // Service implements apiv1connect.GlpbuddyServiceHandler.
 type Service struct {
 	db  *kitstore.DB
 	log *slog.Logger
+	now func() time.Time
 }
 
 var _ apiv1connect.GlpbuddyServiceHandler = (*Service)(nil)
 
 // New returns the service over db; log receives the causes of internal errors.
-func New(db *kitstore.DB, log *slog.Logger) *Service { return &Service{db: db, log: log} }
+func New(db *kitstore.DB, log *slog.Logger) *Service {
+	return &Service{db: db, log: log, now: time.Now}
+}
+
+// caller is the person the chain authenticated; every method on a record acts on this id only.
+func caller(ctx context.Context) string { return principal.FromContext(ctx).UserID }
 
 func (s *Service) GetStatus(context.Context, *connect.Request[apiv1.GetStatusRequest]) (*connect.Response[apiv1.GetStatusResponse], error) {
 	return connect.NewResponse(&apiv1.GetStatusResponse{Ok: true}), nil
 }
 
-func (s *Service) CreateItem(ctx context.Context, req *connect.Request[apiv1.CreateItemRequest]) (*connect.Response[apiv1.CreateItemResponse], error) {
-	it, err := store.CreateItem(ctx, s.db, req.Msg.GetTitle())
-	if err != nil {
-		return nil, s.internal(ctx, "create item", err)
+func (s *Service) GetProfile(ctx context.Context, _ *connect.Request[apiv1.GetProfileRequest]) (*connect.Response[apiv1.GetProfileResponse], error) {
+	p, err := store.GetProfile(ctx, s.db, caller(ctx))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, notFound()
 	}
-	return connect.NewResponse(&apiv1.CreateItemResponse{Item: &apiv1.Item{Id: it.ID, Title: it.Title}}), nil
+	if err != nil {
+		return nil, s.internal(ctx, "get profile", err)
+	}
+	return connect.NewResponse(&apiv1.GetProfileResponse{Profile: profileMsg(p)}), nil
 }
 
-func (s *Service) ListItems(ctx context.Context, _ *connect.Request[apiv1.ListItemsRequest]) (*connect.Response[apiv1.ListItemsResponse], error) {
-	items, err := store.ListItems(ctx, s.db)
+func (s *Service) CreateProfile(ctx context.Context, req *connect.Request[apiv1.CreateProfileRequest]) (*connect.Response[apiv1.CreateProfileResponse], error) {
+	p, err := profileFrom(req.Msg.GetSettings())
 	if err != nil {
-		return nil, s.internal(ctx, "list items", err)
+		return nil, err
 	}
-	res := &apiv1.ListItemsResponse{}
-	for _, it := range items {
-		res.Items = append(res.Items, &apiv1.Item{Id: it.ID, Title: it.Title})
+	switch err := store.CreateProfile(ctx, s.db, caller(ctx), p); {
+	case errors.Is(err, store.ErrExists):
+		return nil, connect.NewError(connect.CodeAlreadyExists, errors.New("the profile exists"))
+	case err != nil:
+		return nil, s.internal(ctx, "create profile", err)
+	}
+	return connect.NewResponse(&apiv1.CreateProfileResponse{Profile: profileMsg(p)}), nil
+}
+
+func (s *Service) UpdateProfile(ctx context.Context, req *connect.Request[apiv1.UpdateProfileRequest]) (*connect.Response[apiv1.UpdateProfileResponse], error) {
+	p, err := profileFrom(req.Msg.GetSettings())
+	if err != nil {
+		return nil, err
+	}
+	switch err := store.UpdateProfile(ctx, s.db, caller(ctx), p); {
+	case errors.Is(err, sql.ErrNoRows):
+		return nil, notFound()
+	case err != nil:
+		return nil, s.internal(ctx, "update profile", err)
+	}
+	return connect.NewResponse(&apiv1.UpdateProfileResponse{Profile: profileMsg(p)}), nil
+}
+
+func (s *Service) ListCatalog(context.Context, *connect.Request[apiv1.ListCatalogRequest]) (*connect.Response[apiv1.ListCatalogResponse], error) {
+	res := &apiv1.ListCatalogResponse{}
+	for _, e := range catalog.Entries() {
+		route := apiv1.Route_ROUTE_INJECTION
+		if e.Route == "oral" {
+			route = apiv1.Route_ROUTE_ORAL
+		}
+		res.Entries = append(res.Entries, &apiv1.CatalogEntry{Id: e.ID, GenericName: e.GenericName,
+			Brands: e.Brands, Route: route, Unit: e.Unit})
 	}
 	return connect.NewResponse(res), nil
 }
+
+func (s *Service) EraseMyRecord(ctx context.Context, req *connect.Request[apiv1.EraseMyRecordRequest]) (*connect.Response[apiv1.EraseMyRecordResponse], error) {
+	userID := caller(ctx)
+	proof := req.Msg.GetSsoProof()
+	linked, hasSSO, err := store.SSOIdentity(ctx, s.db, userID, proof.GetIssuer(), proof.GetSubject())
+	if err != nil {
+		return nil, s.internal(ctx, "erase record", err)
+	}
+	if hasSSO {
+		at := proof.GetAuthTime().AsTime()
+		age := s.now().Sub(at)
+		if proof == nil || !linked || age > ssoProofMaxAge || age < -time.Minute {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("a fresh single sign-on is required"))
+		}
+	}
+	if err := store.EraseRecord(ctx, s.db, userID); err != nil {
+		return nil, s.internal(ctx, "erase record", err)
+	}
+	s.log.InfoContext(ctx, "record erased", slog.String("user_id", userID))
+	return connect.NewResponse(&apiv1.EraseMyRecordResponse{}), nil
+}
+
+func (s *Service) EraseDisabledUserRecord(ctx context.Context, req *connect.Request[apiv1.EraseDisabledUserRecordRequest]) (*connect.Response[apiv1.EraseDisabledUserRecordResponse], error) {
+	switch err := store.EraseRecordIfDisabled(ctx, s.db, req.Msg.GetUserId()); {
+	case errors.Is(err, store.ErrEnabled):
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the person is not disabled"))
+	case err != nil:
+		return nil, s.internal(ctx, "erase disabled record", err)
+	}
+	s.log.InfoContext(ctx, "disabled record erased", slog.String("user_id", req.Msg.GetUserId()),
+		slog.String("by", caller(ctx)))
+	return connect.NewResponse(&apiv1.EraseDisabledUserRecordResponse{}), nil
+}
+
+// notFound is the one answer for another person's row and for no row at all.
+func notFound() error { return connect.NewError(connect.CodeNotFound, errors.New("not found")) }
 
 // internal logs the cause and returns an opaque error: the cause may name a table or a file.
 // Never log request content here.

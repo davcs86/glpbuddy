@@ -8,14 +8,20 @@ import (
 )
 
 const (
-	PermItemRead  = "item:read"
-	PermItemWrite = "item:write"
+	PermCatalogRead         = "catalog:read"
+	PermRecordEraseDisabled = "record:erase_disabled"
+	PermRecordRead          = "record:read"
+	PermRecordWrite         = "record:write"
 )
 
 var Methods = map[string]rpc.MethodAccess{
-	"/glpbuddy.v1.GlpbuddyService/GetStatus":  {Public: true},
-	"/glpbuddy.v1.GlpbuddyService/CreateItem": {Permission: PermItemWrite},
-	"/glpbuddy.v1.GlpbuddyService/ListItems":  {Permission: PermItemRead, MCPTool: true},
+	"/glpbuddy.v1.GlpbuddyService/GetStatus":               {Public: true},
+	"/glpbuddy.v1.GlpbuddyService/GetProfile":              {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/CreateProfile":           {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/UpdateProfile":           {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/ListCatalog":             {Permission: PermCatalogRead, MCPTool: true},
+	"/glpbuddy.v1.GlpbuddyService/EraseMyRecord":           {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/EraseDisabledUserRecord": {Permission: PermRecordEraseDisabled},
 }
 
 // MCPTools is mcp_tools.gen.json: the package's methods exposed as MCP tools.

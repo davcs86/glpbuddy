@@ -8,6 +8,7 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -22,9 +23,12 @@ import (
 	"github.com/davcs86/homelab-tenant-kit/go/rpc"
 	"github.com/davcs86/homelab-tenant-kit/go/session"
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
+	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	aclfiles "github.com/davcs86/glpbuddy/api/acl"
 	"github.com/davcs86/glpbuddy/api/internal/service"
+	"github.com/davcs86/glpbuddy/api/internal/store"
 	"github.com/davcs86/glpbuddy/api/internal/store/migrations"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 	apiv1connect "github.com/davcs86/glpbuddy/gen/glpbuddy/v1/glpbuddyv1connect"
@@ -139,59 +143,325 @@ func TestGetStatusIsPublic(t *testing.T) {
 	}
 }
 
-func TestAdminCreatesAndListsItems(t *testing.T) {
+func settings(zone string) *apiv1.ProfileSettings {
+	return &apiv1.ProfileSettings{DisplayName: "Sam", TimeZone: zone, WeightUnit: apiv1.WeightUnit_WEIGHT_UNIT_KG,
+		HeightUnit: apiv1.HeightUnit_HEIGHT_UNIT_CM, WaterUnit: apiv1.WaterUnit_WATER_UNIT_ML}
+}
+
+func TestProfileRoundTrip(t *testing.T) {
 	e := newEnv(t)
-	_, token := e.signIn(t, "tester", "admin")
+	_, token := e.signIn(t, "pat", "member")
 	ctx := context.Background()
-	created, err := e.client.CreateItem(ctx, as(token, &apiv1.CreateItemRequest{Title: "first"}))
+	if _, err := e.client.GetProfile(ctx, as(token, &apiv1.GetProfileRequest{})); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("get before create: %v, want not_found", err)
+	}
+	if _, err := e.client.CreateProfile(ctx, as(token, &apiv1.CreateProfileRequest{Settings: settings("Europe/Madrid")})); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.client.CreateProfile(ctx, as(token, &apiv1.CreateProfileRequest{Settings: settings("Europe/Madrid")})); connect.CodeOf(err) != connect.CodeAlreadyExists {
+		t.Fatalf("second create: %v, want already_exists", err)
+	}
+	upd := settings("America/Mexico_City")
+	upd.DisplayName, upd.WeightUnit = "Sam R", apiv1.WeightUnit_WEIGHT_UNIT_ST_LB
+	if _, err := e.client.UpdateProfile(ctx, as(token, &apiv1.UpdateProfileRequest{Settings: upd})); err != nil {
+		t.Fatal(err)
+	}
+	got, err := e.client.GetProfile(ctx, as(token, &apiv1.GetProfileRequest{}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	res, err := e.client.ListItems(ctx, as(token, &apiv1.ListItemsRequest{}))
+	p := got.Msg.GetProfile()
+	if p.GetDisplayName() != "Sam R" || p.GetTimeZone() != "America/Mexico_City" || p.GetWeightUnit() != apiv1.WeightUnit_WEIGHT_UNIT_ST_LB || p.GetWaterUnit() != apiv1.WaterUnit_WATER_UNIT_ML {
+		t.Fatalf("profile %v, want the update", p)
+	}
+}
+
+func TestUpdateBeforeCreateIsNotFound(t *testing.T) {
+	e := newEnv(t)
+	_, token := e.signIn(t, "pat", "member")
+	_, err := e.client.UpdateProfile(context.Background(), as(token, &apiv1.UpdateProfileRequest{Settings: settings("UTC")}))
+	if connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("err %v, want not_found", err)
+	}
+}
+
+func TestProfileRefusesBadTimeZone(t *testing.T) {
+	e := newEnv(t)
+	_, token := e.signIn(t, "pat", "member")
+	for _, zone := range []string{"Mars/Base", "Local", "../../etc/passwd"} {
+		_, err := e.client.CreateProfile(context.Background(), as(token, &apiv1.CreateProfileRequest{Settings: settings(zone)}))
+		if connect.CodeOf(err) != connect.CodeInvalidArgument {
+			t.Fatalf("zone %q: %v, want invalid_argument", zone, err)
+		}
+	}
+}
+
+func TestProfilesAreSeparate(t *testing.T) {
+	e := newEnv(t)
+	_, a := e.signIn(t, "ana", "member")
+	_, b := e.signIn(t, "ben", "member")
+	ctx := context.Background()
+	if _, err := e.client.CreateProfile(ctx, as(a, &apiv1.CreateProfileRequest{Settings: settings("UTC")})); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.client.GetProfile(ctx, as(b, &apiv1.GetProfileRequest{})); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("ben reads: %v, want not_found", err)
+	}
+	if _, err := e.client.UpdateProfile(ctx, as(b, &apiv1.UpdateProfileRequest{Settings: settings("Asia/Tokyo")})); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("ben updates: %v, want not_found", err)
+	}
+	got, err := e.client.GetProfile(ctx, as(a, &apiv1.GetProfileRequest{}))
+	if err != nil || got.Msg.GetProfile().GetTimeZone() != "UTC" {
+		t.Fatalf("ana's profile %v, %v; want unchanged", got, err)
+	}
+}
+
+// recordCalls holds one call per method on a record; TestAccessMatrix fails for a record method missing here.
+func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx context.Context, token string) error {
+	return map[string]func(context.Context, string) error{
+		"/glpbuddy.v1.GlpbuddyService/GetProfile": func(ctx context.Context, tk string) error {
+			_, err := c.GetProfile(ctx, as(tk, &apiv1.GetProfileRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/CreateProfile": func(ctx context.Context, tk string) error {
+			_, err := c.CreateProfile(ctx, as(tk, &apiv1.CreateProfileRequest{Settings: settings("UTC")}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/UpdateProfile": func(ctx context.Context, tk string) error {
+			_, err := c.UpdateProfile(ctx, as(tk, &apiv1.UpdateProfileRequest{Settings: settings("UTC")}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/EraseMyRecord": func(ctx context.Context, tk string) error {
+			_, err := c.EraseMyRecord(ctx, as(tk, &apiv1.EraseMyRecordRequest{}))
+			return err
+		},
+	}
+}
+
+func TestAccessMatrix(t *testing.T) {
+	e := newEnv(t)
+	_, member := e.signIn(t, "mia", "member")
+	_, admin := e.signIn(t, "ada", "admin")
+	calls := recordCalls(e.client)
+	ctx := context.Background()
+	for procedure, rule := range apiv1.Methods {
+		if !strings.HasPrefix(rule.Permission, "record:") || rule.Permission == apiv1.PermRecordEraseDisabled {
+			continue
+		}
+		call, ok := calls[procedure]
+		if !ok {
+			t.Errorf("%s: a method on a record without a row in recordCalls", procedure)
+			continue
+		}
+		if code := connect.CodeOf(call(ctx, admin)); code != connect.CodePermissionDenied {
+			t.Errorf("%s as admin: %v, want permission_denied", procedure, code)
+		}
+		if code := connect.CodeOf(call(ctx, "no-such-session")); code != connect.CodeUnauthenticated {
+			t.Errorf("%s without a session: %v, want unauthenticated", procedure, code)
+		}
+		if code := connect.CodeOf(call(ctx, member)); code == connect.CodePermissionDenied || code == connect.CodeUnauthenticated {
+			t.Errorf("%s as member: %v, want the method to run", procedure, code)
+		}
+	}
+}
+
+func TestNoRequestNamesAPerson(t *testing.T) {
+	personish := []string{"user", "username", "owner", "person", "account", "people"}
+	svc := apiv1.File_glpbuddy_v1_glpbuddy_proto.Services().ByName("GlpbuddyService")
+	for i := 0; i < svc.Methods().Len(); i++ {
+		m := svc.Methods().Get(i)
+		var walk func(prefix string, fields protoreflect.FieldDescriptors, depth int)
+		walk = func(prefix string, fields protoreflect.FieldDescriptors, depth int) {
+			for j := 0; j < fields.Len(); j++ {
+				f := fields.Get(j)
+				name := prefix + string(f.Name())
+				if m.Name() == "EraseDisabledUserRecord" && name == "user_id" {
+					continue
+				}
+				for _, word := range personish {
+					if strings.Contains(string(f.Name()), word) {
+						t.Errorf("%s: request field %s may name a person", m.Name(), name)
+					}
+				}
+				if f.Message() != nil && depth < 4 && f.Message().FullName().Parent() == "glpbuddy.v1" {
+					walk(name+".", f.Message().Fields(), depth+1)
+				}
+			}
+		}
+		walk("", m.Input().Fields(), 0)
+	}
+}
+
+func TestListCatalogForBothRoles(t *testing.T) {
+	e := newEnv(t)
+	for _, role := range []string{"member", "admin"} {
+		_, token := e.signIn(t, "cat-"+role, role)
+		res, err := e.client.ListCatalog(context.Background(), as(token, &apiv1.ListCatalogRequest{}))
+		if err != nil {
+			t.Fatalf("%s: %v", role, err)
+		}
+		var semaglutide bool
+		for _, entry := range res.Msg.GetEntries() {
+			if entry.GetId() == "semaglutide-injection" && slices.Contains(entry.GetBrands(), "Ozempic") && entry.GetUnit() == "mg" {
+				semaglutide = true
+			}
+		}
+		if len(res.Msg.GetEntries()) != 6 || !semaglutide {
+			t.Fatalf("%s: catalogue %v, want six entries with semaglutide injection", role, res.Msg.GetEntries())
+		}
+	}
+}
+
+// tenantTables are the tables the tenant's own migrations create that hold user_id.
+func tenantTables(t *testing.T, e env) []string {
+	t.Helper()
+	rows, err := e.db.Reader().Query(`SELECT m.name FROM sqlite_master m WHERE m.type = 'table'
+		AND EXISTS (SELECT 1 FROM pragma_table_info(m.name) c WHERE c.name = 'user_id') ORDER BY m.name`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Msg.GetItems()) != 1 || res.Msg.GetItems()[0].GetId() != created.Msg.GetItem().GetId() {
-		t.Fatalf("items %v, want the one created", res.Msg.GetItems())
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			t.Fatal(err)
+		}
+		if !kitTables[name] {
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
+// kitTables are the kit's stream's tables with user_id (kit v1.4.1); a kit upgrade that adds one fails
+// TestRecordTablesAreEveryTenantTable until it is listed here.
+var kitTables = map[string]bool{"identities": true, "sessions": true, "assignments": true, "grants": true,
+	"access_tokens": true, "directory_roles": true, "tenantkit_role_cleanup": true, "tenantkit_directory_hold": true}
+
+func TestRecordTablesAreEveryTenantTable(t *testing.T) {
+	e := newEnv(t)
+	got := tenantTables(t, e)
+	want := slices.Sorted(slices.Values(store.RecordTables))
+	if !slices.Equal(got, want) {
+		t.Fatalf("tables holding user_id %v, store.RecordTables %v", got, want)
 	}
 }
 
-func TestEmptyTitleIsInvalid(t *testing.T) {
-	e := newEnv(t)
-	_, token := e.signIn(t, "tester", "admin")
-	_, err := e.client.CreateItem(context.Background(), as(token, &apiv1.CreateItemRequest{}))
-	if connect.CodeOf(err) != connect.CodeInvalidArgument {
-		t.Fatalf("err %v, want invalid_argument", err)
+func rowsOf(t *testing.T, e env, userID string) map[string]int {
+	t.Helper()
+	out := map[string]int{}
+	for _, table := range tenantTables(t, e) {
+		var n int
+		if err := e.db.Reader().QueryRow(`SELECT count(*) FROM `+table+` WHERE user_id = ?`, userID).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		out[table] = n
 	}
+	return out
 }
 
-func TestStoreFailureIsLoggedNotLeaked(t *testing.T) {
+func TestEraseLeavesNoRow(t *testing.T) {
 	e := newEnv(t)
-	_, token := e.signIn(t, "tester", "admin")
-	if _, err := e.db.Writer().Exec(`DROP TABLE items`); err != nil {
+	id, token := e.signIn(t, "eve", "member")
+	otherID, other := e.signIn(t, "oli", "member")
+	ctx := context.Background()
+	for _, tk := range []string{token, other} {
+		if _, err := e.client.CreateProfile(ctx, as(tk, &apiv1.CreateProfileRequest{Settings: settings("UTC")})); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := e.client.EraseMyRecord(ctx, as(token, &apiv1.EraseMyRecordRequest{})); err != nil {
 		t.Fatal(err)
 	}
-	_, err := e.client.CreateItem(context.Background(), as(token, &apiv1.CreateItemRequest{Title: "a private title"}))
-	if connect.CodeOf(err) != connect.CodeInternal {
-		t.Fatalf("err %v, want internal", err)
+	for table, n := range rowsOf(t, e, id) {
+		if n != 0 {
+			t.Errorf("%s still holds %d rows of the erased person", table, n)
+		}
 	}
-	if strings.Contains(err.Error(), "items") {
-		t.Fatalf("the client sees the store error: %v", err)
+	if rowsOf(t, e, otherID)["profiles"] != 1 {
+		t.Fatal("erasing one person touched another's profile")
 	}
-	logged := e.log.String()
-	if !strings.Contains(logged, "no such table") {
-		t.Fatalf("the store error is not logged; log:\n%s", logged)
-	}
-	if strings.Contains(logged, "a private title") {
-		t.Fatalf("the log carries request content:\n%s", logged)
+	if _, err := e.client.GetProfile(ctx, as(token, &apiv1.GetProfileRequest{})); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("after erasure: %v, want not_found", err)
 	}
 }
 
-func TestUserWithoutRoleIsDenied(t *testing.T) {
+func TestEraseTwiceAndWithoutProfile(t *testing.T) {
 	e := newEnv(t)
-	_, token := e.signIn(t, "tester")
-	_, err := e.client.CreateItem(context.Background(), as(token, &apiv1.CreateItemRequest{Title: "first"}))
-	if connect.CodeOf(err) != connect.CodePermissionDenied {
-		t.Fatalf("err %v, want permission_denied", err)
+	_, token := e.signIn(t, "nia", "member")
+	for i := 0; i < 2; i++ {
+		if _, err := e.client.EraseMyRecord(context.Background(), as(token, &apiv1.EraseMyRecordRequest{})); err != nil {
+			t.Fatalf("erase %d: %v", i+1, err)
+		}
+	}
+}
+
+func linkSSO(t *testing.T, e env, userID, issuer, subject string) {
+	t.Helper()
+	if _, err := e.db.Writer().Exec(`INSERT INTO identities (user_id, issuer, subject) VALUES (?, ?, ?)`, userID, issuer, subject); err != nil {
+		t.Fatal(err)
+	}
+	// A linked person's roles come from the provider's groups, as their last sign-in recorded them.
+	if _, err := e.db.Writer().Exec(`INSERT INTO directory_roles (user_id, role) VALUES (?, 'member')`, userID); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestEraseWithSSORequiresFreshProof(t *testing.T) {
+	e := newEnv(t)
+	id, token := e.signIn(t, "sso", "member")
+	linkSSO(t, e, id, "https://auth.example", "sub-1")
+	ctx := context.Background()
+	now := time.Now()
+	refused := map[string]*apiv1.SsoProof{
+		"absent":  nil,
+		"stale":   {Issuer: "https://auth.example", Subject: "sub-1", AuthTime: timestamppb.New(now.Add(-6 * time.Minute))},
+		"foreign": {Issuer: "https://auth.example", Subject: "sub-2", AuthTime: timestamppb.New(now)},
+		"future":  {Issuer: "https://auth.example", Subject: "sub-1", AuthTime: timestamppb.New(now.Add(2 * time.Minute))},
+	}
+	for name, proof := range refused {
+		_, err := e.client.EraseMyRecord(ctx, as(token, &apiv1.EraseMyRecordRequest{SsoProof: proof}))
+		if connect.CodeOf(err) != connect.CodeFailedPrecondition {
+			t.Errorf("%s proof: %v, want failed_precondition", name, err)
+		}
+	}
+	fresh := &apiv1.SsoProof{Issuer: "https://auth.example", Subject: "sub-1", AuthTime: timestamppb.New(now.Add(-time.Minute))}
+	if _, err := e.client.EraseMyRecord(ctx, as(token, &apiv1.EraseMyRecordRequest{SsoProof: fresh})); err != nil {
+		t.Fatalf("fresh proof: %v", err)
+	}
+}
+
+func TestEraseDisabledUserRecord(t *testing.T) {
+	e := newEnv(t)
+	_, admin := e.signIn(t, "adm", "admin")
+	enabledID, _ := e.signIn(t, "on", "member")
+	goneID, gone := e.signIn(t, "off", "member")
+	ctx := context.Background()
+	if _, err := e.client.CreateProfile(ctx, as(gone, &apiv1.CreateProfileRequest{Settings: settings("UTC")})); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.db.Writer().Exec(`UPDATE users SET disabled = 1 WHERE id = ?`, goneID); err != nil {
+		t.Fatal(err)
+	}
+	erase := func(token, id string) error {
+		_, err := e.client.EraseDisabledUserRecord(ctx, as(token, &apiv1.EraseDisabledUserRecordRequest{UserId: id}))
+		return err
+	}
+	if err := erase(admin, enabledID); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("enabled person: %v, want failed_precondition", err)
+	}
+	if err := erase(admin, goneID); err != nil {
+		t.Fatalf("disabled person: %v", err)
+	}
+	if rowsOf(t, e, goneID)["profiles"] != 0 {
+		t.Fatal("the disabled person's profile survived")
+	}
+	if err := erase(admin, "no-such-user"); err != nil {
+		t.Fatalf("unknown id: %v, want the same empty success", err)
+	}
+	_, member := e.signIn(t, "mem", "member")
+	if err := erase(member, goneID); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("member: %v, want permission_denied", err)
 	}
 }

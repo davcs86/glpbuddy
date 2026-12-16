@@ -2,9 +2,11 @@
 // @generated from file glpbuddy/v1/glpbuddy.proto (package glpbuddy.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../buf/validate/validate_pb.js";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import { file_tenantkit_auth_v1_options } from "../../tenantkit/auth/v1/options_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -12,29 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file glpbuddy/v1/glpbuddy.proto.
  */
 export const file_glpbuddy_v1_glpbuddy: GenFile = /*@__PURE__*/
-  fileDesc("ChpnbHBidWRkeS92MS9nbHBidWRkeS5wcm90bxILZ2xwYnVkZHkudjEiIQoESXRlbRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCSISChBHZXRTdGF0dXNSZXF1ZXN0Ih8KEUdldFN0YXR1c1Jlc3BvbnNlEgoKAm9rGAEgASgIIi4KEUNyZWF0ZUl0ZW1SZXF1ZXN0EhkKBXRpdGxlGAEgASgJQgq6SAdyBRABGMgBIjUKEkNyZWF0ZUl0ZW1SZXNwb25zZRIfCgRpdGVtGAEgASgLMhEuZ2xwYnVkZHkudjEuSXRlbSISChBMaXN0SXRlbXNSZXF1ZXN0IjUKEUxpc3RJdGVtc1Jlc3BvbnNlEiAKBWl0ZW1zGAEgAygLMhEuZ2xwYnVkZHkudjEuSXRlbTLMAgoPR2xwYnVkZHlTZXJ2aWNlElIKCUdldFN0YXR1cxIdLmdscGJ1ZGR5LnYxLkdldFN0YXR1c1JlcXVlc3QaHi5nbHBidWRkeS52MS5HZXRTdGF0dXNSZXNwb25zZSIGirUYAhABEl8KCkNyZWF0ZUl0ZW0SHi5nbHBidWRkeS52MS5DcmVhdGVJdGVtUmVxdWVzdBofLmdscGJ1ZGR5LnYxLkNyZWF0ZUl0ZW1SZXNwb25zZSIQirUYDAoKaXRlbTp3cml0ZRKDAQoJTGlzdEl0ZW1zEh0uZ2xwYnVkZHkudjEuTGlzdEl0ZW1zUmVxdWVzdBoeLmdscGJ1ZGR5LnYxLkxpc3RJdGVtc1Jlc3BvbnNlIjeKtRgLCglpdGVtOnJlYWSStRgkCiJMaXN0IHRoZSBpdGVtcyB0aGUgY2FsbGVyIG1heSBzZWUuQjhaNmdpdGh1Yi5jb20vZGF2Y3M4Ni9nbHBidWRkeS9nZW4vZ2xwYnVkZHkvdjE7Z2xwYnVkZHl2MWIGcHJvdG8z", [file_buf_validate_validate, file_tenantkit_auth_v1_options]);
-
-/**
- * @generated from message glpbuddy.v1.Item
- */
-export type Item = Message<"glpbuddy.v1.Item"> & {
-  /**
-   * @generated from field: string id = 1;
-   */
-  id: string;
-
-  /**
-   * @generated from field: string title = 2;
-   */
-  title: string;
-};
-
-/**
- * Describes the message glpbuddy.v1.Item.
- * Use `create(ItemSchema)` to create a new message.
- */
-export const ItemSchema: GenMessage<Item> = /*@__PURE__*/
-  messageDesc(file_glpbuddy_v1_glpbuddy, 0);
+  fileDesc("ChpnbHBidWRkeS92MS9nbHBidWRkeS5wcm90bxILZ2xwYnVkZHkudjEiEgoQR2V0U3RhdHVzUmVxdWVzdCIfChFHZXRTdGF0dXNSZXNwb25zZRIKCgJvaxgBIAEoCCK6AQoHUHJvZmlsZRIUCgxkaXNwbGF5X25hbWUYASABKAkSEQoJdGltZV96b25lGAIgASgJEiwKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdBIsCgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXQSKgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdCL8AQoPUHJvZmlsZVNldHRpbmdzEh8KDGRpc3BsYXlfbmFtZRgBIAEoCUIJukgGcgQQARg8EhwKCXRpbWVfem9uZRgCIAEoCUIJukgGcgQQARhAEjgKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdEIKukgHggEEEAEgABI4CgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXRCCrpIB4IBBBABIAASNgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdEIKukgHggEEEAEgACITChFHZXRQcm9maWxlUmVxdWVzdCI7ChJHZXRQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUQ3JlYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVDcmVhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVVcGRhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUicQoMQ2F0YWxvZ0VudHJ5EgoKAmlkGAEgASgJEhQKDGdlbmVyaWNfbmFtZRgCIAEoCRIOCgZicmFuZHMYAyADKAkSIQoFcm91dGUYBCABKA4yEi5nbHBidWRkeS52MS5Sb3V0ZRIMCgR1bml0GAUgASgJIhQKEkxpc3RDYXRhbG9nUmVxdWVzdCJBChNMaXN0Q2F0YWxvZ1Jlc3BvbnNlEioKB2VudHJpZXMYASADKAsyGS5nbHBidWRkeS52MS5DYXRhbG9nRW50cnkiegoIU3NvUHJvb2YSGgoGaXNzdWVyGAEgASgJQgq6SAdyBRABGIAEEhsKB3N1YmplY3QYAiABKAlCCrpIB3IFEAEYgAISNQoJYXV0aF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIGukgDyAEBIkAKFEVyYXNlTXlSZWNvcmRSZXF1ZXN0EigKCXNzb19wcm9vZhgBIAEoCzIVLmdscGJ1ZGR5LnYxLlNzb1Byb29mIhcKFUVyYXNlTXlSZWNvcmRSZXNwb25zZSI8Ch5FcmFzZURpc2FibGVkVXNlclJlY29yZFJlcXVlc3QSGgoHdXNlcl9pZBgBIAEoCUIJukgGcgQQARhAIiEKH0VyYXNlRGlzYWJsZWRVc2VyUmVjb3JkUmVzcG9uc2UqaAoKV2VpZ2h0VW5pdBIbChdXRUlHSFRfVU5JVF9VTlNQRUNJRklFRBAAEhIKDldFSUdIVF9VTklUX0tHEAESEgoOV0VJR0hUX1VOSVRfTEIQAhIVChFXRUlHSFRfVU5JVF9TVF9MQhADKlQKCkhlaWdodFVuaXQSGwoXSEVJR0hUX1VOSVRfVU5TUEVDSUZJRUQQABISCg5IRUlHSFRfVU5JVF9DTRABEhUKEUhFSUdIVF9VTklUX0ZUX0lOEAIqTwoJV2F0ZXJVbml0EhoKFldBVEVSX1VOSVRfVU5TUEVDSUZJRUQQABIRCg1XQVRFUl9VTklUX01MEAESEwoPV0FURVJfVU5JVF9GTE9aEAIqQwoFUm91dGUSFQoRUk9VVEVfVU5TUEVDSUZJRUQQABITCg9ST1VURV9JTkpFQ1RJT04QARIOCgpST1VURV9PUkFMEAIyoAcKD0dscGJ1ZGR5U2VydmljZRJSCglHZXRTdGF0dXMSHS5nbHBidWRkeS52MS5HZXRTdGF0dXNSZXF1ZXN0Gh4uZ2xwYnVkZHkudjEuR2V0U3RhdHVzUmVzcG9uc2UiBoq1GAIQARJgCgpHZXRQcm9maWxlEh4uZ2xwYnVkZHkudjEuR2V0UHJvZmlsZVJlcXVlc3QaHy5nbHBidWRkeS52MS5HZXRQcm9maWxlUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkEmoKDUNyZWF0ZVByb2ZpbGUSIS5nbHBidWRkeS52MS5DcmVhdGVQcm9maWxlUmVxdWVzdBoiLmdscGJ1ZGR5LnYxLkNyZWF0ZVByb2ZpbGVSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEmoKDVVwZGF0ZVByb2ZpbGUSIS5nbHBidWRkeS52MS5VcGRhdGVQcm9maWxlUmVxdWVzdBoiLmdscGJ1ZGR5LnYxLlVwZGF0ZVByb2ZpbGVSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEv4BCgtMaXN0Q2F0YWxvZxIfLmdscGJ1ZGR5LnYxLkxpc3RDYXRhbG9nUmVxdWVzdBogLmdscGJ1ZGR5LnYxLkxpc3RDYXRhbG9nUmVzcG9uc2UiqwGKtRgOCgxjYXRhbG9nOnJlYWSStRiUAQqRAUxpc3QgdGhlIEdMUC0xIG1lZGljYXRpb25zIGdscGJ1ZGR5IGtub3dzOiBlYWNoIHN1YnN0YW5jZSBhbmQgcm91dGUgd2l0aCBpdHMgYnJhbmQgbmFtZXMgYW5kIHVuaXQuIFJlZmVyZW5jZSBkYXRhIG9ubHk7IGl0IGhvbGRzIG5vIG9uZSdzIHJlY29yZC4SagoNRXJhc2VNeVJlY29yZBIhLmdscGJ1ZGR5LnYxLkVyYXNlTXlSZWNvcmRSZXF1ZXN0GiIuZ2xwYnVkZHkudjEuRXJhc2VNeVJlY29yZFJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSkQEKF0VyYXNlRGlzYWJsZWRVc2VyUmVjb3JkEisuZ2xwYnVkZHkudjEuRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXF1ZXN0GiwuZ2xwYnVkZHkudjEuRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXNwb25zZSIbirUYFwoVcmVjb3JkOmVyYXNlX2Rpc2FibGVkQjhaNmdpdGh1Yi5jb20vZGF2Y3M4Ni9nbHBidWRkeS9nZW4vZ2xwYnVkZHkvdjE7Z2xwYnVkZHl2MWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp, file_tenantkit_auth_v1_options]);
 
 /**
  * @generated from message glpbuddy.v1.GetStatusRequest
@@ -47,7 +27,7 @@ export type GetStatusRequest = Message<"glpbuddy.v1.GetStatusRequest"> & {
  * Use `create(GetStatusRequestSchema)` to create a new message.
  */
 export const GetStatusRequestSchema: GenMessage<GetStatusRequest> = /*@__PURE__*/
-  messageDesc(file_glpbuddy_v1_glpbuddy, 1);
+  messageDesc(file_glpbuddy_v1_glpbuddy, 0);
 
 /**
  * @generated from message glpbuddy.v1.GetStatusResponse
@@ -64,74 +44,454 @@ export type GetStatusResponse = Message<"glpbuddy.v1.GetStatusResponse"> & {
  * Use `create(GetStatusResponseSchema)` to create a new message.
  */
 export const GetStatusResponseSchema: GenMessage<GetStatusResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 1);
+
+/**
+ * @generated from message glpbuddy.v1.Profile
+ */
+export type Profile = Message<"glpbuddy.v1.Profile"> & {
+  /**
+   * @generated from field: string display_name = 1;
+   */
+  displayName: string;
+
+  /**
+   * An IANA time zone name.
+   *
+   * @generated from field: string time_zone = 2;
+   */
+  timeZone: string;
+
+  /**
+   * @generated from field: glpbuddy.v1.WeightUnit weight_unit = 3;
+   */
+  weightUnit: WeightUnit;
+
+  /**
+   * @generated from field: glpbuddy.v1.HeightUnit height_unit = 4;
+   */
+  heightUnit: HeightUnit;
+
+  /**
+   * @generated from field: glpbuddy.v1.WaterUnit water_unit = 5;
+   */
+  waterUnit: WaterUnit;
+};
+
+/**
+ * Describes the message glpbuddy.v1.Profile.
+ * Use `create(ProfileSchema)` to create a new message.
+ */
+export const ProfileSchema: GenMessage<Profile> = /*@__PURE__*/
   messageDesc(file_glpbuddy_v1_glpbuddy, 2);
 
 /**
- * @generated from message glpbuddy.v1.CreateItemRequest
+ * The settings a person writes; the same shape for creating and replacing.
+ *
+ * @generated from message glpbuddy.v1.ProfileSettings
  */
-export type CreateItemRequest = Message<"glpbuddy.v1.CreateItemRequest"> & {
+export type ProfileSettings = Message<"glpbuddy.v1.ProfileSettings"> & {
   /**
-   * @generated from field: string title = 1;
+   * @generated from field: string display_name = 1;
    */
-  title: string;
+  displayName: string;
+
+  /**
+   * @generated from field: string time_zone = 2;
+   */
+  timeZone: string;
+
+  /**
+   * @generated from field: glpbuddy.v1.WeightUnit weight_unit = 3;
+   */
+  weightUnit: WeightUnit;
+
+  /**
+   * @generated from field: glpbuddy.v1.HeightUnit height_unit = 4;
+   */
+  heightUnit: HeightUnit;
+
+  /**
+   * @generated from field: glpbuddy.v1.WaterUnit water_unit = 5;
+   */
+  waterUnit: WaterUnit;
 };
 
 /**
- * Describes the message glpbuddy.v1.CreateItemRequest.
- * Use `create(CreateItemRequestSchema)` to create a new message.
+ * Describes the message glpbuddy.v1.ProfileSettings.
+ * Use `create(ProfileSettingsSchema)` to create a new message.
  */
-export const CreateItemRequestSchema: GenMessage<CreateItemRequest> = /*@__PURE__*/
+export const ProfileSettingsSchema: GenMessage<ProfileSettings> = /*@__PURE__*/
   messageDesc(file_glpbuddy_v1_glpbuddy, 3);
 
 /**
- * @generated from message glpbuddy.v1.CreateItemResponse
+ * @generated from message glpbuddy.v1.GetProfileRequest
  */
-export type CreateItemResponse = Message<"glpbuddy.v1.CreateItemResponse"> & {
-  /**
-   * @generated from field: glpbuddy.v1.Item item = 1;
-   */
-  item?: Item | undefined;
+export type GetProfileRequest = Message<"glpbuddy.v1.GetProfileRequest"> & {
 };
 
 /**
- * Describes the message glpbuddy.v1.CreateItemResponse.
- * Use `create(CreateItemResponseSchema)` to create a new message.
+ * Describes the message glpbuddy.v1.GetProfileRequest.
+ * Use `create(GetProfileRequestSchema)` to create a new message.
  */
-export const CreateItemResponseSchema: GenMessage<CreateItemResponse> = /*@__PURE__*/
+export const GetProfileRequestSchema: GenMessage<GetProfileRequest> = /*@__PURE__*/
   messageDesc(file_glpbuddy_v1_glpbuddy, 4);
 
 /**
- * @generated from message glpbuddy.v1.ListItemsRequest
+ * @generated from message glpbuddy.v1.GetProfileResponse
  */
-export type ListItemsRequest = Message<"glpbuddy.v1.ListItemsRequest"> & {
+export type GetProfileResponse = Message<"glpbuddy.v1.GetProfileResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
 };
 
 /**
- * Describes the message glpbuddy.v1.ListItemsRequest.
- * Use `create(ListItemsRequestSchema)` to create a new message.
+ * Describes the message glpbuddy.v1.GetProfileResponse.
+ * Use `create(GetProfileResponseSchema)` to create a new message.
  */
-export const ListItemsRequestSchema: GenMessage<ListItemsRequest> = /*@__PURE__*/
+export const GetProfileResponseSchema: GenMessage<GetProfileResponse> = /*@__PURE__*/
   messageDesc(file_glpbuddy_v1_glpbuddy, 5);
 
 /**
- * @generated from message glpbuddy.v1.ListItemsResponse
+ * @generated from message glpbuddy.v1.CreateProfileRequest
  */
-export type ListItemsResponse = Message<"glpbuddy.v1.ListItemsResponse"> & {
+export type CreateProfileRequest = Message<"glpbuddy.v1.CreateProfileRequest"> & {
   /**
-   * @generated from field: repeated glpbuddy.v1.Item items = 1;
+   * @generated from field: glpbuddy.v1.ProfileSettings settings = 1;
    */
-  items: Item[];
+  settings?: ProfileSettings | undefined;
 };
 
 /**
- * Describes the message glpbuddy.v1.ListItemsResponse.
- * Use `create(ListItemsResponseSchema)` to create a new message.
+ * Describes the message glpbuddy.v1.CreateProfileRequest.
+ * Use `create(CreateProfileRequestSchema)` to create a new message.
  */
-export const ListItemsResponseSchema: GenMessage<ListItemsResponse> = /*@__PURE__*/
+export const CreateProfileRequestSchema: GenMessage<CreateProfileRequest> = /*@__PURE__*/
   messageDesc(file_glpbuddy_v1_glpbuddy, 6);
 
 /**
- * GlpbuddyService is glpbuddy's API. Every method names who may call it.
+ * @generated from message glpbuddy.v1.CreateProfileResponse
+ */
+export type CreateProfileResponse = Message<"glpbuddy.v1.CreateProfileResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.CreateProfileResponse.
+ * Use `create(CreateProfileResponseSchema)` to create a new message.
+ */
+export const CreateProfileResponseSchema: GenMessage<CreateProfileResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 7);
+
+/**
+ * @generated from message glpbuddy.v1.UpdateProfileRequest
+ */
+export type UpdateProfileRequest = Message<"glpbuddy.v1.UpdateProfileRequest"> & {
+  /**
+   * @generated from field: glpbuddy.v1.ProfileSettings settings = 1;
+   */
+  settings?: ProfileSettings | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.UpdateProfileRequest.
+ * Use `create(UpdateProfileRequestSchema)` to create a new message.
+ */
+export const UpdateProfileRequestSchema: GenMessage<UpdateProfileRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 8);
+
+/**
+ * @generated from message glpbuddy.v1.UpdateProfileResponse
+ */
+export type UpdateProfileResponse = Message<"glpbuddy.v1.UpdateProfileResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.UpdateProfileResponse.
+ * Use `create(UpdateProfileResponseSchema)` to create a new message.
+ */
+export const UpdateProfileResponseSchema: GenMessage<UpdateProfileResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 9);
+
+/**
+ * @generated from message glpbuddy.v1.CatalogEntry
+ */
+export type CatalogEntry = Message<"glpbuddy.v1.CatalogEntry"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string generic_name = 2;
+   */
+  genericName: string;
+
+  /**
+   * @generated from field: repeated string brands = 3;
+   */
+  brands: string[];
+
+  /**
+   * @generated from field: glpbuddy.v1.Route route = 4;
+   */
+  route: Route;
+
+  /**
+   * The unit doses are written in: mg, mcg, units or ml.
+   *
+   * @generated from field: string unit = 5;
+   */
+  unit: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.CatalogEntry.
+ * Use `create(CatalogEntrySchema)` to create a new message.
+ */
+export const CatalogEntrySchema: GenMessage<CatalogEntry> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 10);
+
+/**
+ * @generated from message glpbuddy.v1.ListCatalogRequest
+ */
+export type ListCatalogRequest = Message<"glpbuddy.v1.ListCatalogRequest"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.ListCatalogRequest.
+ * Use `create(ListCatalogRequestSchema)` to create a new message.
+ */
+export const ListCatalogRequestSchema: GenMessage<ListCatalogRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 11);
+
+/**
+ * @generated from message glpbuddy.v1.ListCatalogResponse
+ */
+export type ListCatalogResponse = Message<"glpbuddy.v1.ListCatalogResponse"> & {
+  /**
+   * @generated from field: repeated glpbuddy.v1.CatalogEntry entries = 1;
+   */
+  entries: CatalogEntry[];
+};
+
+/**
+ * Describes the message glpbuddy.v1.ListCatalogResponse.
+ * Use `create(ListCatalogResponseSchema)` to create a new message.
+ */
+export const ListCatalogResponseSchema: GenMessage<ListCatalogResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 12);
+
+/**
+ * A fresh sign-in at the provider, as the UI server proved it; required when the caller has a single sign-on identity.
+ *
+ * @generated from message glpbuddy.v1.SsoProof
+ */
+export type SsoProof = Message<"glpbuddy.v1.SsoProof"> & {
+  /**
+   * @generated from field: string issuer = 1;
+   */
+  issuer: string;
+
+  /**
+   * @generated from field: string subject = 2;
+   */
+  subject: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp auth_time = 3;
+   */
+  authTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.SsoProof.
+ * Use `create(SsoProofSchema)` to create a new message.
+ */
+export const SsoProofSchema: GenMessage<SsoProof> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 13);
+
+/**
+ * @generated from message glpbuddy.v1.EraseMyRecordRequest
+ */
+export type EraseMyRecordRequest = Message<"glpbuddy.v1.EraseMyRecordRequest"> & {
+  /**
+   * @generated from field: glpbuddy.v1.SsoProof sso_proof = 1;
+   */
+  ssoProof?: SsoProof | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.EraseMyRecordRequest.
+ * Use `create(EraseMyRecordRequestSchema)` to create a new message.
+ */
+export const EraseMyRecordRequestSchema: GenMessage<EraseMyRecordRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 14);
+
+/**
+ * @generated from message glpbuddy.v1.EraseMyRecordResponse
+ */
+export type EraseMyRecordResponse = Message<"glpbuddy.v1.EraseMyRecordResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.EraseMyRecordResponse.
+ * Use `create(EraseMyRecordResponseSchema)` to create a new message.
+ */
+export const EraseMyRecordResponseSchema: GenMessage<EraseMyRecordResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 15);
+
+/**
+ * @generated from message glpbuddy.v1.EraseDisabledUserRecordRequest
+ */
+export type EraseDisabledUserRecordRequest = Message<"glpbuddy.v1.EraseDisabledUserRecordRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.EraseDisabledUserRecordRequest.
+ * Use `create(EraseDisabledUserRecordRequestSchema)` to create a new message.
+ */
+export const EraseDisabledUserRecordRequestSchema: GenMessage<EraseDisabledUserRecordRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 16);
+
+/**
+ * @generated from message glpbuddy.v1.EraseDisabledUserRecordResponse
+ */
+export type EraseDisabledUserRecordResponse = Message<"glpbuddy.v1.EraseDisabledUserRecordResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.EraseDisabledUserRecordResponse.
+ * Use `create(EraseDisabledUserRecordResponseSchema)` to create a new message.
+ */
+export const EraseDisabledUserRecordResponseSchema: GenMessage<EraseDisabledUserRecordResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 17);
+
+/**
+ * @generated from enum glpbuddy.v1.WeightUnit
+ */
+export enum WeightUnit {
+  /**
+   * @generated from enum value: WEIGHT_UNIT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: WEIGHT_UNIT_KG = 1;
+   */
+  KG = 1,
+
+  /**
+   * @generated from enum value: WEIGHT_UNIT_LB = 2;
+   */
+  LB = 2,
+
+  /**
+   * @generated from enum value: WEIGHT_UNIT_ST_LB = 3;
+   */
+  ST_LB = 3,
+}
+
+/**
+ * Describes the enum glpbuddy.v1.WeightUnit.
+ */
+export const WeightUnitSchema: GenEnum<WeightUnit> = /*@__PURE__*/
+  enumDesc(file_glpbuddy_v1_glpbuddy, 0);
+
+/**
+ * @generated from enum glpbuddy.v1.HeightUnit
+ */
+export enum HeightUnit {
+  /**
+   * @generated from enum value: HEIGHT_UNIT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: HEIGHT_UNIT_CM = 1;
+   */
+  CM = 1,
+
+  /**
+   * @generated from enum value: HEIGHT_UNIT_FT_IN = 2;
+   */
+  FT_IN = 2,
+}
+
+/**
+ * Describes the enum glpbuddy.v1.HeightUnit.
+ */
+export const HeightUnitSchema: GenEnum<HeightUnit> = /*@__PURE__*/
+  enumDesc(file_glpbuddy_v1_glpbuddy, 1);
+
+/**
+ * @generated from enum glpbuddy.v1.WaterUnit
+ */
+export enum WaterUnit {
+  /**
+   * @generated from enum value: WATER_UNIT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: WATER_UNIT_ML = 1;
+   */
+  ML = 1,
+
+  /**
+   * @generated from enum value: WATER_UNIT_FLOZ = 2;
+   */
+  FLOZ = 2,
+}
+
+/**
+ * Describes the enum glpbuddy.v1.WaterUnit.
+ */
+export const WaterUnitSchema: GenEnum<WaterUnit> = /*@__PURE__*/
+  enumDesc(file_glpbuddy_v1_glpbuddy, 2);
+
+/**
+ * @generated from enum glpbuddy.v1.Route
+ */
+export enum Route {
+  /**
+   * @generated from enum value: ROUTE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: ROUTE_INJECTION = 1;
+   */
+  INJECTION = 1,
+
+  /**
+   * @generated from enum value: ROUTE_ORAL = 2;
+   */
+  ORAL = 2,
+}
+
+/**
+ * Describes the enum glpbuddy.v1.Route.
+ */
+export const RouteSchema: GenEnum<Route> = /*@__PURE__*/
+  enumDesc(file_glpbuddy_v1_glpbuddy, 3);
+
+/**
+ * GlpbuddyService is glpbuddy's API. A method on a record acts on the caller's own; no request names a person but
+ * EraseDisabledUserRecord's.
  *
  * @generated from service glpbuddy.v1.GlpbuddyService
  */
@@ -147,24 +507,64 @@ export const GlpbuddyService: GenService<{
     output: typeof GetStatusResponseSchema;
   },
   /**
-   * Adds an item.
+   * Returns the caller's profile; not_found until the welcome page creates it.
    *
-   * @generated from rpc glpbuddy.v1.GlpbuddyService.CreateItem
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.GetProfile
    */
-  createItem: {
+  getProfile: {
     methodKind: "unary";
-    input: typeof CreateItemRequestSchema;
-    output: typeof CreateItemResponseSchema;
+    input: typeof GetProfileRequestSchema;
+    output: typeof GetProfileResponseSchema;
   },
   /**
-   * Lists the items the caller may see. Also an MCP tool, served when tenantkit.yaml's parts hold mcp.
+   * Creates the caller's profile; already_exists when it exists.
    *
-   * @generated from rpc glpbuddy.v1.GlpbuddyService.ListItems
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.CreateProfile
    */
-  listItems: {
+  createProfile: {
     methodKind: "unary";
-    input: typeof ListItemsRequestSchema;
-    output: typeof ListItemsResponseSchema;
+    input: typeof CreateProfileRequestSchema;
+    output: typeof CreateProfileResponseSchema;
+  },
+  /**
+   * Replaces the caller's profile settings.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.UpdateProfile
+   */
+  updateProfile: {
+    methodKind: "unary";
+    input: typeof UpdateProfileRequestSchema;
+    output: typeof UpdateProfileResponseSchema;
+  },
+  /**
+   * Lists the medications glpbuddy ships: reference data, nobody's record.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.ListCatalog
+   */
+  listCatalog: {
+    methodKind: "unary";
+    input: typeof ListCatalogRequestSchema;
+    output: typeof ListCatalogResponseSchema;
+  },
+  /**
+   * Deletes everything the caller recorded. The account stays.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.EraseMyRecord
+   */
+  eraseMyRecord: {
+    methodKind: "unary";
+    input: typeof EraseMyRecordRequestSchema;
+    output: typeof EraseMyRecordResponseSchema;
+  },
+  /**
+   * Deletes everything a disabled person recorded, without returning any of it.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord
+   */
+  eraseDisabledUserRecord: {
+    methodKind: "unary";
+    input: typeof EraseDisabledUserRecordRequestSchema;
+    output: typeof EraseDisabledUserRecordResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_glpbuddy_v1_glpbuddy, 0);

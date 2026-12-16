@@ -5,13 +5,13 @@
 
 # A method the smoke's signed-in person may call (package.v1.Service/Method), and its JSON request. That person holds
 # the role in api/acl/roles.yaml that manages users, or else the first that `glpbuddy-api admin roles` lists.
-SMOKE_GUARDED_METHOD=glpbuddy.v1.GlpbuddyService/ListItems
+SMOKE_GUARDED_METHOD=glpbuddy.v1.GlpbuddyService/ListCatalog
 SMOKE_GUARDED_BODY='{}'
 
 # With the mcp part: a scope from api/acl/roles.yaml for the person's access token, and a tool the token may call
 # that succeeds with these arguments (a JSON object on one line).
-SMOKE_MCP_SCOPE=items.read
-SMOKE_MCP_TOOL=list_items
+SMOKE_MCP_SCOPE=catalog.read
+SMOKE_MCP_TOOL=list_catalog
 SMOKE_MCP_TOOL_ARGS='{}'
 
 # Settings of your own that serve needs to start, as NAME=value, passed with -e to every docker run of the API image;
