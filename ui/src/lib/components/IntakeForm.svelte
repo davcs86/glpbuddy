@@ -17,7 +17,7 @@
 		$props();
 	const summary = $derived(Object.values(errors).map((message) => ({ message })));
 	const label = $derived(
-		kind === 'protein' ? 'Protein (g)' : kind === 'calories' ? 'Calories (kcal)' : unit === 'ml' ? 'Water (ml)' : 'Water (US fl oz)'
+		kind === 'protein' ? 'Amount (g)' : kind === 'calories' ? 'Amount (kcal)' : unit === 'ml' ? 'Amount (ml)' : 'Amount (US fl oz)'
 	);
 </script>
 

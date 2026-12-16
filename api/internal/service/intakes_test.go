@@ -351,6 +351,27 @@ func TestDailyIntakeTotals(t *testing.T) {
 	}
 }
 
+func TestIntakeEditRecomputesTheOtherWaterColumn(t *testing.T) {
+	e, _, tk := weightEnv(t, intakeNow, "UTC")
+	at := intakeNow.Add(-time.Hour)
+	w := logIntake(t, e, tk, water(at, ml(250)))
+	for _, c := range []struct {
+		to   *apiv1.VolumeInput
+		want [2]int64
+		unit apiv1.WaterUnit
+	}{
+		{floz(800), [2]int64{237, 800}, apiv1.WaterUnit_WATER_UNIT_FLOZ},
+		{ml(500), [2]int64{500, 1691}, apiv1.WaterUnit_WATER_UNIT_ML},
+	} {
+		if _, err := e.client.UpdateIntake(context.Background(), as(tk, &apiv1.UpdateIntakeRequest{Id: w.GetId(), Intake: water(at, c.to)})); err != nil {
+			t.Fatal(err)
+		}
+		if got := getIntake(t, e, tk, w.GetId()); vol(got.GetWater()) != c.want || got.GetWaterTypedUnit() != c.unit {
+			t.Fatalf("water %v, want %v typed %v", got, c.want, c.unit)
+		}
+	}
+}
+
 func TestWaterTotalsSumEachColumn(t *testing.T) {
 	e, _, tk := weightEnv(t, intakeNow, "UTC")
 	at := intakeNow.Add(-time.Hour)

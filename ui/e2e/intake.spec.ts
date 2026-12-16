@@ -32,7 +32,7 @@ test('the Today block adds each kind and shows totals without targets', async ({
 	await page.getByRole('link', { name: 'Add protein' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Add protein' });
 	await expect(sheet.getByText(SENTENCE)).toBeVisible();
-	await sheet.getByLabel('Protein (g)').fill('30');
+	await sheet.getByLabel('Amount (g)').fill('30');
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet).toBeHidden();
 	await expect(page.getByText('Protein added').last()).toBeVisible();
@@ -41,14 +41,14 @@ test('the Today block adds each kind and shows totals without targets', async ({
 
 	await page.getByRole('link', { name: 'Add calories' }).click();
 	const calories = page.getByRole('dialog', { name: 'Add calories' });
-	await calories.getByLabel('Calories (kcal)').fill('450');
+	await calories.getByLabel('Amount (kcal)').fill('450');
 	await calories.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('Calories added').last()).toBeVisible();
 	await expect(today.getByText('Calories 450 kcal', { exact: true })).toBeVisible();
 
 	await page.getByRole('link', { name: 'Add water' }).click();
 	const water = page.getByRole('dialog', { name: 'Add water' });
-	await water.getByLabel('Water (ml)').fill('300');
+	await water.getByLabel('Amount (ml)').fill('300');
 	await water.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('Water added').last()).toBeVisible();
 	await expect(today.getByText('Water 300 ml', { exact: true })).toBeVisible();
@@ -115,15 +115,15 @@ test('edit and delete an entry', async ({ browser, page }) => {
 	await hydrated(page, '/intake');
 	await page.getByRole('link', { name: 'Add protein' }).click();
 	const add = page.getByRole('dialog', { name: 'Add protein' });
-	await add.getByLabel('Protein (g)').fill('30');
+	await add.getByLabel('Amount (g)').fill('30');
 	await add.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('Protein added').last()).toBeVisible();
 	const entries = card(page, 'Entries today');
 	await entries.getByRole('link', { name: /Protein 30 g$/ }).click();
 	const edit = page.getByRole('dialog', { name: 'Edit protein' });
 	await expect(edit.getByText(SENTENCE)).toBeVisible();
-	await expect(edit.getByLabel('Protein (g)')).toHaveValue('30');
-	await edit.getByLabel('Protein (g)').fill('35');
+	await expect(edit.getByLabel('Amount (g)')).toHaveValue('30');
+	await edit.getByLabel('Amount (g)').fill('35');
 	await edit.getByLabel('Time').fill('00:00');
 	await edit.getByRole('button', { name: 'Save' }).click();
 	await expect(edit).toBeHidden();
@@ -143,27 +143,88 @@ test('edit and delete an entry', async ({ browser, page }) => {
 test('saving the profile keeps the daily targets', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/profile');
-	await page.getByLabel('Protein (g)').fill('120');
-	await page.getByLabel('Calories (kcal)').fill('1800');
-	await page.getByLabel('Water (ml)').fill('2000');
-	await save(page);
-	// The unit switches in the same save that leaves the water field as it was drawn: 2000 ml is kept, shown 67.63.
 	await page.getByRole('radio', { name: 'US fl oz' }).check();
 	await save(page);
-	await expect(page.getByLabel('Water (US fl oz)')).toHaveValue('67.63');
+	await page.getByLabel('Protein (g)').fill('120');
+	await page.getByLabel('Calories (kcal)').fill('1800');
+	await page.getByLabel('Water (US fl oz)').fill('67.65');
+	await save(page);
+	// Each switch saves the field as it was drawn: 67.65 fl oz is kept exactly, shown 2001 ml, and back again.
+	await page.getByRole('radio', { name: 'ml', exact: true }).check();
+	await save(page);
+	await expect(page.getByLabel('Water (ml)')).toHaveValue('2001');
 	await expect(page.getByLabel('Protein (g)')).toHaveValue('120');
 	await expect(page.getByLabel('Calories (kcal)')).toHaveValue('1800');
 	await save(page);
-	await page.getByRole('radio', { name: 'ml', exact: true }).check();
+	await page.getByRole('radio', { name: 'US fl oz' }).check();
 	await save(page);
-	await expect(page.getByLabel('Water (ml)')).toHaveValue('2000');
+	await expect(page.getByLabel('Water (US fl oz)')).toHaveValue('67.65');
 	await expect(page.getByLabel('Protein (g)')).toHaveValue('120');
 	await expect(page.getByLabel('Calories (kcal)')).toHaveValue('1800');
 	await page.getByLabel('Protein (g)').fill('');
 	await save(page);
 	await page.goto('/intake');
 	await expect(card(page, 'Today').getByText('Protein 0 g', { exact: true })).toBeVisible();
-	await expect(card(page, 'Today').getByText('Water 0 of 2000 ml', { exact: true })).toBeVisible();
+	await expect(card(page, 'Today').getByText('Water 0 of 67.65 fl oz', { exact: true })).toBeVisible();
+});
+
+test("editing a water entry's time keeps its fl oz amount", async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'US fl oz' }).check();
+	await save(page);
+	await hydrated(page, '/intake');
+	await page.getByRole('link', { name: 'Add water' }).click();
+	const add = page.getByRole('dialog', { name: 'Add water' });
+	await add.getByLabel('Amount (US fl oz)').fill('67.65');
+	await add.getByRole('button', { name: 'Save' }).click();
+	await expect(add).toBeHidden();
+	const entries = card(page, 'Entries today');
+	await entries.getByRole('link', { name: /Water 67\.65 fl oz$/ }).click();
+	const edit = page.getByRole('dialog', { name: 'Edit water' });
+	await edit.getByLabel('Time').fill('00:00');
+	await edit.getByRole('button', { name: 'Save' }).click();
+	await expect(edit).toBeHidden();
+	await expect(entries.getByRole('link', { name: /^00:00 Water 67\.65 fl oz$/ })).toBeVisible();
+	// Edited while shown in ml, the amount is kept as typed: back in fl oz it is still 67.65, not 67.66.
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'ml', exact: true }).check();
+	await save(page);
+	await hydrated(page, '/intake');
+	await entries.getByRole('link', { name: /Water 2001 ml$/ }).click();
+	await edit.getByLabel('Time').fill('00:01');
+	await edit.getByRole('button', { name: 'Save' }).click();
+	await expect(edit).toBeHidden();
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'US fl oz' }).check();
+	await save(page);
+	await page.goto('/intake');
+	await expect(entries.getByRole('link', { name: /^00:01 Water 67\.65 fl oz$/ })).toBeVisible();
+});
+
+test('a fractional or comma amount asks for a whole number', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/intake/new?kind=protein');
+	await page.getByLabel('Amount (g)').fill('22.5');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Enter a whole number from 1 to 1000 g').first()).toBeVisible();
+	await page.getByLabel('Amount (g)').fill('1,200');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Enter a whole number from 1 to 1000 g').first()).toBeVisible();
+	await page.getByLabel('Amount (g)').fill('1001');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Enter an amount from 1 to 1000 g').first()).toBeVisible();
+	await page.goto('/intake/new?kind=calories');
+	await page.getByLabel('Amount (kcal)').fill('450.5');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Enter a whole number from 1 to 20000 kcal').first()).toBeVisible();
+	await page.goto('/profile');
+	await page.getByLabel('Protein (g)').fill('120.5');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Enter a whole number target from 1 to 1000 g').first()).toBeVisible();
+	await page.getByLabel('Protein (g)').fill('1001');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Enter a target from 1 to 1000 g').first()).toBeVisible();
 });
 
 test('an unknown kind is not found, and so is another person\'s entry', async ({ browser, page }) => {
@@ -171,7 +232,7 @@ test('an unknown kind is not found, and so is another person\'s entry', async ({
 	expect((await page.goto('/intake/new?kind=sugar'))?.status()).toBe(404);
 	expect((await page.goto('/intake/new'))?.status()).toBe(404);
 	await page.goto('/intake/new?kind=protein');
-	await page.getByLabel('Protein (g)').fill('30');
+	await page.getByLabel('Amount (g)').fill('30');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/intake');
 	const href = await card(page, 'Entries today').getByRole('link', { name: /Protein 30 g$/ }).getAttribute('href');
@@ -194,7 +255,7 @@ test.describe('without JavaScript', () => {
 		await expect(page.getByText(SENTENCE)).toBeVisible();
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page.getByText('Enter an amount from 1 to 1000 g').first()).toBeVisible();
-		await page.getByLabel('Protein (g)').fill('30');
+		await page.getByLabel('Amount (g)').fill('30');
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/intake');
 		await expect(card(page, 'Entries today').getByRole('link', { name: /Protein 30 g$/ })).toBeVisible();
@@ -212,7 +273,7 @@ test.describe('without JavaScript', () => {
 test('the timeline shows intake rows and the day total', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/intake/new?kind=protein');
-	await page.getByLabel('Protein (g)').fill('30');
+	await page.getByLabel('Amount (g)').fill('30');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/intake');
 	await page.getByRole('button', { name: '+250 ml' }).click();
@@ -235,7 +296,7 @@ test('the timeline shows intake rows and the day total', async ({ browser, page 
 test("Home's Today block", async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/intake/new?kind=protein');
-	await page.getByLabel('Protein (g)').fill('30');
+	await page.getByLabel('Amount (g)').fill('30');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/intake');
 
@@ -246,7 +307,7 @@ test("Home's Today block", async ({ browser, page }) => {
 	await expect(today.getByText('Water 0 ml', { exact: true })).toBeVisible();
 	await today.getByRole('link', { name: 'Add water' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Add water' });
-	await sheet.getByLabel('Water (ml)').fill('500');
+	await sheet.getByLabel('Amount (ml)').fill('500');
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet).toBeHidden();
 	await expect(today.getByText('Water 500 ml', { exact: true })).toBeVisible();

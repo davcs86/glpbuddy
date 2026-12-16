@@ -168,7 +168,7 @@ for (const theme of ['light', 'dark'] as const) {
 			// Nothing yet, then entries, then targets.
 			await check(['/intake', '/intake/new?kind=water']);
 			await page.goto('/intake/new?kind=protein');
-			await page.getByLabel('Protein (g)').fill('30');
+			await page.getByLabel('Amount (g)').fill('30');
 			await page.getByRole('button', { name: 'Save' }).click();
 			await expect(page).toHaveURL('/intake');
 			await page.getByRole('button', { name: '+250 ml' }).click();
