@@ -12,7 +12,11 @@ self.addEventListener('notificationclick', (event) => {
 	event.waitUntil(
 		self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
 			const open = windows.find((w) => 'focus' in w);
-			return open ? open.focus().then((w) => (w ?? open).navigate('/')) : self.clients.openWindow('/');
+			if (!open) return self.clients.openWindow('/');
+			return Promise.resolve()
+				.then(() => open.focus())
+				.then((w) => (w ?? open).navigate('/'))
+				.catch(() => self.clients.openWindow('/'));
 		})
 	);
 });

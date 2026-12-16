@@ -227,8 +227,8 @@ func MarkUnconfirmed(ctx context.Context, db *kitstore.DB, now time.Time) (int, 
 }
 
 // ClaimDelivery moves the oldest pending delivery due for an attempt at now to sending, counting the attempt, and
-// returns it with its target. One past its window becomes expired, and one no longer due, whose target is gone or
-// whose channel is off (push, ntfy) becomes cancelled; the next is tried. ok is false when none is left.
+// returns it with its target. One no longer due (target gone, channel off) becomes cancelled, else one past its window
+// expired; the next is tried. ok is false when none is left.
 func ClaimDelivery(ctx context.Context, db *kitstore.DB, now time.Time, push, ntfy bool) (d Delivery, tg Target, ok bool,
 	err error) {
 	err = inTx(ctx, db, "claim delivery", func(tx *sql.Tx) error {

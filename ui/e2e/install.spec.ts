@@ -70,8 +70,8 @@ for (const [name, data] of [
 
 test('a notification click opens Home', async ({ browser, context, page }) => {
 	const worker = await controlledWorker(browser, context, page);
-	const click = (windows: boolean) =>
-		worker.evaluate(async (windows) => {
+	const click = (windows: boolean, navigates = true) =>
+		worker.evaluate(async ([windows, navigates]) => {
 			const g = globalThis as unknown as WorkerGlobals;
 			const calls: string[] = [];
 			Object.defineProperty(g.clients, 'openWindow', {
@@ -85,7 +85,7 @@ test('a notification click opens Home', async ({ browser, context, page }) => {
 			};
 			g.WindowClient.prototype.navigate = function (url: string) {
 				calls.push(`navigate ${url}`);
-				return Promise.resolve(null);
+				return navigates ? Promise.resolve(null) : Promise.reject(new Error('navigate refused'));
 			};
 			let closed = 0;
 			const pending: Promise<unknown>[] = [];
@@ -95,8 +95,9 @@ test('a notification click opens Home', async ({ browser, context, page }) => {
 			globalThis.dispatchEvent(event);
 			await Promise.all(pending);
 			return { calls, closed };
-		}, windows);
+		}, [windows, navigates] as const);
 	// The window case first: the other leaves matchAll answering none.
 	expect(await click(true)).toEqual({ calls: ['focus', 'navigate /'], closed: 1 });
+	expect(await click(true, false)).toEqual({ calls: ['focus', 'navigate /', 'open /'], closed: 1 });
 	expect(await click(false)).toEqual({ calls: ['open /'], closed: 1 });
 });

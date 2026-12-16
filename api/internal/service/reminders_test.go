@@ -852,3 +852,48 @@ func TestSettleWaitsForABusyWriterOutsideShutdown(t *testing.T) {
 		t.Fatalf("state %s after a writer busy past two settle timeouts, want sent", got)
 	}
 }
+
+func TestSettleGivesUpWithinTheCapOnceShutdownBegan(t *testing.T) {
+	r := newReminderEnv(t, nil)
+	r.push.setFallback(reply{status: http.StatusCreated, held: true})
+	w := r.worker(t, true, false)
+	r.c.set(at16(9, 0, 0))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- w.Run(ctx) }()
+	r.push.waitFor(t, r.devicePath, constants.PushSendTimeout)
+	tx, err := r.db.Writer().BeginTx(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	released := false
+	release := func() {
+		if !released {
+			released = true
+			if err := tx.Rollback(); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+	defer release()
+	r.push.open()
+	time.Sleep(500 * time.Millisecond)
+	started := time.Now()
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("Run: %v, want nil", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Run still running 5 s after cancellation with the writer held")
+	}
+	if took := time.Since(started); took > constants.ReminderSettleTimeout+time.Second {
+		t.Fatalf("Run took %s after cancellation, want within the settle cap %s plus a second", took, constants.ReminderSettleTimeout)
+	}
+	release()
+	if got := r.states(t, "push"); got != "sending" {
+		t.Fatalf("state %s after a settle abandoned at shutdown, want sending", got)
+	}
+}

@@ -368,7 +368,7 @@ NULL, settled_at INTEGER, created_at, updated_at, UNIQUE (occurrence_id, due_at,
   Which, Attempts int; RemindAt int64 }`; `type Target struct{ Endpoint, P256dh, Auth, Topic string }`;
   `ClaimDelivery(ctx, db, now time.Time, push, ntfy bool) (Delivery, Target, bool, error)` (one transaction: the
   oldest `pending` with `next_attempt_at ≤ now`; one no longer due by the Global Constraints' rules, or whose target or
-  channel is gone, becomes `cancelled` (`expired` past its window) and the next is tried; else `sending`, attempts + 1);
+  channel is gone, becomes `cancelled`, else one past its window `expired`, and the next is tried; else `sending`, attempts + 1);
   `SettleDelivery(ctx, db, id, state string, nextAttemptAt int64, now time.Time) error` (`sent`, `gone` (also deletes
   the subscription), `failed`, `expired`, or `pending` with `nextAttemptAt`); `DeliveryHealthy(ctx, db, now
   time.Time) (bool, error)`.
