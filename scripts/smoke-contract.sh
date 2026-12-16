@@ -16,7 +16,10 @@ SMOKE_MCP_TOOL_ARGS='{}'
 
 # Settings of your own that serve needs to start, as NAME=value, passed with -e to every docker run of the API image;
 # none by default. For example: SMOKE_ENV=(REGION=eu "GREETING=hello there")
-SMOKE_ENV=()
+# Fake push with a throwaway VAPID key made for this file only (smoke and e2e, never deployed); ntfy at a host that
+# never resolves.
+SMOKE_ENV=(GLPB_ALLOW_FAKE_PUSH=1 VAPID_PRIVATE_KEY=5l6XaOAp8JbrHC3lXZLgX686IntTroQ9AJcebXRPgz4
+  VAPID_SUBJECT=https://smoke.invalid NTFY_URL=https://ntfy.invalid NTFY_TOPIC_PREFIX=glpbuddy)
 
 # Services of your own beyond one per service class, as name:class: each gets a throwaway SERVICE_KEYS entry next to
 # the one per class, in the smoke and in scripts/ui-e2e.sh, when your serve needs a service by name. For example:

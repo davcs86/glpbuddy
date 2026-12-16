@@ -27,9 +27,11 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	aclfiles "github.com/davcs86/glpbuddy/api/acl"
+	"github.com/davcs86/glpbuddy/api/internal/reminders"
 	"github.com/davcs86/glpbuddy/api/internal/service"
 	"github.com/davcs86/glpbuddy/api/internal/store"
 	"github.com/davcs86/glpbuddy/api/internal/store/migrations"
+	"github.com/davcs86/glpbuddy/api/internal/webpush"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 	apiv1connect "github.com/davcs86/glpbuddy/gen/glpbuddy/v1/glpbuddyv1connect"
 )
@@ -666,6 +668,13 @@ func populate(t *testing.T, e env, tk string) {
 	logIntake(t, e, tk, water(time.Now(), ml(250)))
 	registerDevice(t, e, tk, 1)
 	if _, err := e.client.EnableNtfy(ctx, as(tk, &apiv1.EnableNtfyRequest{})); err != nil {
+		t.Fatal(err)
+	}
+	// The device's reminder of the third occurrence, sent at its due time.
+	at := dueAt(occs[2])
+	w := reminders.New(reminders.Deps{DB: e.db, Push: &webpush.Recorder{}, Now: func() time.Time { return at },
+		Log: slog.New(slog.NewJSONHandler(io.Discard, nil))})
+	if err := w.Tick(ctx); err != nil {
 		t.Fatal(err)
 	}
 }

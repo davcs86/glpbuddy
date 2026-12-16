@@ -46,6 +46,8 @@ probes:
 
 ## Plan 9 (reminders)
 
+The entries below are in `platform-tenant.yml`.
+
 ```yaml
 secrets:
   # Generated once. Rotating it invalidates every push subscription.

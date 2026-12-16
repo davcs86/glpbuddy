@@ -108,3 +108,24 @@ const MaxPushDevices = 10
 
 // NtfyTopicRandomLen is the length of the random part of an ntfy topic, after the prefix and a hyphen.
 const NtfyTopicRandomLen = 22
+
+// The reminder worker (design spec 11, 13.3): it ticks every ReminderTick and sends a reminder only within
+// ReminderWindow of its time; its checks fail after ReminderTickStale without a tick or ReminderUnsentStale unsent.
+const (
+	ReminderTick        = 30 * time.Second
+	ReminderWindow      = 30 * time.Minute
+	ReminderTickStale   = 60 * time.Second
+	ReminderUnsentStale = 15 * time.Minute
+)
+
+// ReminderRetryDelays are the waits after each failed attempt of a delivery; after the last it is failed.
+var ReminderRetryDelays = []time.Duration{30 * time.Second, 2 * time.Minute, 10 * time.Minute}
+
+// ReminderSettleTimeout bounds storing an outcome once shutdown began; ReminderSendConcurrency bounds sends in flight.
+const (
+	ReminderSettleTimeout   = 2 * time.Second
+	ReminderSendConcurrency = 4
+)
+
+// MaxNtfyTopicPrefixLen is the longest NTFY_TOPIC_PREFIX accepted (design spec 13.3).
+const MaxNtfyTopicPrefixLen = 32
