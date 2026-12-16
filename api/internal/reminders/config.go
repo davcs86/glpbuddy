@@ -56,21 +56,21 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 		return c, nil
 	}
 	if !webURL(c.NtfyURL) {
-		return Config{}, errors.New("config: NTFY_URL must be an http: or https: URL with a host")
+		return Config{}, errors.New("config: NTFY_URL must be an http: or https: URL with a host and no user info")
 	}
 	c.NtfyToken, c.NtfyPrefix, c.NtfyPublicURL = getenv("NTFY_TOKEN"), getenv("NTFY_TOPIC_PREFIX"), getenv("NTFY_PUBLIC_URL")
 	if !validPrefix(c.NtfyPrefix) {
 		return Config{}, errors.New("config: NTFY_TOPIC_PREFIX is required with NTFY_URL: lowercase letters, digits and hyphens")
 	}
 	if c.NtfyPublicURL != "" && !webURL(c.NtfyPublicURL) {
-		return Config{}, errors.New("config: NTFY_PUBLIC_URL must be an http: or https: URL with a host")
+		return Config{}, errors.New("config: NTFY_PUBLIC_URL must be an http: or https: URL with a host and no user info")
 	}
 	return c, nil
 }
 
 func webURL(s string) bool {
 	u, err := url.Parse(s)
-	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Opaque == "" && u.Hostname() != ""
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Opaque == "" && u.User == nil && u.Hostname() != ""
 }
 
 // validPrefix: 1 to MaxNtfyTopicPrefixLen of a-z, 0-9 and -.

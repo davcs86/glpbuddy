@@ -6,6 +6,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"database/sql"
 	"fmt"
 	"io"
 	"log/slog"
@@ -814,17 +815,31 @@ func TestSettleIsRetriedOnce(t *testing.T) {
 	r.push.setFallback(reply{status: http.StatusCreated, held: true})
 	w := r.worker(t, true, false)
 	r.c.set(at16(9, 0, 0))
-	done := make(chan error, 1)
-	go func() { done <- w.Tick(context.Background()) }()
-	r.push.waitFor(t, r.devicePath, constants.PushSendTimeout)
-	// The writer's one connection, held past the first settle's timeout and released before the second's.
-	tx, err := r.db.Writer().BeginTx(context.Background(), nil)
+	// A second connection holds the write lock past the store's busy timeout, so the first settle fails with
+	// SQLITE_BUSY; it is released while the retry waits.
+	var file string
+	if err := r.db.Reader().QueryRow(`SELECT file FROM pragma_database_list WHERE name = 'main'`).Scan(&file); err != nil {
+		t.Fatal(err)
+	}
+	other, err := sql.Open("sqlite", "file:"+file+"?_pragma=busy_timeout(5000)")
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer other.Close()
+	conn, err := other.Conn(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	done := make(chan error, 1)
+	go func() { done <- w.Tick(context.Background()) }()
+	r.push.waitFor(t, r.devicePath, constants.PushSendTimeout)
+	if _, err := conn.ExecContext(context.Background(), "BEGIN IMMEDIATE"); err != nil {
+		t.Fatal(err)
+	}
 	r.push.open()
-	time.Sleep(constants.ReminderSettleTimeout + time.Second)
-	if err := tx.Rollback(); err != nil {
+	time.Sleep(5*time.Second + time.Second)
+	if _, err := conn.ExecContext(context.Background(), "ROLLBACK"); err != nil {
 		t.Fatal(err)
 	}
 	<-done

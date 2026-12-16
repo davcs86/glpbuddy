@@ -466,7 +466,7 @@ NULL, settled_at INTEGER, created_at, updated_at, UNIQUE (occurrence_id, due_at,
   reminders on this device] (the one primary button). Turn on: `Notification.requestPermission()`, then
   `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) })` (an
   `InvalidStateError`, a subscription made with another key, unsubscribes the old one and subscribes once more), then
-  posts `endpoint`, `p256dh`, `auth` from `toJSON()` to `?/on`; Turn off unsubscribes, then posts `?/off`. The fixed
+  posts `endpoint`, `p256dh`, `auth` from `toJSON()` to `?/on`; Turn off posts `?/off` and leaves the browser's subscription. The fixed
   sentence under the row. "Your devices": rows "{label} · added {date}" each with a text button [Remove] (`?/remove`,
   hidden `id`, accessible name "Remove {label}"); none: "No device has reminders on." Then "Which doses remind you is
   set on each medication's schedule." with an outline link [Medications] to `/medications`. When `ntfy`: a section
@@ -489,7 +489,7 @@ NULL, settled_at INTEGER, created_at, updated_at, UNIQUE (occurrence_id, due_at,
   - `notifications.spec.ts`:
     - `a member turns reminders on and off on this device`: "This device", "Off", the fixed sentence; [Turn on
       reminders on this device] → "On · Chrome on Linux", toast "Reminders on for this device", "Your devices" reads
-      "Chrome on Linux · added {today}", the fake got the page's server key; [Turn off] → "Off", one `unsubscribe`,
+      "Chrome on Linux · added {today}", the fake got the page's server key; [Turn off] → "Off", no `unsubscribe`,
       "No device has reminders on."
     - `Remove takes a device off the list`: turned on, then [Remove Chrome on Linux] → "Device removed", the list empty,
       "This device" "Off".

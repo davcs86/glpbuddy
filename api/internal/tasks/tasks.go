@@ -3,6 +3,7 @@ package tasks
 
 import (
 	"cmp"
+	"net/url"
 	"time"
 
 	"github.com/davcs86/homelab-tenant-kit/go/app"
@@ -25,7 +26,7 @@ func List(svc *service.Service, d app.Deps) ([]app.Task, []health.Check, error) 
 	deps := reminders.Deps{DB: d.DB, Now: time.Now, Log: d.Log}
 	click := ""
 	if cfg.VAPIDKey != nil {
-		n.VAPIDPublicKey, click = webpush.PublicKey(cfg.VAPIDKey), cfg.Subject+"/"
+		n.VAPIDPublicKey, click = webpush.PublicKey(cfg.VAPIDKey), home(cfg.Subject)
 		if cfg.FakePush {
 			deps.Push = &webpush.Recorder{}
 		} else {
@@ -43,4 +44,10 @@ func List(svc *service.Service, d app.Deps) ([]app.Task, []health.Check, error) 
 	svc.SetNotifications(n)
 	w := reminders.New(deps)
 	return []app.Task{{Name: "reminders", Run: w.Run}}, w.Checks(), nil
+}
+
+// home is the subject's origin and "/": the page a notification opens.
+func home(subject string) string {
+	u, _ := url.Parse(subject) // webpush.ValidSubject has checked it
+	return u.Scheme + "://" + u.Host + "/"
 }
