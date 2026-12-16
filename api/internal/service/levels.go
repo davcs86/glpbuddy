@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -40,6 +41,8 @@ type levelCurve struct {
 	medicationIDs    []string
 	intervalDays     int
 	usualIntervalDay int
+	// scheduledDays is the longest schedule interval among the rows, paused or not; 0 with none.
+	scheduledDays int
 }
 
 var levelRangeDays = map[apiv1.LevelRange]int{apiv1.LevelRange_LEVEL_RANGE_TWO_WEEKS: constants.LevelTwoWeeksDays,
@@ -61,7 +64,7 @@ func (s *Service) levelCurves(ctx context.Context) ([]levelCurve, []string, erro
 	at := map[string]int{}
 	brands := map[string]map[string]bool{}
 	for _, m := range meds {
-		interval, err := s.levelInterval(ctx, m)
+		interval, scheduled, err := s.levelInterval(ctx, m)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -83,6 +86,7 @@ func (s *Service) levelCurves(ctx context.Context) ([]levelCurve, []string, erro
 			c.medicationIDs = append(c.medicationIDs, m.ID)
 			c.archived = c.archived && m.Archived
 			c.intervalDays = max(c.intervalDays, interval)
+			c.scheduledDays = max(c.scheduledDays, scheduled)
 			brands[m.CatalogID][m.Brand] = true
 			continue
 		}
@@ -98,7 +102,7 @@ func (s *Service) levelCurves(ctx context.Context) ([]levelCurve, []string, erro
 		}
 		out = append(out, levelCurve{key: "custom:" + m.ID, name: m.CustomName, unit: m.Unit, route: m.Route,
 			custom: true, archived: m.Archived, halfLife: *m.HalfLifeHours, tmax: *m.TimeToPeakHours,
-			medicationIDs: []string{m.ID}, intervalDays: interval, usualIntervalDay: usual})
+			medicationIDs: []string{m.ID}, intervalDays: interval, usualIntervalDay: usual, scheduledDays: scheduled})
 	}
 	// One curve carries one name: the brand while every row of the entry shares it, else the generic name with its
 	// route, since two entries of one substance differ only by route.
@@ -158,19 +162,47 @@ func nameApart(curves []levelCurve) {
 	}
 }
 
-// levelInterval is a medication's dosing interval in days while its schedule is running, else 0.
-func (s *Service) levelInterval(ctx context.Context, m store.Medication) (int, error) {
+// levelInterval is a medication's dosing interval in days: running while its schedule runs, else 0; scheduled
+// whether or not it is paused, 0 with no schedule.
+func (s *Service) levelInterval(ctx context.Context, m store.Medication) (running, scheduled int, err error) {
 	sc, err := store.GetSchedule(ctx, s.db, caller(ctx), m.ID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return 0, nil
+		return 0, 0, nil
 	}
 	if err != nil {
-		return 0, s.internal(ctx, "level interval", err)
+		return 0, 0, s.internal(ctx, "level interval", err)
 	}
 	if sc.Paused {
-		return 0, nil
+		return 0, sc.IntervalDays, nil
 	}
-	return sc.IntervalDays, nil
+	return sc.IntervalDays, sc.IntervalDays, nil
+}
+
+// thirdsInterval is the interval side effects are counted by thirds of: the schedule's, else a catalogue curve's
+// usual one, else 0.
+func thirdsInterval(c levelCurve) int {
+	if c.scheduledDays > 0 {
+		return c.scheduledDays
+	}
+	if !c.custom {
+		return c.usualIntervalDay
+	}
+	return 0
+}
+
+// third is 0, 1 or 2 for the early, middle or late third of an interval at elapsed; false past the interval or with
+// no interval.
+func third(elapsed time.Duration, intervalDays int) (int, bool) {
+	whole := days(intervalDays)
+	switch {
+	case intervalDays <= 0 || elapsed > whole:
+		return 0, false
+	case elapsed*3 < whole:
+		return 0, true
+	case elapsed*3 < whole*2:
+		return 1, true
+	}
+	return 2, true
 }
 
 // levelSeries samples [from, to] for every curve with a dose or a planned dose, at a step that fits cap.
@@ -338,7 +370,13 @@ func (s *Service) GetLevels(ctx context.Context, req *connect.Request[apiv1.GetL
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&apiv1.GetLevelsResponse{Level: msg}), nil
+	res := &apiv1.GetLevelsResponse{Level: msg}
+	if req.Msg.GetSideEffects() {
+		if res.SideEffects, err = s.levelSideEffects(ctx, curves, msg, from, now.Add(plannedHorizon(curves))); err != nil {
+			return nil, err
+		}
+	}
+	return connect.NewResponse(res), nil
 }
 
 // homeLevel is Home's estimated level now (design spec 7.4, row 3): the last interval and the next, or nil when no
@@ -369,4 +407,96 @@ func (s *Service) homeLevel(ctx context.Context) (*apiv1.LevelSeries, error) {
 		return nil, nil
 	}
 	return msg, nil
+}
+
+// levelSideEffects is the side effects in [from, to] against the series' curves (design spec 10.3): each entry with
+// the drawn curve of its attributed dose and the estimate there, and per curve the counts by third of its interval.
+func (s *Service) levelSideEffects(ctx context.Context, curves []levelCurve, series *apiv1.LevelSeries, from, to time.Time) (*apiv1.LevelSideEffects, error) {
+	userID := caller(ctx)
+	found, err := store.SideEffectsBetween(ctx, s.db, userID, from.Unix(), to.Unix(), constants.MaxLevelSideEffects)
+	if err != nil {
+		return nil, s.internal(ctx, "level side effects", err)
+	}
+	type drawn struct {
+		curve levelCurve
+		doses []level.Dose
+	}
+	byMedication := map[string]*apiv1.LevelCurve{}
+	for _, c := range series.GetCurves() {
+		for _, id := range c.GetMedicationIds() {
+			byMedication[id] = c
+		}
+	}
+	drawnCurves := map[string]*drawn{}
+	for _, c := range curves {
+		drawnCurves[c.key] = &drawn{curve: c}
+	}
+	type effectKey struct{ effect, typeID string }
+	type tally struct {
+		name   string
+		counts [3]int32
+		ref    *apiv1.EffectRef
+	}
+	thirds := map[string]map[effectKey]*tally{}
+	res := &apiv1.LevelSideEffects{}
+	for _, e := range found {
+		entry := &apiv1.LevelSideEffect{SideEffect: sideEffectMsg(e)}
+		res.Entries = append(res.Entries, entry)
+		if e.Dose == nil {
+			continue
+		}
+		cm := byMedication[e.Dose.MedicationID]
+		d := drawnCurves[cm.GetKey()]
+		if cm == nil || d == nil {
+			continue
+		}
+		if d.doses == nil {
+			if d.doses, _, err = s.levelDoses(ctx, userID, d.curve, from, to); err != nil {
+				return nil, err
+			}
+		}
+		ka, _ := level.SolveKa(d.curve.halfLife, d.curve.tmax)
+		entry.CurveKey = cm.GetKey()
+		entry.LevelMinor = level.Amount(d.doses, ka, level.Ke(d.curve.halfLife), timeUnix(e.OccurredAt))
+		interval := thirdsInterval(d.curve)
+		i, ok := third(timeUnix(e.OccurredAt).Sub(timeUnix(e.Dose.TakenAt)), interval)
+		if !ok {
+			continue
+		}
+		if thirds[cm.GetKey()] == nil {
+			thirds[cm.GetKey()] = map[effectKey]*tally{}
+		}
+		k := effectKey{e.Effect, e.TypeID}
+		if thirds[cm.GetKey()][k] == nil {
+			thirds[cm.GetKey()][k] = &tally{name: e.TypeName, ref: effectRefMsg(e.Effect, e.TypeID)}
+		}
+		thirds[cm.GetKey()][k].counts[i]++
+	}
+	for _, c := range series.GetCurves() {
+		rows := thirds[c.GetKey()]
+		if len(rows) == 0 {
+			continue
+		}
+		it := &apiv1.IntervalThirds{CurveKey: c.GetKey(), IntervalDays: int32(thirdsInterval(drawnCurves[c.GetKey()].curve))}
+		type row struct {
+			k effectKey
+			t *tally
+		}
+		var list []row
+		for k, t := range rows {
+			list = append(list, row{k, t})
+		}
+		slices.SortFunc(list, func(a, b row) int {
+			if c := cmp.Compare(b.t.counts[0]+b.t.counts[1]+b.t.counts[2], a.t.counts[0]+a.t.counts[1]+a.t.counts[2]); c != 0 {
+				return c
+			}
+			return compareEffects(a.k.effect, a.t.name, b.k.effect, b.t.name)
+		})
+		for _, r := range list {
+			it.Effects = append(it.Effects, &apiv1.EffectThirds{Effect: r.t.ref, Name: r.t.name,
+				Early: r.t.counts[0], Middle: r.t.counts[1], Late: r.t.counts[2]})
+		}
+		res.Thirds = append(res.Thirds, it)
+	}
+	return res, nil
 }

@@ -1253,10 +1253,47 @@ message GetLevelsRequest {
     defined_only: true
     not_in: [0]
   }];
+  // Also return the side effects in the range against the curves (design spec 10.3).
+  bool side_effects = 2;
 }
 
 message GetLevelsResponse {
   LevelSeries level = 1;
+  // Unset unless asked.
+  LevelSideEffects side_effects = 2;
+}
+
+// The side effects of a level range, with the curve each sits on and the counts by third of the dosing interval.
+message LevelSideEffects {
+  // Every side effect with occurred_at in the series' range, oldest first.
+  repeated LevelSideEffect entries = 1;
+  // One per curve of the series that has an interval and at least one counted entry, in the curves' order.
+  repeated IntervalThirds thirds = 2;
+}
+
+message LevelSideEffect {
+  SideEffect side_effect = 1;
+  // The key of the series curve holding the attributed dose's medication; empty when unattributed or not drawn.
+  string curve_key = 2;
+  // The estimate of that curve's recorded doses at occurred_at, in minor units; 0 without a curve.
+  double level_minor = 3;
+}
+
+// How many entries each effect has in each third of one curve's dosing interval.
+message IntervalThirds {
+  string curve_key = 1;
+  int32 interval_days = 2;
+  // Most entries first, ties as EffectCount.
+  repeated EffectThirds effects = 3;
+}
+
+message EffectThirds {
+  EffectRef effect = 1;
+  // The own name; empty for a built-in effect.
+  string name = 2;
+  int32 early = 3;
+  int32 middle = 4;
+  int32 late = 5;
 }
 
 // An effect the person can name: one of the built-in ones.

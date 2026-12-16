@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -157,6 +158,30 @@ func ListSideEffects(ctx context.Context, db *kitstore.DB, userID string, r Rang
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("store: list side effects: %w", err)
 	}
+	return out, nil
+}
+
+// SideEffectsBetween returns userID's side effects with occurred_at in [from, to], oldest first; when more than limit
+// match, the newest limit.
+func SideEffectsBetween(ctx context.Context, db *kitstore.DB, userID string, from, to int64, limit int) ([]SideEffect, error) {
+	rows, err := db.Reader().QueryContext(ctx, sideEffectSelect+` WHERE e.user_id = ? AND e.occurred_at >= ? AND e.occurred_at <= ?
+		ORDER BY e.occurred_at DESC, e.id DESC LIMIT ?`, attributionSeconds, userID, from, to, limit)
+	if err != nil {
+		return nil, fmt.Errorf("store: side effects between: %w", err)
+	}
+	defer rows.Close()
+	var out []SideEffect
+	for rows.Next() {
+		e, err := scanSideEffect(rows)
+		if err != nil {
+			return nil, fmt.Errorf("store: side effects between: %w", err)
+		}
+		out = append(out, e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: side effects between: %w", err)
+	}
+	slices.Reverse(out)
 	return out, nil
 }
 

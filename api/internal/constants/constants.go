@@ -73,3 +73,6 @@ var LevelSampleSteps = []time.Duration{time.Hour, 2 * time.Hour, 3 * time.Hour, 
 // SideEffectAttributionWindow is how long before a side effect a dose still counts as the one it came "after"
 // (design spec 10.2).
 const SideEffectAttributionWindow = 7 * 24 * time.Hour
+
+// MaxLevelSideEffects caps the side effects one level read returns; the newest are kept.
+const MaxLevelSideEffects = 2000

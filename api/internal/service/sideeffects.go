@@ -162,23 +162,28 @@ func (s *Service) ListSideEffects(ctx context.Context, req *connect.Request[apiv
 	for _, e := range entries {
 		res.SideEffects = append(res.SideEffects, sideEffectMsg(e))
 	}
-	// Most first; ties the built-ins in the enum's order, then the own names by key.
+	// Most first; ties as compareEffects.
 	slices.SortFunc(counts, func(a, b store.EffectCount) int {
 		if c := cmp.Compare(b.Count, a.Count); c != 0 {
 			return c
 		}
-		if (a.Effect == "") != (b.Effect == "") {
-			return cmp.Compare(boolInt(a.Effect == ""), boolInt(b.Effect == ""))
-		}
-		if a.Effect != "" {
-			return cmp.Compare(reverse(builtinIDs, a.Effect), reverse(builtinIDs, b.Effect))
-		}
-		return cmp.Compare(strings.ToLower(a.TypeName), strings.ToLower(b.TypeName))
+		return compareEffects(a.Effect, a.TypeName, b.Effect, b.TypeName)
 	})
 	for _, c := range counts {
 		res.Counts = append(res.Counts, &apiv1.EffectCount{Effect: effectRefMsg(c.Effect, c.TypeID), Name: c.TypeName, Count: int32(c.Count)})
 	}
 	return connect.NewResponse(res), nil
+}
+
+// compareEffects orders two effects: the built-ins in the enum's order, then the own names by name.
+func compareEffects(aEffect, aName, bEffect, bName string) int {
+	if (aEffect == "") != (bEffect == "") {
+		return cmp.Compare(boolInt(aEffect == ""), boolInt(bEffect == ""))
+	}
+	if aEffect != "" {
+		return cmp.Compare(reverse(builtinIDs, aEffect), reverse(builtinIDs, bEffect))
+	}
+	return cmp.Compare(strings.ToLower(aName), strings.ToLower(bName))
 }
 
 func boolInt(b bool) int {
