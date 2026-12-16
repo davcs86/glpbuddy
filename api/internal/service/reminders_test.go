@@ -821,7 +821,12 @@ func TestSettleIsRetriedOnce(t *testing.T) {
 	if err := r.db.Reader().QueryRow(`SELECT file FROM pragma_database_list WHERE name = 'main'`).Scan(&file); err != nil {
 		t.Fatal(err)
 	}
-	other, err := sql.Open("sqlite", "file:"+file+"?_pragma=busy_timeout(5000)")
+	var busyMS int
+	if err := r.db.Writer().QueryRow(`PRAGMA busy_timeout`).Scan(&busyMS); err != nil || busyMS <= 0 {
+		t.Fatalf("writer busy_timeout %d, %v", busyMS, err)
+	}
+	busy := time.Duration(busyMS) * time.Millisecond
+	other, err := sql.Open("sqlite", fmt.Sprintf("file:%s?_pragma=busy_timeout(%d)", file, busyMS))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -838,7 +843,7 @@ func TestSettleIsRetriedOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.push.open()
-	time.Sleep(5*time.Second + time.Second)
+	time.Sleep(busy + time.Second)
 	if _, err := conn.ExecContext(context.Background(), "ROLLBACK"); err != nil {
 		t.Fatal(err)
 	}

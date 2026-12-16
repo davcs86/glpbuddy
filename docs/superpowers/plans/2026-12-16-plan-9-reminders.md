@@ -466,8 +466,8 @@ NULL, settled_at INTEGER, created_at, updated_at, UNIQUE (occurrence_id, due_at,
   reminders on this device] (the one primary button). Turn on: `Notification.requestPermission()`, then
   `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) })` (an
   `InvalidStateError`, a subscription made with another key, unsubscribes the old one and subscribes once more), then
-  posts `endpoint`, `p256dh`, `auth` from `toJSON()` to `?/on`; Turn off posts `?/off` and leaves the browser's subscription. The fixed
-  sentence under the row. "Your devices": rows "{label} · added {date}" each with a text button [Remove] (`?/remove`,
+  posts `endpoint`, `p256dh`, `auth` from `toJSON()` to `?/on`; Turn off posts `?/off` and leaves the browser's
+  subscription. The fixed sentence under the row. "Your devices": rows "{label} · added {date}" each with a text button [Remove] (`?/remove`,
   hidden `id`, accessible name "Remove {label}"); none: "No device has reminders on." Then "Which doses remind you is
   set on each medication's schedule." with an outline link [Medications] to `/medications`. When `ntfy`: a section
   "ntfy": "Off" [Turn on] (`?/ntfy_on`), or "On: server {address} · topic {topic}" with [Copy] (JavaScript only,
