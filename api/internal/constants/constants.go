@@ -79,3 +79,18 @@ const SideEffectAttributionWindow = 7 * 24 * time.Hour
 
 // MaxLevelSideEffects caps the side effects one level read returns; the newest are kept.
 const MaxLevelSideEffects = 2000
+
+// PushSendTimeout and NtfySendTimeout bound one outbound request, connection included.
+const (
+	PushSendTimeout = 10 * time.Second
+	NtfySendTimeout = 10 * time.Second
+)
+
+// PushJWTLifetime is how long a VAPID token stays valid; RFC 8292 allows at most 24 h.
+const PushJWTLifetime = 12 * time.Hour
+
+// OutboundResponseMaxBytes is the most of a push service's or ntfy's answer that is read.
+const OutboundResponseMaxBytes = 4096
+
+// MaxPushEndpointLen is the longest push endpoint accepted, the contract's bound on RegisterPushDevice.
+const MaxPushEndpointLen = 2048
