@@ -1,0 +1,76 @@
+import { toHttpError } from '@hom3lab/tenant-kit-server';
+import { timestampFromMs } from '@bufbuild/protobuf/wkt';
+import { EntryType } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
+import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
+import {
+	doseView,
+	localFields,
+	medications,
+	namesOf,
+	zonedToMs,
+	type DoseView
+} from '../../../lib/server/records.js';
+import type { PageServerLoad } from './$types';
+
+const RANGES = ['7d', '30d', 'custom'] as const;
+type Range = (typeof RANGES)[number];
+
+/** The date days after date ("2026-12-15"). */
+const addDays = (date: string, days: number) => {
+	const [y, m, d] = date.split('-').map(Number);
+	return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+};
+const isDate = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+// The timeline (the timeline page spec): one range of the person's entries, grouped by day in their time zone,
+// newest first, a page at a time. The URL holds the range, its dates and the page token only.
+export const load: PageServerLoad = async (event) => {
+	const { timeZone: zone } = await profileOrRedirect(event);
+	const q = event.url.searchParams;
+	const range: Range = (RANGES as readonly string[]).includes(q.get('range') ?? '') ? (q.get('range') as Range) : '30d';
+	const today = localFields(Date.now(), zone).date;
+	let fromDate = addDays(today, range === '7d' ? -6 : -29);
+	let toDate = '';
+	if (range === 'custom') {
+		fromDate = isDate(q.get('from')) ? (q.get('from') as string) : fromDate;
+		toDate = isDate(q.get('to')) ? (q.get('to') as string) : today;
+	}
+	const from = zonedToMs(fromDate, '00:00', zone);
+	const to = toDate ? zonedToMs(addDays(toDate, 1), '00:00', zone) : null;
+	const meds = await medications(event, zone);
+	const names = namesOf(meds);
+	try {
+		const res = await glp(event).getTimeline({
+			from: from === null ? undefined : timestampFromMs(from),
+			to: to === null ? undefined : timestampFromMs(to),
+			types: [EntryType.DOSE],
+			pageToken: q.get('page') ?? ''
+		});
+		const days: { day: string; label: string; doses: DoseView[] }[] = [];
+		for (const e of res.entries) {
+			if (e.entry.case !== 'dose') continue;
+			const d = doseView(e.entry.value, names, zone);
+			if (days.at(-1)?.day !== d.day) days.push({ day: d.day, label: d.dayLabel, doses: [] });
+			days.at(-1)?.doses.push(d);
+		}
+		let ever = days.length > 0;
+		if (!ever) ever = (await glp(event).getTimeline({ pageSize: 1 })).entries.length > 0;
+		const older = new URLSearchParams({ range });
+		if (range === 'custom') {
+			older.set('from', fromDate);
+			older.set('to', toDate);
+		}
+		if (res.nextPageToken) older.set('page', res.nextPageToken);
+		return {
+			range,
+			from: fromDate,
+			to: toDate || today,
+			days,
+			ever,
+			older: res.nextPageToken ? `?${older}` : '',
+			canLog: meds.some((m) => !m.archived)
+		};
+	} catch (err) {
+		throw toHttpError(err);
+	}
+};

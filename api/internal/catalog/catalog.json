@@ -1,11 +1,11 @@
 {
   "version": 1,
   "entries": [
-    {"id": "semaglutide-injection", "generic_name": "semaglutide", "brands": ["Ozempic", "Wegovy"], "route": "injection", "unit": "mg"},
-    {"id": "tirzepatide-injection", "generic_name": "tirzepatide", "brands": ["Mounjaro", "Zepbound"], "route": "injection", "unit": "mg"},
-    {"id": "liraglutide-injection", "generic_name": "liraglutide", "brands": ["Victoza", "Saxenda"], "route": "injection", "unit": "mg"},
-    {"id": "dulaglutide-injection", "generic_name": "dulaglutide", "brands": ["Trulicity"], "route": "injection", "unit": "mg"},
-    {"id": "semaglutide-oral", "generic_name": "semaglutide", "brands": ["Rybelsus", "Wegovy pill"], "route": "oral", "unit": "mg"},
-    {"id": "orforglipron-oral", "generic_name": "orforglipron", "brands": [], "route": "oral", "unit": "mg"}
+    {"id": "semaglutide-injection", "generic_name": "semaglutide", "brands": ["Ozempic", "Wegovy"], "route": "injection", "unit": "mg", "strengths_minor": [250, 500, 1000, 1700, 2000, 2400], "usual_interval_days": 7},
+    {"id": "tirzepatide-injection", "generic_name": "tirzepatide", "brands": ["Mounjaro", "Zepbound"], "route": "injection", "unit": "mg", "strengths_minor": [2500, 5000, 7500, 10000, 12500, 15000], "usual_interval_days": 7},
+    {"id": "liraglutide-injection", "generic_name": "liraglutide", "brands": ["Victoza", "Saxenda"], "route": "injection", "unit": "mg", "strengths_minor": [600, 1200, 1800, 2400, 3000], "usual_interval_days": 1},
+    {"id": "dulaglutide-injection", "generic_name": "dulaglutide", "brands": ["Trulicity"], "route": "injection", "unit": "mg", "strengths_minor": [750, 1500, 3000, 4500], "usual_interval_days": 7},
+    {"id": "semaglutide-oral", "generic_name": "semaglutide", "brands": ["Rybelsus", "Wegovy pill"], "route": "oral", "unit": "mg", "strengths_minor": [1500, 3000, 4000, 7000, 9000, 14000, 25000], "usual_interval_days": 1},
+    {"id": "orforglipron-oral", "generic_name": "orforglipron", "brands": [], "route": "oral", "unit": "mg", "strengths_minor": [], "usual_interval_days": 1}
   ]
 }

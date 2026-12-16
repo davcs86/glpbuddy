@@ -13,6 +13,9 @@ type Entry struct {
 	Brands      []string `json:"brands"`
 	Route       string   `json:"route"`
 	Unit        string   `json:"unit"`
+	// StrengthsMinor are the amounts the form offers, in the unit's minor unit, ascending; choices, not claims.
+	StrengthsMinor    []int64 `json:"strengths_minor"`
+	UsualIntervalDays int32   `json:"usual_interval_days"`
 }
 
 //go:embed catalog.json

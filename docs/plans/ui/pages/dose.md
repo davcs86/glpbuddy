@@ -30,6 +30,9 @@ Delete this dose ›   [ Yes, delete this dose ]                      (edit only
 ## Fixed words
 - Body map buttons: the site's full name, then "last used {date}" or "not used yet"; the suggestion adds
   "Next". These are the accessible names.
+- The site choice ends with "Not sure" (its accessible name), in the list and as a control beside the body map,
+  in no colour of its own: it saves the dose with no site. The suggested site stays preselected; "Not sure" is
+  never suggested (decided under the owner's delegation 2026-12-16).
 - The app does not say why to rotate sites.
 
 ## States

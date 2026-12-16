@@ -36,3 +36,26 @@ export async function welcome(page: Page, zone = 'Europe/Madrid', name = 'Sam') 
 	await page.getByRole('button', { name: 'Start' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
 }
+
+/** A signed-in member with a profile, on Home. */
+export async function freshMember(browser: Browser, page: Page) {
+	const who = await createMember(browser);
+	await signInMember(page, who);
+	await welcome(page);
+	return who;
+}
+
+/** Adds a catalogue medication on its own page: choice is its row's name, strength one of its strengths' names. */
+export async function addMedication(page: Page, choice: string, strength?: string) {
+	await page.goto('/medications/new');
+	await page.getByRole('radio', { name: choice, exact: true }).check();
+	if (strength) await page.getByRole('radio', { name: strength, exact: true }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+}
+
+/** Opens a page and waits for it to hydrate, so a click on a data-drawer link opens its sheet. */
+export async function hydrated(page: Page, path: string) {
+	await page.goto(path);
+	await page.waitForLoadState('networkidle');
+}

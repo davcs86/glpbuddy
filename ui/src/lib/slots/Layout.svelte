@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { AppShell, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
 	import { hasRecord } from '../glp.js';
 	import { manageNav, nav } from '../nav.js';
@@ -19,6 +19,11 @@
 		user: { username: string; roles: string[] };
 		children: Snippet;
 	} = $props();
+
+	// The service worker only makes the app installable (design spec 11); it caches nothing.
+	onMount(() => {
+		if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+	});
 
 	const own = new Set(nav.map((e) => e.href));
 	const shown = $derived([
