@@ -32,7 +32,7 @@ Page specs: `docs/plans/ui/`. The manifest's tenant-specific entries: `docs/plat
    test and the access matrix (spec 14) are the proof; a new method is added to neither by hand.
 2. **`admin` opens user administration and nothing else.** No permission of `admin` reaches a record; it also holds `catalog:read`
    (the shipped catalogue) and `record:erase_disabled`, which deletes and returns nothing. The
-   one method that names another person (`EraseRecordOfDisabledUser`) deletes and returns nothing.
+   one method that names another person (`EraseDisabledUserRecord`) deletes and returns nothing.
 3. **Erasure erases everything.** Every record table references `users (id)` with `ON DELETE CASCADE` and is
    covered by `EraseMyRecord`, which leaves the kit's account (the kit cannot delete a user); the proof is the test that erases a populated person and finds no row, never a
    list of tables kept by hand.
