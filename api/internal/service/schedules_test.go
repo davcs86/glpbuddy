@@ -590,3 +590,161 @@ func TestExpiredOccurrenceSettledLate(t *testing.T) {
 		t.Fatal("deleting the dose did not return 2 March to expired")
 	}
 }
+
+// Review findings P1 to P8 (the coordinator's fix pass).
+
+func TestLateDoseMovedToAnUnscheduledMedicationAsksNothing(t *testing.T) {
+	e, _, tk, med := lateSetup(t)
+	ctx := context.Background()
+	other := addMed(t, e, tk, catalogMed("tirzepatide-injection", "Mounjaro"))
+	d := logDose(t, e, tk, doseAt(med.GetId(), utc("2026-03-05 10:00"), 250, 0))
+	res, err := e.client.UpdateDose(ctx, as(tk, &apiv1.UpdateDoseRequest{Id: d.GetId(), Dose: doseAt(other.GetId(), utc("2026-03-05 10:00"), 2500, 0)}))
+	if err != nil || res.Msg.GetDose().GetLateQuestion() != nil || res.Msg.GetDose().GetSettles() != nil {
+		t.Fatalf("moved dose %v, %v; want it saved, settling nothing and asking nothing", res, err)
+	}
+	got, err := e.client.GetDose(ctx, as(tk, &apiv1.GetDoseRequest{Id: d.GetId()}))
+	if err != nil || got.Msg.GetDose().GetLateQuestion() != nil {
+		t.Fatalf("get dose %v, %v; want no question", got, err)
+	}
+	if h := home(t, e, tk); len(h.GetLateQuestions()) != 0 {
+		t.Fatalf("home questions %v, want none", h.GetLateQuestions())
+	}
+	// A pending question on a paused schedule is no question either.
+	late := logDose(t, e, tk, doseAt(med.GetId(), utc("2026-03-05 11:00"), 250, 0))
+	if late.GetLateQuestion().GetState() != apiv1.LateState_LATE_STATE_PENDING {
+		t.Fatalf("second late dose %v, want the question", late)
+	}
+	if _, err := e.client.PauseSchedule(ctx, as(tk, &apiv1.PauseScheduleRequest{MedicationId: med.GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := e.client.GetDose(ctx, as(tk, &apiv1.GetDoseRequest{Id: late.GetId()})); err != nil || got.Msg.GetDose().GetLateQuestion() != nil {
+		t.Fatalf("a late dose of a paused schedule %v, %v; want no question", got, err)
+	}
+	if h := home(t, e, tk); len(h.GetLateQuestions()) != 0 {
+		t.Fatalf("home questions while paused %v, want none", h.GetLateQuestions())
+	}
+}
+
+func TestOverdueDoseExpiresWhenALaterOneIsSettled(t *testing.T) {
+	e, _, tk := scheduleEnv(t, utc("2026-03-06 12:00"))
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	put(t, e, tk, putReq(med.GetId(), 7, "2026-03-02", "09:00", step(250, 0)))
+	d := logDose(t, e, tk, doseAt(med.GetId(), utc("2026-03-06 12:00"), 250, 0))
+	if !dueAt(d.GetSettles()).Equal(utc("2026-03-09 09:00")) {
+		t.Fatalf("settles %v, want 9 March", d.GetSettles())
+	}
+	var state string
+	if err := e.db.Reader().QueryRow(`SELECT state FROM occurrences WHERE due_at = ?`, utc("2026-03-02 09:00").Unix()).Scan(&state); err != nil || state != "expired" {
+		t.Fatalf("2 March after the dose: %q, %v; want it kept as expired", state, err)
+	}
+	if occs := upcoming(t, e, tk, med.GetId()); !dueAt(occs[0]).Equal(utc("2026-03-16 09:00")) {
+		t.Fatalf("next %v, want 16 March", dueAt(occs[0]))
+	}
+}
+
+func TestSkippingALaterDoseKeepsTheEarlierOnes(t *testing.T) {
+	e, _, tk := scheduleEnv(t, utc("2026-03-02 10:00"))
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	put(t, e, tk, putReq(med.GetId(), 7, "2026-03-03", "09:00", step(250, 0)))
+	occs := upcoming(t, e, tk, med.GetId())
+	if _, err := e.client.SkipOccurrence(context.Background(), as(tk, &apiv1.SkipOccurrenceRequest{Id: occs[2].GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	after := upcoming(t, e, tk, med.GetId())
+	if after[0].GetId() != occs[0].GetId() || after[1].GetId() != occs[1].GetId() || !dueAt(after[2]).Equal(utc("2026-03-24 09:00")) {
+		t.Fatalf("upcoming after skipping 17 March %v, want 3 and 10 March kept, then 24 March", after[:3])
+	}
+}
+
+func TestDeletingADoseFromBeforeTheSaveKeepsThePosition(t *testing.T) {
+	e, _, tk := scheduleEnv(t, utc("2026-03-02 10:00"))
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	put(t, e, tk, putReq(med.GetId(), 7, "2026-03-02", "09:00", titration...))
+	d := logDose(t, e, tk, doseAt(med.GetId(), utc("2026-03-02 09:00"), 250, 0))
+	req := putReq(med.GetId(), 7, "2026-03-02", "09:00", titration...)
+	req.Position = &apiv1.SchedulePosition{Step: 2, Taken: 1}
+	put(t, e, tk, req)
+	if _, err := e.client.DeleteDose(context.Background(), as(tk, &apiv1.DeleteDoseRequest{Id: d.GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	if p := getSchedule(t, e, tk, med.GetId()).GetPosition(); p.GetStep() != 2 || p.GetTaken() != 1 {
+		t.Fatalf("position %v, want step 2 with one taken, as saved", p)
+	}
+}
+
+func TestDosesLoggedBeforeTheScheduleDoNotMoveItsPosition(t *testing.T) {
+	e, _, tk := scheduleEnv(t, utc("2026-03-02 10:00"))
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	before := logDose(t, e, tk, doseAt(med.GetId(), utc("2026-02-20 09:00"), 250, 0))
+	near := logDose(t, e, tk, doseAt(med.GetId(), utc("2026-02-28 09:00"), 250, 0))
+	req := putReq(med.GetId(), 7, "2026-03-02", "12:00", titration...)
+	req.Position = &apiv1.SchedulePosition{Step: 1, Taken: 1}
+	put(t, e, tk, req)
+	if p := getSchedule(t, e, tk, med.GetId()).GetPosition(); p.GetStep() != 1 || p.GetTaken() != 1 {
+		t.Fatalf("position %v, want step 1 with one taken, as saved", p)
+	}
+	got, err := e.client.GetDose(context.Background(), as(tk, &apiv1.GetDoseRequest{Id: before.GetId()}))
+	if err != nil || got.Msg.GetDose().GetSettles() != nil || got.Msg.GetDose().GetLateQuestion() != nil {
+		t.Fatalf("a dose before the schedule's start %v, %v; want it to settle nothing", got, err)
+	}
+	// Taken within half an interval of the first due time, it settles it, as any early dose does.
+	got, err = e.client.GetDose(context.Background(), as(tk, &apiv1.GetDoseRequest{Id: near.GetId()}))
+	if err != nil || !dueAt(got.Msg.GetDose().GetSettles()).Equal(utc("2026-03-02 12:00")) {
+		t.Fatalf("a dose two days before the first due time %v, %v; want it to settle it", got, err)
+	}
+}
+
+func TestIntervalEditKeepsHistory(t *testing.T) {
+	e, c, tk := scheduleEnv(t, utc("2026-03-02 10:00"))
+	ctx := context.Background()
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	put(t, e, tk, putReq(med.GetId(), 7, "2026-03-02", "09:00", titration...))
+	d := logDose(t, e, tk, doseAt(med.GetId(), utc("2026-03-04 09:00"), 250, 0))
+	if _, err := answer(e, tk, d.GetId(), apiv1.LateState_LATE_STATE_KEEP); err != nil {
+		t.Fatal(err)
+	}
+	c.set(utc("2026-03-05 10:00"))
+	put(t, e, tk, putReq(med.GetId(), 1, "2026-03-02", "09:00", titration...))
+	got, err := e.client.GetDose(ctx, as(tk, &apiv1.GetDoseRequest{Id: d.GetId()}))
+	if err != nil || !dueAt(got.Msg.GetDose().GetSettles()).Equal(utc("2026-03-02 09:00")) ||
+		got.Msg.GetDose().GetLateQuestion().GetState() != apiv1.LateState_LATE_STATE_KEEP {
+		t.Fatalf("the settled dose after a daily interval %v, %v; want 2 March settled and the answer kept", got, err)
+	}
+	if p := getSchedule(t, e, tk, med.GetId()).GetPosition(); p.GetStep() != 1 || p.GetTaken() != 1 {
+		t.Fatalf("position %v, want step 1 with one taken", p)
+	}
+	if occs := upcoming(t, e, tk, med.GetId()); !dueAt(occs[0]).Equal(utc("2026-03-05 09:00")) {
+		t.Fatalf("next %v, want today", dueAt(occs[0]))
+	}
+}
+
+func TestDaylightSavingKeepsTheShortDaysDose(t *testing.T) {
+	e, c, tk := scheduleEnv(t, utc("2026-03-28 19:20"))
+	ctx := context.Background()
+	if _, err := e.client.CreateProfile(ctx, as(tk, &apiv1.CreateProfileRequest{Settings: settings("Europe/Madrid")})); err != nil {
+		t.Fatal(err)
+	}
+	med := addMed(t, e, tk, catalogMed("semaglutide-oral", "Rybelsus"))
+	put(t, e, tk, putReq(med.GetId(), 1, "2026-03-26", "09:00", step(3000, 0)))
+	d := logDose(t, e, tk, doseAt(med.GetId(), utc("2026-03-28 19:15"), 3000, 0))
+	if !dueAt(d.GetSettles()).Equal(utc("2026-03-28 08:00")) {
+		t.Fatalf("settles %v, want Saturday's dose", d.GetSettles())
+	}
+	c.set(utc("2026-03-28 19:30"))
+	if next := home(t, e, tk).GetNextDoses()[0].GetNext(); !dueAt(next).Equal(utc("2026-03-29 07:00")) {
+		t.Fatalf("next %v, want Sunday 09:00 in Madrid", dueAt(next))
+	}
+}
+
+func TestResumingARunningScheduleChangesNothing(t *testing.T) {
+	e, _, tk := scheduleEnv(t, utc("2026-03-04 12:00"))
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	put(t, e, tk, putReq(med.GetId(), 7, "2026-03-02", "09:00", step(250, 0)))
+	before := upcoming(t, e, tk, med.GetId())
+	if _, err := e.client.ResumeSchedule(context.Background(), as(tk, &apiv1.ResumeScheduleRequest{MedicationId: med.GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	if after := upcoming(t, e, tk, med.GetId()); after[0].GetId() != before[0].GetId() || !dueAt(after[0]).Equal(utc("2026-03-02 09:00")) {
+		t.Fatalf("upcoming after resuming a running schedule %v, want the overdue 2 March kept", after[0])
+	}
+}

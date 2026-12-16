@@ -11,7 +11,7 @@ CREATE TABLE schedules (
 	second_reminder_hours INTEGER CHECK (second_reminder_hours BETWEEN 1 AND 48),
 	position_step         INTEGER NOT NULL CHECK (position_step >= 1),
 	position_taken        INTEGER NOT NULL CHECK (position_taken >= 0),
-	position_base         INTEGER NOT NULL CHECK (position_base >= 0),
+	position_from         TEXT NOT NULL,
 	created_at            INTEGER NOT NULL,
 	updated_at            INTEGER NOT NULL,
 	UNIQUE (id, user_id),

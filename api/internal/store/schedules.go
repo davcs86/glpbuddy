@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
@@ -36,17 +37,18 @@ type Schedule struct {
 	Remind              bool
 	SecondReminderHours int
 	Steps               []schedule.Step
-	// Position is the one saved, when Done was Base.
-	Position schedule.Position
-	Base     int
-	Done     int
-	Unit     string
-	Archived bool
+	// Position is the one saved; PositionFrom is an id made at that save. Done counts the occurrences settled
+	// since by doses logged after it (a dose id is a UUIDv7, ordered by when it was logged).
+	Position     schedule.Position
+	PositionFrom string
+	Done         int
+	Unit         string
+	Archived     bool
 }
 
 // Current is where the plan stands now: the saved position moved on by each occurrence done since.
 func (s Schedule) Current() schedule.Position {
-	return schedule.Advance(s.Steps, s.Position, s.Done-s.Base)
+	return schedule.Advance(s.Steps, s.Position, s.Done)
 }
 
 // Occurrence is a row of occurrences with its medication. DoseID is the dose that settles it, when done.
@@ -87,12 +89,13 @@ func loadSchedule(ctx context.Context, q querier, userID, by, value string) (Sch
 	var s Schedule
 	err := q.QueryRowContext(ctx, `SELECT s.id, s.medication_id, s.interval_days, s.anchor_on, s.clock_minutes,
 		coalesce(s.from_on, ''), s.paused, s.remind, coalesce(s.second_reminder_hours, 0), s.position_step,
-		s.position_taken, s.position_base, m.unit, m.archived_at IS NOT NULL,
-		(SELECT count(*) FROM occurrences o WHERE o.schedule_id = s.id AND o.user_id = s.user_id AND o.state = 'done')
+		s.position_taken, s.position_from, m.unit, m.archived_at IS NOT NULL,
+		(SELECT count(*) FROM occurrences o WHERE o.schedule_id = s.id AND o.user_id = s.user_id AND o.state = 'done'
+			AND o.dose_id > s.position_from)
 		FROM schedules s JOIN medications m ON m.id = s.medication_id AND m.user_id = s.user_id
 		WHERE s.user_id = ? AND s.`+by+` = ?`, userID, value).Scan(&s.ID, &s.MedicationID, &s.IntervalDays,
 		&s.Anchor, &s.ClockMinutes, &s.From, &s.Paused, &s.Remind, &s.SecondReminderHours, &s.Position.Step,
-		&s.Position.Taken, &s.Base, &s.Unit, &s.Archived, &s.Done)
+		&s.Position.Taken, &s.PositionFrom, &s.Unit, &s.Archived, &s.Done)
 	if err != nil {
 		return Schedule{}, err
 	}
@@ -132,7 +135,7 @@ func GetSchedule(ctx context.Context, db *kitstore.DB, userID, medicationID stri
 
 // PutSchedule creates or replaces userID's schedule of in.MedicationID with in's interval, anchor, clock time,
 // reminders and steps. The position is pos, else where the plan stands now (the start for a new schedule), clamped
-// to the new steps. sql.ErrNoRows when the medication is not userID's, ErrArchived when it is archived.
+// to the new steps; from this save on it moves with doses logged after it. sql.ErrNoRows when the medication is not userID's, ErrArchived when it is archived.
 func PutSchedule(ctx context.Context, db *kitstore.DB, userID string, in Schedule, pos *schedule.Position, now time.Time) error {
 	return inTx(ctx, db, "put schedule", func(tx *sql.Tx) error {
 		var archived bool
@@ -159,19 +162,19 @@ func PutSchedule(ctx context.Context, db *kitstore.DB, userID string, in Schedul
 		id := old.ID
 		if exists {
 			_, err = tx.ExecContext(ctx, `UPDATE schedules SET interval_days = ?, anchor_on = ?, clock_minutes = ?, remind = ?,
-				second_reminder_hours = ?, position_step = ?, position_taken = ?, position_base = ?, updated_at = ?
+				second_reminder_hours = ?, position_step = ?, position_taken = ?, position_from = ?, updated_at = ?
 				WHERE user_id = ? AND id = ?`, in.IntervalDays, in.Anchor, in.ClockMinutes, in.Remind,
-				positive(int64(in.SecondReminderHours)), p.Step, p.Taken, old.Done, ts, userID, id)
+				positive(int64(in.SecondReminderHours)), p.Step, p.Taken, newID(), ts, userID, id)
 			if err == nil {
 				_, err = tx.ExecContext(ctx, `DELETE FROM schedule_steps WHERE user_id = ? AND schedule_id = ?`, userID, id)
 			}
 		} else {
 			id = newID()
 			_, err = tx.ExecContext(ctx, `INSERT INTO schedules (id, user_id, medication_id, interval_days, anchor_on,
-				clock_minutes, paused, remind, second_reminder_hours, position_step, position_taken, position_base,
-				created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 0, ?, ?)`, id, userID, in.MedicationID,
+				clock_minutes, paused, remind, second_reminder_hours, position_step, position_taken, position_from,
+				created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`, id, userID, in.MedicationID,
 				in.IntervalDays, in.Anchor, in.ClockMinutes, in.Remind, positive(int64(in.SecondReminderHours)), p.Step,
-				p.Taken, ts, ts)
+				p.Taken, newID(), ts, ts)
 		}
 		if err != nil {
 			return err
@@ -207,7 +210,8 @@ func pause(ctx context.Context, tx *sql.Tx, userID, medicationID string, now tim
 	return syncSchedule(ctx, tx, userID, id, now)
 }
 
-// ResumeSchedule resumes userID's schedule of medicationID from today in their zone; sql.ErrNoRows, or ErrArchived.
+// ResumeSchedule resumes userID's paused schedule of medicationID from today in their zone; a running one is left as
+// it is. sql.ErrNoRows, or ErrArchived.
 func ResumeSchedule(ctx context.Context, db *kitstore.DB, userID, medicationID string, now time.Time) error {
 	return inTx(ctx, db, "resume schedule", func(tx *sql.Tx) error {
 		s, err := loadSchedule(ctx, tx, userID, "medication_id", medicationID)
@@ -216,6 +220,9 @@ func ResumeSchedule(ctx context.Context, db *kitstore.DB, userID, medicationID s
 		}
 		if s.Archived {
 			return ErrArchived
+		}
+		if !s.Paused {
+			return nil
 		}
 		loc, err := zoneOf(ctx, tx, userID)
 		if err != nil {
@@ -315,8 +322,9 @@ func syncAll(ctx context.Context, tx *sql.Tx, userID string, now time.Time) erro
 	return nil
 }
 
-// syncMedication brings medicationID's schedule up to now; a medication without one has nothing to do.
-func syncMedication(ctx context.Context, tx *sql.Tx, userID, medicationID string, now time.Time) error {
+// syncMedication brings medicationID's schedule up to now, judging again the links of the doses changed; a
+// medication without one has nothing to do.
+func syncMedication(ctx context.Context, tx *sql.Tx, userID, medicationID string, now time.Time, changed ...string) error {
 	var id string
 	err := tx.QueryRowContext(ctx, `SELECT id FROM schedules WHERE user_id = ? AND medication_id = ?`, userID,
 		medicationID).Scan(&id)
@@ -326,7 +334,7 @@ func syncMedication(ctx context.Context, tx *sql.Tx, userID, medicationID string
 	if err != nil {
 		return err
 	}
-	return syncSchedule(ctx, tx, userID, id, now)
+	return syncSchedule(ctx, tx, userID, id, now, changed...)
 }
 
 // ListUpcoming returns up to limit of userID's pending occurrences in r, soonest first (ties by id), of
@@ -392,11 +400,19 @@ func MatchDose(ctx context.Context, db *kitstore.DB, userID, medicationID string
 	if err != nil {
 		return nil, fmt.Errorf("store: match dose: %w", err)
 	}
+	loc, err := zoneOf(ctx, db.Reader(), userID)
+	if err != nil {
+		return nil, fmt.Errorf("store: match dose: %w", err)
+	}
+	ser := seriesOf(s, loc)
+	if takenAt < startOf(ser) {
+		return nil, nil
+	}
 	dues := make([]time.Time, len(occs))
 	for i, o := range occs {
 		dues[i] = time.Unix(o.DueAt, 0)
 	}
-	i := schedule.Nearest(dues, time.Unix(takenAt, 0), seriesOf(s, time.UTC).Half())
+	i := schedule.Nearest(dues, time.Unix(takenAt, 0), ser.Half())
 	if i < 0 {
 		return nil, nil
 	}
@@ -437,28 +453,35 @@ func AnswerLateDose(ctx context.Context, db *kitstore.DB, userID, doseID, answer
 }
 
 // LateNext is, for a dose of medicationID taken at takenAt, the next dose if the usual day is kept and if counted
-// from this dose.
-func LateNext(ctx context.Context, db *kitstore.DB, userID, medicationID string, takenAt int64) (keep, count time.Time, err error) {
+// from this dose; ok is false when the medication has no running schedule, which leaves no question to ask.
+func LateNext(ctx context.Context, db *kitstore.DB, userID, medicationID string, takenAt int64, now time.Time) (keep, count time.Time, ok bool, err error) {
 	q := db.Reader()
 	s, err := loadSchedule(ctx, q, userID, "medication_id", medicationID)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && s.Paused) {
+		return keep, count, false, nil
+	}
 	if err != nil {
-		return keep, count, fmt.Errorf("store: late next: %w", err)
+		return keep, count, false, fmt.Errorf("store: late next: %w", err)
 	}
 	loc, err := zoneOf(ctx, q, userID)
 	if err != nil {
-		return keep, count, fmt.Errorf("store: late next: %w", err)
+		return keep, count, false, fmt.Errorf("store: late next: %w", err)
 	}
 	near, err := nearOf(ctx, q, userID, s.ID)
 	if err != nil {
-		return keep, count, fmt.Errorf("store: late next: %w", err)
+		return keep, count, false, fmt.Errorf("store: late next: %w", err)
 	}
 	ser := seriesOf(s, loc)
 	at := time.Unix(takenAt, 0)
-	keep, _ = schedule.FirstAfter(ser, at, near)
+	keep, _ = schedule.FirstAfter(ser, at, now, near)
 	ser.Anchor = schedule.DateOf(at, loc)
-	count, _ = schedule.FirstAfter(ser, at, near)
-	return keep, count, nil
+	count, _ = schedule.FirstAfter(ser, at, now, near)
+	return keep, count, true, nil
 }
+
+// startOf is the earliest instant a dose may settle one of the series' occurrences: half an interval before its
+// anchor's due time (decided under the owner's delegation 2026-12-16).
+func startOf(ser schedule.Series) int64 { return ser.Due(0).Add(-ser.Half()).Unix() }
 
 // nearOf is what no pending due time may come soon after: the times of doses settling the schedule's occurrences,
 // and the due times of its skipped and expired ones.
@@ -488,6 +511,7 @@ type occRow struct {
 	state   string
 	doseID  string
 	changed bool
+	moved   bool
 	isNew   bool
 	deleted bool
 }
@@ -499,7 +523,8 @@ type doseRow struct {
 	late     string
 	until    int64
 	to       *occRow
-	newly    bool
+	// fresh: it settles its occurrence since this sync, or stopped settling one; recheck: it was written now.
+	fresh, recheck bool
 }
 
 func abs(n int64) int64 {
@@ -509,11 +534,21 @@ func abs(n int64) int64 {
 	return n
 }
 
-// syncSchedule re-derives a schedule's occurrences at now, in tx (design spec 6.5 and 7.3): links that no longer
-// hold are undone, pending rows past expiry expire, pending rows become exactly the due times the schedule wants,
-// free doses settle their nearest free occurrence, each settling dose's late question is set, and pending rows get
-// their planned amounts. done, skipped and expired rows are history and stay.
-func syncSchedule(ctx context.Context, tx *sql.Tx, userID, scheduleID string, now time.Time) error {
+// snapshot is the rows' derived state, to tell when a sync pass changed nothing.
+func snapshot(occs []*occRow) string {
+	var b strings.Builder
+	for _, o := range occs {
+		fmt.Fprintf(&b, "%s %d %s %s %t;", o.id, o.due, o.state, o.doseID, o.deleted)
+	}
+	return b.String()
+}
+
+// syncSchedule re-derives a schedule's occurrences at now, in tx (design spec 6.5 and 7.3). Only the links of the
+// doses written now (changed) are judged again; done, skipped and expired rows are history and stay. Then, until a
+// pass changes nothing: pending rows past expiry expire, pending rows become the due times the schedule wants (a
+// row whose time moved is moved; one no longer wanted expires once due, else goes), and free doses settle their
+// nearest free occurrence. Last, each settling dose's late question and the pending rows' planned amounts.
+func syncSchedule(ctx context.Context, tx *sql.Tx, userID, scheduleID string, now time.Time, changed ...string) error {
 	s, err := loadSchedule(ctx, tx, userID, "id", scheduleID)
 	if err != nil {
 		return err
@@ -536,55 +571,151 @@ func syncSchedule(ctx context.Context, tx *sql.Tx, userID, scheduleID string, no
 	for _, d := range doses {
 		byID[d.id] = d
 	}
-	// Links that no longer hold: the dose is gone, detached, moved to another medication or out of reach.
+	for _, id := range changed {
+		if d, ok := byID[id]; ok {
+			d.recheck = true
+		}
+	}
 	for _, o := range occs {
 		if o.doseID == "" {
 			continue
 		}
-		if d, ok := byID[o.doseID]; ok && !d.unlinked && abs(d.taken-o.due) <= half {
+		d, ok := byID[o.doseID]
+		if ok && (!d.recheck || (!d.unlinked && abs(d.taken-o.due) <= half)) {
 			d.to = o
 			continue
 		}
+		if ok {
+			d.fresh = true
+		}
 		o.doseID, o.state, o.changed = "", "pending", true
 	}
+	for range 8 {
+		before := snapshot(occs)
+		for _, o := range occs {
+			if !o.deleted && o.state == "pending" && !ser.Expiry(time.Unix(o.due, 0)).After(now) {
+				o.state, o.changed = "expired", true
+			}
+		}
+		occs = derive(s, ser, occs, byID, now)
+		settle(ser, occs, doses)
+		if snapshot(occs) == before {
+			break
+		}
+	}
+	threshold := int64(constants.LateDoseThreshold / time.Second)
+	var doseUpdates []*doseRow
+	for _, d := range doses {
+		late, until := d.late, d.until
+		switch {
+		case d.to == nil:
+			late, until = "", 0
+		case !d.fresh && !d.recheck:
+		case abs(d.taken-d.to.due) <= threshold:
+			late, until = "", 0
+		case d.fresh || d.late == "":
+			late, until = "pending", ser.Next(time.Unix(d.to.due, 0)).Unix()
+		}
+		if late != d.late || until != d.until {
+			d.late, d.until = late, until
+			doseUpdates = append(doseUpdates, d)
+		}
+	}
+	// Planned amounts: each pending row's step, counting the doses logged since the position was saved.
+	done := 0
 	for _, o := range occs {
-		if o.state == "pending" && !ser.Expiry(time.Unix(o.due, 0)).After(now) {
+		if !o.deleted && o.state == "done" && o.doseID > s.PositionFrom {
+			done++
+		}
+	}
+	j := 0
+	for _, o := range occs {
+		if o.deleted || o.state != "pending" {
+			continue
+		}
+		p := schedule.Advance(s.Steps, s.Position, done+j)
+		if amount := s.Steps[p.Step-1].AmountMinor; amount != o.planned {
+			o.planned, o.changed = amount, true
+		}
+		j++
+	}
+	// A new row settled at once holds the amount of the step its dose was taken at.
+	for _, o := range occs {
+		if o.planned == 0 {
+			o.planned = s.Steps[schedule.Advance(s.Steps, s.Position, done-1).Step-1].AmountMinor
+		}
+	}
+	return writeSync(ctx, tx, userID, scheduleID, occs, doseUpdates, now)
+}
+
+// derive makes the pending rows the due times the schedule wants at now; a paused schedule wants none.
+func derive(s Schedule, ser schedule.Series, occs []*occRow, byID map[string]*doseRow, now time.Time) []*occRow {
+	var near []time.Time
+	at := map[int64]*occRow{}
+	for _, o := range occs {
+		if o.deleted {
+			continue
+		}
+		at[o.due] = o
+		switch o.state {
+		case "done":
+			near = append(near, time.Unix(byID[o.doseID].taken, 0))
+		case "skipped", "expired":
+			near = append(near, time.Unix(o.due, 0))
+		}
+	}
+	want := map[int64]bool{}
+	var missing []int64
+	if !s.Paused {
+		for _, d := range schedule.Desired(ser, now, constants.OccurrenceHorizon, near) {
+			want[d.Unix()] = true
+			if at[d.Unix()] == nil {
+				missing = append(missing, d.Unix())
+			}
+		}
+	}
+	var unwanted []*occRow
+	for _, o := range occs {
+		if !o.deleted && o.state == "pending" && !want[o.due] {
+			unwanted = append(unwanted, o)
+		}
+	}
+	half := int64(ser.Half() / time.Second)
+	for _, d := range missing {
+		// A pending row whose due time moved (a new clock time or time zone) is the same dose, re-derived.
+		best := -1
+		for i, o := range unwanted {
+			if gap := abs(o.due - d); gap <= half && (best < 0 || gap < abs(unwanted[best].due-d)) {
+				best = i
+			}
+		}
+		if best >= 0 && !s.Paused {
+			o := unwanted[best]
+			o.due, o.changed, o.moved = d, true, true
+			unwanted = append(unwanted[:best], unwanted[best+1:]...)
+			continue
+		}
+		occs = append(occs, &occRow{id: newID(), due: d, state: "pending", isNew: true})
+	}
+	for _, o := range unwanted {
+		switch {
+		case s.Paused || o.due > now.Unix():
+			o.deleted = true
+		default:
 			o.state, o.changed = "expired", true
 		}
 	}
-	// Pending rows become exactly the due times the schedule wants.
-	want := map[int64]bool{}
-	if !s.Paused {
-		var near []time.Time
-		for _, o := range occs {
-			switch {
-			case o.state == "done":
-				near = append(near, time.Unix(byID[o.doseID].taken, 0))
-			case o.state != "pending":
-				near = append(near, time.Unix(o.due, 0))
-			}
-		}
-		at := map[int64]bool{}
-		for _, o := range occs {
-			at[o.due] = true
-		}
-		for _, d := range schedule.Desired(ser, now, constants.OccurrenceHorizon, near) {
-			want[d.Unix()] = true
-			if !at[d.Unix()] {
-				occs = append(occs, &occRow{id: newID(), due: d.Unix(), state: "pending", isNew: true})
-			}
-		}
-	}
-	for _, o := range occs {
-		if o.state == "pending" && !want[o.due] {
-			o.deleted = true
-		}
-	}
 	slices.SortFunc(occs, func(a, b *occRow) int { return cmp.Compare(a.due, b.due) })
-	// Free doses settle their nearest free occurrence, oldest dose first.
+	return occs
+}
+
+// settle links each free dose, oldest first, to the nearest free pending or expired row within half an interval;
+// a dose from before the schedule's start settles nothing.
+func settle(ser schedule.Series, occs []*occRow, doses []*doseRow) {
 	var free []*doseRow
+	start := startOf(ser)
 	for _, d := range doses {
-		if d.to == nil && !d.unlinked {
+		if d.to == nil && !d.unlinked && d.taken >= start {
 			free = append(free, d)
 		}
 	}
@@ -601,50 +732,9 @@ func syncSchedule(ctx context.Context, tx *sql.Tx, userID, scheduleID string, no
 		if i := schedule.Nearest(dues, time.Unix(d.taken, 0), ser.Half()); i >= 0 {
 			o := cands[i]
 			o.doseID, o.state, o.changed = d.id, "done", true
-			d.to, d.newly = o, true
+			d.to, d.fresh = o, true
 		}
 	}
-	// Each settling dose's late-or-early question; an answer already given is kept.
-	threshold := int64(constants.LateDoseThreshold / time.Second)
-	var doseUpdates []*doseRow
-	for _, d := range doses {
-		late, until := "", int64(0)
-		if d.to != nil && abs(d.taken-d.to.due) > threshold {
-			late, until = d.late, d.until
-			if d.newly || d.late == "" {
-				late, until = "pending", ser.Next(time.Unix(d.to.due, 0)).Unix()
-			}
-		}
-		if late != d.late || until != d.until {
-			d.late, d.until = late, until
-			doseUpdates = append(doseUpdates, d)
-		}
-	}
-	// Planned amounts: each pending row's step, counting the doses done since the position was saved.
-	done := 0
-	for _, o := range occs {
-		if !o.deleted && o.state == "done" {
-			done++
-		}
-	}
-	j := 0
-	for _, o := range occs {
-		if o.deleted || o.state != "pending" {
-			continue
-		}
-		p := schedule.Advance(s.Steps, s.Position, done-s.Base+j)
-		if amount := s.Steps[p.Step-1].AmountMinor; amount != o.planned {
-			o.planned, o.changed = amount, true
-		}
-		j++
-	}
-	// A new row settled at once holds the amount of the step its dose was taken at.
-	for _, o := range occs {
-		if o.planned == 0 {
-			o.planned = s.Steps[schedule.Advance(s.Steps, s.Position, done-s.Base-1).Step-1].AmountMinor
-		}
-	}
-	return writeSync(ctx, tx, userID, scheduleID, occs, doseUpdates, now)
 }
 
 func writeSync(ctx context.Context, tx *sql.Tx, userID, scheduleID string, occs []*occRow, doses []*doseRow, now time.Time) error {
@@ -656,15 +746,24 @@ func writeSync(ctx context.Context, tx *sql.Tx, userID, scheduleID string, occs 
 			}
 		}
 	}
+	// A moved row passes through a due time no row holds, so moves never meet on (schedule, due at).
+	for i, o := range occs {
+		if o.moved && !o.isNew && !o.deleted {
+			if _, err := tx.ExecContext(ctx, `UPDATE occurrences SET due_at = ? WHERE user_id = ? AND id = ?`, -1-i,
+				userID, o.id); err != nil {
+				return err
+			}
+		}
+	}
 	// A dose leaves one row before it settles another: the dose's link is unique.
 	for _, linked := range []bool{false, true} {
 		for _, o := range occs {
 			if !o.changed || o.isNew || o.deleted || (o.doseID != "") != linked {
 				continue
 			}
-			if _, err := tx.ExecContext(ctx, `UPDATE occurrences SET state = ?, dose_id = ?, planned_amount_minor = ?,
-				updated_at = ? WHERE user_id = ? AND id = ?`, o.state, nullable(o.doseID), o.planned, ts, userID,
-				o.id); err != nil {
+			if _, err := tx.ExecContext(ctx, `UPDATE occurrences SET due_at = ?, state = ?, dose_id = ?,
+				planned_amount_minor = ?, updated_at = ? WHERE user_id = ? AND id = ?`, o.due, o.state, nullable(o.doseID),
+				o.planned, ts, userID, o.id); err != nil {
 				return err
 			}
 		}

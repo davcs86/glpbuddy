@@ -29,7 +29,7 @@ func doseMsg(d store.Dose, now time.Time) *apiv1.Dose {
 	if d.Settles != nil {
 		msg.Settles = occurrenceMsg(*d.Settles)
 	}
-	if d.LateQuestion != "" {
+	if d.LateQuestion != "" && d.Settles != nil {
 		state := reverse(lateStates, d.LateQuestion)
 		if state == apiv1.LateState_LATE_STATE_PENDING && d.LateUntil <= now.Unix() {
 			state = apiv1.LateState_LATE_STATE_KEEP
@@ -43,9 +43,14 @@ func doseMsg(d store.Dose, now time.Time) *apiv1.Dose {
 func (s *Service) fullDoseMsg(ctx context.Context, d store.Dose) (*apiv1.Dose, error) {
 	msg := doseMsg(d, s.now())
 	if q := msg.GetLateQuestion(); q.GetState() == apiv1.LateState_LATE_STATE_PENDING {
-		keep, count, err := store.LateNext(ctx, s.db, caller(ctx), d.MedicationID, d.TakenAt)
+		keep, count, ok, err := store.LateNext(ctx, s.db, caller(ctx), d.MedicationID, d.TakenAt, s.now())
 		if err != nil {
 			return nil, s.internal(ctx, "late next", err)
+		}
+		if !ok {
+			// A paused schedule asks nothing until it runs again.
+			msg.LateQuestion = nil
+			return msg, nil
 		}
 		q.KeepNextAt, q.CountNextAt = timestamppb.New(keep), timestamppb.New(count)
 	}

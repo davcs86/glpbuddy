@@ -75,13 +75,18 @@ func UpdateDose(ctx context.Context, db *kitstore.DB, userID string, d Dose, now
 		if err := affectedOne(res, err, "update dose"); err != nil {
 			return err
 		}
-		if err := syncMedication(ctx, tx, userID, old, now); err != nil {
+		if err := syncMedication(ctx, tx, userID, old, now, d.ID); err != nil {
 			return err
 		}
 		if old == d.MedicationID {
 			return nil
 		}
-		return syncMedication(ctx, tx, userID, d.MedicationID, now)
+		// A dose moved to another medication settles nothing of the old one's, so its question goes with the link.
+		if _, err := tx.ExecContext(ctx, `UPDATE doses SET late_question = NULL, late_until = NULL WHERE user_id = ?
+			AND id = ?`, userID, d.ID); err != nil {
+			return err
+		}
+		return syncMedication(ctx, tx, userID, d.MedicationID, now, d.ID)
 	})
 }
 
@@ -150,10 +155,12 @@ func GetDose(ctx context.Context, db *kitstore.DB, userID, id string) (Dose, err
 	return d, err
 }
 
-// LateQuestions returns userID's doses whose late-dose question is pending at now, newest first.
+// LateQuestions returns userID's doses whose late-dose question is pending at now, newest first: each settles an
+// occurrence of a running schedule.
 func LateQuestions(ctx context.Context, db *kitstore.DB, userID string, now int64) ([]Dose, error) {
 	rows, err := db.Reader().QueryContext(ctx, doseSelect+` WHERE d.user_id = ? AND d.late_question = 'pending'
-		AND d.late_until > ? ORDER BY d.taken_at DESC, d.id DESC`, userID, now)
+		AND d.late_until > ? AND EXISTS (SELECT 1 FROM schedules s WHERE s.id = o.schedule_id AND s.user_id = o.user_id
+		AND s.paused = 0) ORDER BY d.taken_at DESC, d.id DESC`, userID, now)
 	if err != nil {
 		return nil, fmt.Errorf("store: late questions: %w", err)
 	}

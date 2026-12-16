@@ -89,23 +89,60 @@ func TestDesired(t *testing.T) {
 	}
 }
 
-func TestDesiredStartsHalfAnIntervalAfterNear(t *testing.T) {
+func equalTimes(a, b []time.Time) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !a[i].Equal(b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func TestDesiredAfterPastHistoryOnly(t *testing.T) {
 	s := Series{IntervalDays: 7, Anchor: date(t, "2026-03-02"), ClockMinutes: 9 * 60, Zone: time.UTC}
-	now := time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
-	three := s.Due(1).Add(-3 * 24 * time.Hour)
-	if got := Desired(s, now, 16*24*time.Hour, []time.Time{three}); len(got) != 1 || !got[0].Equal(s.Due(2)) {
-		t.Fatalf("desired three days after a taken dose %v, want the third only", got)
+	now := time.Date(2026, 3, 7, 0, 0, 0, 0, time.UTC)
+	horizon := 17 * 24 * time.Hour
+	// A dose on Friday the 6th is nearest Monday the 9th: nothing up to the 9th is wanted.
+	friday := time.Date(2026, 3, 6, 9, 0, 0, 0, time.UTC)
+	if got := Desired(s, now, horizon, []time.Time{friday}); !equalTimes(got, []time.Time{s.Due(2), s.Due(3)}) {
+		t.Fatalf("after a dose nearest the 9th: %v", got)
 	}
-	four := s.Due(1).Add(-4 * 24 * time.Hour)
-	if got := Desired(s, now, 16*24*time.Hour, []time.Time{four}); len(got) != 2 || !got[0].Equal(s.Due(1)) {
-		t.Fatalf("desired four days after a taken dose %v, want the second and the third", got)
+	// A dose on Thursday the 5th is nearest Monday the 2nd.
+	thursday := time.Date(2026, 3, 5, 9, 0, 0, 0, time.UTC)
+	if got := Desired(s, now, horizon, []time.Time{thursday}); !equalTimes(got, []time.Time{s.Due(1), s.Due(2), s.Due(3)}) {
+		t.Fatalf("after a dose nearest the 2nd: %v", got)
 	}
-	half := s.Due(1).Add(-s.Half())
-	if got := Desired(s, now, 9*24*time.Hour, []time.Time{half}); len(got) != 1 || !got[0].Equal(s.Due(1)) {
-		t.Fatalf("desired exactly half an interval after %v, want the second", got)
+	// History after now (a skip ahead) excludes its own due time only.
+	ahead := s.Due(2).Add(-time.Hour)
+	if got := Desired(s, now, horizon, []time.Time{ahead}); !equalTimes(got, []time.Time{s.Due(0), s.Due(1), s.Due(3)}) {
+		t.Fatalf("with a skip ahead: %v", got)
 	}
-	if next, ok := FirstAfter(s, s.Due(0), []time.Time{three}); !ok || !next.Equal(s.Due(2)) {
-		t.Fatalf("first after %v, %v; want the third", next, ok)
+	if next, ok := FirstAfter(s, friday, now, []time.Time{friday}); !ok || !next.Equal(s.Due(2)) {
+		t.Fatalf("first after the Friday dose %v, %v; want the 16th", next, ok)
+	}
+}
+
+func TestDesiredAfterAResume(t *testing.T) {
+	from := date(t, "2026-03-18")
+	s := Series{IntervalDays: 7, Anchor: date(t, "2026-03-02"), ClockMinutes: 9 * 60, Zone: time.UTC, From: &from}
+	now := time.Date(2026, 3, 18, 12, 0, 0, 0, time.UTC)
+	taken := time.Date(2026, 3, 2, 9, 0, 0, 0, time.UTC)
+	if got := Desired(s, now, 7*24*time.Hour, []time.Time{taken}); len(got) != 1 || !got[0].Equal(s.Due(3)) {
+		t.Fatalf("after resuming on the 18th %v, want the 23rd", got)
+	}
+}
+
+func TestDesiredAcrossTheShortDay(t *testing.T) {
+	// Daily at 09:00 in Madrid: Saturday 28 March is 08:00 UTC, Sunday 29 March 07:00 UTC, 23 hours later.
+	s := Series{IntervalDays: 1, Anchor: date(t, "2026-03-26"), ClockMinutes: 9 * 60, Zone: madrid(t)}
+	evening := time.Date(2026, 3, 28, 19, 15, 0, 0, time.UTC)
+	now := time.Date(2026, 3, 28, 19, 30, 0, 0, time.UTC)
+	got := Desired(s, now, 2*24*time.Hour, []time.Time{evening})
+	if len(got) == 0 || !got[0].Equal(time.Date(2026, 3, 29, 7, 0, 0, 0, time.UTC)) {
+		t.Fatalf("after Saturday's evening dose %v, want Sunday's dose first", got)
 	}
 }
 

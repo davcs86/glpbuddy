@@ -96,42 +96,78 @@ func (s Series) Expiry(due time.Time) time.Time {
 	return later
 }
 
-// afterNear is whether t is at least half an interval after every instant in near: a pending due time never comes
-// before, or soon after, a dose already taken or a due time already settled, skipped or expired.
-func afterNear(t time.Time, near []time.Time, half time.Duration) bool {
-	for _, n := range near {
-		if t.Before(n.Add(half)) {
-			return false
+// nearestDue is the due time of the series nearest t, the earlier on a tie: the dose a moment belongs to.
+func (s Series) nearestDue(t time.Time) time.Time {
+	next := s.Next(t)
+	var prev time.Time
+	for k := s.around(t); ; k++ {
+		d := s.Due(k)
+		if d.After(t) {
+			break
 		}
+		prev = d
 	}
-	return true
+	if !prev.IsZero() && t.Sub(prev) <= next.Sub(t) {
+		return prev
+	}
+	return next
 }
 
-// Desired is the due times that should be pending at now: not yet expired, within the horizon, and at least half
-// an interval after every instant in near (a settling dose's time, a skipped or expired due time), ascending.
+// rule is what near (settling doses' times, skipped and expired due times) leaves wanted: history at or before now
+// rules out its own due time and every earlier one; history after now rules out its own due time only.
+type rule struct {
+	floor time.Time
+	not   map[time.Time]bool
+}
+
+func ruleOf(s Series, now time.Time, near []time.Time) rule {
+	r := rule{not: map[time.Time]bool{}}
+	whole := s
+	whole.From = nil // a moment belongs to its dose even before a resume date
+	for _, n := range near {
+		m := whole.nearestDue(n)
+		switch {
+		case n.After(now):
+			r.not[m] = true
+		case m.After(r.floor):
+			r.floor = m
+		}
+	}
+	return r
+}
+
+func (r rule) allows(d time.Time) bool { return d.After(r.floor) && !r.not[d] }
+
+// Desired is the due times that should be pending at now: not yet expired, within the horizon, and allowed by the
+// history in near, ascending.
 func Desired(s Series, now time.Time, horizon time.Duration, near []time.Time) []time.Time {
 	var out []time.Time
+	r := ruleOf(s, now, near)
 	until := now.Add(horizon)
 	for k := s.around(now); ; k++ {
 		d := s.Due(k)
 		if d.After(until) {
 			return out
 		}
-		if s.Expiry(d).After(now) && afterNear(d, near, s.Half()) {
+		if s.Expiry(d).After(now) && r.allows(d) {
 			out = append(out, d)
 		}
 	}
 }
 
-// FirstAfter is the first due time after t that Desired could hold given near: the next dose a person sees.
-func FirstAfter(s Series, t time.Time, near []time.Time) (time.Time, bool) {
-	from := t
-	for _, n := range near {
-		if b := n.Add(s.Half()).Add(-time.Nanosecond); b.After(from) {
-			from = b
+// FirstAfter is the first due time after t that the history in near allows at now: the next dose a person sees.
+func FirstAfter(s Series, t, now time.Time, near []time.Time) (time.Time, bool) {
+	r := ruleOf(s, now, near)
+	d := t
+	for i := 0; i <= len(near)+2; i++ {
+		if d = s.Next(d); r.allows(d) {
+			return d, true
+		}
+		if d.Before(r.floor) {
+			d = r.floor
 		}
 	}
-	return s.Next(from), true
+	return time.Time{}, false
 }
 
 // Step is one step of a dose plan: an amount for a number of doses; 0 doses means from then on.
