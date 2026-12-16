@@ -20,11 +20,13 @@ What did you feel?   [ ] Nausea [ ] Vomiting [ ] Diarrhoea [ ] Constipation [ ] 
                      [ ] Stomach pain [ ] Bloating [ ] Burping [ ] Reduced appetite [ ] Fatigue
                      [ ] Headache [ ] Dizziness [ ] Injection-site reaction [ ] Hair thinning
                      [ ] {your own names}            [ Edit your own names ]
-How strong?          ( ) Mild ( ) Moderate ( ) Severe   (optional; one for all ticked)
+How strong?          ( ) Mild ( ) Moderate ( ) Severe ( ) Not sure   (optional; one for all ticked)
 When                 [date] [time]
 Note                 [__________]
 [ Save ]
 ```
+
+"Not sure" is preselected and saves no severity; on edit it clears one.
 
 **Your own names** (form): add, rename, remove. Removing a name with entries is refused: "You have entries
 with this name."
