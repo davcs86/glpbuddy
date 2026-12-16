@@ -46,6 +46,76 @@ service GlpbuddyService {
   rpc EraseDisabledUserRecord(EraseDisabledUserRecordRequest) returns (EraseDisabledUserRecordResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:erase_disabled"};
   }
+
+  // Adds a medication to the caller's record, from the catalogue or their own.
+  rpc CreateMedication(CreateMedicationRequest) returns (CreateMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Lists the caller's medications, active first; archived ones only when asked.
+  rpc ListMedications(ListMedicationsRequest) returns (ListMedicationsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Changes a medication's brand, or a custom medication's name and values; route and unit never change.
+  rpc UpdateMedication(UpdateMedicationRequest) returns (UpdateMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Archives a medication; its doses stay.
+  rpc ArchiveMedication(ArchiveMedicationRequest) returns (ArchiveMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Makes an archived medication active again.
+  rpc RestoreMedication(RestoreMedicationRequest) returns (RestoreMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Deletes a medication that has no doses.
+  rpc DeleteMedication(DeleteMedicationRequest) returns (DeleteMedicationResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Records a dose taken.
+  rpc LogDose(LogDoseRequest) returns (LogDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Replaces a dose's fields.
+  rpc UpdateDose(UpdateDoseRequest) returns (UpdateDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Deletes a dose.
+  rpc DeleteDose(DeleteDoseRequest) returns (DeleteDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Lists the caller's doses in a range, newest first, a page at a time.
+  rpc ListDoses(ListDosesRequest) returns (ListDosesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Returns each injection site's last use and whether it is on, and the site to use next.
+  rpc GetSites(GetSitesRequest) returns (GetSitesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Sets which sites the caller uses; at least one.
+  rpc PutSiteSettings(PutSiteSettingsRequest) returns (PutSiteSettingsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Lists the caller's entries in a range, newest first, a page at a time.
+  rpc GetTimeline(GetTimelineRequest) returns (GetTimelineResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Returns what Home shows: the suggested site and the latest entries.
+  rpc GetHome(GetHomeRequest) returns (GetHomeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -179,3 +249,306 @@ message EraseDisabledUserRecordRequest {
 }
 
 message EraseDisabledUserRecordResponse {}
+
+// Where an injection went, in the order the next site is chosen in.
+enum Site {
+  SITE_UNSPECIFIED = 0;
+  SITE_ABDOMEN_UPPER_LEFT = 1;
+  SITE_ABDOMEN_UPPER_RIGHT = 2;
+  SITE_ABDOMEN_LOWER_LEFT = 3;
+  SITE_ABDOMEN_LOWER_RIGHT = 4;
+  SITE_THIGH_LEFT = 5;
+  SITE_THIGH_RIGHT = 6;
+  SITE_ARM_LEFT_BACK = 7;
+  SITE_ARM_RIGHT_BACK = 8;
+}
+
+// A medication of the person's own. Hours are absent when the person gave none.
+message CustomMedication {
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 60
+  }];
+  Route route = 2 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  string unit = 3 [(buf.validate.field).string = {
+    in: [
+      "mg",
+      "mcg",
+      "units",
+      "ml"
+    ]
+  }];
+  optional double half_life_hours = 4 [(buf.validate.field).double = {
+    gte: 0.1
+    lte: 2000
+  }];
+  optional double time_to_peak_hours = 5 [(buf.validate.field).double = {
+    gte: 0.1
+    lte: 2000
+  }];
+}
+
+message Medication {
+  string id = 1;
+  // Empty for a custom medication.
+  string catalog_id = 2;
+  // The brand picked from the catalogue entry; empty for its generic name or a custom medication.
+  string brand = 3;
+  // The brand, else the generic name, else the custom name.
+  string name = 4;
+  Route route = 5;
+  string unit = 6;
+  optional double half_life_hours = 7;
+  optional double time_to_peak_hours = 8;
+  int32 colour_slot = 9;
+  bool archived = 10;
+  // Unset when the medication has no dose.
+  google.protobuf.Timestamp first_dose_at = 11;
+  int32 dose_count = 12;
+  // Unset when the medication has no dose.
+  google.protobuf.Timestamp last_dose_at = 13;
+}
+
+message CreateMedicationRequest {
+  oneof source {
+    option (buf.validate.oneof).required = true;
+    string catalog_id = 1 [(buf.validate.field).string = {
+      min_len: 1
+      max_len: 64
+    }];
+    CustomMedication custom = 2;
+  }
+  // One of the catalogue entry's brands, or empty for its generic name; empty for a custom medication.
+  string brand = 3 [(buf.validate.field).string.max_len = 60];
+}
+
+message CreateMedicationResponse {
+  Medication medication = 1;
+}
+
+message ListMedicationsRequest {
+  bool include_archived = 1;
+}
+
+message ListMedicationsResponse {
+  repeated Medication medications = 1;
+}
+
+message UpdateMedicationRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  // A custom medication's new name and values; its route and unit must stay as they are.
+  optional CustomMedication custom = 2;
+  // A catalogue medication's brand, or empty for its generic name.
+  optional string brand = 3 [(buf.validate.field).string.max_len = 60];
+}
+
+message UpdateMedicationResponse {
+  Medication medication = 1;
+}
+
+message ArchiveMedicationRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message ArchiveMedicationResponse {}
+
+message RestoreMedicationRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message RestoreMedicationResponse {}
+
+message DeleteMedicationRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message DeleteMedicationResponse {}
+
+message Dose {
+  string id = 1;
+  string medication_id = 2;
+  google.protobuf.Timestamp taken_at = 3;
+  // In the unit's minor unit: micrograms for mg and mcg, thousandths for units and ml.
+  int64 amount_minor = 4;
+  string unit = 5;
+  // Unspecified for a pill, or an injection whose site was not given.
+  Site site = 6;
+  string note = 7;
+}
+
+// A dose as the person writes it.
+message DoseFields {
+  string medication_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  // From 2000-01-01, and at most a day ahead.
+  google.protobuf.Timestamp taken_at = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).timestamp.gte = {seconds: 946684800},
+    (buf.validate.field).cel = {
+      id: "taken_at.not_ahead"
+      message: "taken_at is more than a day ahead"
+      expression: "this <= now + duration('86400s')"
+    }
+  ];
+  int64 amount_minor = 3 [(buf.validate.field).int64 = {
+    gt: 0
+    lte: 1000000000
+  }];
+  // Injections only, and optional there.
+  Site site = 4 [(buf.validate.field).enum.defined_only = true];
+  string note = 5 [(buf.validate.field).string.max_len = 500];
+}
+
+message LogDoseRequest {
+  DoseFields dose = 1 [(buf.validate.field).required = true];
+}
+
+message LogDoseResponse {
+  Dose dose = 1;
+}
+
+message UpdateDoseRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  DoseFields dose = 2 [(buf.validate.field).required = true];
+}
+
+message UpdateDoseResponse {
+  Dose dose = 1;
+}
+
+message DeleteDoseRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message DeleteDoseResponse {}
+
+message ListDosesRequest {
+  // Inclusive; unset for no lower bound.
+  google.protobuf.Timestamp from = 1;
+  // Exclusive; unset for no upper bound.
+  google.protobuf.Timestamp to = 2;
+  string page_token = 3 [(buf.validate.field).string.max_len = 128];
+  // 0 for the default.
+  int32 page_size = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListDosesResponse {
+  repeated Dose doses = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message SiteState {
+  Site site = 1;
+  bool enabled = 2;
+  // Unset when never used.
+  google.protobuf.Timestamp last_used = 3;
+  int32 times_used = 4;
+}
+
+message GetSitesRequest {}
+
+message GetSitesResponse {
+  // Every site, in the Site enum's order.
+  repeated SiteState sites = 1;
+  // The enabled site whose last injection is oldest; a site never used counts as oldest.
+  Site next = 2;
+}
+
+message PutSiteSettingsRequest {
+  // The sites the caller uses; every other site is off.
+  repeated Site enabled = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 8
+    unique: true
+    items: {
+      enum: {
+        defined_only: true
+        not_in: [0]
+      }
+    }
+  }];
+}
+
+message PutSiteSettingsResponse {}
+
+// A kind of entry on the timeline.
+enum EntryType {
+  ENTRY_TYPE_UNSPECIFIED = 0;
+  ENTRY_TYPE_DOSE = 1;
+}
+
+message TimelineEntry {
+  oneof entry {
+    Dose dose = 1;
+  }
+}
+
+message GetTimelineRequest {
+  // Inclusive; unset for no lower bound.
+  google.protobuf.Timestamp from = 1;
+  // Exclusive; unset for no upper bound.
+  google.protobuf.Timestamp to = 2;
+  // The kinds to show; empty for every kind.
+  repeated EntryType types = 3 [(buf.validate.field).repeated = {
+    max_items: 16
+    unique: true
+    items: {
+      enum: {
+        defined_only: true
+        not_in: [0]
+      }
+    }
+  }];
+  string page_token = 4 [(buf.validate.field).string.max_len = 128];
+  // 0 for the default.
+  int32 page_size = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message GetTimelineResponse {
+  repeated TimelineEntry entries = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message GetHomeRequest {}
+
+message GetHomeResponse {
+  // Unspecified when the caller has no active injection.
+  Site suggested_site = 1;
+  // Unset when the suggested site was never used.
+  google.protobuf.Timestamp suggested_last_used = 2;
+  // The newest entries, newest first.
+  repeated TimelineEntry latest = 3;
+  // Whether the caller has an active medication.
+  bool has_medication = 4;
+}

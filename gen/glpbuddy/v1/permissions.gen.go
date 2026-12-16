@@ -22,6 +22,20 @@ var Methods = map[string]rpc.MethodAccess{
 	"/glpbuddy.v1.GlpbuddyService/ListCatalog":             {Permission: PermCatalogRead, MCPTool: true},
 	"/glpbuddy.v1.GlpbuddyService/EraseMyRecord":           {Permission: PermRecordWrite},
 	"/glpbuddy.v1.GlpbuddyService/EraseDisabledUserRecord": {Permission: PermRecordEraseDisabled},
+	"/glpbuddy.v1.GlpbuddyService/CreateMedication":        {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/ListMedications":         {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/UpdateMedication":        {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/ArchiveMedication":       {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/RestoreMedication":       {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/DeleteMedication":        {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/LogDose":                 {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/UpdateDose":              {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/DeleteDose":              {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/ListDoses":               {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/GetSites":                {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/PutSiteSettings":         {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/GetTimeline":             {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/GetHome":                 {Permission: PermRecordRead},
 }
 
 // MCPTools is mcp_tools.gen.json: the package's methods exposed as MCP tools.

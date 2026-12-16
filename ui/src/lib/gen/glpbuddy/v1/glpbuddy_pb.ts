@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file glpbuddy/v1/glpbuddy.proto.
  */
 export const file_glpbuddy_v1_glpbuddy: GenFile = /*@__PURE__*/
-  fileDesc("ChpnbHBidWRkeS92MS9nbHBidWRkeS5wcm90bxILZ2xwYnVkZHkudjEiEgoQR2V0U3RhdHVzUmVxdWVzdCIfChFHZXRTdGF0dXNSZXNwb25zZRIKCgJvaxgBIAEoCCK6AQoHUHJvZmlsZRIUCgxkaXNwbGF5X25hbWUYASABKAkSEQoJdGltZV96b25lGAIgASgJEiwKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdBIsCgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXQSKgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdCL8AQoPUHJvZmlsZVNldHRpbmdzEh8KDGRpc3BsYXlfbmFtZRgBIAEoCUIJukgGcgQQARg8EhwKCXRpbWVfem9uZRgCIAEoCUIJukgGcgQQARhAEjgKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdEIKukgHggEEEAEgABI4CgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXRCCrpIB4IBBBABIAASNgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdEIKukgHggEEEAEgACITChFHZXRQcm9maWxlUmVxdWVzdCI7ChJHZXRQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUQ3JlYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVDcmVhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVVcGRhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUipwEKDENhdGFsb2dFbnRyeRIKCgJpZBgBIAEoCRIUCgxnZW5lcmljX25hbWUYAiABKAkSDgoGYnJhbmRzGAMgAygJEiEKBXJvdXRlGAQgASgOMhIuZ2xwYnVkZHkudjEuUm91dGUSDAoEdW5pdBgFIAEoCRIXCg9zdHJlbmd0aHNfbWlub3IYBiADKAMSGwoTdXN1YWxfaW50ZXJ2YWxfZGF5cxgHIAEoBSIUChJMaXN0Q2F0YWxvZ1JlcXVlc3QiQQoTTGlzdENhdGFsb2dSZXNwb25zZRIqCgdlbnRyaWVzGAEgAygLMhkuZ2xwYnVkZHkudjEuQ2F0YWxvZ0VudHJ5InoKCFNzb1Byb29mEhoKBmlzc3VlchgBIAEoCUIKukgHcgUQARiABBIbCgdzdWJqZWN0GAIgASgJQgq6SAdyBRABGIACEjUKCWF1dGhfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBrpIA8gBASJAChRFcmFzZU15UmVjb3JkUmVxdWVzdBIoCglzc29fcHJvb2YYASABKAsyFS5nbHBidWRkeS52MS5Tc29Qcm9vZiIXChVFcmFzZU15UmVjb3JkUmVzcG9uc2UiPAoeRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXF1ZXN0EhoKB3VzZXJfaWQYASABKAlCCbpIBnIEEAEYQCIhCh9FcmFzZURpc2FibGVkVXNlclJlY29yZFJlc3BvbnNlKmgKCldlaWdodFVuaXQSGwoXV0VJR0hUX1VOSVRfVU5TUEVDSUZJRUQQABISCg5XRUlHSFRfVU5JVF9LRxABEhIKDldFSUdIVF9VTklUX0xCEAISFQoRV0VJR0hUX1VOSVRfU1RfTEIQAypUCgpIZWlnaHRVbml0EhsKF0hFSUdIVF9VTklUX1VOU1BFQ0lGSUVEEAASEgoOSEVJR0hUX1VOSVRfQ00QARIVChFIRUlHSFRfVU5JVF9GVF9JThACKk8KCVdhdGVyVW5pdBIaChZXQVRFUl9VTklUX1VOU1BFQ0lGSUVEEAASEQoNV0FURVJfVU5JVF9NTBABEhMKD1dBVEVSX1VOSVRfRkxPWhACKkMKBVJvdXRlEhUKEVJPVVRFX1VOU1BFQ0lGSUVEEAASEwoPUk9VVEVfSU5KRUNUSU9OEAESDgoKUk9VVEVfT1JBTBACMqAHCg9HbHBidWRkeVNlcnZpY2USUgoJR2V0U3RhdHVzEh0uZ2xwYnVkZHkudjEuR2V0U3RhdHVzUmVxdWVzdBoeLmdscGJ1ZGR5LnYxLkdldFN0YXR1c1Jlc3BvbnNlIgaKtRgCEAESYAoKR2V0UHJvZmlsZRIeLmdscGJ1ZGR5LnYxLkdldFByb2ZpbGVSZXF1ZXN0Gh8uZ2xwYnVkZHkudjEuR2V0UHJvZmlsZVJlc3BvbnNlIhGKtRgNCgtyZWNvcmQ6cmVhZBJqCg1DcmVhdGVQcm9maWxlEiEuZ2xwYnVkZHkudjEuQ3JlYXRlUHJvZmlsZVJlcXVlc3QaIi5nbHBidWRkeS52MS5DcmVhdGVQcm9maWxlUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJqCg1VcGRhdGVQcm9maWxlEiEuZ2xwYnVkZHkudjEuVXBkYXRlUHJvZmlsZVJlcXVlc3QaIi5nbHBidWRkeS52MS5VcGRhdGVQcm9maWxlUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRL+AQoLTGlzdENhdGFsb2cSHy5nbHBidWRkeS52MS5MaXN0Q2F0YWxvZ1JlcXVlc3QaIC5nbHBidWRkeS52MS5MaXN0Q2F0YWxvZ1Jlc3BvbnNlIqsBirUYDgoMY2F0YWxvZzpyZWFkkrUYlAEKkQFMaXN0IHRoZSBHTFAtMSBtZWRpY2F0aW9ucyBnbHBidWRkeSBrbm93czogZWFjaCBzdWJzdGFuY2UgYW5kIHJvdXRlIHdpdGggaXRzIGJyYW5kIG5hbWVzIGFuZCB1bml0LiBSZWZlcmVuY2UgZGF0YSBvbmx5OyBpdCBob2xkcyBubyBvbmUncyByZWNvcmQuEmoKDUVyYXNlTXlSZWNvcmQSIS5nbHBidWRkeS52MS5FcmFzZU15UmVjb3JkUmVxdWVzdBoiLmdscGJ1ZGR5LnYxLkVyYXNlTXlSZWNvcmRSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEpEBChdFcmFzZURpc2FibGVkVXNlclJlY29yZBIrLmdscGJ1ZGR5LnYxLkVyYXNlRGlzYWJsZWRVc2VyUmVjb3JkUmVxdWVzdBosLmdscGJ1ZGR5LnYxLkVyYXNlRGlzYWJsZWRVc2VyUmVjb3JkUmVzcG9uc2UiG4q1GBcKFXJlY29yZDplcmFzZV9kaXNhYmxlZEI4WjZnaXRodWIuY29tL2RhdmNzODYvZ2xwYnVkZHkvZ2VuL2dscGJ1ZGR5L3YxO2dscGJ1ZGR5djFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_timestamp, file_tenantkit_auth_v1_options]);
+  fileDesc("ChpnbHBidWRkeS92MS9nbHBidWRkeS5wcm90bxILZ2xwYnVkZHkudjEiEgoQR2V0U3RhdHVzUmVxdWVzdCIfChFHZXRTdGF0dXNSZXNwb25zZRIKCgJvaxgBIAEoCCK6AQoHUHJvZmlsZRIUCgxkaXNwbGF5X25hbWUYASABKAkSEQoJdGltZV96b25lGAIgASgJEiwKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdBIsCgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXQSKgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdCL8AQoPUHJvZmlsZVNldHRpbmdzEh8KDGRpc3BsYXlfbmFtZRgBIAEoCUIJukgGcgQQARg8EhwKCXRpbWVfem9uZRgCIAEoCUIJukgGcgQQARhAEjgKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdEIKukgHggEEEAEgABI4CgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXRCCrpIB4IBBBABIAASNgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdEIKukgHggEEEAEgACITChFHZXRQcm9maWxlUmVxdWVzdCI7ChJHZXRQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUQ3JlYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVDcmVhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVVcGRhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUipwEKDENhdGFsb2dFbnRyeRIKCgJpZBgBIAEoCRIUCgxnZW5lcmljX25hbWUYAiABKAkSDgoGYnJhbmRzGAMgAygJEiEKBXJvdXRlGAQgASgOMhIuZ2xwYnVkZHkudjEuUm91dGUSDAoEdW5pdBgFIAEoCRIXCg9zdHJlbmd0aHNfbWlub3IYBiADKAMSGwoTdXN1YWxfaW50ZXJ2YWxfZGF5cxgHIAEoBSIUChJMaXN0Q2F0YWxvZ1JlcXVlc3QiQQoTTGlzdENhdGFsb2dSZXNwb25zZRIqCgdlbnRyaWVzGAEgAygLMhkuZ2xwYnVkZHkudjEuQ2F0YWxvZ0VudHJ5InoKCFNzb1Byb29mEhoKBmlzc3VlchgBIAEoCUIKukgHcgUQARiABBIbCgdzdWJqZWN0GAIgASgJQgq6SAdyBRABGIACEjUKCWF1dGhfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBrpIA8gBASJAChRFcmFzZU15UmVjb3JkUmVxdWVzdBIoCglzc29fcHJvb2YYASABKAsyFS5nbHBidWRkeS52MS5Tc29Qcm9vZiIXChVFcmFzZU15UmVjb3JkUmVzcG9uc2UiPAoeRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXF1ZXN0EhoKB3VzZXJfaWQYASABKAlCCbpIBnIEEAEYQCIhCh9FcmFzZURpc2FibGVkVXNlclJlY29yZFJlc3BvbnNlIp8CChBDdXN0b21NZWRpY2F0aW9uEhcKBG5hbWUYASABKAlCCbpIBnIEEAEYPBItCgVyb3V0ZRgCIAEoDjISLmdscGJ1ZGR5LnYxLlJvdXRlQgq6SAeCAQQQASAAEicKBHVuaXQYAyABKAlCGbpIFnIUUgJtZ1IDbWNnUgV1bml0c1ICbWwSNQoPaGFsZl9saWZlX2hvdXJzGAQgASgBQhe6SBQSEhkAAAAAAECfQCmamZmZmZm5P0gAiAEBEjgKEnRpbWVfdG9fcGVha19ob3VycxgFIAEoAUIXukgUEhIZAAAAAABAn0ApmpmZmZmZuT9IAYgBAUISChBfaGFsZl9saWZlX2hvdXJzQhUKE190aW1lX3RvX3BlYWtfaG91cnMihAMKCk1lZGljYXRpb24SCgoCaWQYASABKAkSEgoKY2F0YWxvZ19pZBgCIAEoCRINCgVicmFuZBgDIAEoCRIMCgRuYW1lGAQgASgJEiEKBXJvdXRlGAUgASgOMhIuZ2xwYnVkZHkudjEuUm91dGUSDAoEdW5pdBgGIAEoCRIcCg9oYWxmX2xpZmVfaG91cnMYByABKAFIAIgBARIfChJ0aW1lX3RvX3BlYWtfaG91cnMYCCABKAFIAYgBARITCgtjb2xvdXJfc2xvdBgJIAEoBRIQCghhcmNoaXZlZBgKIAEoCBIxCg1maXJzdF9kb3NlX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpkb3NlX2NvdW50GAwgASgFEjAKDGxhc3RfZG9zZV9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCEgoQX2hhbGZfbGlmZV9ob3Vyc0IVChNfdGltZV90b19wZWFrX2hvdXJzIpQBChdDcmVhdGVNZWRpY2F0aW9uUmVxdWVzdBIfCgpjYXRhbG9nX2lkGAEgASgJQgm6SAZyBBABGEBIABIvCgZjdXN0b20YAiABKAsyHS5nbHBidWRkeS52MS5DdXN0b21NZWRpY2F0aW9uSAASFgoFYnJhbmQYAyABKAlCB7pIBHICGDxCDwoGc291cmNlEgW6SAIIASJHChhDcmVhdGVNZWRpY2F0aW9uUmVzcG9uc2USKwoKbWVkaWNhdGlvbhgBIAEoCzIXLmdscGJ1ZGR5LnYxLk1lZGljYXRpb24iMgoWTGlzdE1lZGljYXRpb25zUmVxdWVzdBIYChBpbmNsdWRlX2FyY2hpdmVkGAEgASgIIkcKF0xpc3RNZWRpY2F0aW9uc1Jlc3BvbnNlEiwKC21lZGljYXRpb25zGAEgAygLMhcuZ2xwYnVkZHkudjEuTWVkaWNhdGlvbiKWAQoXVXBkYXRlTWVkaWNhdGlvblJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQBIyCgZjdXN0b20YAiABKAsyHS5nbHBidWRkeS52MS5DdXN0b21NZWRpY2F0aW9uSACIAQESGwoFYnJhbmQYAyABKAlCB7pIBHICGDxIAYgBAUIJCgdfY3VzdG9tQggKBl9icmFuZCJHChhVcGRhdGVNZWRpY2F0aW9uUmVzcG9uc2USKwoKbWVkaWNhdGlvbhgBIAEoCzIXLmdscGJ1ZGR5LnYxLk1lZGljYXRpb24iMQoYQXJjaGl2ZU1lZGljYXRpb25SZXF1ZXN0EhUKAmlkGAEgASgJQgm6SAZyBBABGEAiGwoZQXJjaGl2ZU1lZGljYXRpb25SZXNwb25zZSIxChhSZXN0b3JlTWVkaWNhdGlvblJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQCIbChlSZXN0b3JlTWVkaWNhdGlvblJlc3BvbnNlIjAKF0RlbGV0ZU1lZGljYXRpb25SZXF1ZXN0EhUKAmlkGAEgASgJQgm6SAZyBBABGEAiGgoYRGVsZXRlTWVkaWNhdGlvblJlc3BvbnNlIqoBCgREb3NlEgoKAmlkGAEgASgJEhUKDW1lZGljYXRpb25faWQYAiABKAkSLAoIdGFrZW5fYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKDGFtb3VudF9taW5vchgEIAEoAxIMCgR1bml0GAUgASgJEh8KBHNpdGUYBiABKA4yES5nbHBidWRkeS52MS5TaXRlEgwKBG5vdGUYByABKAkitAIKCkRvc2VGaWVsZHMSIAoNbWVkaWNhdGlvbl9pZBgBIAEoCUIJukgGcgQQARhAEpsBCgh0YWtlbl9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCbbpIaroBWQoSdGFrZW5fYXQubm90X2FoZWFkEiF0YWtlbl9hdCBpcyBtb3JlIHRoYW4gYSBkYXkgYWhlYWQaIHRoaXMgPD0gbm93ICsgZHVyYXRpb24oJzg2NDAwcycpyAEBsgEIMgYIgIe1wwMSIwoMYW1vdW50X21pbm9yGAMgASgDQg26SAoiCBiAlOvcAyAAEikKBHNpdGUYBCABKA4yES5nbHBidWRkeS52MS5TaXRlQgi6SAWCAQIQARIWCgRub3RlGAUgASgJQgi6SAVyAxj0AyI/Cg5Mb2dEb3NlUmVxdWVzdBItCgRkb3NlGAEgASgLMhcuZ2xwYnVkZHkudjEuRG9zZUZpZWxkc0IGukgDyAEBIjIKD0xvZ0Rvc2VSZXNwb25zZRIfCgRkb3NlGAEgASgLMhEuZ2xwYnVkZHkudjEuRG9zZSJZChFVcGRhdGVEb3NlUmVxdWVzdBIVCgJpZBgBIAEoCUIJukgGcgQQARhAEi0KBGRvc2UYAiABKAsyFy5nbHBidWRkeS52MS5Eb3NlRmllbGRzQga6SAPIAQEiNQoSVXBkYXRlRG9zZVJlc3BvbnNlEh8KBGRvc2UYASABKAsyES5nbHBidWRkeS52MS5Eb3NlIioKEURlbGV0ZURvc2VSZXF1ZXN0EhUKAmlkGAEgASgJQgm6SAZyBBABGEAiFAoSRGVsZXRlRG9zZVJlc3BvbnNlIqEBChBMaXN0RG9zZXNSZXF1ZXN0EigKBGZyb20YASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKAnRvGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcCgpwYWdlX3Rva2VuGAMgASgJQgi6SAVyAxiAARIdCglwYWdlX3NpemUYBCABKAVCCrpIBxoFGMgBKAAiTgoRTGlzdERvc2VzUmVzcG9uc2USIAoFZG9zZXMYASADKAsyES5nbHBidWRkeS52MS5Eb3NlEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKAAQoJU2l0ZVN0YXRlEh8KBHNpdGUYASABKA4yES5nbHBidWRkeS52MS5TaXRlEg8KB2VuYWJsZWQYAiABKAgSLQoJbGFzdF91c2VkGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgp0aW1lc191c2VkGAQgASgFIhEKD0dldFNpdGVzUmVxdWVzdCJaChBHZXRTaXRlc1Jlc3BvbnNlEiUKBXNpdGVzGAEgAygLMhYuZ2xwYnVkZHkudjEuU2l0ZVN0YXRlEh8KBG5leHQYAiABKA4yES5nbHBidWRkeS52MS5TaXRlIlMKFlB1dFNpdGVTZXR0aW5nc1JlcXVlc3QSOQoHZW5hYmxlZBgBIAMoDjIRLmdscGJ1ZGR5LnYxLlNpdGVCFbpIEpIBDwgBEAgYASIHggEEEAEgACIZChdQdXRTaXRlU2V0dGluZ3NSZXNwb25zZSI7Cg1UaW1lbGluZUVudHJ5EiEKBGRvc2UYASABKAsyES5nbHBidWRkeS52MS5Eb3NlSABCBwoFZW50cnki3wEKEkdldFRpbWVsaW5lUmVxdWVzdBIoCgRmcm9tGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBImCgJ0bxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASOgoFdHlwZXMYAyADKA4yFi5nbHBidWRkeS52MS5FbnRyeVR5cGVCE7pIEJIBDRAQGAEiB4IBBBABIAASHAoKcGFnZV90b2tlbhgEIAEoCUIIukgFcgMYgAESHQoJcGFnZV9zaXplGAUgASgFQgq6SAcaBRjIASgAIlsKE0dldFRpbWVsaW5lUmVzcG9uc2USKwoHZW50cmllcxgBIAMoCzIaLmdscGJ1ZGR5LnYxLlRpbWVsaW5lRW50cnkSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIhAKDkdldEhvbWVSZXF1ZXN0IrkBCg9HZXRIb21lUmVzcG9uc2USKQoOc3VnZ2VzdGVkX3NpdGUYASABKA4yES5nbHBidWRkeS52MS5TaXRlEjcKE3N1Z2dlc3RlZF9sYXN0X3VzZWQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBmxhdGVzdBgDIAMoCzIaLmdscGJ1ZGR5LnYxLlRpbWVsaW5lRW50cnkSFgoOaGFzX21lZGljYXRpb24YBCABKAgqaAoKV2VpZ2h0VW5pdBIbChdXRUlHSFRfVU5JVF9VTlNQRUNJRklFRBAAEhIKDldFSUdIVF9VTklUX0tHEAESEgoOV0VJR0hUX1VOSVRfTEIQAhIVChFXRUlHSFRfVU5JVF9TVF9MQhADKlQKCkhlaWdodFVuaXQSGwoXSEVJR0hUX1VOSVRfVU5TUEVDSUZJRUQQABISCg5IRUlHSFRfVU5JVF9DTRABEhUKEUhFSUdIVF9VTklUX0ZUX0lOEAIqTwoJV2F0ZXJVbml0EhoKFldBVEVSX1VOSVRfVU5TUEVDSUZJRUQQABIRCg1XQVRFUl9VTklUX01MEAESEwoPV0FURVJfVU5JVF9GTE9aEAIqQwoFUm91dGUSFQoRUk9VVEVfVU5TUEVDSUZJRUQQABITCg9ST1VURV9JTkpFQ1RJT04QARIOCgpST1VURV9PUkFMEAIq7gEKBFNpdGUSFAoQU0lURV9VTlNQRUNJRklFRBAAEhsKF1NJVEVfQUJET01FTl9VUFBFUl9MRUZUEAESHAoYU0lURV9BQkRPTUVOX1VQUEVSX1JJR0hUEAISGwoXU0lURV9BQkRPTUVOX0xPV0VSX0xFRlQQAxIcChhTSVRFX0FCRE9NRU5fTE9XRVJfUklHSFQQBBITCg9TSVRFX1RISUdIX0xFRlQQBRIUChBTSVRFX1RISUdIX1JJR0hUEAYSFgoSU0lURV9BUk1fTEVGVF9CQUNLEAcSFwoTU0lURV9BUk1fUklHSFRfQkFDSxAIKjwKCUVudHJ5VHlwZRIaChZFTlRSWV9UWVBFX1VOU1BFQ0lGSUVEEAASEwoPRU5UUllfVFlQRV9ET1NFEAEy6xIKD0dscGJ1ZGR5U2VydmljZRJSCglHZXRTdGF0dXMSHS5nbHBidWRkeS52MS5HZXRTdGF0dXNSZXF1ZXN0Gh4uZ2xwYnVkZHkudjEuR2V0U3RhdHVzUmVzcG9uc2UiBoq1GAIQARJgCgpHZXRQcm9maWxlEh4uZ2xwYnVkZHkudjEuR2V0UHJvZmlsZVJlcXVlc3QaHy5nbHBidWRkeS52MS5HZXRQcm9maWxlUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkEmoKDUNyZWF0ZVByb2ZpbGUSIS5nbHBidWRkeS52MS5DcmVhdGVQcm9maWxlUmVxdWVzdBoiLmdscGJ1ZGR5LnYxLkNyZWF0ZVByb2ZpbGVSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEmoKDVVwZGF0ZVByb2ZpbGUSIS5nbHBidWRkeS52MS5VcGRhdGVQcm9maWxlUmVxdWVzdBoiLmdscGJ1ZGR5LnYxLlVwZGF0ZVByb2ZpbGVSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEv4BCgtMaXN0Q2F0YWxvZxIfLmdscGJ1ZGR5LnYxLkxpc3RDYXRhbG9nUmVxdWVzdBogLmdscGJ1ZGR5LnYxLkxpc3RDYXRhbG9nUmVzcG9uc2UiqwGKtRgOCgxjYXRhbG9nOnJlYWSStRiUAQqRAUxpc3QgdGhlIEdMUC0xIG1lZGljYXRpb25zIGdscGJ1ZGR5IGtub3dzOiBlYWNoIHN1YnN0YW5jZSBhbmQgcm91dGUgd2l0aCBpdHMgYnJhbmQgbmFtZXMgYW5kIHVuaXQuIFJlZmVyZW5jZSBkYXRhIG9ubHk7IGl0IGhvbGRzIG5vIG9uZSdzIHJlY29yZC4SagoNRXJhc2VNeVJlY29yZBIhLmdscGJ1ZGR5LnYxLkVyYXNlTXlSZWNvcmRSZXF1ZXN0GiIuZ2xwYnVkZHkudjEuRXJhc2VNeVJlY29yZFJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSkQEKF0VyYXNlRGlzYWJsZWRVc2VyUmVjb3JkEisuZ2xwYnVkZHkudjEuRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXF1ZXN0GiwuZ2xwYnVkZHkudjEuRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXNwb25zZSIbirUYFwoVcmVjb3JkOmVyYXNlX2Rpc2FibGVkEnMKEENyZWF0ZU1lZGljYXRpb24SJC5nbHBidWRkeS52MS5DcmVhdGVNZWRpY2F0aW9uUmVxdWVzdBolLmdscGJ1ZGR5LnYxLkNyZWF0ZU1lZGljYXRpb25SZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEm8KD0xpc3RNZWRpY2F0aW9ucxIjLmdscGJ1ZGR5LnYxLkxpc3RNZWRpY2F0aW9uc1JlcXVlc3QaJC5nbHBidWRkeS52MS5MaXN0TWVkaWNhdGlvbnNSZXNwb25zZSIRirUYDQoLcmVjb3JkOnJlYWQScwoQVXBkYXRlTWVkaWNhdGlvbhIkLmdscGJ1ZGR5LnYxLlVwZGF0ZU1lZGljYXRpb25SZXF1ZXN0GiUuZ2xwYnVkZHkudjEuVXBkYXRlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSdgoRQXJjaGl2ZU1lZGljYXRpb24SJS5nbHBidWRkeS52MS5BcmNoaXZlTWVkaWNhdGlvblJlcXVlc3QaJi5nbHBidWRkeS52MS5BcmNoaXZlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSdgoRUmVzdG9yZU1lZGljYXRpb24SJS5nbHBidWRkeS52MS5SZXN0b3JlTWVkaWNhdGlvblJlcXVlc3QaJi5nbHBidWRkeS52MS5SZXN0b3JlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUScwoQRGVsZXRlTWVkaWNhdGlvbhIkLmdscGJ1ZGR5LnYxLkRlbGV0ZU1lZGljYXRpb25SZXF1ZXN0GiUuZ2xwYnVkZHkudjEuRGVsZXRlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSWAoHTG9nRG9zZRIbLmdscGJ1ZGR5LnYxLkxvZ0Rvc2VSZXF1ZXN0GhwuZ2xwYnVkZHkudjEuTG9nRG9zZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSYQoKVXBkYXRlRG9zZRIeLmdscGJ1ZGR5LnYxLlVwZGF0ZURvc2VSZXF1ZXN0Gh8uZ2xwYnVkZHkudjEuVXBkYXRlRG9zZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSYQoKRGVsZXRlRG9zZRIeLmdscGJ1ZGR5LnYxLkRlbGV0ZURvc2VSZXF1ZXN0Gh8uZ2xwYnVkZHkudjEuRGVsZXRlRG9zZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSXQoJTGlzdERvc2VzEh0uZ2xwYnVkZHkudjEuTGlzdERvc2VzUmVxdWVzdBoeLmdscGJ1ZGR5LnYxLkxpc3REb3Nlc1Jlc3BvbnNlIhGKtRgNCgtyZWNvcmQ6cmVhZBJaCghHZXRTaXRlcxIcLmdscGJ1ZGR5LnYxLkdldFNpdGVzUmVxdWVzdBodLmdscGJ1ZGR5LnYxLkdldFNpdGVzUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkEnAKD1B1dFNpdGVTZXR0aW5ncxIjLmdscGJ1ZGR5LnYxLlB1dFNpdGVTZXR0aW5nc1JlcXVlc3QaJC5nbHBidWRkeS52MS5QdXRTaXRlU2V0dGluZ3NSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEmMKC0dldFRpbWVsaW5lEh8uZ2xwYnVkZHkudjEuR2V0VGltZWxpbmVSZXF1ZXN0GiAuZ2xwYnVkZHkudjEuR2V0VGltZWxpbmVSZXNwb25zZSIRirUYDQoLcmVjb3JkOnJlYWQSVwoHR2V0SG9tZRIbLmdscGJ1ZGR5LnYxLkdldEhvbWVSZXF1ZXN0GhwuZ2xwYnVkZHkudjEuR2V0SG9tZVJlc3BvbnNlIhGKtRgNCgtyZWNvcmQ6cmVhZEI4WjZnaXRodWIuY29tL2RhdmNzODYvZ2xwYnVkZHkvZ2VuL2dscGJ1ZGR5L3YxO2dscGJ1ZGR5djFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_timestamp, file_tenantkit_auth_v1_options]);
 
 /**
  * @generated from message glpbuddy.v1.GetStatusRequest
@@ -393,6 +393,866 @@ export const EraseDisabledUserRecordResponseSchema: GenMessage<EraseDisabledUser
   messageDesc(file_glpbuddy_v1_glpbuddy, 17);
 
 /**
+ * A medication of the person's own. Hours are absent when the person gave none.
+ *
+ * @generated from message glpbuddy.v1.CustomMedication
+ */
+export type CustomMedication = Message<"glpbuddy.v1.CustomMedication"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: glpbuddy.v1.Route route = 2;
+   */
+  route: Route;
+
+  /**
+   * @generated from field: string unit = 3;
+   */
+  unit: string;
+
+  /**
+   * @generated from field: optional double half_life_hours = 4;
+   */
+  halfLifeHours?: number | undefined;
+
+  /**
+   * @generated from field: optional double time_to_peak_hours = 5;
+   */
+  timeToPeakHours?: number | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.CustomMedication.
+ * Use `create(CustomMedicationSchema)` to create a new message.
+ */
+export const CustomMedicationSchema: GenMessage<CustomMedication> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 18);
+
+/**
+ * @generated from message glpbuddy.v1.Medication
+ */
+export type Medication = Message<"glpbuddy.v1.Medication"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Empty for a custom medication.
+   *
+   * @generated from field: string catalog_id = 2;
+   */
+  catalogId: string;
+
+  /**
+   * The brand picked from the catalogue entry; empty for its generic name or a custom medication.
+   *
+   * @generated from field: string brand = 3;
+   */
+  brand: string;
+
+  /**
+   * The brand, else the generic name, else the custom name.
+   *
+   * @generated from field: string name = 4;
+   */
+  name: string;
+
+  /**
+   * @generated from field: glpbuddy.v1.Route route = 5;
+   */
+  route: Route;
+
+  /**
+   * @generated from field: string unit = 6;
+   */
+  unit: string;
+
+  /**
+   * @generated from field: optional double half_life_hours = 7;
+   */
+  halfLifeHours?: number | undefined;
+
+  /**
+   * @generated from field: optional double time_to_peak_hours = 8;
+   */
+  timeToPeakHours?: number | undefined;
+
+  /**
+   * @generated from field: int32 colour_slot = 9;
+   */
+  colourSlot: number;
+
+  /**
+   * @generated from field: bool archived = 10;
+   */
+  archived: boolean;
+
+  /**
+   * Unset when the medication has no dose.
+   *
+   * @generated from field: google.protobuf.Timestamp first_dose_at = 11;
+   */
+  firstDoseAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int32 dose_count = 12;
+   */
+  doseCount: number;
+
+  /**
+   * Unset when the medication has no dose.
+   *
+   * @generated from field: google.protobuf.Timestamp last_dose_at = 13;
+   */
+  lastDoseAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.Medication.
+ * Use `create(MedicationSchema)` to create a new message.
+ */
+export const MedicationSchema: GenMessage<Medication> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 19);
+
+/**
+ * @generated from message glpbuddy.v1.CreateMedicationRequest
+ */
+export type CreateMedicationRequest = Message<"glpbuddy.v1.CreateMedicationRequest"> & {
+  /**
+   * @generated from oneof glpbuddy.v1.CreateMedicationRequest.source
+   */
+  source: {
+    /**
+     * @generated from field: string catalog_id = 1;
+     */
+    value: string;
+    case: "catalogId";
+  } | {
+    /**
+     * @generated from field: glpbuddy.v1.CustomMedication custom = 2;
+     */
+    value: CustomMedication;
+    case: "custom";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * One of the catalogue entry's brands, or empty for its generic name; empty for a custom medication.
+   *
+   * @generated from field: string brand = 3;
+   */
+  brand: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.CreateMedicationRequest.
+ * Use `create(CreateMedicationRequestSchema)` to create a new message.
+ */
+export const CreateMedicationRequestSchema: GenMessage<CreateMedicationRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 20);
+
+/**
+ * @generated from message glpbuddy.v1.CreateMedicationResponse
+ */
+export type CreateMedicationResponse = Message<"glpbuddy.v1.CreateMedicationResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Medication medication = 1;
+   */
+  medication?: Medication | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.CreateMedicationResponse.
+ * Use `create(CreateMedicationResponseSchema)` to create a new message.
+ */
+export const CreateMedicationResponseSchema: GenMessage<CreateMedicationResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 21);
+
+/**
+ * @generated from message glpbuddy.v1.ListMedicationsRequest
+ */
+export type ListMedicationsRequest = Message<"glpbuddy.v1.ListMedicationsRequest"> & {
+  /**
+   * @generated from field: bool include_archived = 1;
+   */
+  includeArchived: boolean;
+};
+
+/**
+ * Describes the message glpbuddy.v1.ListMedicationsRequest.
+ * Use `create(ListMedicationsRequestSchema)` to create a new message.
+ */
+export const ListMedicationsRequestSchema: GenMessage<ListMedicationsRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 22);
+
+/**
+ * @generated from message glpbuddy.v1.ListMedicationsResponse
+ */
+export type ListMedicationsResponse = Message<"glpbuddy.v1.ListMedicationsResponse"> & {
+  /**
+   * @generated from field: repeated glpbuddy.v1.Medication medications = 1;
+   */
+  medications: Medication[];
+};
+
+/**
+ * Describes the message glpbuddy.v1.ListMedicationsResponse.
+ * Use `create(ListMedicationsResponseSchema)` to create a new message.
+ */
+export const ListMedicationsResponseSchema: GenMessage<ListMedicationsResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 23);
+
+/**
+ * @generated from message glpbuddy.v1.UpdateMedicationRequest
+ */
+export type UpdateMedicationRequest = Message<"glpbuddy.v1.UpdateMedicationRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * A custom medication's new name and values; its route and unit must stay as they are.
+   *
+   * @generated from field: optional glpbuddy.v1.CustomMedication custom = 2;
+   */
+  custom?: CustomMedication | undefined;
+
+  /**
+   * A catalogue medication's brand, or empty for its generic name.
+   *
+   * @generated from field: optional string brand = 3;
+   */
+  brand?: string | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.UpdateMedicationRequest.
+ * Use `create(UpdateMedicationRequestSchema)` to create a new message.
+ */
+export const UpdateMedicationRequestSchema: GenMessage<UpdateMedicationRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 24);
+
+/**
+ * @generated from message glpbuddy.v1.UpdateMedicationResponse
+ */
+export type UpdateMedicationResponse = Message<"glpbuddy.v1.UpdateMedicationResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Medication medication = 1;
+   */
+  medication?: Medication | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.UpdateMedicationResponse.
+ * Use `create(UpdateMedicationResponseSchema)` to create a new message.
+ */
+export const UpdateMedicationResponseSchema: GenMessage<UpdateMedicationResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 25);
+
+/**
+ * @generated from message glpbuddy.v1.ArchiveMedicationRequest
+ */
+export type ArchiveMedicationRequest = Message<"glpbuddy.v1.ArchiveMedicationRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.ArchiveMedicationRequest.
+ * Use `create(ArchiveMedicationRequestSchema)` to create a new message.
+ */
+export const ArchiveMedicationRequestSchema: GenMessage<ArchiveMedicationRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 26);
+
+/**
+ * @generated from message glpbuddy.v1.ArchiveMedicationResponse
+ */
+export type ArchiveMedicationResponse = Message<"glpbuddy.v1.ArchiveMedicationResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.ArchiveMedicationResponse.
+ * Use `create(ArchiveMedicationResponseSchema)` to create a new message.
+ */
+export const ArchiveMedicationResponseSchema: GenMessage<ArchiveMedicationResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 27);
+
+/**
+ * @generated from message glpbuddy.v1.RestoreMedicationRequest
+ */
+export type RestoreMedicationRequest = Message<"glpbuddy.v1.RestoreMedicationRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.RestoreMedicationRequest.
+ * Use `create(RestoreMedicationRequestSchema)` to create a new message.
+ */
+export const RestoreMedicationRequestSchema: GenMessage<RestoreMedicationRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 28);
+
+/**
+ * @generated from message glpbuddy.v1.RestoreMedicationResponse
+ */
+export type RestoreMedicationResponse = Message<"glpbuddy.v1.RestoreMedicationResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.RestoreMedicationResponse.
+ * Use `create(RestoreMedicationResponseSchema)` to create a new message.
+ */
+export const RestoreMedicationResponseSchema: GenMessage<RestoreMedicationResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 29);
+
+/**
+ * @generated from message glpbuddy.v1.DeleteMedicationRequest
+ */
+export type DeleteMedicationRequest = Message<"glpbuddy.v1.DeleteMedicationRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.DeleteMedicationRequest.
+ * Use `create(DeleteMedicationRequestSchema)` to create a new message.
+ */
+export const DeleteMedicationRequestSchema: GenMessage<DeleteMedicationRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 30);
+
+/**
+ * @generated from message glpbuddy.v1.DeleteMedicationResponse
+ */
+export type DeleteMedicationResponse = Message<"glpbuddy.v1.DeleteMedicationResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.DeleteMedicationResponse.
+ * Use `create(DeleteMedicationResponseSchema)` to create a new message.
+ */
+export const DeleteMedicationResponseSchema: GenMessage<DeleteMedicationResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 31);
+
+/**
+ * @generated from message glpbuddy.v1.Dose
+ */
+export type Dose = Message<"glpbuddy.v1.Dose"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string medication_id = 2;
+   */
+  medicationId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp taken_at = 3;
+   */
+  takenAt?: Timestamp | undefined;
+
+  /**
+   * In the unit's minor unit: micrograms for mg and mcg, thousandths for units and ml.
+   *
+   * @generated from field: int64 amount_minor = 4;
+   */
+  amountMinor: bigint;
+
+  /**
+   * @generated from field: string unit = 5;
+   */
+  unit: string;
+
+  /**
+   * Unspecified for a pill, or an injection whose site was not given.
+   *
+   * @generated from field: glpbuddy.v1.Site site = 6;
+   */
+  site: Site;
+
+  /**
+   * @generated from field: string note = 7;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.Dose.
+ * Use `create(DoseSchema)` to create a new message.
+ */
+export const DoseSchema: GenMessage<Dose> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 32);
+
+/**
+ * A dose as the person writes it.
+ *
+ * @generated from message glpbuddy.v1.DoseFields
+ */
+export type DoseFields = Message<"glpbuddy.v1.DoseFields"> & {
+  /**
+   * @generated from field: string medication_id = 1;
+   */
+  medicationId: string;
+
+  /**
+   * From 2000-01-01, and at most a day ahead.
+   *
+   * @generated from field: google.protobuf.Timestamp taken_at = 2;
+   */
+  takenAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int64 amount_minor = 3;
+   */
+  amountMinor: bigint;
+
+  /**
+   * Injections only, and optional there.
+   *
+   * @generated from field: glpbuddy.v1.Site site = 4;
+   */
+  site: Site;
+
+  /**
+   * @generated from field: string note = 5;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.DoseFields.
+ * Use `create(DoseFieldsSchema)` to create a new message.
+ */
+export const DoseFieldsSchema: GenMessage<DoseFields> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 33);
+
+/**
+ * @generated from message glpbuddy.v1.LogDoseRequest
+ */
+export type LogDoseRequest = Message<"glpbuddy.v1.LogDoseRequest"> & {
+  /**
+   * @generated from field: glpbuddy.v1.DoseFields dose = 1;
+   */
+  dose?: DoseFields | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.LogDoseRequest.
+ * Use `create(LogDoseRequestSchema)` to create a new message.
+ */
+export const LogDoseRequestSchema: GenMessage<LogDoseRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 34);
+
+/**
+ * @generated from message glpbuddy.v1.LogDoseResponse
+ */
+export type LogDoseResponse = Message<"glpbuddy.v1.LogDoseResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Dose dose = 1;
+   */
+  dose?: Dose | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.LogDoseResponse.
+ * Use `create(LogDoseResponseSchema)` to create a new message.
+ */
+export const LogDoseResponseSchema: GenMessage<LogDoseResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 35);
+
+/**
+ * @generated from message glpbuddy.v1.UpdateDoseRequest
+ */
+export type UpdateDoseRequest = Message<"glpbuddy.v1.UpdateDoseRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: glpbuddy.v1.DoseFields dose = 2;
+   */
+  dose?: DoseFields | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.UpdateDoseRequest.
+ * Use `create(UpdateDoseRequestSchema)` to create a new message.
+ */
+export const UpdateDoseRequestSchema: GenMessage<UpdateDoseRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 36);
+
+/**
+ * @generated from message glpbuddy.v1.UpdateDoseResponse
+ */
+export type UpdateDoseResponse = Message<"glpbuddy.v1.UpdateDoseResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Dose dose = 1;
+   */
+  dose?: Dose | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.UpdateDoseResponse.
+ * Use `create(UpdateDoseResponseSchema)` to create a new message.
+ */
+export const UpdateDoseResponseSchema: GenMessage<UpdateDoseResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 37);
+
+/**
+ * @generated from message glpbuddy.v1.DeleteDoseRequest
+ */
+export type DeleteDoseRequest = Message<"glpbuddy.v1.DeleteDoseRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.DeleteDoseRequest.
+ * Use `create(DeleteDoseRequestSchema)` to create a new message.
+ */
+export const DeleteDoseRequestSchema: GenMessage<DeleteDoseRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 38);
+
+/**
+ * @generated from message glpbuddy.v1.DeleteDoseResponse
+ */
+export type DeleteDoseResponse = Message<"glpbuddy.v1.DeleteDoseResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.DeleteDoseResponse.
+ * Use `create(DeleteDoseResponseSchema)` to create a new message.
+ */
+export const DeleteDoseResponseSchema: GenMessage<DeleteDoseResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 39);
+
+/**
+ * @generated from message glpbuddy.v1.ListDosesRequest
+ */
+export type ListDosesRequest = Message<"glpbuddy.v1.ListDosesRequest"> & {
+  /**
+   * Inclusive; unset for no lower bound.
+   *
+   * @generated from field: google.protobuf.Timestamp from = 1;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * Exclusive; unset for no upper bound.
+   *
+   * @generated from field: google.protobuf.Timestamp to = 2;
+   */
+  to?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string page_token = 3;
+   */
+  pageToken: string;
+
+  /**
+   * 0 for the default.
+   *
+   * @generated from field: int32 page_size = 4;
+   */
+  pageSize: number;
+};
+
+/**
+ * Describes the message glpbuddy.v1.ListDosesRequest.
+ * Use `create(ListDosesRequestSchema)` to create a new message.
+ */
+export const ListDosesRequestSchema: GenMessage<ListDosesRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 40);
+
+/**
+ * @generated from message glpbuddy.v1.ListDosesResponse
+ */
+export type ListDosesResponse = Message<"glpbuddy.v1.ListDosesResponse"> & {
+  /**
+   * @generated from field: repeated glpbuddy.v1.Dose doses = 1;
+   */
+  doses: Dose[];
+
+  /**
+   * Empty on the last page.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.ListDosesResponse.
+ * Use `create(ListDosesResponseSchema)` to create a new message.
+ */
+export const ListDosesResponseSchema: GenMessage<ListDosesResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 41);
+
+/**
+ * @generated from message glpbuddy.v1.SiteState
+ */
+export type SiteState = Message<"glpbuddy.v1.SiteState"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Site site = 1;
+   */
+  site: Site;
+
+  /**
+   * @generated from field: bool enabled = 2;
+   */
+  enabled: boolean;
+
+  /**
+   * Unset when never used.
+   *
+   * @generated from field: google.protobuf.Timestamp last_used = 3;
+   */
+  lastUsed?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int32 times_used = 4;
+   */
+  timesUsed: number;
+};
+
+/**
+ * Describes the message glpbuddy.v1.SiteState.
+ * Use `create(SiteStateSchema)` to create a new message.
+ */
+export const SiteStateSchema: GenMessage<SiteState> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 42);
+
+/**
+ * @generated from message glpbuddy.v1.GetSitesRequest
+ */
+export type GetSitesRequest = Message<"glpbuddy.v1.GetSitesRequest"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.GetSitesRequest.
+ * Use `create(GetSitesRequestSchema)` to create a new message.
+ */
+export const GetSitesRequestSchema: GenMessage<GetSitesRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 43);
+
+/**
+ * @generated from message glpbuddy.v1.GetSitesResponse
+ */
+export type GetSitesResponse = Message<"glpbuddy.v1.GetSitesResponse"> & {
+  /**
+   * Every site, in the Site enum's order.
+   *
+   * @generated from field: repeated glpbuddy.v1.SiteState sites = 1;
+   */
+  sites: SiteState[];
+
+  /**
+   * The enabled site whose last injection is oldest; a site never used counts as oldest.
+   *
+   * @generated from field: glpbuddy.v1.Site next = 2;
+   */
+  next: Site;
+};
+
+/**
+ * Describes the message glpbuddy.v1.GetSitesResponse.
+ * Use `create(GetSitesResponseSchema)` to create a new message.
+ */
+export const GetSitesResponseSchema: GenMessage<GetSitesResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 44);
+
+/**
+ * @generated from message glpbuddy.v1.PutSiteSettingsRequest
+ */
+export type PutSiteSettingsRequest = Message<"glpbuddy.v1.PutSiteSettingsRequest"> & {
+  /**
+   * The sites the caller uses; every other site is off.
+   *
+   * @generated from field: repeated glpbuddy.v1.Site enabled = 1;
+   */
+  enabled: Site[];
+};
+
+/**
+ * Describes the message glpbuddy.v1.PutSiteSettingsRequest.
+ * Use `create(PutSiteSettingsRequestSchema)` to create a new message.
+ */
+export const PutSiteSettingsRequestSchema: GenMessage<PutSiteSettingsRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 45);
+
+/**
+ * @generated from message glpbuddy.v1.PutSiteSettingsResponse
+ */
+export type PutSiteSettingsResponse = Message<"glpbuddy.v1.PutSiteSettingsResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.PutSiteSettingsResponse.
+ * Use `create(PutSiteSettingsResponseSchema)` to create a new message.
+ */
+export const PutSiteSettingsResponseSchema: GenMessage<PutSiteSettingsResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 46);
+
+/**
+ * @generated from message glpbuddy.v1.TimelineEntry
+ */
+export type TimelineEntry = Message<"glpbuddy.v1.TimelineEntry"> & {
+  /**
+   * @generated from oneof glpbuddy.v1.TimelineEntry.entry
+   */
+  entry: {
+    /**
+     * @generated from field: glpbuddy.v1.Dose dose = 1;
+     */
+    value: Dose;
+    case: "dose";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message glpbuddy.v1.TimelineEntry.
+ * Use `create(TimelineEntrySchema)` to create a new message.
+ */
+export const TimelineEntrySchema: GenMessage<TimelineEntry> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 47);
+
+/**
+ * @generated from message glpbuddy.v1.GetTimelineRequest
+ */
+export type GetTimelineRequest = Message<"glpbuddy.v1.GetTimelineRequest"> & {
+  /**
+   * Inclusive; unset for no lower bound.
+   *
+   * @generated from field: google.protobuf.Timestamp from = 1;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * Exclusive; unset for no upper bound.
+   *
+   * @generated from field: google.protobuf.Timestamp to = 2;
+   */
+  to?: Timestamp | undefined;
+
+  /**
+   * The kinds to show; empty for every kind.
+   *
+   * @generated from field: repeated glpbuddy.v1.EntryType types = 3;
+   */
+  types: EntryType[];
+
+  /**
+   * @generated from field: string page_token = 4;
+   */
+  pageToken: string;
+
+  /**
+   * 0 for the default.
+   *
+   * @generated from field: int32 page_size = 5;
+   */
+  pageSize: number;
+};
+
+/**
+ * Describes the message glpbuddy.v1.GetTimelineRequest.
+ * Use `create(GetTimelineRequestSchema)` to create a new message.
+ */
+export const GetTimelineRequestSchema: GenMessage<GetTimelineRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 48);
+
+/**
+ * @generated from message glpbuddy.v1.GetTimelineResponse
+ */
+export type GetTimelineResponse = Message<"glpbuddy.v1.GetTimelineResponse"> & {
+  /**
+   * @generated from field: repeated glpbuddy.v1.TimelineEntry entries = 1;
+   */
+  entries: TimelineEntry[];
+
+  /**
+   * Empty on the last page.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.GetTimelineResponse.
+ * Use `create(GetTimelineResponseSchema)` to create a new message.
+ */
+export const GetTimelineResponseSchema: GenMessage<GetTimelineResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 49);
+
+/**
+ * @generated from message glpbuddy.v1.GetHomeRequest
+ */
+export type GetHomeRequest = Message<"glpbuddy.v1.GetHomeRequest"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.GetHomeRequest.
+ * Use `create(GetHomeRequestSchema)` to create a new message.
+ */
+export const GetHomeRequestSchema: GenMessage<GetHomeRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 50);
+
+/**
+ * @generated from message glpbuddy.v1.GetHomeResponse
+ */
+export type GetHomeResponse = Message<"glpbuddy.v1.GetHomeResponse"> & {
+  /**
+   * Unspecified when the caller has no active injection.
+   *
+   * @generated from field: glpbuddy.v1.Site suggested_site = 1;
+   */
+  suggestedSite: Site;
+
+  /**
+   * Unset when the suggested site was never used.
+   *
+   * @generated from field: google.protobuf.Timestamp suggested_last_used = 2;
+   */
+  suggestedLastUsed?: Timestamp | undefined;
+
+  /**
+   * The newest entries, newest first.
+   *
+   * @generated from field: repeated glpbuddy.v1.TimelineEntry latest = 3;
+   */
+  latest: TimelineEntry[];
+
+  /**
+   * Whether the caller has an active medication.
+   *
+   * @generated from field: bool has_medication = 4;
+   */
+  hasMedication: boolean;
+};
+
+/**
+ * Describes the message glpbuddy.v1.GetHomeResponse.
+ * Use `create(GetHomeResponseSchema)` to create a new message.
+ */
+export const GetHomeResponseSchema: GenMessage<GetHomeResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 51);
+
+/**
  * @generated from enum glpbuddy.v1.WeightUnit
  */
 export enum WeightUnit {
@@ -502,6 +1362,87 @@ export const RouteSchema: GenEnum<Route> = /*@__PURE__*/
   enumDesc(file_glpbuddy_v1_glpbuddy, 3);
 
 /**
+ * Where an injection went, in the order the next site is chosen in.
+ *
+ * @generated from enum glpbuddy.v1.Site
+ */
+export enum Site {
+  /**
+   * @generated from enum value: SITE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: SITE_ABDOMEN_UPPER_LEFT = 1;
+   */
+  ABDOMEN_UPPER_LEFT = 1,
+
+  /**
+   * @generated from enum value: SITE_ABDOMEN_UPPER_RIGHT = 2;
+   */
+  ABDOMEN_UPPER_RIGHT = 2,
+
+  /**
+   * @generated from enum value: SITE_ABDOMEN_LOWER_LEFT = 3;
+   */
+  ABDOMEN_LOWER_LEFT = 3,
+
+  /**
+   * @generated from enum value: SITE_ABDOMEN_LOWER_RIGHT = 4;
+   */
+  ABDOMEN_LOWER_RIGHT = 4,
+
+  /**
+   * @generated from enum value: SITE_THIGH_LEFT = 5;
+   */
+  THIGH_LEFT = 5,
+
+  /**
+   * @generated from enum value: SITE_THIGH_RIGHT = 6;
+   */
+  THIGH_RIGHT = 6,
+
+  /**
+   * @generated from enum value: SITE_ARM_LEFT_BACK = 7;
+   */
+  ARM_LEFT_BACK = 7,
+
+  /**
+   * @generated from enum value: SITE_ARM_RIGHT_BACK = 8;
+   */
+  ARM_RIGHT_BACK = 8,
+}
+
+/**
+ * Describes the enum glpbuddy.v1.Site.
+ */
+export const SiteSchema: GenEnum<Site> = /*@__PURE__*/
+  enumDesc(file_glpbuddy_v1_glpbuddy, 4);
+
+/**
+ * A kind of entry on the timeline.
+ *
+ * @generated from enum glpbuddy.v1.EntryType
+ */
+export enum EntryType {
+  /**
+   * @generated from enum value: ENTRY_TYPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: ENTRY_TYPE_DOSE = 1;
+   */
+  DOSE = 1,
+}
+
+/**
+ * Describes the enum glpbuddy.v1.EntryType.
+ */
+export const EntryTypeSchema: GenEnum<EntryType> = /*@__PURE__*/
+  enumDesc(file_glpbuddy_v1_glpbuddy, 5);
+
+/**
  * GlpbuddyService is glpbuddy's API. A method on a record acts on the caller's own; no request names a person but
  * EraseDisabledUserRecord's.
  *
@@ -577,6 +1518,146 @@ export const GlpbuddyService: GenService<{
     methodKind: "unary";
     input: typeof EraseDisabledUserRecordRequestSchema;
     output: typeof EraseDisabledUserRecordResponseSchema;
+  },
+  /**
+   * Adds a medication to the caller's record, from the catalogue or their own.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.CreateMedication
+   */
+  createMedication: {
+    methodKind: "unary";
+    input: typeof CreateMedicationRequestSchema;
+    output: typeof CreateMedicationResponseSchema;
+  },
+  /**
+   * Lists the caller's medications, active first; archived ones only when asked.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.ListMedications
+   */
+  listMedications: {
+    methodKind: "unary";
+    input: typeof ListMedicationsRequestSchema;
+    output: typeof ListMedicationsResponseSchema;
+  },
+  /**
+   * Changes a medication's brand, or a custom medication's name and values; route and unit never change.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.UpdateMedication
+   */
+  updateMedication: {
+    methodKind: "unary";
+    input: typeof UpdateMedicationRequestSchema;
+    output: typeof UpdateMedicationResponseSchema;
+  },
+  /**
+   * Archives a medication; its doses stay.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.ArchiveMedication
+   */
+  archiveMedication: {
+    methodKind: "unary";
+    input: typeof ArchiveMedicationRequestSchema;
+    output: typeof ArchiveMedicationResponseSchema;
+  },
+  /**
+   * Makes an archived medication active again.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.RestoreMedication
+   */
+  restoreMedication: {
+    methodKind: "unary";
+    input: typeof RestoreMedicationRequestSchema;
+    output: typeof RestoreMedicationResponseSchema;
+  },
+  /**
+   * Deletes a medication that has no doses.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.DeleteMedication
+   */
+  deleteMedication: {
+    methodKind: "unary";
+    input: typeof DeleteMedicationRequestSchema;
+    output: typeof DeleteMedicationResponseSchema;
+  },
+  /**
+   * Records a dose taken.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.LogDose
+   */
+  logDose: {
+    methodKind: "unary";
+    input: typeof LogDoseRequestSchema;
+    output: typeof LogDoseResponseSchema;
+  },
+  /**
+   * Replaces a dose's fields.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.UpdateDose
+   */
+  updateDose: {
+    methodKind: "unary";
+    input: typeof UpdateDoseRequestSchema;
+    output: typeof UpdateDoseResponseSchema;
+  },
+  /**
+   * Deletes a dose.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.DeleteDose
+   */
+  deleteDose: {
+    methodKind: "unary";
+    input: typeof DeleteDoseRequestSchema;
+    output: typeof DeleteDoseResponseSchema;
+  },
+  /**
+   * Lists the caller's doses in a range, newest first, a page at a time.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.ListDoses
+   */
+  listDoses: {
+    methodKind: "unary";
+    input: typeof ListDosesRequestSchema;
+    output: typeof ListDosesResponseSchema;
+  },
+  /**
+   * Returns each injection site's last use and whether it is on, and the site to use next.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.GetSites
+   */
+  getSites: {
+    methodKind: "unary";
+    input: typeof GetSitesRequestSchema;
+    output: typeof GetSitesResponseSchema;
+  },
+  /**
+   * Sets which sites the caller uses; at least one.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.PutSiteSettings
+   */
+  putSiteSettings: {
+    methodKind: "unary";
+    input: typeof PutSiteSettingsRequestSchema;
+    output: typeof PutSiteSettingsResponseSchema;
+  },
+  /**
+   * Lists the caller's entries in a range, newest first, a page at a time.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.GetTimeline
+   */
+  getTimeline: {
+    methodKind: "unary";
+    input: typeof GetTimelineRequestSchema;
+    output: typeof GetTimelineResponseSchema;
+  },
+  /**
+   * Returns what Home shows: the suggested site and the latest entries.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.GetHome
+   */
+  getHome: {
+    methodKind: "unary";
+    input: typeof GetHomeRequestSchema;
+    output: typeof GetHomeResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_glpbuddy_v1_glpbuddy, 0);

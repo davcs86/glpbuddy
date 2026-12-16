@@ -54,6 +54,46 @@ const (
 	// GlpbuddyServiceEraseDisabledUserRecordProcedure is the fully-qualified name of the
 	// GlpbuddyService's EraseDisabledUserRecord RPC.
 	GlpbuddyServiceEraseDisabledUserRecordProcedure = "/glpbuddy.v1.GlpbuddyService/EraseDisabledUserRecord"
+	// GlpbuddyServiceCreateMedicationProcedure is the fully-qualified name of the GlpbuddyService's
+	// CreateMedication RPC.
+	GlpbuddyServiceCreateMedicationProcedure = "/glpbuddy.v1.GlpbuddyService/CreateMedication"
+	// GlpbuddyServiceListMedicationsProcedure is the fully-qualified name of the GlpbuddyService's
+	// ListMedications RPC.
+	GlpbuddyServiceListMedicationsProcedure = "/glpbuddy.v1.GlpbuddyService/ListMedications"
+	// GlpbuddyServiceUpdateMedicationProcedure is the fully-qualified name of the GlpbuddyService's
+	// UpdateMedication RPC.
+	GlpbuddyServiceUpdateMedicationProcedure = "/glpbuddy.v1.GlpbuddyService/UpdateMedication"
+	// GlpbuddyServiceArchiveMedicationProcedure is the fully-qualified name of the GlpbuddyService's
+	// ArchiveMedication RPC.
+	GlpbuddyServiceArchiveMedicationProcedure = "/glpbuddy.v1.GlpbuddyService/ArchiveMedication"
+	// GlpbuddyServiceRestoreMedicationProcedure is the fully-qualified name of the GlpbuddyService's
+	// RestoreMedication RPC.
+	GlpbuddyServiceRestoreMedicationProcedure = "/glpbuddy.v1.GlpbuddyService/RestoreMedication"
+	// GlpbuddyServiceDeleteMedicationProcedure is the fully-qualified name of the GlpbuddyService's
+	// DeleteMedication RPC.
+	GlpbuddyServiceDeleteMedicationProcedure = "/glpbuddy.v1.GlpbuddyService/DeleteMedication"
+	// GlpbuddyServiceLogDoseProcedure is the fully-qualified name of the GlpbuddyService's LogDose RPC.
+	GlpbuddyServiceLogDoseProcedure = "/glpbuddy.v1.GlpbuddyService/LogDose"
+	// GlpbuddyServiceUpdateDoseProcedure is the fully-qualified name of the GlpbuddyService's
+	// UpdateDose RPC.
+	GlpbuddyServiceUpdateDoseProcedure = "/glpbuddy.v1.GlpbuddyService/UpdateDose"
+	// GlpbuddyServiceDeleteDoseProcedure is the fully-qualified name of the GlpbuddyService's
+	// DeleteDose RPC.
+	GlpbuddyServiceDeleteDoseProcedure = "/glpbuddy.v1.GlpbuddyService/DeleteDose"
+	// GlpbuddyServiceListDosesProcedure is the fully-qualified name of the GlpbuddyService's ListDoses
+	// RPC.
+	GlpbuddyServiceListDosesProcedure = "/glpbuddy.v1.GlpbuddyService/ListDoses"
+	// GlpbuddyServiceGetSitesProcedure is the fully-qualified name of the GlpbuddyService's GetSites
+	// RPC.
+	GlpbuddyServiceGetSitesProcedure = "/glpbuddy.v1.GlpbuddyService/GetSites"
+	// GlpbuddyServicePutSiteSettingsProcedure is the fully-qualified name of the GlpbuddyService's
+	// PutSiteSettings RPC.
+	GlpbuddyServicePutSiteSettingsProcedure = "/glpbuddy.v1.GlpbuddyService/PutSiteSettings"
+	// GlpbuddyServiceGetTimelineProcedure is the fully-qualified name of the GlpbuddyService's
+	// GetTimeline RPC.
+	GlpbuddyServiceGetTimelineProcedure = "/glpbuddy.v1.GlpbuddyService/GetTimeline"
+	// GlpbuddyServiceGetHomeProcedure is the fully-qualified name of the GlpbuddyService's GetHome RPC.
+	GlpbuddyServiceGetHomeProcedure = "/glpbuddy.v1.GlpbuddyService/GetHome"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -72,6 +112,34 @@ type GlpbuddyServiceClient interface {
 	EraseMyRecord(context.Context, *connect.Request[v1.EraseMyRecordRequest]) (*connect.Response[v1.EraseMyRecordResponse], error)
 	// Deletes everything a disabled person recorded, without returning any of it.
 	EraseDisabledUserRecord(context.Context, *connect.Request[v1.EraseDisabledUserRecordRequest]) (*connect.Response[v1.EraseDisabledUserRecordResponse], error)
+	// Adds a medication to the caller's record, from the catalogue or their own.
+	CreateMedication(context.Context, *connect.Request[v1.CreateMedicationRequest]) (*connect.Response[v1.CreateMedicationResponse], error)
+	// Lists the caller's medications, active first; archived ones only when asked.
+	ListMedications(context.Context, *connect.Request[v1.ListMedicationsRequest]) (*connect.Response[v1.ListMedicationsResponse], error)
+	// Changes a medication's brand, or a custom medication's name and values; route and unit never change.
+	UpdateMedication(context.Context, *connect.Request[v1.UpdateMedicationRequest]) (*connect.Response[v1.UpdateMedicationResponse], error)
+	// Archives a medication; its doses stay.
+	ArchiveMedication(context.Context, *connect.Request[v1.ArchiveMedicationRequest]) (*connect.Response[v1.ArchiveMedicationResponse], error)
+	// Makes an archived medication active again.
+	RestoreMedication(context.Context, *connect.Request[v1.RestoreMedicationRequest]) (*connect.Response[v1.RestoreMedicationResponse], error)
+	// Deletes a medication that has no doses.
+	DeleteMedication(context.Context, *connect.Request[v1.DeleteMedicationRequest]) (*connect.Response[v1.DeleteMedicationResponse], error)
+	// Records a dose taken.
+	LogDose(context.Context, *connect.Request[v1.LogDoseRequest]) (*connect.Response[v1.LogDoseResponse], error)
+	// Replaces a dose's fields.
+	UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error)
+	// Deletes a dose.
+	DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error)
+	// Lists the caller's doses in a range, newest first, a page at a time.
+	ListDoses(context.Context, *connect.Request[v1.ListDosesRequest]) (*connect.Response[v1.ListDosesResponse], error)
+	// Returns each injection site's last use and whether it is on, and the site to use next.
+	GetSites(context.Context, *connect.Request[v1.GetSitesRequest]) (*connect.Response[v1.GetSitesResponse], error)
+	// Sets which sites the caller uses; at least one.
+	PutSiteSettings(context.Context, *connect.Request[v1.PutSiteSettingsRequest]) (*connect.Response[v1.PutSiteSettingsResponse], error)
+	// Lists the caller's entries in a range, newest first, a page at a time.
+	GetTimeline(context.Context, *connect.Request[v1.GetTimelineRequest]) (*connect.Response[v1.GetTimelineResponse], error)
+	// Returns what Home shows: the suggested site and the latest entries.
+	GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -127,6 +195,90 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("EraseDisabledUserRecord")),
 			connect.WithClientOptions(opts...),
 		),
+		createMedication: connect.NewClient[v1.CreateMedicationRequest, v1.CreateMedicationResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceCreateMedicationProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("CreateMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		listMedications: connect.NewClient[v1.ListMedicationsRequest, v1.ListMedicationsResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceListMedicationsProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ListMedications")),
+			connect.WithClientOptions(opts...),
+		),
+		updateMedication: connect.NewClient[v1.UpdateMedicationRequest, v1.UpdateMedicationResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceUpdateMedicationProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		archiveMedication: connect.NewClient[v1.ArchiveMedicationRequest, v1.ArchiveMedicationResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceArchiveMedicationProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ArchiveMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		restoreMedication: connect.NewClient[v1.RestoreMedicationRequest, v1.RestoreMedicationResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceRestoreMedicationProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("RestoreMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMedication: connect.NewClient[v1.DeleteMedicationRequest, v1.DeleteMedicationResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceDeleteMedicationProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteMedication")),
+			connect.WithClientOptions(opts...),
+		),
+		logDose: connect.NewClient[v1.LogDoseRequest, v1.LogDoseResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceLogDoseProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("LogDose")),
+			connect.WithClientOptions(opts...),
+		),
+		updateDose: connect.NewClient[v1.UpdateDoseRequest, v1.UpdateDoseResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceUpdateDoseProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateDose")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteDose: connect.NewClient[v1.DeleteDoseRequest, v1.DeleteDoseResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceDeleteDoseProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteDose")),
+			connect.WithClientOptions(opts...),
+		),
+		listDoses: connect.NewClient[v1.ListDosesRequest, v1.ListDosesResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceListDosesProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ListDoses")),
+			connect.WithClientOptions(opts...),
+		),
+		getSites: connect.NewClient[v1.GetSitesRequest, v1.GetSitesResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetSitesProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetSites")),
+			connect.WithClientOptions(opts...),
+		),
+		putSiteSettings: connect.NewClient[v1.PutSiteSettingsRequest, v1.PutSiteSettingsResponse](
+			httpClient,
+			baseURL+GlpbuddyServicePutSiteSettingsProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("PutSiteSettings")),
+			connect.WithClientOptions(opts...),
+		),
+		getTimeline: connect.NewClient[v1.GetTimelineRequest, v1.GetTimelineResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetTimelineProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetTimeline")),
+			connect.WithClientOptions(opts...),
+		),
+		getHome: connect.NewClient[v1.GetHomeRequest, v1.GetHomeResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetHomeProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetHome")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -139,6 +291,20 @@ type glpbuddyServiceClient struct {
 	listCatalog             *connect.Client[v1.ListCatalogRequest, v1.ListCatalogResponse]
 	eraseMyRecord           *connect.Client[v1.EraseMyRecordRequest, v1.EraseMyRecordResponse]
 	eraseDisabledUserRecord *connect.Client[v1.EraseDisabledUserRecordRequest, v1.EraseDisabledUserRecordResponse]
+	createMedication        *connect.Client[v1.CreateMedicationRequest, v1.CreateMedicationResponse]
+	listMedications         *connect.Client[v1.ListMedicationsRequest, v1.ListMedicationsResponse]
+	updateMedication        *connect.Client[v1.UpdateMedicationRequest, v1.UpdateMedicationResponse]
+	archiveMedication       *connect.Client[v1.ArchiveMedicationRequest, v1.ArchiveMedicationResponse]
+	restoreMedication       *connect.Client[v1.RestoreMedicationRequest, v1.RestoreMedicationResponse]
+	deleteMedication        *connect.Client[v1.DeleteMedicationRequest, v1.DeleteMedicationResponse]
+	logDose                 *connect.Client[v1.LogDoseRequest, v1.LogDoseResponse]
+	updateDose              *connect.Client[v1.UpdateDoseRequest, v1.UpdateDoseResponse]
+	deleteDose              *connect.Client[v1.DeleteDoseRequest, v1.DeleteDoseResponse]
+	listDoses               *connect.Client[v1.ListDosesRequest, v1.ListDosesResponse]
+	getSites                *connect.Client[v1.GetSitesRequest, v1.GetSitesResponse]
+	putSiteSettings         *connect.Client[v1.PutSiteSettingsRequest, v1.PutSiteSettingsResponse]
+	getTimeline             *connect.Client[v1.GetTimelineRequest, v1.GetTimelineResponse]
+	getHome                 *connect.Client[v1.GetHomeRequest, v1.GetHomeResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -176,6 +342,76 @@ func (c *glpbuddyServiceClient) EraseDisabledUserRecord(ctx context.Context, req
 	return c.eraseDisabledUserRecord.CallUnary(ctx, req)
 }
 
+// CreateMedication calls glpbuddy.v1.GlpbuddyService.CreateMedication.
+func (c *glpbuddyServiceClient) CreateMedication(ctx context.Context, req *connect.Request[v1.CreateMedicationRequest]) (*connect.Response[v1.CreateMedicationResponse], error) {
+	return c.createMedication.CallUnary(ctx, req)
+}
+
+// ListMedications calls glpbuddy.v1.GlpbuddyService.ListMedications.
+func (c *glpbuddyServiceClient) ListMedications(ctx context.Context, req *connect.Request[v1.ListMedicationsRequest]) (*connect.Response[v1.ListMedicationsResponse], error) {
+	return c.listMedications.CallUnary(ctx, req)
+}
+
+// UpdateMedication calls glpbuddy.v1.GlpbuddyService.UpdateMedication.
+func (c *glpbuddyServiceClient) UpdateMedication(ctx context.Context, req *connect.Request[v1.UpdateMedicationRequest]) (*connect.Response[v1.UpdateMedicationResponse], error) {
+	return c.updateMedication.CallUnary(ctx, req)
+}
+
+// ArchiveMedication calls glpbuddy.v1.GlpbuddyService.ArchiveMedication.
+func (c *glpbuddyServiceClient) ArchiveMedication(ctx context.Context, req *connect.Request[v1.ArchiveMedicationRequest]) (*connect.Response[v1.ArchiveMedicationResponse], error) {
+	return c.archiveMedication.CallUnary(ctx, req)
+}
+
+// RestoreMedication calls glpbuddy.v1.GlpbuddyService.RestoreMedication.
+func (c *glpbuddyServiceClient) RestoreMedication(ctx context.Context, req *connect.Request[v1.RestoreMedicationRequest]) (*connect.Response[v1.RestoreMedicationResponse], error) {
+	return c.restoreMedication.CallUnary(ctx, req)
+}
+
+// DeleteMedication calls glpbuddy.v1.GlpbuddyService.DeleteMedication.
+func (c *glpbuddyServiceClient) DeleteMedication(ctx context.Context, req *connect.Request[v1.DeleteMedicationRequest]) (*connect.Response[v1.DeleteMedicationResponse], error) {
+	return c.deleteMedication.CallUnary(ctx, req)
+}
+
+// LogDose calls glpbuddy.v1.GlpbuddyService.LogDose.
+func (c *glpbuddyServiceClient) LogDose(ctx context.Context, req *connect.Request[v1.LogDoseRequest]) (*connect.Response[v1.LogDoseResponse], error) {
+	return c.logDose.CallUnary(ctx, req)
+}
+
+// UpdateDose calls glpbuddy.v1.GlpbuddyService.UpdateDose.
+func (c *glpbuddyServiceClient) UpdateDose(ctx context.Context, req *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error) {
+	return c.updateDose.CallUnary(ctx, req)
+}
+
+// DeleteDose calls glpbuddy.v1.GlpbuddyService.DeleteDose.
+func (c *glpbuddyServiceClient) DeleteDose(ctx context.Context, req *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error) {
+	return c.deleteDose.CallUnary(ctx, req)
+}
+
+// ListDoses calls glpbuddy.v1.GlpbuddyService.ListDoses.
+func (c *glpbuddyServiceClient) ListDoses(ctx context.Context, req *connect.Request[v1.ListDosesRequest]) (*connect.Response[v1.ListDosesResponse], error) {
+	return c.listDoses.CallUnary(ctx, req)
+}
+
+// GetSites calls glpbuddy.v1.GlpbuddyService.GetSites.
+func (c *glpbuddyServiceClient) GetSites(ctx context.Context, req *connect.Request[v1.GetSitesRequest]) (*connect.Response[v1.GetSitesResponse], error) {
+	return c.getSites.CallUnary(ctx, req)
+}
+
+// PutSiteSettings calls glpbuddy.v1.GlpbuddyService.PutSiteSettings.
+func (c *glpbuddyServiceClient) PutSiteSettings(ctx context.Context, req *connect.Request[v1.PutSiteSettingsRequest]) (*connect.Response[v1.PutSiteSettingsResponse], error) {
+	return c.putSiteSettings.CallUnary(ctx, req)
+}
+
+// GetTimeline calls glpbuddy.v1.GlpbuddyService.GetTimeline.
+func (c *glpbuddyServiceClient) GetTimeline(ctx context.Context, req *connect.Request[v1.GetTimelineRequest]) (*connect.Response[v1.GetTimelineResponse], error) {
+	return c.getTimeline.CallUnary(ctx, req)
+}
+
+// GetHome calls glpbuddy.v1.GlpbuddyService.GetHome.
+func (c *glpbuddyServiceClient) GetHome(ctx context.Context, req *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error) {
+	return c.getHome.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -192,6 +428,34 @@ type GlpbuddyServiceHandler interface {
 	EraseMyRecord(context.Context, *connect.Request[v1.EraseMyRecordRequest]) (*connect.Response[v1.EraseMyRecordResponse], error)
 	// Deletes everything a disabled person recorded, without returning any of it.
 	EraseDisabledUserRecord(context.Context, *connect.Request[v1.EraseDisabledUserRecordRequest]) (*connect.Response[v1.EraseDisabledUserRecordResponse], error)
+	// Adds a medication to the caller's record, from the catalogue or their own.
+	CreateMedication(context.Context, *connect.Request[v1.CreateMedicationRequest]) (*connect.Response[v1.CreateMedicationResponse], error)
+	// Lists the caller's medications, active first; archived ones only when asked.
+	ListMedications(context.Context, *connect.Request[v1.ListMedicationsRequest]) (*connect.Response[v1.ListMedicationsResponse], error)
+	// Changes a medication's brand, or a custom medication's name and values; route and unit never change.
+	UpdateMedication(context.Context, *connect.Request[v1.UpdateMedicationRequest]) (*connect.Response[v1.UpdateMedicationResponse], error)
+	// Archives a medication; its doses stay.
+	ArchiveMedication(context.Context, *connect.Request[v1.ArchiveMedicationRequest]) (*connect.Response[v1.ArchiveMedicationResponse], error)
+	// Makes an archived medication active again.
+	RestoreMedication(context.Context, *connect.Request[v1.RestoreMedicationRequest]) (*connect.Response[v1.RestoreMedicationResponse], error)
+	// Deletes a medication that has no doses.
+	DeleteMedication(context.Context, *connect.Request[v1.DeleteMedicationRequest]) (*connect.Response[v1.DeleteMedicationResponse], error)
+	// Records a dose taken.
+	LogDose(context.Context, *connect.Request[v1.LogDoseRequest]) (*connect.Response[v1.LogDoseResponse], error)
+	// Replaces a dose's fields.
+	UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error)
+	// Deletes a dose.
+	DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error)
+	// Lists the caller's doses in a range, newest first, a page at a time.
+	ListDoses(context.Context, *connect.Request[v1.ListDosesRequest]) (*connect.Response[v1.ListDosesResponse], error)
+	// Returns each injection site's last use and whether it is on, and the site to use next.
+	GetSites(context.Context, *connect.Request[v1.GetSitesRequest]) (*connect.Response[v1.GetSitesResponse], error)
+	// Sets which sites the caller uses; at least one.
+	PutSiteSettings(context.Context, *connect.Request[v1.PutSiteSettingsRequest]) (*connect.Response[v1.PutSiteSettingsResponse], error)
+	// Lists the caller's entries in a range, newest first, a page at a time.
+	GetTimeline(context.Context, *connect.Request[v1.GetTimelineRequest]) (*connect.Response[v1.GetTimelineResponse], error)
+	// Returns what Home shows: the suggested site and the latest entries.
+	GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -243,6 +507,90 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("EraseDisabledUserRecord")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceCreateMedicationHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceCreateMedicationProcedure,
+		svc.CreateMedication,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("CreateMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceListMedicationsHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceListMedicationsProcedure,
+		svc.ListMedications,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ListMedications")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceUpdateMedicationHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceUpdateMedicationProcedure,
+		svc.UpdateMedication,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceArchiveMedicationHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceArchiveMedicationProcedure,
+		svc.ArchiveMedication,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ArchiveMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceRestoreMedicationHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceRestoreMedicationProcedure,
+		svc.RestoreMedication,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("RestoreMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceDeleteMedicationHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceDeleteMedicationProcedure,
+		svc.DeleteMedication,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteMedication")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceLogDoseHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceLogDoseProcedure,
+		svc.LogDose,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("LogDose")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceUpdateDoseHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceUpdateDoseProcedure,
+		svc.UpdateDose,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateDose")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceDeleteDoseHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceDeleteDoseProcedure,
+		svc.DeleteDose,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteDose")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceListDosesHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceListDosesProcedure,
+		svc.ListDoses,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ListDoses")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceGetSitesHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetSitesProcedure,
+		svc.GetSites,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetSites")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServicePutSiteSettingsHandler := connect.NewUnaryHandler(
+		GlpbuddyServicePutSiteSettingsProcedure,
+		svc.PutSiteSettings,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("PutSiteSettings")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceGetTimelineHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetTimelineProcedure,
+		svc.GetTimeline,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetTimeline")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceGetHomeHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetHomeProcedure,
+		svc.GetHome,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetHome")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -259,6 +607,34 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceEraseMyRecordHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceEraseDisabledUserRecordProcedure:
 			glpbuddyServiceEraseDisabledUserRecordHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceCreateMedicationProcedure:
+			glpbuddyServiceCreateMedicationHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceListMedicationsProcedure:
+			glpbuddyServiceListMedicationsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceUpdateMedicationProcedure:
+			glpbuddyServiceUpdateMedicationHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceArchiveMedicationProcedure:
+			glpbuddyServiceArchiveMedicationHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceRestoreMedicationProcedure:
+			glpbuddyServiceRestoreMedicationHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceDeleteMedicationProcedure:
+			glpbuddyServiceDeleteMedicationHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceLogDoseProcedure:
+			glpbuddyServiceLogDoseHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceUpdateDoseProcedure:
+			glpbuddyServiceUpdateDoseHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceDeleteDoseProcedure:
+			glpbuddyServiceDeleteDoseHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceListDosesProcedure:
+			glpbuddyServiceListDosesHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetSitesProcedure:
+			glpbuddyServiceGetSitesHandler.ServeHTTP(w, r)
+		case GlpbuddyServicePutSiteSettingsProcedure:
+			glpbuddyServicePutSiteSettingsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetTimelineProcedure:
+			glpbuddyServiceGetTimelineHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetHomeProcedure:
+			glpbuddyServiceGetHomeHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -294,4 +670,60 @@ func (UnimplementedGlpbuddyServiceHandler) EraseMyRecord(context.Context, *conne
 
 func (UnimplementedGlpbuddyServiceHandler) EraseDisabledUserRecord(context.Context, *connect.Request[v1.EraseDisabledUserRecordRequest]) (*connect.Response[v1.EraseDisabledUserRecordResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) CreateMedication(context.Context, *connect.Request[v1.CreateMedicationRequest]) (*connect.Response[v1.CreateMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.CreateMedication is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ListMedications(context.Context, *connect.Request[v1.ListMedicationsRequest]) (*connect.Response[v1.ListMedicationsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListMedications is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) UpdateMedication(context.Context, *connect.Request[v1.UpdateMedicationRequest]) (*connect.Response[v1.UpdateMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.UpdateMedication is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ArchiveMedication(context.Context, *connect.Request[v1.ArchiveMedicationRequest]) (*connect.Response[v1.ArchiveMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ArchiveMedication is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) RestoreMedication(context.Context, *connect.Request[v1.RestoreMedicationRequest]) (*connect.Response[v1.RestoreMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.RestoreMedication is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) DeleteMedication(context.Context, *connect.Request[v1.DeleteMedicationRequest]) (*connect.Response[v1.DeleteMedicationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.DeleteMedication is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) LogDose(context.Context, *connect.Request[v1.LogDoseRequest]) (*connect.Response[v1.LogDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.LogDose is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.UpdateDose is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.DeleteDose is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ListDoses(context.Context, *connect.Request[v1.ListDosesRequest]) (*connect.Response[v1.ListDosesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListDoses is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetSites(context.Context, *connect.Request[v1.GetSitesRequest]) (*connect.Response[v1.GetSitesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetSites is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) PutSiteSettings(context.Context, *connect.Request[v1.PutSiteSettingsRequest]) (*connect.Response[v1.PutSiteSettingsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.PutSiteSettings is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetTimeline(context.Context, *connect.Request[v1.GetTimelineRequest]) (*connect.Response[v1.GetTimelineResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetTimeline is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetHome(context.Context, *connect.Request[v1.GetHomeRequest]) (*connect.Response[v1.GetHomeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetHome is not implemented"))
 }

@@ -235,6 +235,62 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.EraseMyRecord(ctx, as(tk, &apiv1.EraseMyRecordRequest{}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/CreateMedication": func(ctx context.Context, tk string) error {
+			_, err := c.CreateMedication(ctx, as(tk, customMed("Matrix", apiv1.Route_ROUTE_ORAL, "mg")))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ListMedications": func(ctx context.Context, tk string) error {
+			_, err := c.ListMedications(ctx, as(tk, &apiv1.ListMedicationsRequest{IncludeArchived: true}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/UpdateMedication": func(ctx context.Context, tk string) error {
+			_, err := c.UpdateMedication(ctx, as(tk, &apiv1.UpdateMedicationRequest{Id: "no-such-medication"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ArchiveMedication": func(ctx context.Context, tk string) error {
+			_, err := c.ArchiveMedication(ctx, as(tk, &apiv1.ArchiveMedicationRequest{Id: "no-such-medication"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/RestoreMedication": func(ctx context.Context, tk string) error {
+			_, err := c.RestoreMedication(ctx, as(tk, &apiv1.RestoreMedicationRequest{Id: "no-such-medication"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/DeleteMedication": func(ctx context.Context, tk string) error {
+			_, err := c.DeleteMedication(ctx, as(tk, &apiv1.DeleteMedicationRequest{Id: "no-such-medication"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/LogDose": func(ctx context.Context, tk string) error {
+			_, err := c.LogDose(ctx, as(tk, &apiv1.LogDoseRequest{Dose: doseAt("no-such-medication", time.Now(), 250, 0)}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/UpdateDose": func(ctx context.Context, tk string) error {
+			_, err := c.UpdateDose(ctx, as(tk, &apiv1.UpdateDoseRequest{Id: "no-such-dose", Dose: doseAt("no-such-medication", time.Now(), 250, 0)}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/DeleteDose": func(ctx context.Context, tk string) error {
+			_, err := c.DeleteDose(ctx, as(tk, &apiv1.DeleteDoseRequest{Id: "no-such-dose"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ListDoses": func(ctx context.Context, tk string) error {
+			_, err := c.ListDoses(ctx, as(tk, &apiv1.ListDosesRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/GetSites": func(ctx context.Context, tk string) error {
+			_, err := c.GetSites(ctx, as(tk, &apiv1.GetSitesRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/PutSiteSettings": func(ctx context.Context, tk string) error {
+			_, err := c.PutSiteSettings(ctx, as(tk, &apiv1.PutSiteSettingsRequest{Enabled: []apiv1.Site{apiv1.Site_SITE_THIGH_LEFT}}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/GetTimeline": func(ctx context.Context, tk string) error {
+			_, err := c.GetTimeline(ctx, as(tk, &apiv1.GetTimelineRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/GetHome": func(ctx context.Context, tk string) error {
+			_, err := c.GetHome(ctx, as(tk, &apiv1.GetHomeRequest{}))
+			return err
+		},
 	}
 }
 
@@ -282,13 +338,22 @@ func TestAccessMatrix(t *testing.T) {
 			t.Errorf("%s as a disabled person: %v, want unauthenticated", procedure, code)
 		}
 	}
-	// The account holding both roles sees only its own profile.
-	if _, err := e.client.CreateProfile(ctx, as(member, &apiv1.CreateProfileRequest{Settings: settings("Asia/Tokyo")})); err != nil && connect.CodeOf(err) != connect.CodeAlreadyExists {
+	// The account holding both roles sees only its own record: emptied here, whatever order the calls above ran in.
+	if _, err := e.client.EraseMyRecord(ctx, as(both, &apiv1.EraseMyRecordRequest{})); err != nil {
 		t.Fatal(err)
 	}
+	populate(t, e, member)
 	got, err := e.client.GetProfile(ctx, as(both, &apiv1.GetProfileRequest{}))
 	if connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("both-roles account %s reads %v, %v; want not_found, its own profile being absent", bothID, got, err)
+	}
+	meds, err := e.client.ListMedications(ctx, as(both, &apiv1.ListMedicationsRequest{IncludeArchived: true}))
+	if err != nil || len(meds.Msg.GetMedications()) != 0 {
+		t.Fatalf("both-roles account reads medications %v, %v; want none", meds, err)
+	}
+	doses, err := e.client.ListDoses(ctx, as(both, &apiv1.ListDosesRequest{}))
+	if err != nil || len(doses.Msg.GetDoses()) != 0 {
+		t.Fatalf("both-roles account reads doses %v, %v; want none", doses, err)
 	}
 }
 
@@ -395,8 +460,11 @@ func TestEraseLeavesNoRow(t *testing.T) {
 	otherID, other := e.signIn(t, "oli", "member")
 	ctx := context.Background()
 	for _, tk := range []string{token, other} {
-		if _, err := e.client.CreateProfile(ctx, as(tk, &apiv1.CreateProfileRequest{Settings: settings("UTC")})); err != nil {
-			t.Fatal(err)
+		populate(t, e, tk)
+	}
+	for table, n := range rowsOf(t, e, id) {
+		if n == 0 {
+			t.Fatalf("%s holds no row of the person before erasure: populate misses it", table)
 		}
 	}
 	if _, err := e.client.EraseMyRecord(ctx, as(token, &apiv1.EraseMyRecordRequest{})); err != nil {
@@ -407,11 +475,27 @@ func TestEraseLeavesNoRow(t *testing.T) {
 			t.Errorf("%s still holds %d rows of the erased person", table, n)
 		}
 	}
-	if rowsOf(t, e, otherID)["profiles"] != 1 {
-		t.Fatal("erasing one person touched another's profile")
+	for table, n := range rowsOf(t, e, otherID) {
+		if n == 0 {
+			t.Errorf("erasing one person emptied another's %s", table)
+		}
 	}
 	if _, err := e.client.GetProfile(ctx, as(token, &apiv1.GetProfileRequest{})); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("after erasure: %v, want not_found", err)
+	}
+}
+
+// populate writes a row of the person's into every record table; a profile already there is kept.
+func populate(t *testing.T, e env, tk string) {
+	t.Helper()
+	ctx := context.Background()
+	if _, err := e.client.CreateProfile(ctx, as(tk, &apiv1.CreateProfileRequest{Settings: settings("UTC")})); err != nil && connect.CodeOf(err) != connect.CodeAlreadyExists {
+		t.Fatal(err)
+	}
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	logDose(t, e, tk, doseAt(med.GetId(), time.Now(), 250, apiv1.Site_SITE_THIGH_LEFT))
+	if _, err := e.client.PutSiteSettings(ctx, as(tk, &apiv1.PutSiteSettingsRequest{Enabled: []apiv1.Site{apiv1.Site_SITE_THIGH_LEFT}})); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -480,9 +564,7 @@ func TestEraseDisabledUserRecord(t *testing.T) {
 	enabledID, _ := e.signIn(t, "on", "member")
 	goneID, gone := e.signIn(t, "off", "member")
 	ctx := context.Background()
-	if _, err := e.client.CreateProfile(ctx, as(gone, &apiv1.CreateProfileRequest{Settings: settings("UTC")})); err != nil {
-		t.Fatal(err)
-	}
+	populate(t, e, gone)
 	if _, err := e.db.Writer().Exec(`UPDATE users SET disabled = 1 WHERE id = ?`, goneID); err != nil {
 		t.Fatal(err)
 	}
@@ -496,8 +578,10 @@ func TestEraseDisabledUserRecord(t *testing.T) {
 	if err := erase(admin, goneID); err != nil {
 		t.Fatalf("disabled person: %v", err)
 	}
-	if rowsOf(t, e, goneID)["profiles"] != 0 {
-		t.Fatal("the disabled person's profile survived")
+	for table, n := range rowsOf(t, e, goneID) {
+		if n != 0 {
+			t.Errorf("%s still holds %d rows of the disabled person", table, n)
+		}
 	}
 	if err := erase(admin, "no-such-user"); err != nil {
 		t.Fatalf("unknown id: %v, want the same empty success", err)
