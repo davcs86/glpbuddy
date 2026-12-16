@@ -4,7 +4,6 @@ package weight
 
 import (
 	"cmp"
-	"math"
 	"slices"
 	"time"
 
@@ -143,8 +142,7 @@ func Start(firstDose, firstWeight *time.Time, loc *time.Location) (schedule.Date
 	return schedule.Date{}, false
 }
 
-// BMI is kg / m², to one decimal.
-func BMI(grams, millimetres int64) float64 {
-	m := float64(millimetres) / 1000
-	return math.Round(float64(grams)/1000/(m*m)*10) / 10
+// BMITenths is kg / m² in tenths, rounded half away from zero: grams × 10^4 / mm².
+func BMITenths(grams, millimetres int64) int64 {
+	return roundDiv(grams*10_000, millimetres*millimetres)
 }

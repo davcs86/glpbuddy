@@ -245,7 +245,7 @@ func (s *Service) weightSeries(ctx context.Context, r apiv1.WeightRange, med sto
 		}
 	}
 	if p.HeightTyped != "" && hasLatest {
-		res.Bmi = float32(weight.BMI(latest.Grams, p.HeightMM))
+		res.BmiTenths = int32(weight.BMITenths(latest.Grams, p.HeightMM))
 	}
 	return res, nil
 }

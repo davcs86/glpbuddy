@@ -1102,6 +1102,6 @@ message GetWeightSeriesResponse {
   Mass goal = 9;
   // How far the latest weight is from the goal; unset without a goal or a weight.
   Mass goal_distance = 10;
-  // From the latest weight and the height, one decimal; 0 without either.
-  float bmi = 11;
+  // BMI from the latest weight and the height, in tenths (257 is 25.7); 0 without either.
+  int32 bmi_tenths = 11;
 }

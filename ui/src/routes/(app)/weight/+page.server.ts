@@ -102,7 +102,7 @@ export const load: PageServerLoad = async (event) => {
 			days,
 			change: change && perWeek ? `${formatChange(change, unit)} · ${formatChange(perWeek, unit)} per week` : '',
 			goal: goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
-			bmi: s.bmi > 0 ? s.bmi.toFixed(1) : '',
+			bmi: s.bmiTenths > 0 ? (s.bmiTenths / 10).toFixed(1) : '',
 			entries: list.weights.map((w) => weightView(w, unit, zone)),
 			older: list.nextPageToken ? keep({ page: list.nextPageToken }) : '',
 			ever: ever.weights.length > 0

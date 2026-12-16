@@ -175,13 +175,13 @@ func TestWeightSeries(t *testing.T) {
 	if mass(s.GetChange()) != [2]int64{-600, -132} || s.GetChangePerWeek().GetGrams() != -700 {
 		t.Fatalf("change %v, per week %v; want -600 g and -700 g", s.GetChange(), s.GetChangePerWeek())
 	}
-	if s.GetGoal() != nil || s.GetGoalDistance() != nil || s.GetBmi() != 0 {
-		t.Fatalf("goal %v, distance %v, bmi %v; want none without a goal or a height", s.GetGoal(), s.GetGoalDistance(), s.GetBmi())
+	if s.GetGoal() != nil || s.GetGoalDistance() != nil || s.GetBmiTenths() != 0 {
+		t.Fatalf("goal %v, distance %v, bmi %v; want none without a goal or a height", s.GetGoal(), s.GetGoalDistance(), s.GetBmiTenths())
 	}
 	setBody(t, e, tk, mm(1750), grams(75000))
 	s = series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_WEEK, "")
-	if mass(s.GetGoal()) != [2]int64{75000, 16535} || mass(s.GetGoalDistance()) != [2]int64{3800, 838} || s.GetBmi() != float32(25.7) {
-		t.Fatalf("goal %v, distance %v, bmi %v; want 75 kg, 3.8 kg away, 25.7", s.GetGoal(), s.GetGoalDistance(), s.GetBmi())
+	if mass(s.GetGoal()) != [2]int64{75000, 16535} || mass(s.GetGoalDistance()) != [2]int64{3800, 838} || s.GetBmiTenths() != 257 {
+		t.Fatalf("goal %v, distance %v, bmi %v; want 75 kg, 3.8 kg away, 25.7", s.GetGoal(), s.GetGoalDistance(), s.GetBmiTenths())
 	}
 	if m := series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_MONTH, ""); m.GetFromDate() != "2026-02-15" || len(m.GetDays()) != 7 {
 		t.Fatalf("month from %s with %d days, want from 2026-02-15", m.GetFromDate(), len(m.GetDays()))

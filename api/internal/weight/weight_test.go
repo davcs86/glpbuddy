@@ -117,8 +117,8 @@ func TestStart(t *testing.T) {
 }
 
 func TestBMI(t *testing.T) {
-	if got := weight.BMI(80000, 1750); got != 26.1 {
-		t.Fatalf("BMI %v, want 26.1", got)
+	if got := weight.BMITenths(80000, 1750); got != 261 {
+		t.Fatalf("BMI %v tenths, want 261", got)
 	}
 }
 

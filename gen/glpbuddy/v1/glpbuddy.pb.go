@@ -5968,8 +5968,8 @@ type GetWeightSeriesResponse struct {
 	Goal *Mass `protobuf:"bytes,9,opt,name=goal,proto3" json:"goal,omitempty"`
 	// How far the latest weight is from the goal; unset without a goal or a weight.
 	GoalDistance *Mass `protobuf:"bytes,10,opt,name=goal_distance,json=goalDistance,proto3" json:"goal_distance,omitempty"`
-	// From the latest weight and the height, one decimal; 0 without either.
-	Bmi           float32 `protobuf:"fixed32,11,opt,name=bmi,proto3" json:"bmi,omitempty"`
+	// BMI from the latest weight and the height, in tenths (257 is 25.7); 0 without either.
+	BmiTenths     int32 `protobuf:"varint,11,opt,name=bmi_tenths,json=bmiTenths,proto3" json:"bmi_tenths,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6074,9 +6074,9 @@ func (x *GetWeightSeriesResponse) GetGoalDistance() *Mass {
 	return nil
 }
 
-func (x *GetWeightSeriesResponse) GetBmi() float32 {
+func (x *GetWeightSeriesResponse) GetBmiTenths() int32 {
 	if x != nil {
-		return x.Bmi
+		return x.BmiTenths
 	}
 	return 0
 }
@@ -6479,7 +6479,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\n" +
 	"DoseChange\x12\x12\n" +
 	"\x04date\x18\x01 \x01(\tR\x04date\x12!\n" +
-	"\famount_minor\x18\x02 \x01(\x03R\vamountMinor\"\xc7\x03\n" +
+	"\famount_minor\x18\x02 \x01(\x03R\vamountMinor\"\xd4\x03\n" +
 	"\x17GetWeightSeriesResponse\x12\x1b\n" +
 	"\tfrom_date\x18\x01 \x01(\tR\bfromDate\x12\x17\n" +
 	"\ato_date\x18\x02 \x01(\tR\x06toDate\x12*\n" +
@@ -6491,8 +6491,9 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x0fchange_per_week\x18\b \x01(\v2\x11.glpbuddy.v1.MassR\rchangePerWeek\x12%\n" +
 	"\x04goal\x18\t \x01(\v2\x11.glpbuddy.v1.MassR\x04goal\x126\n" +
 	"\rgoal_distance\x18\n" +
-	" \x01(\v2\x11.glpbuddy.v1.MassR\fgoalDistance\x12\x10\n" +
-	"\x03bmi\x18\v \x01(\x02R\x03bmi*h\n" +
+	" \x01(\v2\x11.glpbuddy.v1.MassR\fgoalDistance\x12\x1d\n" +
+	"\n" +
+	"bmi_tenths\x18\v \x01(\x05R\tbmiTenths*h\n" +
 	"\n" +
 	"WeightUnit\x12\x1b\n" +
 	"\x17WEIGHT_UNIT_UNSPECIFIED\x10\x00\x12\x12\n" +
