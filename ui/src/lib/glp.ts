@@ -43,3 +43,7 @@ export const MIN_HEIGHT_MM = 500;
 export const MAX_HEIGHT_MM = 2720;
 export const MIN_HEIGHT_CENTI_INCHES = 1969;
 export const MAX_HEIGHT_CENTI_INCHES = 10_709;
+
+/** The side-effect name and own-name limits the API accepts (its contract's rules). */
+export const MAX_SIDE_EFFECT_NAME = 40;
+export const MAX_SIDE_EFFECT_TYPES = 30;

@@ -550,3 +550,189 @@ func TestLevelsCustomSentenceReplacesTheOther(t *testing.T) {
 		t.Errorf("with both kinds: disclaimer %q, custom %q", s.GetDisclaimer(), s.GetCustomDisclaimer())
 	}
 }
+
+func levelsWithEffects(t *testing.T, e env, tk string, r apiv1.LevelRange) *apiv1.GetLevelsResponse {
+	t.Helper()
+	res, err := e.client.GetLevels(context.Background(), as(tk, &apiv1.GetLevelsRequest{Range: r, SideEffects: true}))
+	if err != nil {
+		t.Fatalf("get levels with side effects: %v", err)
+	}
+	return res.Msg
+}
+
+func thirdsOf(s *apiv1.LevelSideEffects, key string) *apiv1.IntervalThirds {
+	for _, th := range s.GetThirds() {
+		if th.GetCurveKey() == key {
+			return th
+		}
+	}
+	return nil
+}
+
+func TestLevelsSideEffectsOnlyWhenAsked(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	logDose(t, e, tk, doseAt(med.GetId(), now.Add(-3*day), 250, apiv1.Site_SITE_THIGH_LEFT))
+	logEffects(t, e, tk, effectAt(now.Add(-2*day), apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))
+	plain, err := e.client.GetLevels(context.Background(), as(tk, &apiv1.GetLevelsRequest{Range: apiv1.LevelRange_LEVEL_RANGE_MONTH}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain.Msg.GetSideEffects() != nil {
+		t.Errorf("side effects without the flag: %v", plain.Msg.GetSideEffects())
+	}
+	asked := levelsWithEffects(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_MONTH)
+	if asked.GetSideEffects() == nil || len(asked.GetSideEffects().GetEntries()) != 1 {
+		t.Fatalf("with the flag: %v, want one entry", asked.GetSideEffects())
+	}
+	if _, err := e.client.GetHome(context.Background(), as(tk, &apiv1.GetHomeRequest{})); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestLevelsSideEffectMarkersOnTheAttributedCurve(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	oz := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	pillReq := customMed("Pill", apiv1.Route_ROUTE_ORAL, "mg")
+	pillReq.GetCustom().HalfLifeHours, pillReq.GetCustom().TimeToPeakHours = proto.Float64(120), proto.Float64(24)
+	pill := addMed(t, e, tk, pillReq)
+	logDose(t, e, tk, doseAt(oz.GetId(), now.Add(-20*day), 250, apiv1.Site_SITE_THIGH_LEFT))
+	taken := now.Add(-10 * day)
+	logDose(t, e, tk, doseAt(pill.GetId(), taken, 2500, apiv1.Site_SITE_UNSPECIFIED))
+	nausea := apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA
+	onPill := logEffects(t, e, tk, effectAt(taken.Add(day), nausea))[0]
+	far := logEffects(t, e, tk, effectAt(taken.Add(8*day), nausea))[0]
+	before := logEffects(t, e, tk, effectAt(now.Add(-31*day), nausea))[0]
+	got := levelsWithEffects(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_MONTH).GetSideEffects()
+	if len(got.GetEntries()) != 2 {
+		t.Fatalf("%d entries, want the two in range", len(got.GetEntries()))
+	}
+	for _, en := range got.GetEntries() {
+		switch en.GetSideEffect().GetId() {
+		case before.GetId():
+			t.Errorf("an entry before the window is listed")
+		case onPill.GetId():
+			ka, _ := level.SolveKa(120, 24)
+			expected := level.Amount([]level.Dose{{At: taken, AmountMinor: 2500}}, ka, level.Ke(120), taken.Add(day))
+			if en.GetCurveKey() != "custom:"+pill.GetId() {
+				t.Errorf("curve key %q, want the pill's", en.GetCurveKey())
+			}
+			near(t, "level at the effect", en.GetLevelMinor(), expected)
+		case far.GetId():
+			if en.GetCurveKey() != "" || en.GetLevelMinor() != 0 {
+				t.Errorf("an unattributed entry has key %q and level %v", en.GetCurveKey(), en.GetLevelMinor())
+			}
+		default:
+			t.Errorf("unknown entry %v", en)
+		}
+	}
+	if !got.GetEntries()[0].GetSideEffect().GetOccurredAt().AsTime().Before(got.GetEntries()[1].GetSideEffect().GetOccurredAt().AsTime()) {
+		t.Errorf("entries are not oldest first")
+	}
+}
+
+func TestLevelsSideEffectThirds(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	nausea := apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA
+	feel := func(at time.Time) { logEffects(t, e, tk, effectAt(at, nausea)) }
+
+	moun := addMed(t, e, tk, catalogMed("tirzepatide-injection", "Mounjaro"))
+	logDose(t, e, tk, doseAt(moun.GetId(), now.Add(-25*day), 2500, apiv1.Site_SITE_THIGH_LEFT))
+	feel(now.Add(-24 * day))
+
+	oral := addMed(t, e, tk, catalogMed("semaglutide-oral", "Rybelsus"))
+	logDose(t, e, tk, doseAt(oral.GetId(), now.Add(-20*day), 3000, apiv1.Site_SITE_UNSPECIFIED))
+	feel(now.Add(-18 * day))
+
+	bareReq := customMed("Bare", apiv1.Route_ROUTE_INJECTION, "mg")
+	bareReq.GetCustom().HalfLifeHours, bareReq.GetCustom().TimeToPeakHours = proto.Float64(120), proto.Float64(24)
+	bare := addMed(t, e, tk, bareReq)
+	logDose(t, e, tk, doseAt(bare.GetId(), now.Add(-15*day), 100, apiv1.Site_SITE_THIGH_LEFT))
+	feel(now.Add(-14 * day))
+
+	oz := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	put(t, e, tk, putReq(oz.GetId(), 7, now.Add(-12*day).Format(time.DateOnly), "09:00", step(250, 0)))
+	T := now.Add(-12 * day)
+	logDose(t, e, tk, doseAt(oz.GetId(), T, 250, apiv1.Site_SITE_THIGH_LEFT))
+	for _, d := range []time.Duration{day, 56 * time.Hour, 3 * day, 5 * day, 7 * day} {
+		feel(T.Add(d))
+	}
+
+	check := func(when string) {
+		t.Helper()
+		s := levelsWithEffects(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_MONTH).GetSideEffects()
+		row := func(key string, interval, early, middle, late int32) {
+			t.Helper()
+			th := thirdsOf(s, key)
+			if th == nil || len(th.GetEffects()) != 1 {
+				t.Fatalf("%s: thirds of %s: %v", when, key, th)
+			}
+			r := th.GetEffects()[0]
+			if th.GetIntervalDays() != interval || r.GetEarly() != early || r.GetMiddle() != middle || r.GetLate() != late {
+				t.Errorf("%s: %s interval %d, %d/%d/%d; want %d, %d/%d/%d", when, key, th.GetIntervalDays(),
+					r.GetEarly(), r.GetMiddle(), r.GetLate(), interval, early, middle, late)
+			}
+		}
+		row("semaglutide-injection", 7, 1, 2, 2)
+		row("tirzepatide-injection", 7, 1, 0, 0)
+		if thirdsOf(s, "semaglutide-oral") != nil {
+			t.Errorf("%s: a daily pill two days on is counted in a third", when)
+		}
+		if thirdsOf(s, "custom:"+bare.GetId()) != nil {
+			t.Errorf("%s: a custom medication with no schedule has thirds", when)
+		}
+		marked := map[string]int{}
+		for _, en := range s.GetEntries() {
+			marked[en.GetCurveKey()]++
+		}
+		if marked["semaglutide-oral"] != 1 || marked["custom:"+bare.GetId()] != 1 || marked["semaglutide-injection"] != 5 {
+			t.Errorf("%s: markers by curve %v", when, marked)
+		}
+	}
+	check("running")
+	if _, err := e.client.PauseSchedule(context.Background(), as(tk, &apiv1.PauseScheduleRequest{MedicationId: oz.GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	check("paused")
+}
+
+func TestLevelsNoThirdsBeyondTheAttributionWindow(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	req := customMed("Fortnightly", apiv1.Route_ROUTE_INJECTION, "mg")
+	req.GetCustom().HalfLifeHours, req.GetCustom().TimeToPeakHours = proto.Float64(120), proto.Float64(24)
+	med := addMed(t, e, tk, req)
+	T := now.Add(-10 * day)
+	put(t, e, tk, putReq(med.GetId(), 14, T.Format(time.DateOnly), "09:00", step(100, 0)))
+	logDose(t, e, tk, doseAt(med.GetId(), T, 100, apiv1.Site_SITE_THIGH_LEFT))
+	logEffects(t, e, tk, effectAt(T.Add(day), apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))
+	s := levelsWithEffects(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_MONTH).GetSideEffects()
+	key := "custom:" + med.GetId()
+	if th := thirdsOf(s, key); th != nil {
+		t.Errorf("a 14-day interval has thirds: %v", th)
+	}
+	if len(s.GetEntries()) != 1 || s.GetEntries()[0].GetCurveKey() != key {
+		t.Errorf("the entry is not marked on its curve: %v", s.GetEntries())
+	}
+}
+
+func TestLevelsSideEffectsKeepOwnNames(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	med := addMed(t, e, tk, catalogMed("tirzepatide-injection", "Mounjaro"))
+	logDose(t, e, tk, doseAt(med.GetId(), now.Add(-5*day), 2500, apiv1.Site_SITE_THIGH_LEFT))
+	types := putTypes(t, e, tk, "Brain fog")
+	logEffects(t, e, tk, ownAt(now.Add(-4*day), types[0].GetId()))
+	s := levelsWithEffects(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_MONTH).GetSideEffects()
+	if len(s.GetEntries()) != 1 || s.GetEntries()[0].GetSideEffect().GetName() != "Brain fog" {
+		t.Fatalf("entries %v, want the own name", s.GetEntries())
+	}
+	th := thirdsOf(s, "tirzepatide-injection")
+	if th == nil || len(th.GetEffects()) != 1 || th.GetEffects()[0].GetName() != "Brain fog" ||
+		th.GetEffects()[0].GetEffect().GetTypeId() != types[0].GetId() || th.GetEffects()[0].GetEarly() != 1 {
+		t.Errorf("thirds %v, want the own name in early", th)
+	}
+}

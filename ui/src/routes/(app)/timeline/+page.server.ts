@@ -11,6 +11,7 @@ import {
 	type DoseView
 } from '../../../lib/server/records.js';
 import { skippedView } from '../../../lib/server/schedules.js';
+import { sideEffectView } from '../../../lib/server/sideEffects.js';
 import { weightView } from '../../../lib/server/weights.js';
 import { weightUnitName } from '../../../lib/weight.js';
 import type { PageServerLoad } from './$types';
@@ -19,7 +20,8 @@ const RANGES = ['7d', '30d', 'custom'] as const;
 /** The kinds the Show filter picks, as the URL names them (P4: none picked shows every kind). */
 const KINDS = [
 	{ value: 'dose', label: 'Doses', type: EntryType.DOSE },
-	{ value: 'weight', label: 'Weight', type: EntryType.WEIGHT }
+	{ value: 'weight', label: 'Weight', type: EntryType.WEIGHT },
+	{ value: 'side_effect', label: 'Side effects', type: EntryType.SIDE_EFFECT }
 ] as const;
 type Range = (typeof RANGES)[number];
 
@@ -60,13 +62,16 @@ export const load: PageServerLoad = async (event) => {
 		type Row =
 			| (DoseView & { kind: 'dose' })
 			| (ReturnType<typeof skippedView> & { kind: 'skipped' })
-			| (ReturnType<typeof weightView> & { kind: 'weight' });
+			| (ReturnType<typeof weightView> & { kind: 'weight' })
+			| (ReturnType<typeof sideEffectView> & { kind: 'side_effect' });
 		const days: { day: string; label: string; rows: Row[] }[] = [];
 		for (const e of res.entries) {
 			let row: Row;
 			if (e.entry.case === 'dose') row = { kind: 'dose', ...doseView(e.entry.value, names, zone) };
 			else if (e.entry.case === 'skipped') row = { kind: 'skipped', ...skippedView(e.entry.value, names, zone) };
 			else if (e.entry.case === 'weight') row = { kind: 'weight', ...weightView(e.entry.value, unit, zone) };
+			else if (e.entry.case === 'sideEffect')
+				row = { kind: 'side_effect', ...sideEffectView(e.entry.value, names, zone) };
 			else continue;
 			if (days.at(-1)?.day !== row.day) days.push({ day: row.day, label: row.dayLabel, rows: [] });
 			days.at(-1)?.rows.push(row);

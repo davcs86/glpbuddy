@@ -138,6 +138,28 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/weight', weight ?? '', '/profile', '/timeline', '/']);
 		});
 
+		test(`the side-effect pages pass axe`, async ({ browser, context, page }) => {
+			test.setTimeout(60_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			// Nothing yet, then the names with and without names, then entries.
+			await check(['/side-effects', '/side-effects/new', '/side-effects/names']);
+			await page.goto('/side-effects/names');
+			await page.getByLabel('New name').fill('Brain fog');
+			await page.getByRole('button', { name: 'Add', exact: true }).click();
+			await expect(page.getByRole('textbox', { name: 'Name: Brain fog' })).toBeVisible();
+			await check(['/side-effects/names']);
+			await page.goto('/side-effects/new');
+			await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
+			await page.getByRole('checkbox', { name: 'Brain fog', exact: true }).check();
+			await page.getByRole('radio', { name: 'Mild' }).check();
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/side-effects');
+			const entry = await page.getByRole('link', { name: /Nausea · mild$/ }).getAttribute('href');
+			await check(['/side-effects', entry ?? '', '/timeline']);
+		});
+
 		test(`the level pages pass axe`, async ({ browser, context, page }) => {
 			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
@@ -170,6 +192,18 @@ for (const theme of ['light', 'dark'] as const) {
 			await expect(page).toHaveURL('/medications');
 			await dose('20', -1, 'My pen');
 			await check(['/level', '/']);
+			// Side effects on: a marker on the Ozempic curve, the list and the thirds table.
+			await page.goto('/side-effects/new');
+			await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
+			await page
+				.getByLabel('Date')
+				.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() - 4 * 86_400_000));
+			await page.getByLabel('Time').fill('10:00');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/side-effects');
+			await page.goto('/level?effects=1');
+			await expect(page.locator('[data-marker]')).toHaveCount(1);
+			await check(['/level?effects=1']);
 		});
 	});
 }

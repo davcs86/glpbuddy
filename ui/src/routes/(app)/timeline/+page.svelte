@@ -106,6 +106,16 @@
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>
 										<span>Weight · {d.value}</span>
 									</a>
+								{:else if d.kind === 'side_effect'}
+									<a
+										href="/side-effects/{d.id}"
+										data-drawer="Edit side effect"
+										onclick={inSheet}
+										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
+									>
+										<span class="tabular-nums text-muted-foreground">{d.time}</span>
+										<span>Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}</span>
+									</a>
 								{:else}
 									<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>

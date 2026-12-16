@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Card, cn, Collapsible, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
+	import { Button, Card, Checkbox, cn, Collapsible, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
 	import LevelChart from '../../../lib/components/LevelChart.svelte';
 	import { appName } from '../../../lib/app.js';
 
@@ -60,6 +60,11 @@
 						</a>
 					{/each}
 				</nav>
+				<form method="GET" class="flex flex-col gap-2">
+					<input type="hidden" name="range" value={data.range} />
+					<Checkbox name="effects" value="1" checked={data.effects}>Show side effects</Checkbox>
+					<Button type="submit" variant="outline">Show</Button>
+				</form>
 				<Card.Root>
 					<Card.Content class="flex flex-col gap-3">
 						{#if drawn && points > 1 && data.level}
@@ -148,6 +153,33 @@
 						{/each}
 					</Card.Content>
 				</Card.Root>
+				{#if data.sideEffects}
+					<Card.Root>
+						<Card.Header><Card.Title level={2}>Side effects in this range</Card.Title></Card.Header>
+						<Card.Content class="flex flex-col gap-1">
+							{#each data.sideEffects.list as e (e.id)}
+								<p>{e.text}</p>
+							{:else}
+								<p>No side effects in this range.</p>
+							{/each}
+						</Card.Content>
+					</Card.Root>
+					{#if data.sideEffects.thirds.length > 0}
+						<Card.Root>
+							<Card.Header><Card.Title level={2}>When in the dosing interval</Card.Title></Card.Header>
+							<Card.Content class="flex flex-col gap-1">
+								{#each data.sideEffects.thirds as t, ti (ti)}
+									{#if data.sideEffects.thirds.length > 1}
+										<p class="font-semibold">{t.curve}</p>
+									{/if}
+									{#each t.rows as r, ri (ri)}
+										<p>{r.effect} {r.text}</p>
+									{/each}
+								{/each}
+							</Card.Content>
+						</Card.Root>
+					{/if}
+				{/if}
 				{#if planned.length > 0}
 					<Card.Root>
 						<Card.Header><Card.Title level={2}>Planned</Card.Title></Card.Header>

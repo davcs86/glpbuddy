@@ -197,6 +197,42 @@ service GlpbuddyService {
   rpc GetLevels(GetLevelsRequest) returns (GetLevelsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
   }
+
+  // Records side effects: one entry per effect picked, all at one moment, with one severity and note.
+  rpc LogSideEffects(LogSideEffectsRequest) returns (LogSideEffectsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Returns one of the caller's side effects, with the dose it came after when that dose was within 7 days.
+  rpc GetSideEffect(GetSideEffectRequest) returns (GetSideEffectResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Replaces a side effect's fields.
+  rpc UpdateSideEffect(UpdateSideEffectRequest) returns (UpdateSideEffectResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Deletes a side effect.
+  rpc DeleteSideEffect(DeleteSideEffectRequest) returns (DeleteSideEffectResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Lists the caller's side effects in a range, newest first, a page at a time, with the count of each effect over
+  // the whole range.
+  rpc ListSideEffects(ListSideEffectsRequest) returns (ListSideEffectsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Lists the caller's own side-effect names, by name.
+  rpc ListSideEffectTypes(ListSideEffectTypesRequest) returns (ListSideEffectTypesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Makes the caller's own side-effect names exactly the list: ids kept are renamed, new ones added, the rest removed.
+  rpc PutSideEffectTypes(PutSideEffectTypesRequest) returns (PutSideEffectTypesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
 }
 
 message GetStatusRequest {}
@@ -668,6 +704,7 @@ enum EntryType {
   ENTRY_TYPE_UNSPECIFIED = 0;
   ENTRY_TYPE_DOSE = 1;
   ENTRY_TYPE_WEIGHT = 2;
+  ENTRY_TYPE_SIDE_EFFECT = 3;
 }
 
 message TimelineEntry {
@@ -676,6 +713,7 @@ message TimelineEntry {
     // A skipped scheduled dose, at its due time.
     Occurrence skipped = 2;
     Weight weight = 3;
+    SideEffect side_effect = 4;
   }
 }
 
@@ -1215,8 +1253,259 @@ message GetLevelsRequest {
     defined_only: true
     not_in: [0]
   }];
+  // Also return the side effects in the range against the curves (design spec 10.3).
+  bool side_effects = 2;
 }
 
 message GetLevelsResponse {
   LevelSeries level = 1;
+  // Unset unless asked.
+  LevelSideEffects side_effects = 2;
+}
+
+// The side effects of a level range, with the curve each sits on and the counts by third of the dosing interval.
+message LevelSideEffects {
+  // Every side effect with occurred_at in the series' range, oldest first.
+  repeated LevelSideEffect entries = 1;
+  // One per curve of the series that has an interval and at least one counted entry, in the curves' order.
+  repeated IntervalThirds thirds = 2;
+}
+
+message LevelSideEffect {
+  SideEffect side_effect = 1;
+  // The key of the series curve holding the attributed dose's medication; empty when unattributed or not drawn.
+  string curve_key = 2;
+  // The estimate of that curve's recorded doses at occurred_at, in minor units; 0 without a curve.
+  double level_minor = 3;
+}
+
+// How many entries each effect has in each third of one curve's dosing interval.
+message IntervalThirds {
+  string curve_key = 1;
+  int32 interval_days = 2;
+  // Most entries first, ties as EffectCount.
+  repeated EffectThirds effects = 3;
+}
+
+message EffectThirds {
+  EffectRef effect = 1;
+  // The own name; empty for a built-in effect.
+  string name = 2;
+  int32 early = 3;
+  int32 middle = 4;
+  int32 late = 5;
+}
+
+// An effect the person can name: one of the built-in ones.
+enum BuiltinEffect {
+  BUILTIN_EFFECT_UNSPECIFIED = 0;
+  BUILTIN_EFFECT_NAUSEA = 1;
+  BUILTIN_EFFECT_VOMITING = 2;
+  BUILTIN_EFFECT_DIARRHOEA = 3;
+  BUILTIN_EFFECT_CONSTIPATION = 4;
+  BUILTIN_EFFECT_HEARTBURN_OR_REFLUX = 5;
+  BUILTIN_EFFECT_STOMACH_PAIN = 6;
+  BUILTIN_EFFECT_BLOATING = 7;
+  BUILTIN_EFFECT_BURPING = 8;
+  BUILTIN_EFFECT_REDUCED_APPETITE = 9;
+  BUILTIN_EFFECT_FATIGUE = 10;
+  BUILTIN_EFFECT_HEADACHE = 11;
+  BUILTIN_EFFECT_DIZZINESS = 12;
+  BUILTIN_EFFECT_INJECTION_SITE_REACTION = 13;
+  BUILTIN_EFFECT_HAIR_THINNING = 14;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_MILD = 1;
+  SEVERITY_MODERATE = 2;
+  SEVERITY_SEVERE = 3;
+}
+
+// A built-in effect, or one of the caller's own names.
+message EffectRef {
+  oneof effect {
+    option (buf.validate.oneof).required = true;
+    BuiltinEffect builtin = 1 [(buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    }];
+    string type_id = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  }
+}
+
+// The most recent dose taken before a side effect, within 7 days of it; never stored.
+message Attribution {
+  string dose_id = 1;
+  string medication_id = 2;
+  google.protobuf.Timestamp taken_at = 3;
+}
+
+message SideEffect {
+  string id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  EffectRef effect = 3;
+  // The own name; empty for a built-in effect.
+  string name = 4;
+  Severity severity = 5;
+  string note = 6;
+  // Unset when no dose was taken within 7 days before.
+  Attribution attributed = 7;
+}
+
+// A side effect as the person writes it.
+message SideEffectFields {
+  EffectRef effect = 1 [(buf.validate.field).required = true];
+  // From 2000-01-01, and at most a day ahead.
+  google.protobuf.Timestamp occurred_at = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).timestamp.gte = {seconds: 946684800},
+    (buf.validate.field).cel = {
+      id: "occurred_at.not_ahead"
+      message: "occurred_at is more than a day ahead"
+      expression: "this <= now + duration('86400s')"
+    }
+  ];
+  Severity severity = 3 [(buf.validate.field).enum.defined_only = true];
+  string note = 4 [(buf.validate.field).string.max_len = 500];
+}
+
+message LogSideEffectsRequest {
+  option (buf.validate.message).cel = {
+    id: "effects.required"
+    message: "pick at least one effect"
+    expression: "size(this.builtin) + size(this.type_ids) > 0"
+  };
+  repeated BuiltinEffect builtin = 1 [(buf.validate.field).repeated = {
+    max_items: 14
+    unique: true
+    items: {
+      enum: {
+        defined_only: true
+        not_in: [0]
+      }
+    }
+  }];
+  repeated string type_ids = 2 [(buf.validate.field).repeated = {
+    max_items: 30
+    unique: true
+    items: {
+      string: {
+        min_len: 1
+        max_len: 64
+      }
+    }
+  }];
+  // From 2000-01-01, and at most a day ahead.
+  google.protobuf.Timestamp occurred_at = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).timestamp.gte = {seconds: 946684800},
+    (buf.validate.field).cel = {
+      id: "occurred_at.not_ahead"
+      message: "occurred_at is more than a day ahead"
+      expression: "this <= now + duration('86400s')"
+    }
+  ];
+  Severity severity = 4 [(buf.validate.field).enum.defined_only = true];
+  string note = 5 [(buf.validate.field).string.max_len = 500];
+}
+
+message LogSideEffectsResponse {
+  // The built-in effects in the enum's order, then the own names in the request's order.
+  repeated SideEffect side_effects = 1;
+}
+
+message GetSideEffectRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message GetSideEffectResponse {
+  SideEffect side_effect = 1;
+}
+
+message UpdateSideEffectRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  SideEffectFields side_effect = 2 [(buf.validate.field).required = true];
+}
+
+message UpdateSideEffectResponse {
+  SideEffect side_effect = 1;
+}
+
+message DeleteSideEffectRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message DeleteSideEffectResponse {}
+
+message ListSideEffectsRequest {
+  // Inclusive; unset for no lower bound.
+  google.protobuf.Timestamp from = 1;
+  // Exclusive; unset for no upper bound.
+  google.protobuf.Timestamp to = 2;
+  string page_token = 3 [(buf.validate.field).string.max_len = 128];
+  // 0 for the default.
+  int32 page_size = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+// How many entries one effect has in a range.
+message EffectCount {
+  EffectRef effect = 1;
+  // The own name; empty for a built-in effect.
+  string name = 2;
+  int32 count = 3;
+}
+
+message ListSideEffectsResponse {
+  repeated SideEffect side_effects = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+  // Every entry in the range, whatever the page: most first, ties the built-ins in the enum's order, then the own
+  // names by name.
+  repeated EffectCount counts = 3;
+}
+
+message SideEffectType {
+  string id = 1;
+  string name = 2;
+}
+
+message SideEffectTypeInput {
+  // Empty for a new name.
+  string id = 1 [(buf.validate.field).string.max_len = 64];
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 40
+    pattern: "\\S"
+  }];
+}
+
+message ListSideEffectTypesRequest {}
+
+message ListSideEffectTypesResponse {
+  // By name.
+  repeated SideEffectType types = 1;
+}
+
+message PutSideEffectTypesRequest {
+  repeated SideEffectTypeInput types = 1 [(buf.validate.field).repeated.max_items = 30];
+}
+
+message PutSideEffectTypesResponse {
+  repeated SideEffectType types = 1;
 }

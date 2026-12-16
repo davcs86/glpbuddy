@@ -12,8 +12,8 @@ import (
 )
 
 // listEntries reads one page of entries merged newest first, and the next page's token: doses and skipped scheduled
-// doses with withDoses, weights with withWeights.
-func (s *Service) listEntries(ctx context.Context, p page, withDoses, withWeights bool) ([]*apiv1.TimelineEntry, string, error) {
+// doses with withDoses, weights with withWeights, side effects with withSideEffects.
+func (s *Service) listEntries(ctx context.Context, p page, withDoses, withWeights, withSideEffects bool) ([]*apiv1.TimelineEntry, string, error) {
 	var doses []store.Dose
 	var skipped []store.Occurrence
 	var weights []store.Weight
@@ -31,6 +31,12 @@ func (s *Service) listEntries(ctx context.Context, p page, withDoses, withWeight
 			return nil, "", s.internal(ctx, "list entries", err)
 		}
 	}
+	var sideEffects []store.SideEffect
+	if withSideEffects {
+		if sideEffects, err = store.ListSideEffects(ctx, s.db, caller(ctx), p.r, p.limit+1); err != nil {
+			return nil, "", s.internal(ctx, "list entries", err)
+		}
+	}
 	type item struct {
 		at    store.Cursor
 		entry *apiv1.TimelineEntry
@@ -39,6 +45,10 @@ func (s *Service) listEntries(ctx context.Context, p page, withDoses, withWeight
 	for _, w := range weights {
 		items = append(items, item{store.Cursor{TakenAt: w.MeasuredAt, ID: w.ID},
 			&apiv1.TimelineEntry{Entry: &apiv1.TimelineEntry_Weight{Weight: weightMsg(w)}}})
+	}
+	for _, e := range sideEffects {
+		items = append(items, item{store.Cursor{TakenAt: e.OccurredAt, ID: e.ID},
+			&apiv1.TimelineEntry{Entry: &apiv1.TimelineEntry_SideEffect{SideEffect: sideEffectMsg(e)}}})
 	}
 	for _, d := range doses {
 		items = append(items, item{store.Cursor{TakenAt: d.TakenAt, ID: d.ID},
@@ -72,7 +82,8 @@ func (s *Service) GetTimeline(ctx context.Context, req *connect.Request[apiv1.Ge
 	types := req.Msg.GetTypes()
 	all := len(types) == 0
 	entries, next, err := s.listEntries(ctx, p, all || slices.Contains(types, apiv1.EntryType_ENTRY_TYPE_DOSE),
-		all || slices.Contains(types, apiv1.EntryType_ENTRY_TYPE_WEIGHT))
+		all || slices.Contains(types, apiv1.EntryType_ENTRY_TYPE_WEIGHT),
+		all || slices.Contains(types, apiv1.EntryType_ENTRY_TYPE_SIDE_EFFECT))
 	if err != nil {
 		return nil, err
 	}
