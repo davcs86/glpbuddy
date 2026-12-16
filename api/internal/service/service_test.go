@@ -306,6 +306,10 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.GetDailyIntake(ctx, as(tk, &apiv1.GetDailyIntakeRequest{}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/GetInsights": func(ctx context.Context, tk string) error {
+			_, err := c.GetInsights(ctx, as(tk, &apiv1.GetInsightsRequest{Range: apiv1.InsightsRange_INSIGHTS_RANGE_THREE_MONTHS}))
+			return err
+		},
 		"/glpbuddy.v1.GlpbuddyService/GetHome": func(ctx context.Context, tk string) error {
 			_, err := c.GetHome(ctx, as(tk, &apiv1.GetHomeRequest{}))
 			return err

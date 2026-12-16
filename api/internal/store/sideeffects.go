@@ -41,6 +41,8 @@ type AttributedDose struct {
 	ID           string
 	MedicationID string
 	TakenAt      int64
+	// Site is the dose's injection site; empty for none.
+	Site string
 }
 
 // SideEffectType is one of a person's own names.
@@ -62,7 +64,7 @@ func nameKey(name string) string { return strings.ToLower(strings.TrimSpace(name
 
 // sideEffectSelect's first parameter is the attribution window in seconds.
 const sideEffectSelect = `SELECT e.id, e.occurred_at, coalesce(e.effect, ''), coalesce(e.type_id, ''), coalesce(t.name, ''),
-	coalesce(e.severity, ''), coalesce(e.note, ''), d.id, d.medication_id, d.taken_at
+	coalesce(e.severity, ''), coalesce(e.note, ''), d.id, d.medication_id, d.taken_at, coalesce(d.site, '')
 	FROM side_effects e
 	LEFT JOIN side_effect_types t ON t.id = e.type_id AND t.user_id = e.user_id
 	LEFT JOIN doses d ON d.id = (SELECT p.id FROM doses p WHERE p.user_id = e.user_id AND p.taken_at < e.occurred_at
@@ -74,9 +76,10 @@ func scanSideEffect(r scanner) (SideEffect, error) {
 	var e SideEffect
 	var doseID, medicationID sql.NullString
 	var takenAt sql.NullInt64
-	err := r.Scan(&e.ID, &e.OccurredAt, &e.Effect, &e.TypeID, &e.TypeName, &e.Severity, &e.Note, &doseID, &medicationID, &takenAt)
+	var site string
+	err := r.Scan(&e.ID, &e.OccurredAt, &e.Effect, &e.TypeID, &e.TypeName, &e.Severity, &e.Note, &doseID, &medicationID, &takenAt, &site)
 	if err == nil && doseID.Valid {
-		e.Dose = &AttributedDose{ID: doseID.String, MedicationID: medicationID.String, TakenAt: takenAt.Int64}
+		e.Dose = &AttributedDose{ID: doseID.String, MedicationID: medicationID.String, TakenAt: takenAt.Int64, Site: site}
 	}
 	return e, err
 }

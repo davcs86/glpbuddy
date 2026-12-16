@@ -293,6 +293,11 @@ service GlpbuddyService {
   rpc DisableNtfy(DisableNtfyRequest) returns (DisableNtfyResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
   }
+  // Returns progress by dose and by site, side effects by month and weekly intake averages over a range; computed now,
+  // never stored.
+  rpc GetInsights(GetInsightsRequest) returns (GetInsightsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -1836,3 +1841,91 @@ message RegenerateNtfyTopicResponse {
 message DisableNtfyRequest {}
 
 message DisableNtfyResponse {}
+
+enum InsightsRange {
+  INSIGHTS_RANGE_UNSPECIFIED = 0;
+  INSIGHTS_RANGE_THREE_MONTHS = 1;
+  INSIGHTS_RANGE_SIX_MONTHS = 2;
+  INSIGHTS_RANGE_SINCE_START = 3;
+  INSIGHTS_RANGE_CUSTOM = 4;
+}
+
+message GetInsightsRequest {
+  InsightsRange range = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // "2006-01-02"; used only with CUSTOM, which needs both.
+  string from_date = 2 [
+    (buf.validate.field).string.pattern = "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+    (buf.validate.field).cel = {
+      id: "date.range"
+      message: "date is outside 2000 to 2100"
+      expression: "this == '' || (this >= '2000-01-01' && this <= '2100-12-31')"
+    }
+  ];
+  // "2006-01-02"; used only with CUSTOM, which needs both.
+  string to_date = 3 [
+    (buf.validate.field).string.pattern = "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+    (buf.validate.field).cel = {
+      id: "date.range"
+      message: "date is outside 2000 to 2100"
+      expression: "this == '' || (this >= '2000-01-01' && this <= '2100-12-31')"
+    }
+  ];
+  // The medication whose dose periods are shown; empty for the active one with the earliest first dose.
+  string medication_id = 4 [(buf.validate.field).string.max_len = 64];
+}
+
+// A stretch of days one dose amount was in effect, clipped to the range; dates inclusive.
+message DosePeriod {
+  int64 amount_minor = 1;
+  string from_date = 2;
+  string to_date = 3;
+  int32 doses = 4;
+  int32 days = 5;
+  // The 7-day trend on the period's first and last day with a weight; unset without one.
+  Mass weight_start = 6;
+  Mass weight_end = 7;
+  // Unset with fewer than two days with a weight.
+  Mass change = 8;
+  Mass change_per_week = 9;
+}
+
+message SiteProgress {
+  Site site = 1;
+  int32 injections = 2;
+  string last_date = 3;
+  // Side effects in the range whose attributed dose has this site, most first.
+  repeated EffectCount side_effects = 4;
+}
+
+message MonthEffects {
+  // "2006-01".
+  string month = 1;
+  repeated EffectCount counts = 2;
+}
+
+message WeekIntake {
+  // A Monday, "2006-01-02".
+  string week_start = 1;
+  // Averages per day with an entry; 0 for a kind not logged that week.
+  int64 protein_grams = 2;
+  int64 calories_kcal = 3;
+  Volume water = 4;
+}
+
+message GetInsightsResponse {
+  string from_date = 1;
+  string to_date = 2;
+  string medication_id = 3;
+  string unit = 4;
+  // Every list oldest first, sites in their fixed order.
+  repeated DosePeriod by_dose = 5;
+  // Whether the person has an injection medication, archived included.
+  bool has_injections = 6;
+  repeated SiteProgress by_site = 7;
+  repeated MonthEffects side_effects_by_month = 8;
+  repeated WeekIntake intake_by_week = 9;
+  IntakeTargets targets = 10;
+}
