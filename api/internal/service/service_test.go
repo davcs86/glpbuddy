@@ -335,6 +335,30 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.MatchDose(ctx, as(tk, &apiv1.MatchDoseRequest{MedicationId: "no-such-medication", TakenAt: timestamppb.Now()}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/LogWeight": func(ctx context.Context, tk string) error {
+			_, err := c.LogWeight(ctx, as(tk, &apiv1.LogWeightRequest{Weight: weighed(time.Now(), grams(80000))}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/GetWeight": func(ctx context.Context, tk string) error {
+			_, err := c.GetWeight(ctx, as(tk, &apiv1.GetWeightRequest{Id: "no-such-weight"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/UpdateWeight": func(ctx context.Context, tk string) error {
+			_, err := c.UpdateWeight(ctx, as(tk, &apiv1.UpdateWeightRequest{Id: "no-such-weight", Weight: weighed(time.Now(), grams(80000))}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/DeleteWeight": func(ctx context.Context, tk string) error {
+			_, err := c.DeleteWeight(ctx, as(tk, &apiv1.DeleteWeightRequest{Id: "no-such-weight"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ListWeights": func(ctx context.Context, tk string) error {
+			_, err := c.ListWeights(ctx, as(tk, &apiv1.ListWeightsRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/GetWeightSeries": func(ctx context.Context, tk string) error {
+			_, err := c.GetWeightSeries(ctx, as(tk, &apiv1.GetWeightSeriesRequest{Range: apiv1.WeightRange_WEIGHT_RANGE_WEEK}))
+			return err
+		},
 	}
 }
 
@@ -547,6 +571,7 @@ func populate(t *testing.T, e env, tk string) {
 	if _, err := e.client.PutSiteSettings(ctx, as(tk, &apiv1.PutSiteSettingsRequest{Enabled: []apiv1.Site{apiv1.Site_SITE_THIGH_LEFT}})); err != nil {
 		t.Fatal(err)
 	}
+	logWeight(t, e, tk, weighed(time.Now(), grams(80000)))
 }
 
 func TestEraseTwiceAndWithoutProfile(t *testing.T) {

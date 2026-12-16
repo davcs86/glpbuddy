@@ -386,6 +386,39 @@ func TestOtherPersonsIdsAreNotFound(t *testing.T) {
 			t.Errorf("%s with another person's id: %v; with an unknown id: %v; want the same not_found", name, theirs, unknown)
 		}
 	}
+	weight := logWeight(t, e, ana, weighed(time.Now(), grams(80000)))
+	logWeight(t, e, ben, weighed(time.Now(), grams(70000)))
+	weightCalls := map[string]func(medID, weightID string) error{
+		"GetWeight": func(_, w string) error {
+			_, err := e.client.GetWeight(ctx, as(ben, &apiv1.GetWeightRequest{Id: w}))
+			return err
+		},
+		"UpdateWeight": func(_, w string) error {
+			_, err := e.client.UpdateWeight(ctx, as(ben, &apiv1.UpdateWeightRequest{Id: w, Weight: weighed(time.Now(), grams(60000))}))
+			return err
+		},
+		"DeleteWeight": func(_, w string) error {
+			_, err := e.client.DeleteWeight(ctx, as(ben, &apiv1.DeleteWeightRequest{Id: w}))
+			return err
+		},
+		"GetWeightSeries": func(m, _ string) error {
+			_, err := e.client.GetWeightSeries(ctx, as(ben, &apiv1.GetWeightSeriesRequest{Range: apiv1.WeightRange_WEIGHT_RANGE_WEEK, MedicationId: m}))
+			return err
+		},
+	}
+	for name, call := range weightCalls {
+		theirs := call(med.GetId(), weight.GetId())
+		unknown := call("no-such-medication", "no-such-weight")
+		if connect.CodeOf(theirs) != connect.CodeNotFound || theirs.Error() != unknown.Error() {
+			t.Errorf("%s with another person's id: %v; with an unknown id: %v; want the same not_found", name, theirs, unknown)
+		}
+	}
+	if got, err := e.client.GetWeight(ctx, as(ana, &apiv1.GetWeightRequest{Id: weight.GetId()})); err != nil || got.Msg.GetWeight().GetWeight().GetGrams() != 80000 {
+		t.Fatalf("ana's weight %v, %v; want it untouched", got, err)
+	}
+	if bens, err := e.client.ListWeights(ctx, as(ben, &apiv1.ListWeightsRequest{})); err != nil || len(bens.Msg.GetWeights()) != 1 || bens.Msg.GetWeights()[0].GetWeight().GetGrams() != 70000 {
+		t.Fatalf("ben's weights %v, %v; want his own only", bens, err)
+	}
 	list, err := e.client.ListDoses(ctx, as(ben, &apiv1.ListDosesRequest{}))
 	if err != nil || len(list.Msg.GetDoses()) != 1 || list.Msg.GetDoses()[0].GetId() != bensDose.GetId() {
 		t.Fatalf("ben's doses %v, %v; want his own only", list, err)

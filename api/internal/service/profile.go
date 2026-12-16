@@ -8,6 +8,7 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/davcs86/glpbuddy/api/internal/store"
+	"github.com/davcs86/glpbuddy/api/internal/units"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
 
@@ -31,9 +32,38 @@ func profileFrom(s *apiv1.ProfileSettings) (store.Profile, error) {
 	if !validZone(s.GetTimeZone()) {
 		return store.Profile{}, connect.NewError(connect.CodeInvalidArgument, errors.New("time_zone: not a time zone"))
 	}
-	return store.Profile{DisplayName: s.GetDisplayName(), TimeZone: s.GetTimeZone(),
+	p := store.Profile{DisplayName: s.GetDisplayName(), TimeZone: s.GetTimeZone(),
 		WeightUnit: weightUnits[s.GetWeightUnit()], HeightUnit: heightUnits[s.GetHeightUnit()],
-		WaterUnit: waterUnits[s.GetWaterUnit()]}, nil
+		WaterUnit: waterUnits[s.GetWaterUnit()]}
+	if h := s.GetHeight(); h != nil {
+		l, typed := lengthFrom(h)
+		p.HeightMM, p.HeightCentiInches, p.HeightTyped = l.Millimetres, l.CentiInches, typed
+	}
+	if g := s.GetGoalWeight(); g != nil {
+		m, typed := massFrom(g)
+		p.GoalGrams, p.GoalCentiPounds, p.GoalTyped = m.Grams, m.CentiPounds, typed
+	}
+	return p, nil
+}
+
+// lengthFrom is a typed height both ways, and the unit it was typed in.
+func lengthFrom(in *apiv1.LengthInput) (units.Length, string) {
+	if ci, ok := in.GetValue().(*apiv1.LengthInput_CentiInches); ok {
+		return units.FromCentiInches(ci.CentiInches), "in"
+	}
+	return units.FromMillimetres(in.GetMillimetres()), "cm"
+}
+
+// massFrom is a typed weight both ways, and the unit it was typed in; stones arrive as pounds.
+func massFrom(in *apiv1.MassInput) (units.Mass, string) {
+	if c, ok := in.GetValue().(*apiv1.MassInput_CentiPounds); ok {
+		return units.FromCentiPounds(c.CentiPounds), "lb"
+	}
+	return units.FromGrams(in.GetGrams()), "kg"
+}
+
+func massMsg(m units.Mass) *apiv1.Mass {
+	return &apiv1.Mass{Grams: m.Grams, CentiPounds: m.CentiPounds}
 }
 
 func reverse[K comparable](m map[K]string, v string) K {
@@ -47,7 +77,14 @@ func reverse[K comparable](m map[K]string, v string) K {
 }
 
 func profileMsg(p store.Profile) *apiv1.Profile {
-	return &apiv1.Profile{DisplayName: p.DisplayName, TimeZone: p.TimeZone,
+	msg := &apiv1.Profile{DisplayName: p.DisplayName, TimeZone: p.TimeZone,
 		WeightUnit: reverse(weightUnits, p.WeightUnit), HeightUnit: reverse(heightUnits, p.HeightUnit),
 		WaterUnit: reverse(waterUnits, p.WaterUnit)}
+	if p.HeightTyped != "" {
+		msg.Height = &apiv1.Length{Millimetres: p.HeightMM, CentiInches: p.HeightCentiInches}
+	}
+	if p.GoalTyped != "" {
+		msg.GoalWeight = massMsg(units.Mass{Grams: p.GoalGrams, CentiPounds: p.GoalCentiPounds})
+	}
+	return msg
 }
