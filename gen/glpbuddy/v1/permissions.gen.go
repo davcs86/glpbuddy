@@ -51,6 +51,7 @@ var Methods = map[string]rpc.MethodAccess{
 	"/glpbuddy.v1.GlpbuddyService/DeleteWeight":            {Permission: PermRecordWrite},
 	"/glpbuddy.v1.GlpbuddyService/ListWeights":             {Permission: PermRecordRead},
 	"/glpbuddy.v1.GlpbuddyService/GetWeightSeries":         {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/GetLevels":               {Permission: PermRecordRead},
 }
 
 // MCPTools is mcp_tools.gen.json: the package's methods exposed as MCP tools.

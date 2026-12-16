@@ -52,6 +52,9 @@ func (s *Service) GetHome(ctx context.Context, _ *connect.Request[apiv1.GetHomeR
 	if res.Weight, err = s.homeWeight(ctx); err != nil {
 		return nil, s.internal(ctx, "get home", err)
 	}
+	if res.Level, err = s.homeLevel(ctx); err != nil {
+		return nil, err
+	}
 	return connect.NewResponse(res), nil
 }
 

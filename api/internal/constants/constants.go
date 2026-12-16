@@ -36,3 +36,36 @@ const MaxWeightSeriesDays = 3660
 
 // HomeWeightChangeDays is the window of Home's second weight change (design spec 7.4, row 4).
 const HomeWeightChangeDays = 30
+
+// LevelLookBackHalfLives is how many half-lives before a level window's start a dose still contributes; beyond it
+// a dose's remainder is below 0.1 % (design spec 8.2).
+const LevelLookBackHalfLives = 10
+
+// MaxLevelSamples caps the samples of a level series, HomeLevelSamples those of Home's small chart.
+const (
+	MaxLevelSamples  = 400
+	HomeLevelSamples = 80
+)
+
+// MaxLevelDoses caps the doses one curve reads for a window; the newest are kept.
+const MaxLevelDoses = 5000
+
+// MaxLevelScan caps how many points the peak, the trough and a planned estimate are read at; they are read from
+// the model at an hour's resolution, coarsened for a longer window, never from the samples a chart draws.
+const MaxLevelScan = 20000
+
+// The level chart's ranges, in days ending now (design spec 8.3).
+const (
+	LevelTwoWeeksDays    = 14
+	LevelMonthDays       = 30
+	LevelThreeMonthsDays = 91
+	LevelSixMonthsDays   = 182
+)
+
+// MaxLevelSeriesDays caps the level range "All"; a longer history shows its last days.
+const MaxLevelSeriesDays = 3660
+
+// LevelSampleSteps are the sample steps a level series may use, ascending (design spec 8.2: a step chosen from the
+// range).
+var LevelSampleSteps = []time.Duration{time.Hour, 2 * time.Hour, 3 * time.Hour, 6 * time.Hour, 12 * time.Hour,
+	24 * time.Hour, 48 * time.Hour, 72 * time.Hour, 168 * time.Hour}

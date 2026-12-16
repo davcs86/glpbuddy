@@ -138,6 +138,9 @@ const (
 	// GlpbuddyServiceGetWeightSeriesProcedure is the fully-qualified name of the GlpbuddyService's
 	// GetWeightSeries RPC.
 	GlpbuddyServiceGetWeightSeriesProcedure = "/glpbuddy.v1.GlpbuddyService/GetWeightSeries"
+	// GlpbuddyServiceGetLevelsProcedure is the fully-qualified name of the GlpbuddyService's GetLevels
+	// RPC.
+	GlpbuddyServiceGetLevelsProcedure = "/glpbuddy.v1.GlpbuddyService/GetLevels"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -215,6 +218,9 @@ type GlpbuddyServiceClient interface {
 	// Returns the weight chart of a range: each day's value, the 7-day trend, the dose in effect, the change, the goal
 	// and BMI, computed now.
 	GetWeightSeries(context.Context, *connect.Request[v1.GetWeightSeriesRequest]) (*connect.Response[v1.GetWeightSeriesResponse], error)
+	// Returns the estimated level of each medication over a range, computed now from the doses logged and the
+	// published averages of the catalogue or the person's own values.
+	GetLevels(context.Context, *connect.Request[v1.GetLevelsRequest]) (*connect.Response[v1.GetLevelsResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -444,6 +450,12 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("GetWeightSeries")),
 			connect.WithClientOptions(opts...),
 		),
+		getLevels: connect.NewClient[v1.GetLevelsRequest, v1.GetLevelsResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetLevelsProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetLevels")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -485,6 +497,7 @@ type glpbuddyServiceClient struct {
 	deleteWeight            *connect.Client[v1.DeleteWeightRequest, v1.DeleteWeightResponse]
 	listWeights             *connect.Client[v1.ListWeightsRequest, v1.ListWeightsResponse]
 	getWeightSeries         *connect.Client[v1.GetWeightSeriesRequest, v1.GetWeightSeriesResponse]
+	getLevels               *connect.Client[v1.GetLevelsRequest, v1.GetLevelsResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -667,6 +680,11 @@ func (c *glpbuddyServiceClient) GetWeightSeries(ctx context.Context, req *connec
 	return c.getWeightSeries.CallUnary(ctx, req)
 }
 
+// GetLevels calls glpbuddy.v1.GlpbuddyService.GetLevels.
+func (c *glpbuddyServiceClient) GetLevels(ctx context.Context, req *connect.Request[v1.GetLevelsRequest]) (*connect.Response[v1.GetLevelsResponse], error) {
+	return c.getLevels.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -742,6 +760,9 @@ type GlpbuddyServiceHandler interface {
 	// Returns the weight chart of a range: each day's value, the 7-day trend, the dose in effect, the change, the goal
 	// and BMI, computed now.
 	GetWeightSeries(context.Context, *connect.Request[v1.GetWeightSeriesRequest]) (*connect.Response[v1.GetWeightSeriesResponse], error)
+	// Returns the estimated level of each medication over a range, computed now from the doses logged and the
+	// published averages of the catalogue or the person's own values.
+	GetLevels(context.Context, *connect.Request[v1.GetLevelsRequest]) (*connect.Response[v1.GetLevelsResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -967,6 +988,12 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("GetWeightSeries")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceGetLevelsHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetLevelsProcedure,
+		svc.GetLevels,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetLevels")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -1041,6 +1068,8 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceListWeightsHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceGetWeightSeriesProcedure:
 			glpbuddyServiceGetWeightSeriesHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetLevelsProcedure:
+			glpbuddyServiceGetLevelsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1192,4 +1221,8 @@ func (UnimplementedGlpbuddyServiceHandler) ListWeights(context.Context, *connect
 
 func (UnimplementedGlpbuddyServiceHandler) GetWeightSeries(context.Context, *connect.Request[v1.GetWeightSeriesRequest]) (*connect.Response[v1.GetWeightSeriesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetWeightSeries is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetLevels(context.Context, *connect.Request[v1.GetLevelsRequest]) (*connect.Response[v1.GetLevelsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetLevels is not implemented"))
 }
