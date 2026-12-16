@@ -2,11 +2,12 @@
 
 Routes are the UI's (SvelteKit), all under `ui/src/routes/(app)/`. Plan numbers are the spec's section 16.
 Every page reads and writes through `GlpbuddyService` (spec 6.4) as the signed-in person; `/manage/erase` is the
-administrator's (`EraseDisabledUserRecord`, and the kit's `AdminService.ListUsers`). Every record page redirects to `/welcome` while the person has no profile.
+administrator's (`EraseDisabledUserRecord`, and the kit's `AdminService.ListUsers`). Every record page redirects to `/` while the person has no profile; Home then shows the welcome form, so that
+signing in always lands on `/` as the kit's tests require.
 
 | Page | Spec | Route(s) | Plan |
 |---|---|---|---|
-| Welcome | [pages/welcome.md](pages/welcome.md) | `/welcome` | 1 |
+| Welcome | [pages/welcome.md](pages/welcome.md) | `/` (Home's form while the person has no profile) | 1 |
 | Profile | [pages/profile.md](pages/profile.md) | `/profile` | 1 (goal: 5, targets: 8, maintenance: 12) |
 | Erase my record | [pages/erase.md](pages/erase.md) | `/profile/erase` | 1 |
 | Erase a disabled person's record | [pages/manage-erase.md](pages/manage-erase.md) | `/manage/erase` (needs `record:erase_disabled`; owner to confirm) | 1 |

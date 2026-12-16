@@ -1,7 +1,8 @@
 # Welcome
 
-Route: `/welcome`. Spec 6.1, 18 (residual 4). Every glpbuddy page redirects here while the person has no
-profile; it creates one.
+Route: `/`, as Home's content while the person has no profile (spec 6.1, 18, residual 4). Every other glpbuddy
+page redirects to `/` until the profile exists. Ruling (plan 1): not a page of its own, because the kit's tests
+require signing in to land on `/` and Home to say "Signed in as …".
 
 ## Content, in order
 
@@ -24,4 +25,4 @@ Fixed sentence under the time zone: "Due times and days follow this zone. You ca
 
 ## States
 Default; the browser's zone unknown (the list starts unselected and Start asks for one); a profile already
-exists (redirect to Home).
+exists (Home shows the home itself).

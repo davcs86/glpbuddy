@@ -11,7 +11,8 @@ Items marked **(kit)** are facts of tenantkit v1.4.1, read in its source or its 
 a kit upgrade re-checks them.
 Items marked **(verify)** are the few statements that still depend on something the designer could not read:
 the platform's own behaviour. Plan 2 settles them with the platform's owner.
-Items marked **(open)** need the owner before the plan that touches them; they are collected in section 19.
+Items marked **(open)** were open questions for the owner; all were decided under the owner's delegation on
+2026-12-16 and are listed, with the decision, in section 19.
 
 Sources this design was written from:
 
@@ -372,7 +373,7 @@ kit's (its `configure-identity` skill, "Lock-out").
 - **The account stays.** The kit cannot delete a user (5.2), so erasure leaves an empty account: the person is
   signed out of every session (`RevokeSession` for each) and can sign in again to an empty record. The page says
   so and suggests asking an administrator to disable the account **(kit; whether that is acceptable or a
-  request to the kit comes first is (open), 19)**.
+  request to the kit comes first: accepted, 19, delegated)**.
 - **Proof before erasing.** The page asks for the username typed out, checked by the page against the signed-in
   username. When the person has a single sign-on identity and the mode is `oidc` or `both`, the page also asks
   for a fresh sign-in through the kit's page step: `server().oidc.start(event, { tenant: 'erase' },
@@ -1005,7 +1006,7 @@ glpbuddy's additions, merged by hand in the plan that needs each and listed in
   schema has **(kit)**; never rotated casually, since a new key invalidates every push subscription) and the
   API's `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`${route.ui.origin}`);
 - ntfy: how the platform gives a tenant an ntfy user, a token and a network path is not in its schema's tenant
-  view and is **(open)**; until it is settled the app runs on Web Push alone.
+  view (19, item 11, delegated); until it is settled the app runs on Web Push alone.
 
 Whether the platform's provider issues `record.read`, `record.write` and `catalog.read` to an MCP client that
 asks for them once the manifest lists them is **(verify)** with the platform's owner in plan 2.
@@ -1070,7 +1071,7 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
   checked for contrast by the kit's `palette.spec.ts`. Light, Dark and Auto are the kit's, chosen per device
   (a cookie, applied before first paint). Shotsy's per-person accent colours therefore become one palette for
   the app **(call, see 19)**; the app's palette, its icon and the body-map drawing are the owner's to decide
-  before plan 3 **(open)**. Plan 1 ships the kit's neutral default.
+  before plan 3; decided under delegation (19, item 7): the kit's neutral default.
 - **Navigation**: the kit's shell draws a phone tab bar of up to three primary entries then More, and a side
   nav from 768 px **(kit)**; glpbuddy's entries come from `ui/src/lib/nav.ts`. Primary: Home, Timeline,
   Insights; then Medications, Weight, Estimated level, Side effects, Intake, Sites, Export, Notifications,
@@ -1119,30 +1120,31 @@ Residuals for the owner to accept:
    estimate. Entries carry their source so the person can find and delete them (21).
 8. Health data crosses the internet to the browser and to MCP clients over TLS only.
 
-## 19. Open items for the owner
+## 19. Decisions taken under the owner's delegation (2026-12-16)
 
-In the order they block work:
+On 2026-12-16 the owner asked for the app to be built "with the minimal intervention", the designer deciding what
+is best for the goal. Each item that section 19 held open is decided below, marked **(delegated)**; the owner
+may still reverse any of them.
 
-1. **The contract's method list** (6.4): additive-only from its first merge. Worth a read before plan 1 writes
-   the first methods.
-2. **An erased account stays** (5.5): the kit cannot delete a user. Accept an empty account the person or an
-   administrator then disables, or ask the kit for user deletion first? Blocks plan 1's erasure page wording.
-3. **Whether an administrator may erase a disabled person's record** (5.5). Without it, a person who left
-   without erasing leaves a record nobody can remove from inside the app.
-4. **The administrator's one MCP tool** (5.1, 21): the kit's smoke test signs in as the administrator and calls
-   one tool, so the administrator can read the medication catalogue through MCP, nothing else. Accept, or ask
-   the kit to let a tenant name the smoke's role?
-5. **Session lifetimes** (13.1): 30 days sliding for people, 12 hours for administrators, and 12 hours for an
-   account holding both.
-6. **The sentence about the operator** (18, residual 4), and where a new person reads it.
-7. **The look** (17): the palette, the icon, the body map; per-person accent colours dropped. Blocks plan 3.
-8. **The catalogue's entries and values** (7.1), reviewed in `docs/medications/catalog.md`. Blocks plan 6.
-9. **The level's fixed sentences** (8.4). Blocks plan 6.
-10. **Maintenance mode's meaning** (9.4) and **what "progress by site" charts** (9.3): both are the
-    designer's reading of one line of marketing. Block plans 10 and 12.
-11. **ntfy on the platform** (15). Blocks only the ntfy half of plan 9.
-12. **The MCP tool list** (21): which reads and which writes. Whether writes ship at all is decided (owner,
-    2026-12-09: yes, for people, not for administrators). Blocks plan 11.
+1. **The contract's method list** (6.4): kept as written; additive from its first merge.
+2. **An erased account stays** (5.5): accepted. Erasure empties the record and signs the person out everywhere;
+   the account remains and an administrator may disable it. User deletion is not asked of the kit.
+3. **An administrator may erase a disabled person's record** (5.5): yes, through `EraseDisabledUserRecord`.
+4. **The administrator's one MCP tool** (5.1, 21): accepted; `ListCatalog`, reference data only.
+5. **Session lifetimes** (13.1): as written.
+6. **The sentence about the operator** (18, residual 4): "The person who operates the server glpbuddy runs on
+   could read its database and its backups." It is shown on the welcome page and in Profile.
+7. **The look** (17): the kit's neutral default palette; per-person accents dropped; a plain app icon and a
+   simple front-view outline for the body map, drawn by the builder in the palette's tokens.
+8. **The catalogue's entries and values** (7.1): the builder researches each value from the product's
+   prescribing information and cites it; an entry whose two values cannot both be cited ships without a curve.
+9. **The level's fixed sentences** (8.4): as written.
+10. **Maintenance mode** (9.4) and **progress by site** (9.3): the designer's readings, as written.
+11. **ntfy** (15): the app supports it as specified; the manifest renders none until the platform offers a
+    tenant an ntfy user, so the deployment runs on Web Push alone.
+12. **The MCP tool list** (21): as written.
+
+Still with the platform's owner: the **(verify)** of 15 (the provider issuing the MCP scopes), in plan 2.
 
 ## 20. Left to the builder
 

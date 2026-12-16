@@ -1,0 +1,38 @@
+import { randomBytes } from 'node:crypto';
+import { expect, type Browser, type Page } from '@playwright/test';
+import { person, signIn } from './env';
+
+/** A fresh member of glpbuddy, created by the run's administrator through the kit's Add user page. */
+export async function createMember(browser: Browser): Promise<{ username: string; password: string }> {
+	const who = { username: `glp-${randomBytes(4).toString('hex')}`, password: randomBytes(12).toString('hex') };
+	const context = await browser.newContext();
+	const page = await context.newPage();
+	await signIn(page, person);
+	await page.goto('/admin/users/new');
+	await page.getByLabel('Username').fill(who.username);
+	await page.getByLabel('Password', { exact: true }).fill(who.password);
+	await page.getByLabel('Repeat the password').fill(who.password);
+	await page.getByRole('checkbox', { name: 'member' }).check();
+	await page.getByRole('button', { name: 'Create user' }).click();
+	await expect(page).toHaveURL(/\/admin\/users$/);
+	await context.close();
+	return who;
+}
+
+/** Signs who in; a person without a profile sees the welcome form on Home. */
+export async function signInMember(page: Page, who: { username: string; password: string }) {
+	await page.goto('/login');
+	await page.getByLabel('Username').fill(who.username);
+	await page.getByLabel('Password').fill(who.password);
+	await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
+
+/** Completes the welcome form on Home with the given time zone. */
+export async function welcome(page: Page, zone = 'Europe/Madrid', name = 'Sam') {
+	await expect(page).toHaveURL('/');
+	await expect(page.getByRole('heading', { level: 1, name: 'Welcome to glpbuddy' })).toBeVisible();
+	await page.getByLabel('Display name').fill(name);
+	await page.getByLabel('Time zone').selectOption(zone);
+	await page.getByRole('button', { name: 'Start' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+}

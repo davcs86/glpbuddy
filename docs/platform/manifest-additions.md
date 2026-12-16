@@ -1,6 +1,6 @@
 # `platform-tenant.yml`: what glpbuddy adds to the generated manifest
 
-Status: **draft**, revised 2026-12-16 against tenantkit v1.4.1 (design spec, section 15). `tenantkit new` writes
+Status: revised 2026-12-16 against tenantkit v1.4.1 (design spec, section 15). The plan-1 entries are in `platform-tenant.yml`. `tenantkit new` writes
 `platform-tenant.yml` once, for the answers in `tenantkit.yaml`; it then belongs to this repository.
 
 ## What the kit already writes

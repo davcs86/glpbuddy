@@ -1,0 +1,12 @@
+[
+  {
+    "name": "list_catalog",
+    "description": "List the GLP-1 medications glpbuddy knows: each substance and route with its brand names and unit. Reference data only; it holds no one's record.",
+    "method": "/glpbuddy.v1.GlpbuddyService/ListCatalog",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    }
+  }
+]

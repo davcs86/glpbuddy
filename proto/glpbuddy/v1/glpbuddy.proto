@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+package glpbuddy.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "tenantkit/auth/v1/options.proto";
+
+option go_package = "github.com/davcs86/glpbuddy/gen/glpbuddy/v1;glpbuddyv1";
+
+// GlpbuddyService is glpbuddy's API. A method on a record acts on the caller's own; no request names a person but
+// EraseDisabledUserRecord's.
+service GlpbuddyService {
+  // Reports that the service is up. Anyone may call.
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse) {
+    option (tenantkit.auth.v1.access) = {public: true};
+  }
+
+  // Returns the caller's profile; not_found until the welcome page creates it.
+  rpc GetProfile(GetProfileRequest) returns (GetProfileResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Creates the caller's profile; already_exists when it exists.
+  rpc CreateProfile(CreateProfileRequest) returns (CreateProfileResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Replaces the caller's profile settings.
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Lists the medications glpbuddy ships: reference data, nobody's record.
+  rpc ListCatalog(ListCatalogRequest) returns (ListCatalogResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "catalog:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "List the GLP-1 medications glpbuddy knows: each substance and route with its brand names and unit. Reference data only; it holds no one's record."};
+  }
+
+  // Deletes everything the caller recorded. The account stays.
+  rpc EraseMyRecord(EraseMyRecordRequest) returns (EraseMyRecordResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Deletes everything a disabled person recorded, without returning any of it.
+  rpc EraseDisabledUserRecord(EraseDisabledUserRecordRequest) returns (EraseDisabledUserRecordResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:erase_disabled"};
+  }
+}
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  bool ok = 1;
+}
+
+enum WeightUnit {
+  WEIGHT_UNIT_UNSPECIFIED = 0;
+  WEIGHT_UNIT_KG = 1;
+  WEIGHT_UNIT_LB = 2;
+  WEIGHT_UNIT_ST_LB = 3;
+}
+
+enum HeightUnit {
+  HEIGHT_UNIT_UNSPECIFIED = 0;
+  HEIGHT_UNIT_CM = 1;
+  HEIGHT_UNIT_FT_IN = 2;
+}
+
+enum WaterUnit {
+  WATER_UNIT_UNSPECIFIED = 0;
+  WATER_UNIT_ML = 1;
+  WATER_UNIT_FLOZ = 2;
+}
+
+message Profile {
+  string display_name = 1;
+  // An IANA time zone name.
+  string time_zone = 2;
+  WeightUnit weight_unit = 3;
+  HeightUnit height_unit = 4;
+  WaterUnit water_unit = 5;
+}
+
+// The settings a person writes; the same shape for creating and replacing.
+message ProfileSettings {
+  string display_name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 60
+  }];
+  string time_zone = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  WeightUnit weight_unit = 3 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  HeightUnit height_unit = 4 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  WaterUnit water_unit = 5 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+message GetProfileRequest {}
+
+message GetProfileResponse {
+  Profile profile = 1;
+}
+
+message CreateProfileRequest {
+  ProfileSettings settings = 1 [(buf.validate.field).required = true];
+}
+
+message CreateProfileResponse {
+  Profile profile = 1;
+}
+
+message UpdateProfileRequest {
+  ProfileSettings settings = 1 [(buf.validate.field).required = true];
+}
+
+message UpdateProfileResponse {
+  Profile profile = 1;
+}
+
+enum Route {
+  ROUTE_UNSPECIFIED = 0;
+  ROUTE_INJECTION = 1;
+  ROUTE_ORAL = 2;
+}
+
+message CatalogEntry {
+  string id = 1;
+  string generic_name = 2;
+  repeated string brands = 3;
+  Route route = 4;
+  // The unit doses are written in: mg, mcg, units or ml.
+  string unit = 5;
+}
+
+message ListCatalogRequest {}
+
+message ListCatalogResponse {
+  repeated CatalogEntry entries = 1;
+}
+
+// A fresh sign-in at the provider, as the UI server proved it; required when the caller has a single sign-on identity.
+message SsoProof {
+  string issuer = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 512
+  }];
+  string subject = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+  google.protobuf.Timestamp auth_time = 3 [(buf.validate.field).required = true];
+}
+
+message EraseMyRecordRequest {
+  SsoProof sso_proof = 1;
+}
+
+message EraseMyRecordResponse {}
+
+message EraseDisabledUserRecordRequest {
+  string user_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message EraseDisabledUserRecordResponse {}

@@ -46,7 +46,7 @@ Wide layout: left = Next dose, Suggested site, Latest entries; right = Estimated
 ## States
 - **An account that only manages people**: one card, "This account manages people. It has no record of its
   own." [ Manage people ] (spec 5.1). Nothing else.
-- **No profile yet**: the page redirects to `/welcome`.
+- **No profile yet**: Home shows the welcome form (`welcome.md`).
 - **No medication yet**: "Add your medication to start." [ Add your medication ]
 - Medication but no schedule: the Next dose block says "No schedule" with [ Set a schedule ] and [ Log dose ].
 - No dose yet: no level block. No weight yet: the Weight block is "No weight yet" and [ Add weight ].
