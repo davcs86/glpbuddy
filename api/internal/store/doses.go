@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
@@ -192,4 +193,29 @@ func scanDose(r scanner) (Dose, error) {
 		d.Settles = &o
 	}
 	return d, err
+}
+
+// DoseAmountsIn returns userID's doses of medicationID taken in [from, to), oldest first, keeping the limit newest
+// (a level window's oldest doses contribute the least).
+func DoseAmountsIn(ctx context.Context, db *kitstore.DB, userID, medicationID string, from, to int64, limit int) ([]DoseAmount, error) {
+	rows, err := db.Reader().QueryContext(ctx, `SELECT taken_at, amount_minor FROM doses WHERE user_id = ?
+		AND medication_id = ? AND taken_at >= ? AND taken_at < ? ORDER BY taken_at DESC, id DESC LIMIT ?`,
+		userID, medicationID, from, to, limit)
+	if err != nil {
+		return nil, fmt.Errorf("store: dose amounts in window: %w", err)
+	}
+	defer rows.Close()
+	var out []DoseAmount
+	for rows.Next() {
+		var d DoseAmount
+		if err := rows.Scan(&d.TakenAt, &d.AmountMinor); err != nil {
+			return nil, fmt.Errorf("store: dose amounts in window: %w", err)
+		}
+		out = append(out, d)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: dose amounts in window: %w", err)
+	}
+	slices.Reverse(out)
+	return out, nil
 }

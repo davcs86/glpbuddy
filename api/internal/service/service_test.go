@@ -359,6 +359,10 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.GetWeightSeries(ctx, as(tk, &apiv1.GetWeightSeriesRequest{Range: apiv1.WeightRange_WEIGHT_RANGE_WEEK}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/GetLevels": func(ctx context.Context, tk string) error {
+			_, err := c.GetLevels(ctx, as(tk, &apiv1.GetLevelsRequest{Range: apiv1.LevelRange_LEVEL_RANGE_MONTH}))
+			return err
+		},
 	}
 }
 

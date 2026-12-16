@@ -191,6 +191,12 @@ service GlpbuddyService {
   rpc GetWeightSeries(GetWeightSeriesRequest) returns (GetWeightSeriesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
   }
+
+  // Returns the estimated level of each medication over a range, computed now from the doses logged and the
+  // published averages of the catalogue or the person's own values.
+  rpc GetLevels(GetLevelsRequest) returns (GetLevelsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -720,6 +726,8 @@ message GetHomeResponse {
   repeated Dose late_questions = 6;
   // Unset when the caller has no weight.
   HomeWeight weight = 7;
+  // The estimated level over the last and next interval; unset when no medication has a curve with a dose.
+  LevelSeries level = 8;
 }
 
 // What Home says about weight.
@@ -1110,4 +1118,105 @@ message GetWeightSeriesResponse {
   Mass goal_distance = 10;
   // BMI from the latest weight and the height, in tenths (257 is 25.7); 0 without either.
   int32 bmi_tenths = 11;
+}
+
+// The level chart's ranges, in days ending now, or the whole record (design spec 8.3).
+enum LevelRange {
+  LEVEL_RANGE_UNSPECIFIED = 0;
+  LEVEL_RANGE_TWO_WEEKS = 1;
+  LEVEL_RANGE_MONTH = 2;
+  LEVEL_RANGE_THREE_MONTHS = 3;
+  LEVEL_RANGE_SIX_MONTHS = 4;
+  LEVEL_RANGE_ALL = 5;
+}
+
+// Where a published value was read. No value ships without one (design spec 7.1).
+message Citation {
+  string document = 1;
+  string section = 2;
+  // The revision date printed on the document.
+  string revised = 3;
+  string url = 4;
+}
+
+// One point of a curve. A planned sample assumes the pending scheduled doses are taken on time.
+message LevelSample {
+  google.protobuf.Timestamp at = 1;
+  // Dose-equivalent, in the medication's minor unit; never a concentration (design spec 8.1).
+  double amount_minor = 2;
+  bool planned = 3;
+}
+
+// A dose on the time axis.
+message LevelDose {
+  google.protobuf.Timestamp at = 1;
+  int64 amount_minor = 2;
+}
+
+// A pending scheduled dose the curve assumes is taken on time.
+message PlannedDose {
+  google.protobuf.Timestamp at = 1;
+  int64 amount_minor = 2;
+  // The highest estimate between this planned dose and the next, or the window's end.
+  double level_minor = 3;
+}
+
+// The highest or lowest recorded sample of a curve.
+message LevelExtreme {
+  google.protobuf.Timestamp at = 1;
+  double amount_minor = 2;
+}
+
+// One curve: a substance and route, summing every medication row on that catalogue entry, or one custom medication
+// drawn from the person's own values (design spec 7.1).
+message LevelCurve {
+  // The catalogue entry's id, or "custom:<medication id>".
+  string key = 1;
+  string name = 2;
+  string unit = 3;
+  int32 colour_slot = 4;
+  // Whether the two values are the person's own.
+  bool custom = 5;
+  double half_life_hours = 6;
+  double time_to_peak_hours = 7;
+  // Unset for a custom curve.
+  Citation half_life_citation = 8;
+  Citation time_to_peak_citation = 9;
+  // Oldest first.
+  repeated LevelSample samples = 10;
+  double now_minor = 11;
+  // The highest and lowest recorded samples in the window; unset when there are none.
+  LevelExtreme peak = 12;
+  LevelExtreme trough = 13;
+  // The doses in the window, oldest first.
+  repeated LevelDose doses = 14;
+  repeated PlannedDose planned = 15;
+  // The medication rows this curve sums.
+  repeated string medication_ids = 16;
+}
+
+// A level series as every surface shows it, with the fixed words of design spec 8.4 beside the numbers.
+message LevelSeries {
+  google.protobuf.Timestamp from = 1;
+  google.protobuf.Timestamp to = 2;
+  google.protobuf.Timestamp now = 3;
+  int64 step_seconds = 4;
+  repeated LevelCurve curves = 5;
+  int32 catalog_version = 6;
+  string disclaimer = 7;
+  // The sentence for a curve drawn from the person's own values; empty when none is drawn.
+  string custom_disclaimer = 8;
+  // Custom medications with doses but without both values: they have no curve.
+  repeated string medication_ids_without_values = 9;
+}
+
+message GetLevelsRequest {
+  LevelRange range = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+message GetLevelsResponse {
+  LevelSeries level = 1;
 }
