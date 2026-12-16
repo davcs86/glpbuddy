@@ -202,28 +202,36 @@ test("editing a water entry's time keeps its fl oz amount", async ({ browser, pa
 	await expect(entries.getByRole('link', { name: /^00:01 Water 67\.65 fl oz$/ })).toBeVisible();
 });
 
+// Same-text refusals: wait for each POST so a stale message cannot satisfy the next check.
+async function saveAndWait(page: Page) {
+	await Promise.all([
+		page.waitForResponse((r) => r.request().method() === 'POST'),
+		page.getByRole('button', { name: 'Save' }).click()
+	]);
+}
+
 test('a fractional or comma amount asks for a whole number', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/intake/new?kind=protein');
 	await page.getByLabel('Amount (g)').fill('22.5');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await saveAndWait(page);
 	await expect(page.getByText('Enter a whole number from 1 to 1000 g').first()).toBeVisible();
 	await page.getByLabel('Amount (g)').fill('1,200');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await saveAndWait(page);
 	await expect(page.getByText('Enter a whole number from 1 to 1000 g').first()).toBeVisible();
 	await page.getByLabel('Amount (g)').fill('1001');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await saveAndWait(page);
 	await expect(page.getByText('Enter an amount from 1 to 1000 g').first()).toBeVisible();
 	await page.goto('/intake/new?kind=calories');
 	await page.getByLabel('Amount (kcal)').fill('450.5');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await saveAndWait(page);
 	await expect(page.getByText('Enter a whole number from 1 to 20000 kcal').first()).toBeVisible();
 	await page.goto('/profile');
 	await page.getByLabel('Protein (g)').fill('120.5');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await saveAndWait(page);
 	await expect(page.getByText('Enter a whole number target from 1 to 1000 g').first()).toBeVisible();
 	await page.getByLabel('Protein (g)').fill('1001');
-	await page.getByRole('button', { name: 'Save' }).click();
+	await saveAndWait(page);
 	await expect(page.getByText('Enter a target from 1 to 1000 g').first()).toBeVisible();
 });
 
