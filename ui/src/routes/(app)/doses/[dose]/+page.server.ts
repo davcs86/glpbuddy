@@ -8,7 +8,7 @@ import {
 } from '../../../../lib/server/doses.js';
 import { glp, noStore } from '../../../../lib/server/glp.js';
 import { localFields, siteValue } from '../../../../lib/server/records.js';
-import { formatNumber } from '../../../../lib/dose.js';
+import { formatNumber, NOT_SURE } from '../../../../lib/dose.js';
 import { timestampDate } from '@bufbuild/protobuf/wkt';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
@@ -36,7 +36,8 @@ export const load: PageServerLoad = async (event) => {
 			amount: d ? formatNumber(d.amountMinor, d.unit) : '',
 			date: at.date,
 			time: at.time,
-			site: d ? siteValue(d.site) : '',
+			// An injection logged without a site shows as "Not sure".
+			site: d ? siteValue(d.site) || (medications.find((m) => m.id === d.medicationId)?.route === 'injection' ? NOT_SURE : '') : '',
 			note: d?.note ?? ''
 		}
 	};

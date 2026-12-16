@@ -47,6 +47,9 @@ export const SITES = [
 
 export type SiteName = (typeof SITES)[number]['value'];
 
+/** The site choice for an injection whose site the person does not know: it saves no site, and is never suggested. */
+export const NOT_SURE = 'not_sure';
+
 export const siteLabel = (site: string) => SITES.find((s) => s.value === site)?.label ?? '';
 
 /** How a medication is taken, in the page specs' words. */

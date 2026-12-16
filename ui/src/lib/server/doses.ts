@@ -3,7 +3,7 @@ import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Site } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { formatNumber, parseAmount, type SiteView } from '../dose.js';
+import { formatNumber, NOT_SURE, parseAmount, type SiteView } from '../dose.js';
 import { MAX_NOTE } from '../glp.js';
 import { FUTURE_TOLERANCE_MS, PREFILL_DOSES } from './constants.js';
 import { codeOf, glp, profileOf } from './glp.js';
@@ -121,7 +121,8 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can't be before 2000.";
 	// A pill takes no site; the form may still post the suggestion when JavaScript did not hide it.
 	if (med?.route !== 'injection') values.site = '';
-	if (values.site !== '' && siteOf(values.site) === Site.UNSPECIFIED) errors.site = 'Choose a site';
+	if (values.site !== '' && values.site !== NOT_SURE && siteOf(values.site) === Site.UNSPECIFIED)
+		errors.site = 'Choose a site';
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
 	return {

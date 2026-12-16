@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { cn, RadioGroup } from '@hom3lab/tenant-kit-ui';
-	import { siteName, type SiteView } from '../dose.js';
+	import { NOT_SURE, siteName, type SiteView } from '../dose.js';
 
 	// The front view with the eight sites (design spec 7.2). To choose a site: buttons on the drawing once JavaScript
 	// runs, over a radio list that is the whole control without it. To show the sites: the drawing alone, its words
@@ -88,10 +88,22 @@
 					</button>
 				{/each}
 			</div>
+			<button
+				type="button"
+				class={cn(
+					'min-h-11 self-center rounded-full border-2 border-primary bg-card px-4 text-sm font-semibold text-foreground',
+					value === NOT_SURE && 'bg-primary text-primary-foreground'
+				)}
+				aria-pressed={value === NOT_SURE}
+				onclick={() => (value = NOT_SURE)}
+			>
+				Not sure
+			</button>
 		{/if}
 		{#each sites.filter((s) => s.enabled || s.site === value) as s (s.site)}
 			<RadioGroup.Item value={s.site}>{siteName(s)}</RadioGroup.Item>
 		{/each}
+		<RadioGroup.Item value={NOT_SURE}>Not sure</RadioGroup.Item>
 		{#if error}
 			<p class="text-(length:--font-size-secondary-sm) font-semibold text-destructive">{error}</p>
 		{/if}

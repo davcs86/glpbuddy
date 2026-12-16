@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { Field, FormErrorSummary, Input, RadioGroup, Textarea } from '@hom3lab/tenant-kit-ui';
 	import type { SiteView } from '../dose.js';
 	import BodyMap from './BodyMap.svelte';
@@ -27,12 +27,15 @@
 	let site = $derived(values.site);
 	const chosen = $derived(medications.find((m) => m.id === medication));
 	const anyInjection = $derived(medications.some((m) => m.route === 'injection'));
-	// Without JavaScript every injection's site shows, and the server drops a site posted for a pill.
-	const showSite = $derived(chosen ? chosen.route === 'injection' : anyInjection);
+	// Until JavaScript runs the site shows whenever an injection is offered, and the server drops a site posted
+	// for a pill; once it runs, the site follows the medication chosen.
+	let enhanced = $state(false);
+	onMount(() => (enhanced = true));
+	const showSite = $derived(enhanced ? chosen?.route === 'injection' : anyInjection);
 
 	function choose(id: string) {
 		const next = medications.find((m) => m.id === id);
-		if (next?.amount) amount = next.amount;
+		amount = next?.amount ?? '';
 		if (next?.route === 'injection' && !site) site = sites.find((s) => s.next)?.site ?? '';
 	}
 
