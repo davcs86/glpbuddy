@@ -282,7 +282,10 @@ func TestAccessMatrix(t *testing.T) {
 			t.Errorf("%s as a disabled person: %v, want unauthenticated", procedure, code)
 		}
 	}
-	// The account holding both roles sees only its own profile.
+	// The account holding both roles sees only its own profile: emptied here, whatever order the calls above ran in.
+	if _, err := e.client.EraseMyRecord(ctx, as(both, &apiv1.EraseMyRecordRequest{})); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := e.client.CreateProfile(ctx, as(member, &apiv1.CreateProfileRequest{Settings: settings("Asia/Tokyo")})); err != nil && connect.CodeOf(err) != connect.CodeAlreadyExists {
 		t.Fatal(err)
 	}
