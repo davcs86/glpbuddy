@@ -2,10 +2,13 @@
 	import { enhance } from '$app/forms';
 	import { Alert, Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import ProfileFields from '../../../lib/components/ProfileFields.svelte';
+	import BodyFields from '../../../lib/components/BodyFields.svelte';
+	import { heightUnitName, weightUnitName } from '../../../lib/weight.js';
 	import { OPERATOR_SENTENCE } from '../../../lib/glp.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data, form } = $props();
+	const values = $derived(form?.values ?? data.profile);
 </script>
 
 <svelte:head><title>Profile · {appName}</title></svelte:head>
@@ -24,7 +27,16 @@
 		{#if form?.saved}
 			<Alert.Root><Alert.Description>Saved</Alert.Description></Alert.Root>
 		{/if}
-		<ProfileFields values={form?.values ?? data.profile} errors={form?.errors} zones={data.zones} />
+		<ProfileFields {values} errors={form?.errors} zones={data.zones} />
+		<BodyFields
+			heightUnit={heightUnitName(values.heightShown)}
+			weightUnit={weightUnitName(values.goalShown)}
+			height={values.height}
+			goal={values.goal}
+			heightKept={values.heightKept}
+			goalKept={values.goalKept}
+			errors={form?.errors}
+		/>
 		<p class="text-muted-foreground">
 			Future doses keep their clock time in the new time zone. Past entries do not move.
 		</p>
@@ -43,7 +55,9 @@
 	<Card.Root>
 		<Card.Header><Card.Title>Your data</Card.Title></Card.Header>
 		<Card.Content class="flex flex-col gap-2">
-			<Button href="/profile/erase" variant="secondary">Erase everything I recorded…</Button>
+			<Button href="/profile/erase" variant="secondary" class="text-center whitespace-normal">
+				Erase everything I recorded…
+			</Button>
 		</Card.Content>
 	</Card.Root>
 	<Card.Root>

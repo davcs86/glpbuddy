@@ -49,8 +49,19 @@ type Series struct {
 	From         *Date
 }
 
-func (s Series) at(d Date) time.Time {
-	return time.Date(d.Y, d.M, d.D, s.ClockMinutes/60, s.ClockMinutes%60, 0, 0, s.Zone)
+func (s Series) at(d Date) time.Time { return d.At(s.ClockMinutes, s.Zone) }
+
+// At is the instant of minutes past midnight on d in loc. A wall time a spring-forward skips is read with the offset
+// before the change, so it lands just after it on d (02:30 becomes 03:30), never on the day before.
+func (d Date) At(minutes int, loc *time.Location) time.Time {
+	t := time.Date(d.Y, d.M, d.D, minutes/60, minutes%60, 0, 0, loc)
+	if DateOf(t, loc) == d && t.In(loc).Hour()*60+t.In(loc).Minute() == minutes {
+		return t
+	}
+	wall := time.Date(d.Y, d.M, d.D, minutes/60, minutes%60, 0, 0, time.UTC)
+	_, before := t.Add(-24 * time.Hour).In(loc).Zone()
+	_, after := t.Add(24 * time.Hour).In(loc).Zone()
+	return wall.Add(-time.Duration(min(before, after)) * time.Second)
 }
 
 // Due is the k-th due time from the anchor.

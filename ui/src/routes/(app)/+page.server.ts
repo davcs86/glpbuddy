@@ -14,14 +14,17 @@ import {
 import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { Site } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { siteLabel } from '../../lib/dose.js';
-import { doseView, formatDate, medications, namesOf, siteValue } from '../../lib/server/records.js';
+import { doseView, formatDate, medications, msOf, namesOf, siteValue } from '../../lib/server/records.js';
 import { lateRow, nextDoseViews, skippedView } from '../../lib/server/schedules.js';
+import { massView, weightView } from '../../lib/server/weights.js';
+import { formatChange, formatMass, weightUnitName } from '../../lib/weight.js';
 import type { Actions, PageServerLoad } from './$types';
 
-/** A latest entry: a dose, or a skipped scheduled dose. */
+/** A latest entry: a dose, a skipped scheduled dose, or a weight. */
 type Latest =
 	| (ReturnType<typeof doseView> & { kind: 'dose' })
-	| (ReturnType<typeof skippedView> & { kind: 'skipped' });
+	| (ReturnType<typeof skippedView> & { kind: 'skipped' })
+	| (ReturnType<typeof weightView> & { kind: 'weight' });
 
 // Home: the one card for an account that manages people, the welcome form for a person with no profile yet, else
 // the person's home: the rows of design spec 7.4 whose plans have shipped (the welcome form lives here so that
@@ -41,6 +44,11 @@ export const load: PageServerLoad = async (event) => {
 	const names = namesOf(await medications(event, zone));
 	try {
 		const home = await glp(event).getHome({});
+		const unit = weightUnitName(profile.weightUnit);
+		const w = home.weight;
+		const latestWeight = massView(w?.latest?.weight);
+		const since = massView(w?.changeSinceStart);
+		const month = massView(w?.changeLast30Days);
 		const used = home.suggestedLastUsed ? timestampDate(home.suggestedLastUsed).getTime() : undefined;
 		return {
 			mode: 'home' as const,
@@ -55,9 +63,22 @@ export const load: PageServerLoad = async (event) => {
 						},
 			nextDoses: nextDoseViews(home.nextDoses, names, zone, Date.now()),
 			questions: home.lateQuestions.map((d) => lateRow(d, zone)),
+			weight:
+				w?.latest && latestWeight
+					? {
+							latest: `${formatMass(latestWeight, unit)} · ${formatDate(msOf(w.latest.measuredAt) ?? 0, zone)}`,
+							changes: [
+								since ? `${formatChange(since, unit)} since you started` : '',
+								month ? `${formatChange(month, unit)} in the last 30 days` : ''
+							]
+								.filter(Boolean)
+								.join(' · ')
+						}
+					: null,
 			latest: home.latest.flatMap((e): Latest[] => {
 				if (e.entry.case === 'dose') return [{ kind: 'dose', ...doseView(e.entry.value, names, zone) }];
 				if (e.entry.case === 'skipped') return [{ kind: 'skipped', ...skippedView(e.entry.value, names, zone) }];
+				if (e.entry.case === 'weight') return [{ kind: 'weight', ...weightView(e.entry.value, unit, zone) }];
 				return [];
 			})
 		};

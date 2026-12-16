@@ -1,0 +1,245 @@
+import { expect, test, type Page } from '@playwright/test';
+import { addMedication, createMember, freshMember, hydrated, signInMember, welcome } from './glp-setup';
+
+/** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
+function madridDate(days: number) {
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+}
+
+/** Adds a weight in kg through the Weight page's sheet, days from today at 08:00. */
+async function addWeight(page: Page, kg: string, days: number) {
+	await page.getByRole('link', { name: 'Add weight' }).first().click();
+	const sheet = page.getByRole('dialog', { name: 'Add weight' });
+	await sheet.getByLabel('Weight (kg)').fill(kg);
+	await sheet.getByLabel('Date').fill(madridDate(days));
+	await sheet.getByLabel('Time').fill('08:00');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText('Weight added').last()).toBeVisible();
+}
+
+/** Logs a dose of the only (or the named) medication on its own page, days from today at 09:00. */
+async function doseOn(page: Page, amount: string, days: number, medication?: string) {
+	await page.goto('/doses/new');
+	if (medication) await page.getByRole('radio', { name: medication }).check();
+	await page.getByLabel('Amount').fill(amount);
+	await page.getByLabel('Date').fill(madridDate(days));
+	await page.getByLabel('Time').fill('09:00');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+}
+
+/** Saves the profile form and waits for its answer. */
+async function save(page: Page) {
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved')).toBeVisible();
+}
+
+const entries = (page: Page) => page.getByRole('heading', { level: 2, name: 'Entries' }).locator('xpath=../..');
+
+test('weights added from the Weight page draw the chart, its table and the change over the range', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/weight');
+	await expect(page.getByText('No weight yet')).toBeVisible();
+	await addWeight(page, '80.4', -3);
+	await expect(page.getByText('Only one weight in this range, so there is no line to draw.')).toBeVisible();
+	await addWeight(page, '80', -2);
+	await addWeight(page, '79.6', -1);
+	await expect(page.getByRole('img', { name: /^Weight from \d+ \w+ \d{4} to \d+ \w+ \d{4}/ })).toBeVisible();
+	await expect(page.getByText('−0.4 kg · −1.4 kg per week')).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Legend' }).getByText('7-day trend')).toBeVisible();
+	await page.getByText('Chart data').click();
+	const table = page.getByRole('table');
+	await expect(table.getByRole('columnheader', { name: 'Dose in effect' })).toBeVisible();
+	await expect(table.getByRole('row')).toHaveCount(4);
+	await expect(table.getByRole('row').nth(3)).toContainText('79.6 kg');
+	await expect(table.getByRole('row').nth(3)).toContainText('80 kg');
+	await expect(entries(page).getByRole('link')).toHaveCount(3);
+
+	await entries(page).getByRole('link', { name: /80\.4 kg$/ }).click();
+	const edit = page.getByRole('dialog', { name: 'Edit weight' });
+	await expect(edit.getByLabel('Weight (kg)')).toHaveValue('80.4');
+	await edit.getByLabel('Weight (kg)').fill('81');
+	await edit.getByRole('button', { name: 'Save' }).click();
+	await expect(edit).toBeHidden();
+	await expect(page.getByText('Weight saved').last()).toBeVisible();
+	await expect(entries(page).getByRole('link', { name: /81 kg$/ })).toBeVisible();
+
+	await entries(page).getByRole('link', { name: /81 kg$/ }).click();
+	await edit.getByText('Delete this weight', { exact: true }).click();
+	await edit.getByRole('button', { name: 'Yes, delete this weight' }).click();
+	await expect(edit).toBeHidden();
+	await expect(page.getByText('Weight deleted').last()).toBeVisible();
+	await expect(entries(page).getByRole('link')).toHaveCount(2);
+
+	await page.getByRole('link', { name: '1 week' }).click();
+	await expect(page.getByRole('link', { name: '1 week' })).toHaveAttribute('aria-current', 'page');
+	await expect(entries(page).getByRole('link')).toHaveCount(2);
+});
+
+test('a goal and a height in Profile give the Goal and BMI rows; st and lb shows stones', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/weight');
+	await addWeight(page, '80', -1);
+	await expect(page.getByText('BMI', { exact: true })).toHaveCount(0);
+	await expect(page.getByText(/to your goal of/)).toHaveCount(0);
+	await page.goto('/profile');
+	await page.getByLabel('Height (cm)').fill('175');
+	await page.getByLabel('Goal weight (kg)').fill('75');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByLabel('Height (cm)')).toHaveValue('175');
+	await page.goto('/weight');
+	await expect(page.getByText('5 kg to your goal of 75 kg')).toBeVisible();
+	await expect(page.getByText('26.1', { exact: true })).toBeVisible();
+
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'st and lb' }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByLabel('Goal weight (st)')).toHaveValue('11');
+	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('11.35');
+	await page.goto('/weight');
+	await expect(entries(page).getByRole('link', { name: /12 st 8\.37 lb$/ })).toBeVisible();
+	await expect(page.getByText('11 lb to your goal of 11 st 11.35 lb')).toBeVisible();
+});
+
+test('changing units keeps height and goal', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/profile');
+	await page.getByLabel('Height (cm)').fill('175');
+	await page.getByLabel('Goal weight (kg)').fill('75');
+	await page.getByRole('radio', { name: 'ft and in' }).check();
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByLabel('Height (ft)')).toHaveValue('5');
+	await expect(page.getByLabel('Height (in)')).toHaveValue('8.9');
+	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('165.35');
+	await page.getByLabel('Height (in)').fill('8.91');
+	await page.getByLabel('Goal weight (lb)').fill('176.4');
+	await save(page);
+	await expect(page.getByLabel('Height (in)')).toHaveValue('8.91');
+	// Typed now in inches and pounds: shown in cm and kg, saved untouched twice (a unit switch, then a rename), and
+	// shown back in inches and pounds exactly as typed. Re-typing 175 cm or 80.01 kg would read 8.9 in and 176.39 lb.
+	await page.getByRole('radio', { name: 'cm', exact: true }).check();
+	await page.getByRole('radio', { name: 'kg', exact: true }).check();
+	await save(page);
+	await expect(page.getByLabel('Height (cm)')).toHaveValue('175');
+	await expect(page.getByLabel('Goal weight (kg)')).toHaveValue('80.01');
+	await page.getByLabel('Display name').fill('Sam R');
+	await save(page);
+	await page.getByRole('radio', { name: 'ft and in' }).check();
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await save(page);
+	await expect(page.getByLabel('Height (in)')).toHaveValue('8.91');
+	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('176.4');
+});
+
+test('a note-only edit keeps a weight typed in pounds exactly as typed', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await save(page);
+	await page.goto('/weight/new');
+	await page.getByLabel('Weight (lb)').fill('176.4');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/weight');
+	const href = (await entries(page).getByRole('link', { name: /176\.4 lb$/ }).getAttribute('href')) ?? '';
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'kg', exact: true }).check();
+	await save(page);
+	await page.goto(href);
+	await expect(page.getByLabel('Weight (kg)')).toHaveValue('80.01');
+	await page.getByLabel('Note').fill('after breakfast');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/weight');
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await save(page);
+	await page.goto(href);
+	await expect(page.getByLabel('Weight (lb)')).toHaveValue('176.4');
+	await expect(page.getByLabel('Note')).toHaveValue('after breakfast');
+});
+
+test('the chart is coloured by the dose in effect, and two medications offer a choice', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await doseOn(page, '0.25', -6);
+	await doseOn(page, '0.5', -3);
+	await hydrated(page, '/weight');
+	await addWeight(page, '82', -5);
+	await addWeight(page, '81.5', -2);
+	await addWeight(page, '81', -1);
+	const legend = page.getByRole('list', { name: 'Legend' });
+	await expect(legend.getByText('0.25 mg', { exact: true })).toBeVisible();
+	await expect(legend.getByText('0.5 mg', { exact: true })).toBeVisible();
+	await expect(page.getByRole('img', { name: /coloured by the dose of Ozempic/ })).toBeVisible();
+	await expect(page.locator('svg text', { hasText: '0.5 mg' })).toHaveCount(1);
+	await expect(page.getByLabel('Colour by dose of')).toHaveCount(0);
+
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await doseOn(page, '2.5', -4, 'Mounjaro');
+	await page.goto('/weight');
+	await expect(page.getByLabel('Colour by dose of')).toHaveValue(/.+/);
+	await page.getByLabel('Colour by dose of').selectOption({ label: 'Mounjaro' });
+	await page.getByRole('button', { name: 'Show' }).click();
+	await expect(page.getByRole('img', { name: /coloured by the dose of Mounjaro/ })).toBeVisible();
+	await expect(legend.getByText('2.5 mg', { exact: true })).toBeVisible();
+	await expect(legend.getByText('Before the first dose')).toBeVisible();
+});
+
+test("Home's Weight row and the timeline's weight entries", async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/');
+	const row = page.getByRole('heading', { level: 2, name: 'Weight' }).locator('xpath=../..');
+	await expect(row.getByText('No weight yet')).toBeVisible();
+	await addWeight(page, '80.4', -3);
+	await expect(row.getByText(/^80\.4 kg · \d+ \w+ \d{4}$/)).toBeVisible();
+	await addWeight(page, '79.6', -1);
+	await expect(row.getByText('−0.8 kg since you started · −0.8 kg in the last 30 days')).toBeVisible();
+
+	await page.goto('/timeline');
+	await expect(page.getByRole('link', { name: /Weight · 79\.6 kg/ })).toBeVisible();
+	await page.getByRole('checkbox', { name: 'Weight' }).uncheck();
+	await page.getByRole('button', { name: 'Show' }).click();
+	await expect(page.getByRole('link', { name: /Weight · / })).toHaveCount(0);
+	await expect(page.getByText('Nothing in this range')).toBeVisible();
+	await page.getByRole('link', { name: 'Last 7 days' }).click();
+	await expect(page.getByRole('checkbox', { name: 'Weight' })).not.toBeChecked();
+});
+
+test('a time a spring-forward skips is kept on its own day, just after the change', async ({ browser, page }) => {
+	await signInMember(page, await createMember(browser));
+	await welcome(page, 'America/Santiago');
+	// Santiago's clocks went from 00:00 to 01:00 on 6 September 2026: 00:30 that day is 01:30, not 23:30 the day before.
+	await page.goto('/weight/new');
+	await page.getByLabel('Weight (kg)').fill('80');
+	await page.getByLabel('Date').fill('2026-09-06');
+	await page.getByLabel('Time').fill('00:30');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/weight');
+	await page.goto('/weight?range=start');
+	const entry = entries(page).getByRole('link', { name: /80 kg$/ });
+	await page.goto((await entry.getAttribute('href')) ?? '');
+	await expect(page.getByLabel('Date')).toHaveValue('2026-09-06');
+	await expect(page.getByLabel('Time')).toHaveValue('01:30');
+});
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+	test('the weight form is its own page and refuses an empty weight', async ({ browser, page }) => {
+		await freshMember(browser, page);
+		await page.goto('/weight/new');
+		await expect(page.getByRole('heading', { level: 1, name: 'Add weight' })).toBeVisible();
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('Enter a weight from 20 to 500 kg').first()).toBeVisible();
+		await page.getByLabel('Weight (kg)').fill('80');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/weight');
+		await expect(entries(page).getByRole('link', { name: /80 kg$/ })).toBeVisible();
+	});
+});

@@ -120,6 +120,24 @@ const (
 	// GlpbuddyServiceMatchDoseProcedure is the fully-qualified name of the GlpbuddyService's MatchDose
 	// RPC.
 	GlpbuddyServiceMatchDoseProcedure = "/glpbuddy.v1.GlpbuddyService/MatchDose"
+	// GlpbuddyServiceLogWeightProcedure is the fully-qualified name of the GlpbuddyService's LogWeight
+	// RPC.
+	GlpbuddyServiceLogWeightProcedure = "/glpbuddy.v1.GlpbuddyService/LogWeight"
+	// GlpbuddyServiceGetWeightProcedure is the fully-qualified name of the GlpbuddyService's GetWeight
+	// RPC.
+	GlpbuddyServiceGetWeightProcedure = "/glpbuddy.v1.GlpbuddyService/GetWeight"
+	// GlpbuddyServiceUpdateWeightProcedure is the fully-qualified name of the GlpbuddyService's
+	// UpdateWeight RPC.
+	GlpbuddyServiceUpdateWeightProcedure = "/glpbuddy.v1.GlpbuddyService/UpdateWeight"
+	// GlpbuddyServiceDeleteWeightProcedure is the fully-qualified name of the GlpbuddyService's
+	// DeleteWeight RPC.
+	GlpbuddyServiceDeleteWeightProcedure = "/glpbuddy.v1.GlpbuddyService/DeleteWeight"
+	// GlpbuddyServiceListWeightsProcedure is the fully-qualified name of the GlpbuddyService's
+	// ListWeights RPC.
+	GlpbuddyServiceListWeightsProcedure = "/glpbuddy.v1.GlpbuddyService/ListWeights"
+	// GlpbuddyServiceGetWeightSeriesProcedure is the fully-qualified name of the GlpbuddyService's
+	// GetWeightSeries RPC.
+	GlpbuddyServiceGetWeightSeriesProcedure = "/glpbuddy.v1.GlpbuddyService/GetWeightSeries"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -184,6 +202,19 @@ type GlpbuddyServiceClient interface {
 	AnswerLateDose(context.Context, *connect.Request[v1.AnswerLateDoseRequest]) (*connect.Response[v1.AnswerLateDoseResponse], error)
 	// Returns the scheduled dose that a dose of the medication taken then would settle.
 	MatchDose(context.Context, *connect.Request[v1.MatchDoseRequest]) (*connect.Response[v1.MatchDoseResponse], error)
+	// Records a weight.
+	LogWeight(context.Context, *connect.Request[v1.LogWeightRequest]) (*connect.Response[v1.LogWeightResponse], error)
+	// Returns one of the caller's weights.
+	GetWeight(context.Context, *connect.Request[v1.GetWeightRequest]) (*connect.Response[v1.GetWeightResponse], error)
+	// Replaces a weight's fields.
+	UpdateWeight(context.Context, *connect.Request[v1.UpdateWeightRequest]) (*connect.Response[v1.UpdateWeightResponse], error)
+	// Deletes a weight.
+	DeleteWeight(context.Context, *connect.Request[v1.DeleteWeightRequest]) (*connect.Response[v1.DeleteWeightResponse], error)
+	// Lists the caller's weights in a range, newest first, a page at a time.
+	ListWeights(context.Context, *connect.Request[v1.ListWeightsRequest]) (*connect.Response[v1.ListWeightsResponse], error)
+	// Returns the weight chart of a range: each day's value, the 7-day trend, the dose in effect, the change, the goal
+	// and BMI, computed now.
+	GetWeightSeries(context.Context, *connect.Request[v1.GetWeightSeriesRequest]) (*connect.Response[v1.GetWeightSeriesResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -377,6 +408,42 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("MatchDose")),
 			connect.WithClientOptions(opts...),
 		),
+		logWeight: connect.NewClient[v1.LogWeightRequest, v1.LogWeightResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceLogWeightProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("LogWeight")),
+			connect.WithClientOptions(opts...),
+		),
+		getWeight: connect.NewClient[v1.GetWeightRequest, v1.GetWeightResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetWeightProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetWeight")),
+			connect.WithClientOptions(opts...),
+		),
+		updateWeight: connect.NewClient[v1.UpdateWeightRequest, v1.UpdateWeightResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceUpdateWeightProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateWeight")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteWeight: connect.NewClient[v1.DeleteWeightRequest, v1.DeleteWeightResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceDeleteWeightProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteWeight")),
+			connect.WithClientOptions(opts...),
+		),
+		listWeights: connect.NewClient[v1.ListWeightsRequest, v1.ListWeightsResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceListWeightsProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ListWeights")),
+			connect.WithClientOptions(opts...),
+		),
+		getWeightSeries: connect.NewClient[v1.GetWeightSeriesRequest, v1.GetWeightSeriesResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetWeightSeriesProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetWeightSeries")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -412,6 +479,12 @@ type glpbuddyServiceClient struct {
 	listUpcoming            *connect.Client[v1.ListUpcomingRequest, v1.ListUpcomingResponse]
 	answerLateDose          *connect.Client[v1.AnswerLateDoseRequest, v1.AnswerLateDoseResponse]
 	matchDose               *connect.Client[v1.MatchDoseRequest, v1.MatchDoseResponse]
+	logWeight               *connect.Client[v1.LogWeightRequest, v1.LogWeightResponse]
+	getWeight               *connect.Client[v1.GetWeightRequest, v1.GetWeightResponse]
+	updateWeight            *connect.Client[v1.UpdateWeightRequest, v1.UpdateWeightResponse]
+	deleteWeight            *connect.Client[v1.DeleteWeightRequest, v1.DeleteWeightResponse]
+	listWeights             *connect.Client[v1.ListWeightsRequest, v1.ListWeightsResponse]
+	getWeightSeries         *connect.Client[v1.GetWeightSeriesRequest, v1.GetWeightSeriesResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -564,6 +637,36 @@ func (c *glpbuddyServiceClient) MatchDose(ctx context.Context, req *connect.Requ
 	return c.matchDose.CallUnary(ctx, req)
 }
 
+// LogWeight calls glpbuddy.v1.GlpbuddyService.LogWeight.
+func (c *glpbuddyServiceClient) LogWeight(ctx context.Context, req *connect.Request[v1.LogWeightRequest]) (*connect.Response[v1.LogWeightResponse], error) {
+	return c.logWeight.CallUnary(ctx, req)
+}
+
+// GetWeight calls glpbuddy.v1.GlpbuddyService.GetWeight.
+func (c *glpbuddyServiceClient) GetWeight(ctx context.Context, req *connect.Request[v1.GetWeightRequest]) (*connect.Response[v1.GetWeightResponse], error) {
+	return c.getWeight.CallUnary(ctx, req)
+}
+
+// UpdateWeight calls glpbuddy.v1.GlpbuddyService.UpdateWeight.
+func (c *glpbuddyServiceClient) UpdateWeight(ctx context.Context, req *connect.Request[v1.UpdateWeightRequest]) (*connect.Response[v1.UpdateWeightResponse], error) {
+	return c.updateWeight.CallUnary(ctx, req)
+}
+
+// DeleteWeight calls glpbuddy.v1.GlpbuddyService.DeleteWeight.
+func (c *glpbuddyServiceClient) DeleteWeight(ctx context.Context, req *connect.Request[v1.DeleteWeightRequest]) (*connect.Response[v1.DeleteWeightResponse], error) {
+	return c.deleteWeight.CallUnary(ctx, req)
+}
+
+// ListWeights calls glpbuddy.v1.GlpbuddyService.ListWeights.
+func (c *glpbuddyServiceClient) ListWeights(ctx context.Context, req *connect.Request[v1.ListWeightsRequest]) (*connect.Response[v1.ListWeightsResponse], error) {
+	return c.listWeights.CallUnary(ctx, req)
+}
+
+// GetWeightSeries calls glpbuddy.v1.GlpbuddyService.GetWeightSeries.
+func (c *glpbuddyServiceClient) GetWeightSeries(ctx context.Context, req *connect.Request[v1.GetWeightSeriesRequest]) (*connect.Response[v1.GetWeightSeriesResponse], error) {
+	return c.getWeightSeries.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -626,6 +729,19 @@ type GlpbuddyServiceHandler interface {
 	AnswerLateDose(context.Context, *connect.Request[v1.AnswerLateDoseRequest]) (*connect.Response[v1.AnswerLateDoseResponse], error)
 	// Returns the scheduled dose that a dose of the medication taken then would settle.
 	MatchDose(context.Context, *connect.Request[v1.MatchDoseRequest]) (*connect.Response[v1.MatchDoseResponse], error)
+	// Records a weight.
+	LogWeight(context.Context, *connect.Request[v1.LogWeightRequest]) (*connect.Response[v1.LogWeightResponse], error)
+	// Returns one of the caller's weights.
+	GetWeight(context.Context, *connect.Request[v1.GetWeightRequest]) (*connect.Response[v1.GetWeightResponse], error)
+	// Replaces a weight's fields.
+	UpdateWeight(context.Context, *connect.Request[v1.UpdateWeightRequest]) (*connect.Response[v1.UpdateWeightResponse], error)
+	// Deletes a weight.
+	DeleteWeight(context.Context, *connect.Request[v1.DeleteWeightRequest]) (*connect.Response[v1.DeleteWeightResponse], error)
+	// Lists the caller's weights in a range, newest first, a page at a time.
+	ListWeights(context.Context, *connect.Request[v1.ListWeightsRequest]) (*connect.Response[v1.ListWeightsResponse], error)
+	// Returns the weight chart of a range: each day's value, the 7-day trend, the dose in effect, the change, the goal
+	// and BMI, computed now.
+	GetWeightSeries(context.Context, *connect.Request[v1.GetWeightSeriesRequest]) (*connect.Response[v1.GetWeightSeriesResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -815,6 +931,42 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("MatchDose")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceLogWeightHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceLogWeightProcedure,
+		svc.LogWeight,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("LogWeight")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceGetWeightHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetWeightProcedure,
+		svc.GetWeight,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetWeight")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceUpdateWeightHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceUpdateWeightProcedure,
+		svc.UpdateWeight,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateWeight")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceDeleteWeightHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceDeleteWeightProcedure,
+		svc.DeleteWeight,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteWeight")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceListWeightsHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceListWeightsProcedure,
+		svc.ListWeights,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ListWeights")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceGetWeightSeriesHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetWeightSeriesProcedure,
+		svc.GetWeightSeries,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetWeightSeries")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -877,6 +1029,18 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceAnswerLateDoseHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceMatchDoseProcedure:
 			glpbuddyServiceMatchDoseHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceLogWeightProcedure:
+			glpbuddyServiceLogWeightHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetWeightProcedure:
+			glpbuddyServiceGetWeightHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceUpdateWeightProcedure:
+			glpbuddyServiceUpdateWeightHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceDeleteWeightProcedure:
+			glpbuddyServiceDeleteWeightHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceListWeightsProcedure:
+			glpbuddyServiceListWeightsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetWeightSeriesProcedure:
+			glpbuddyServiceGetWeightSeriesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1004,4 +1168,28 @@ func (UnimplementedGlpbuddyServiceHandler) AnswerLateDose(context.Context, *conn
 
 func (UnimplementedGlpbuddyServiceHandler) MatchDose(context.Context, *connect.Request[v1.MatchDoseRequest]) (*connect.Response[v1.MatchDoseResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.MatchDose is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) LogWeight(context.Context, *connect.Request[v1.LogWeightRequest]) (*connect.Response[v1.LogWeightResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.LogWeight is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetWeight(context.Context, *connect.Request[v1.GetWeightRequest]) (*connect.Response[v1.GetWeightResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetWeight is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) UpdateWeight(context.Context, *connect.Request[v1.UpdateWeightRequest]) (*connect.Response[v1.UpdateWeightResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.UpdateWeight is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) DeleteWeight(context.Context, *connect.Request[v1.DeleteWeightRequest]) (*connect.Response[v1.DeleteWeightResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.DeleteWeight is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ListWeights(context.Context, *connect.Request[v1.ListWeightsRequest]) (*connect.Response[v1.ListWeightsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListWeights is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetWeightSeries(context.Context, *connect.Request[v1.GetWeightSeriesRequest]) (*connect.Response[v1.GetWeightSeriesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetWeightSeries is not implemented"))
 }

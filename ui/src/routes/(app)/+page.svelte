@@ -126,6 +126,20 @@
 				</Card.Content>
 			</Card.Root>
 		{/if}
+		<Card.Root>
+			<Card.Header><Card.Title level={2}>Weight</Card.Title></Card.Header>
+			<Card.Content class="flex flex-col gap-2">
+				{#if data.weight}
+					<p>{data.weight.latest}</p>
+					{#if data.weight.changes}
+						<p>{data.weight.changes}</p>
+					{/if}
+				{:else}
+					<p>No weight yet</p>
+				{/if}
+				<Button href="/weight/new" variant="outline" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
+			</Card.Content>
+		</Card.Root>
 		{#if data.latest.length > 0}
 			<Card.Root>
 				<Card.Header><Card.Title level={2}>Latest entries</Card.Title></Card.Header>
@@ -141,6 +155,16 @@
 								>
 									<span class="tabular-nums text-muted-foreground">{d.when}</span>
 									<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
+								</a>
+							{:else if d.kind === 'weight'}
+								<a
+									href="/weight/{d.id}"
+									data-drawer="Edit weight"
+									onclick={inSheet}
+									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
+								>
+									<span class="tabular-nums text-muted-foreground">{d.when}</span>
+									<span>Weight · {d.value}</span>
 								</a>
 							{:else}
 								<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">

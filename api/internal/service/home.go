@@ -46,8 +46,11 @@ func (s *Service) GetHome(ctx context.Context, _ *connect.Request[apiv1.GetHomeR
 		}
 		res.LateQuestions = append(res.LateQuestions, msg)
 	}
-	if res.Latest, _, err = s.listEntries(ctx, page{limit: constants.HomeLatestEntries}); err != nil {
+	if res.Latest, _, err = s.listEntries(ctx, page{limit: constants.HomeLatestEntries}, true, true); err != nil {
 		return nil, err
+	}
+	if res.Weight, err = s.homeWeight(ctx); err != nil {
+		return nil, s.internal(ctx, "get home", err)
 	}
 	return connect.NewResponse(res), nil
 }

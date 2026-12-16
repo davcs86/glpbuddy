@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { origin } from './env';
 import { addMedication, freshMember } from './glp-setup';
 import { viewport, WIDTHS } from './views';
@@ -30,7 +30,8 @@ function floor() {
 	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 		const el = node.parentElement;
-		if (!(node.textContent ?? '').trim() || !el || hidden(el)) continue;
+		// A chart's tick labels are the one text allowed at 11 px (COMPONENTS §12).
+		if (!(node.textContent ?? '').trim() || !el || hidden(el) || el.closest('[data-tick]')) continue;
 		if (parseFloat(getComputedStyle(el).fontSize) < 11.99) tiny.push((node.textContent ?? '').trim().slice(0, 40));
 	}
 	return { small, tiny };
@@ -50,6 +51,25 @@ const sideways = () => {
 	return { by, past };
 };
 
+/** Each path, at the three widths: axe, and at 390 px in the light theme the floor and no sideways scroll. */
+async function checkPages(page: Page, theme: 'light' | 'dark', paths: string[]) {
+	for (const path of paths) {
+		for (const width of WIDTHS) {
+			await page.setViewportSize(viewport(width));
+			expect((await page.goto(path))?.status(), path).toBe(200);
+			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+			const { violations } = await new AxeBuilder({ page }).analyze();
+			expect.soft(violations, `${path} at ${width} px`).toEqual([]);
+			if (width !== 390 || theme !== 'light') continue;
+			await page.evaluate(() => document.fonts.ready);
+			expect.soft(await page.evaluate(floor), `${path}: targets and text`).toEqual({ small: [], tiny: [] });
+			expect.soft(await page.evaluate(sideways), `${path}: sideways at 100 %`).toEqual({ by: 0, past: [] });
+			await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+			expect.soft(await page.evaluate(sideways), `${path}: sideways at 200 %`).toEqual({ by: 0, past: [] });
+		}
+	}
+}
+
 // glpbuddy's own pages, each as a page in each state reached here, pass axe in both themes at the three widths, and
 // at 390 px keep the design system's floor.
 for (const theme of ['light', 'dark'] as const) {
@@ -57,26 +77,12 @@ for (const theme of ['light', 'dark'] as const) {
 		test.use({ colorScheme: theme });
 
 		test(`the medication, dose, schedule, site and timeline pages pass axe`, async ({ browser, context, page }) => {
+			// Fifteen pages at three widths, with the record set up between them.
+			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
 			await freshMember(browser, page);
 			const empty = ['/medications', '/sites', '/timeline', '/medications/new'];
-			const check = async (paths: string[]) => {
-				for (const path of paths) {
-					for (const width of WIDTHS) {
-						await page.setViewportSize(viewport(width));
-						expect((await page.goto(path))?.status(), path).toBe(200);
-						await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-						const { violations } = await new AxeBuilder({ page }).analyze();
-						expect.soft(violations, `${path} at ${width} px`).toEqual([]);
-						if (width !== 390 || theme !== 'light') continue;
-						await page.evaluate(() => document.fonts.ready);
-						expect.soft(await page.evaluate(floor), `${path}: targets and text`).toEqual({ small: [], tiny: [] });
-						expect.soft(await page.evaluate(sideways), `${path}: sideways at 100 %`).toEqual({ by: 0, past: [] });
-						await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
-						expect.soft(await page.evaluate(sideways), `${path}: sideways at 200 %`).toEqual({ by: 0, past: [] });
-					}
-				}
-			};
+			const check = (paths: string[]) => checkPages(page, theme, paths);
 			await check(empty);
 			await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
 			await page.goto('/doses/new');
@@ -100,6 +106,36 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.goto('/');
 			const skip = await page.getByRole('link', { name: 'Skip this dose' }).getAttribute('href');
 			await check([schedule, skip ?? '', `${dose}/question`, '/']);
+		});
+
+		test(`the weight pages pass axe`, async ({ browser, context, page }) => {
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			await check(['/weight', '/weight/new']);
+			// One entry (a sentence, no chart), then three on three days with a goal and a height.
+			const weigh = async (kg: string, days: number) => {
+				await page.goto('/weight/new');
+				await page.getByLabel('Weight (kg)').fill(kg);
+				await page
+					.getByLabel('Date')
+					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000));
+				await page.getByLabel('Time').fill('08:00');
+				await page.getByRole('button', { name: 'Save' }).click();
+				await expect(page).toHaveURL('/weight');
+			};
+			await weigh('80.4', -3);
+			await check(['/weight']);
+			await weigh('80', -2);
+			await weigh('79.6', -1);
+			await page.goto('/profile');
+			await page.getByLabel('Height (cm)').fill('175');
+			await page.getByLabel('Goal weight (kg)').fill('75');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page.getByText('Saved')).toBeVisible();
+			await page.goto('/weight');
+			const weight = await page.getByRole('link', { name: /79\.6 kg$/ }).getAttribute('href');
+			await check(['/weight', weight ?? '', '/profile', '/timeline', '/']);
 		});
 	});
 }

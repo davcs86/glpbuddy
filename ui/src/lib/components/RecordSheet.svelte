@@ -9,6 +9,8 @@
 	import EditDose from '../../routes/(app)/doses/[dose]/+page.svelte';
 	import Question from '../../routes/(app)/doses/[dose]/question/+page.svelte';
 	import Schedule from '../../routes/(app)/medications/[medication]/schedule/+page.svelte';
+	import NewWeight from '../../routes/(app)/weight/new/+page.svelte';
+	import EditWeight from '../../routes/(app)/weight/[entry]/+page.svelte';
 	import Skip from '../../routes/(app)/medications/[medication]/schedule/occurrences/[occurrence]/skip/+page.svelte';
 
 	// The record form a page opened with inSheet, drawn over it; a fixed path wins over a parameter.
@@ -19,7 +21,9 @@
 		[/^\/doses\/[^/]+\/question$/, Question],
 		[/^\/medications\/[^/]+$/, EditMedication],
 		[/^\/doses\/new$/, NewDose],
-		[/^\/doses\/[^/]+$/, EditDose]
+		[/^\/doses\/[^/]+$/, EditDose],
+		[/^\/weight\/new$/, NewWeight],
+		[/^\/weight\/[^/]+$/, EditWeight]
 	];
 
 	const open = $derived(openSheet());

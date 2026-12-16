@@ -4,7 +4,8 @@ package store
 import "errors"
 
 // RecordTables are every tenant table holding user_id, in the order erasure deletes them.
-var RecordTables = []string{"occurrences", "schedule_steps", "schedules", "doses", "site_settings", "medications", "profiles"}
+var RecordTables = []string{"occurrences", "schedule_steps", "schedules", "doses", "weights", "site_settings", "medications",
+	"profiles"}
 
 // ErrExists reports a row that must not exist yet.
 var ErrExists = errors.New("store: already exists")

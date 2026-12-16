@@ -33,3 +33,13 @@ export const MAX_INTERVAL_DAYS = 60;
 export const MAX_SCHEDULE_STEPS = 20;
 export const MAX_STEP_DOSES = 1000;
 export const MAX_SECOND_REMINDER_HOURS = 48;
+
+/** The weight and height bounds the API accepts (its contract's rules): 20 to 500 kg, 50 to 272 cm, each both ways. */
+export const MIN_WEIGHT_GRAMS = 20_000;
+export const MAX_WEIGHT_GRAMS = 500_000;
+export const MIN_WEIGHT_CENTI_POUNDS = 4410;
+export const MAX_WEIGHT_CENTI_POUNDS = 110_231;
+export const MIN_HEIGHT_MM = 500;
+export const MAX_HEIGHT_MM = 2720;
+export const MIN_HEIGHT_CENTI_INCHES = 1969;
+export const MAX_HEIGHT_CENTI_INCHES = 10_709;

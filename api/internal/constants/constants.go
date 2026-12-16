@@ -18,3 +18,21 @@ const OccurrenceHorizon = 60 * 24 * time.Hour
 // LateDoseThreshold is how far from its due time a dose may settle an occurrence before the late-or-early question
 // is asked; strictly more asks (design spec 7.3).
 const LateDoseThreshold = 12 * time.Hour
+
+// WeightTrendDays is the weight trend's window: the mean of the daily values in the days ending on each day (design
+// spec 9.1).
+const WeightTrendDays = 7
+
+// The weight page's ranges, in days ending today (design spec 9.1).
+const (
+	WeightWeekDays        = 7
+	WeightMonthDays       = 30
+	WeightThreeMonthsDays = 91
+	WeightSixMonthsDays   = 182
+)
+
+// MaxWeightSeriesDays caps the weight range "since the start"; a longer one shows its last days.
+const MaxWeightSeriesDays = 3660
+
+// HomeWeightChangeDays is the window of Home's second weight change (design spec 7.4, row 4).
+const HomeWeightChangeDays = 30

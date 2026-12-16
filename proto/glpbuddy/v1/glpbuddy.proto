@@ -160,6 +160,37 @@ service GlpbuddyService {
   rpc MatchDose(MatchDoseRequest) returns (MatchDoseResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
   }
+
+  // Records a weight.
+  rpc LogWeight(LogWeightRequest) returns (LogWeightResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Returns one of the caller's weights.
+  rpc GetWeight(GetWeightRequest) returns (GetWeightResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Replaces a weight's fields.
+  rpc UpdateWeight(UpdateWeightRequest) returns (UpdateWeightResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Deletes a weight.
+  rpc DeleteWeight(DeleteWeightRequest) returns (DeleteWeightResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Lists the caller's weights in a range, newest first, a page at a time.
+  rpc ListWeights(ListWeightsRequest) returns (ListWeightsResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Returns the weight chart of a range: each day's value, the 7-day trend, the dose in effect, the change, the goal
+  // and BMI, computed now.
+  rpc GetWeightSeries(GetWeightSeriesRequest) returns (GetWeightSeriesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -194,6 +225,14 @@ message Profile {
   WeightUnit weight_unit = 3;
   HeightUnit height_unit = 4;
   WaterUnit water_unit = 5;
+  // Unset when none was given.
+  Length height = 6;
+  // Unset when none was given.
+  Mass goal_weight = 7;
+  // The unit the height was typed in: centimetres, or feet and inches (stored as inches); unspecified without one.
+  HeightUnit height_typed_unit = 8;
+  // The unit the goal was typed in: kilograms, or pounds (stones are typed as pounds); unspecified without one.
+  WeightUnit goal_typed_unit = 9;
 }
 
 // The settings a person writes; the same shape for creating and replacing.
@@ -218,6 +257,54 @@ message ProfileSettings {
     defined_only: true
     not_in: [0]
   }];
+  // Unset for none.
+  LengthInput height = 6;
+  // Unset for none.
+  MassInput goal_weight = 7;
+}
+
+// A weight stored both ways (design spec 6.2); a change may be negative.
+message Mass {
+  int64 grams = 1;
+  // Hundredths of a pound.
+  int64 centi_pounds = 2;
+}
+
+// A weight as typed: kilograms as grams, or pounds (stones included) as hundredths; from 20 to 500 kg.
+message MassInput {
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    int64 grams = 1 [(buf.validate.field).int64 = {
+      gte: 20000
+      lte: 500000
+    }];
+    int64 centi_pounds = 2 [(buf.validate.field).int64 = {
+      gte: 4410
+      lte: 110231
+    }];
+  }
+}
+
+// A height stored both ways (design spec 6.2).
+message Length {
+  int64 millimetres = 1;
+  // Hundredths of an inch.
+  int64 centi_inches = 2;
+}
+
+// A height as typed: centimetres as millimetres, or feet and inches as hundredths of an inch; from 50 to 272 cm.
+message LengthInput {
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    int64 millimetres = 1 [(buf.validate.field).int64 = {
+      gte: 500
+      lte: 2720
+    }];
+    int64 centi_inches = 2 [(buf.validate.field).int64 = {
+      gte: 1969
+      lte: 10709
+    }];
+  }
 }
 
 message GetProfileRequest {}
@@ -574,6 +661,7 @@ message PutSiteSettingsResponse {}
 enum EntryType {
   ENTRY_TYPE_UNSPECIFIED = 0;
   ENTRY_TYPE_DOSE = 1;
+  ENTRY_TYPE_WEIGHT = 2;
 }
 
 message TimelineEntry {
@@ -581,6 +669,7 @@ message TimelineEntry {
     Dose dose = 1;
     // A skipped scheduled dose, at its due time.
     Occurrence skipped = 2;
+    Weight weight = 3;
   }
 }
 
@@ -629,6 +718,17 @@ message GetHomeResponse {
   repeated NextDose next_doses = 5;
   // Doses whose late-or-early question waits for an answer.
   repeated Dose late_questions = 6;
+  // Unset when the caller has no weight.
+  HomeWeight weight = 7;
+}
+
+// What Home says about weight.
+message HomeWeight {
+  Weight latest = 1;
+  // The latest weight minus the starting weight; unset when the latest is the starting weight.
+  Mass change_since_start = 2;
+  // The latest weight minus the last on or before 30 days ago, else the earliest; unset when that is the latest.
+  Mass change_last_30_days = 3;
 }
 
 // What Home says about one active medication's next dose.
@@ -867,4 +967,147 @@ message MatchDoseRequest {
 message MatchDoseResponse {
   // Unset when the dose would settle none.
   Occurrence occurrence = 1;
+}
+
+message Weight {
+  string id = 1;
+  google.protobuf.Timestamp measured_at = 2;
+  Mass weight = 3;
+  string note = 4;
+  // The unit the weight was typed in: kilograms, or pounds (stones are typed as pounds); its column is exact.
+  WeightUnit typed_unit = 5;
+}
+
+// A weight as the person writes it.
+message WeightFields {
+  // From 2000-01-01, and at most a day ahead.
+  google.protobuf.Timestamp measured_at = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).timestamp.gte = {seconds: 946684800},
+    (buf.validate.field).cel = {
+      id: "measured_at.not_ahead"
+      message: "measured_at is more than a day ahead"
+      expression: "this <= now + duration('86400s')"
+    }
+  ];
+  MassInput weight = 2 [(buf.validate.field).required = true];
+  string note = 3 [(buf.validate.field).string.max_len = 500];
+}
+
+message LogWeightRequest {
+  WeightFields weight = 1 [(buf.validate.field).required = true];
+}
+
+message LogWeightResponse {
+  Weight weight = 1;
+}
+
+message GetWeightRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message GetWeightResponse {
+  Weight weight = 1;
+}
+
+message UpdateWeightRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  WeightFields weight = 2 [(buf.validate.field).required = true];
+}
+
+message UpdateWeightResponse {
+  Weight weight = 1;
+}
+
+message DeleteWeightRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message DeleteWeightResponse {}
+
+message ListWeightsRequest {
+  // Inclusive; unset for no lower bound.
+  google.protobuf.Timestamp from = 1;
+  // Exclusive; unset for no upper bound.
+  google.protobuf.Timestamp to = 2;
+  string page_token = 3 [(buf.validate.field).string.max_len = 128];
+  // 0 for the default.
+  int32 page_size = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListWeightsResponse {
+  repeated Weight weights = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// The weight chart's ranges: days ending today, or since the start (design spec 9.1).
+enum WeightRange {
+  WEIGHT_RANGE_UNSPECIFIED = 0;
+  WEIGHT_RANGE_WEEK = 1;
+  WEIGHT_RANGE_MONTH = 2;
+  WEIGHT_RANGE_THREE_MONTHS = 3;
+  WEIGHT_RANGE_SIX_MONTHS = 4;
+  WEIGHT_RANGE_SINCE_START = 5;
+}
+
+message GetWeightSeriesRequest {
+  WeightRange range = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // The medication whose dose colours the chart; empty for the active one with the earliest first dose.
+  string medication_id = 2 [(buf.validate.field).string.max_len = 64];
+}
+
+// A day with a weight.
+message WeightDay {
+  // "2006-01-02", in the caller's time zone.
+  string date = 1;
+  // The day's last weight, as stored.
+  Mass weight = 2;
+  // The mean of the daily values in the 7 days ending on this day.
+  Mass trend = 3;
+  // The amount of the most recent dose of the chart's medication on or before this day; 0 when none.
+  int64 dose_amount_minor = 4;
+}
+
+// A day on which the dose in effect changes.
+message DoseChange {
+  string date = 1;
+  int64 amount_minor = 2;
+}
+
+message GetWeightSeriesResponse {
+  // The range shown, inclusive, "2006-01-02".
+  string from_date = 1;
+  string to_date = 2;
+  // Oldest first.
+  repeated WeightDay days = 3;
+  // The medication whose dose colours the chart; empty when none.
+  string medication_id = 4;
+  // Its unit.
+  string unit = 5;
+  repeated DoseChange dose_changes = 6;
+  // From the trend of the range's first day to its last; unset with fewer than two days.
+  Mass change = 7;
+  Mass change_per_week = 8;
+  // Unset when none is set.
+  Mass goal = 9;
+  // How far the latest weight is from the goal; unset without a goal or a weight.
+  Mass goal_distance = 10;
+  // BMI from the latest weight and the height, in tenths (257 is 25.7); 0 without either.
+  int32 bmi_tenths = 11;
 }

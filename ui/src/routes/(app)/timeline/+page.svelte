@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Card, cn, Field, Input, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import { Button, Card, Checkbox, cn, Field, Input, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
 	import { inSheet } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
@@ -27,7 +27,7 @@
 			<nav aria-label="Range" class="flex flex-wrap gap-1 rounded-(--radius-control) bg-muted p-1">
 				{#each ranges as r (r.value)}
 					<a
-						href="?range={r.value}"
+						href="?range={r.value}{data.typesQuery}"
 						aria-current={data.range === r.value ? 'page' : undefined}
 						class={cn(
 							'flex min-h-11 flex-1 items-center justify-center rounded-(--radius-input) px-2 text-center text-sm font-semibold text-muted-foreground',
@@ -41,6 +41,9 @@
 			{#if data.range === 'custom'}
 				<form method="GET" class="flex flex-col gap-3.5">
 					<input type="hidden" name="range" value="custom" />
+					{#each data.typesQuery ? data.kinds.filter((k) => k.checked) : [] as k (k.value)}
+						<input type="hidden" name="types" value={k.value} />
+					{/each}
 					<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 						<Field label="From">
 							{#snippet children(control)}
@@ -56,6 +59,20 @@
 					<Button type="submit" variant="outline">Show</Button>
 				</form>
 			{/if}
+			<form method="GET" class="flex flex-col gap-2">
+				<input type="hidden" name="range" value={data.range} />
+				{#if data.range === 'custom'}
+					<input type="hidden" name="from" value={data.from} />
+					<input type="hidden" name="to" value={data.to} />
+				{/if}
+				<fieldset class="flex min-w-0 flex-wrap gap-x-4">
+					<legend class="mb-1 text-(length:--font-size-secondary-sm) text-muted-foreground">Show</legend>
+					{#each data.kinds as k (k.value)}
+						<Checkbox name="types" value={k.value} checked={k.checked}>{k.label}</Checkbox>
+					{/each}
+				</fieldset>
+				<Button type="submit" variant="outline">Show</Button>
+			</form>
 		</div>
 		<div class="flex flex-col gap-4.5">
 			{#if data.days.length === 0}
@@ -78,6 +95,16 @@
 									>
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>
 										<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
+									</a>
+								{:else if d.kind === 'weight'}
+									<a
+										href="/weight/{d.id}"
+										data-drawer="Edit weight"
+										onclick={inSheet}
+										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
+									>
+										<span class="tabular-nums text-muted-foreground">{d.time}</span>
+										<span>Weight · {d.value}</span>
 									</a>
 								{:else}
 									<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">

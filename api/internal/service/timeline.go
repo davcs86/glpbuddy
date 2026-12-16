@@ -11,21 +11,35 @@ import (
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
 
-// listEntries reads one page of doses and skipped scheduled doses merged newest first, and the next page's token.
-func (s *Service) listEntries(ctx context.Context, p page) ([]*apiv1.TimelineEntry, string, error) {
-	doses, err := store.ListDoses(ctx, s.db, caller(ctx), p.r, p.limit+1)
-	if err != nil {
-		return nil, "", s.internal(ctx, "list entries", err)
+// listEntries reads one page of entries merged newest first, and the next page's token: doses and skipped scheduled
+// doses with withDoses, weights with withWeights.
+func (s *Service) listEntries(ctx context.Context, p page, withDoses, withWeights bool) ([]*apiv1.TimelineEntry, string, error) {
+	var doses []store.Dose
+	var skipped []store.Occurrence
+	var weights []store.Weight
+	var err error
+	if withDoses {
+		if doses, err = store.ListDoses(ctx, s.db, caller(ctx), p.r, p.limit+1); err != nil {
+			return nil, "", s.internal(ctx, "list entries", err)
+		}
+		if skipped, err = store.ListSkipped(ctx, s.db, caller(ctx), p.r, p.limit+1); err != nil {
+			return nil, "", s.internal(ctx, "list entries", err)
+		}
 	}
-	skipped, err := store.ListSkipped(ctx, s.db, caller(ctx), p.r, p.limit+1)
-	if err != nil {
-		return nil, "", s.internal(ctx, "list entries", err)
+	if withWeights {
+		if weights, err = store.ListWeights(ctx, s.db, caller(ctx), p.r, p.limit+1); err != nil {
+			return nil, "", s.internal(ctx, "list entries", err)
+		}
 	}
 	type item struct {
 		at    store.Cursor
 		entry *apiv1.TimelineEntry
 	}
 	var items []item
+	for _, w := range weights {
+		items = append(items, item{store.Cursor{TakenAt: w.MeasuredAt, ID: w.ID},
+			&apiv1.TimelineEntry{Entry: &apiv1.TimelineEntry_Weight{Weight: weightMsg(w)}}})
+	}
 	for _, d := range doses {
 		items = append(items, item{store.Cursor{TakenAt: d.TakenAt, ID: d.ID},
 			&apiv1.TimelineEntry{Entry: &apiv1.TimelineEntry_Dose{Dose: doseMsg(d, s.now())}}})
@@ -54,11 +68,11 @@ func (s *Service) GetTimeline(ctx context.Context, req *connect.Request[apiv1.Ge
 	if err != nil {
 		return nil, err
 	}
-	// Doses and skipped scheduled doses are the dose kind; later kinds merge into the same newest-first order.
-	if types := req.Msg.GetTypes(); len(types) > 0 && !slices.Contains(types, apiv1.EntryType_ENTRY_TYPE_DOSE) {
-		return connect.NewResponse(&apiv1.GetTimelineResponse{}), nil
-	}
-	entries, next, err := s.listEntries(ctx, p)
+	// Doses and skipped scheduled doses are the dose kind; every kind merges into one newest-first order.
+	types := req.Msg.GetTypes()
+	all := len(types) == 0
+	entries, next, err := s.listEntries(ctx, p, all || slices.Contains(types, apiv1.EntryType_ENTRY_TYPE_DOSE),
+		all || slices.Contains(types, apiv1.EntryType_ENTRY_TYPE_WEIGHT))
 	if err != nil {
 		return nil, err
 	}

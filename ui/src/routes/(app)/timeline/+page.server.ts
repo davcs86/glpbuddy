@@ -11,9 +11,16 @@ import {
 	type DoseView
 } from '../../../lib/server/records.js';
 import { skippedView } from '../../../lib/server/schedules.js';
+import { weightView } from '../../../lib/server/weights.js';
+import { weightUnitName } from '../../../lib/weight.js';
 import type { PageServerLoad } from './$types';
 
 const RANGES = ['7d', '30d', 'custom'] as const;
+/** The kinds the Show filter picks, as the URL names them (P4: none picked shows every kind). */
+const KINDS = [
+	{ value: 'dose', label: 'Doses', type: EntryType.DOSE },
+	{ value: 'weight', label: 'Weight', type: EntryType.WEIGHT }
+] as const;
 type Range = (typeof RANGES)[number];
 
 /** The date days after date ("2026-12-15"). */
@@ -26,8 +33,11 @@ const isDate = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.t
 // The timeline (the timeline page spec): one range of the person's entries, grouped by day in their time zone,
 // newest first, a page at a time. The URL holds the range, its dates and the page token only.
 export const load: PageServerLoad = async (event) => {
-	const { timeZone: zone } = await profileOrRedirect(event);
+	const profile = await profileOrRedirect(event);
+	const zone = profile.timeZone;
+	const unit = weightUnitName(profile.weightUnit);
 	const q = event.url.searchParams;
+	const picked = KINDS.filter((k) => q.getAll('types').includes(k.value));
 	const range: Range = (RANGES as readonly string[]).includes(q.get('range') ?? '') ? (q.get('range') as Range) : '30d';
 	const today = localFields(Date.now(), zone).date;
 	let fromDate = addDays(today, range === '7d' ? -6 : -29);
@@ -44,15 +54,19 @@ export const load: PageServerLoad = async (event) => {
 		const res = await glp(event).getTimeline({
 			from: from === null ? undefined : timestampFromMs(from),
 			to: to === null ? undefined : timestampFromMs(to),
-			types: [EntryType.DOSE],
+			types: picked.map((k) => k.type),
 			pageToken: q.get('page') ?? ''
 		});
-		type Row = (DoseView & { kind: 'dose' }) | (ReturnType<typeof skippedView> & { kind: 'skipped' });
+		type Row =
+			| (DoseView & { kind: 'dose' })
+			| (ReturnType<typeof skippedView> & { kind: 'skipped' })
+			| (ReturnType<typeof weightView> & { kind: 'weight' });
 		const days: { day: string; label: string; rows: Row[] }[] = [];
 		for (const e of res.entries) {
 			let row: Row;
 			if (e.entry.case === 'dose') row = { kind: 'dose', ...doseView(e.entry.value, names, zone) };
 			else if (e.entry.case === 'skipped') row = { kind: 'skipped', ...skippedView(e.entry.value, names, zone) };
+			else if (e.entry.case === 'weight') row = { kind: 'weight', ...weightView(e.entry.value, unit, zone) };
 			else continue;
 			if (days.at(-1)?.day !== row.day) days.push({ day: row.day, label: row.dayLabel, rows: [] });
 			days.at(-1)?.rows.push(row);
@@ -60,6 +74,7 @@ export const load: PageServerLoad = async (event) => {
 		let ever = days.length > 0;
 		if (!ever) ever = (await glp(event).getTimeline({ pageSize: 1 })).entries.length > 0;
 		const older = new URLSearchParams({ range });
+		for (const k of picked) older.append('types', k.value);
 		if (range === 'custom') {
 			older.set('from', fromDate);
 			older.set('to', toDate);
@@ -72,6 +87,8 @@ export const load: PageServerLoad = async (event) => {
 			days,
 			ever,
 			older: res.nextPageToken ? `?${older}` : '',
+			kinds: KINDS.map((k) => ({ value: k.value, label: k.label, checked: picked.length === 0 || picked.includes(k) })),
+			typesQuery: picked.map((k) => `&types=${k.value}`).join(''),
 			canLog: meds.some((m) => !m.archived)
 		};
 	} catch (err) {
