@@ -205,8 +205,8 @@ test('Show side effects marks them on the curve and counts them by third', async
 	const list = page.getByRole('heading', { name: 'Side effects in this range' }).locator('xpath=../..');
 	await expect(list.getByText(/Nausea · 1 day after a dose of Ozempic$/)).toBeVisible();
 	const thirds = page.getByRole('heading', { name: 'When in the dosing interval' }).locator('xpath=../..');
-	await expect(thirds.getByText('Nausea', { exact: true })).toBeVisible();
-	await expect(thirds.getByText('early 1 · middle 0 · late 0')).toBeVisible();
+	await expect(thirds.getByText('Nausea early 1 · middle 0 · late 0', { exact: true })).toBeVisible();
+	await expect(thirds.getByRole('table')).toHaveCount(0);
 	await expect(page.getByRole('checkbox', { name: 'Show side effects' })).toBeChecked();
 	await expect(page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: '3 months' })).toHaveAttribute(
 		'href',

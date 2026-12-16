@@ -167,27 +167,14 @@
 					{#if data.sideEffects.thirds.length > 0}
 						<Card.Root>
 							<Card.Header><Card.Title level={2}>When in the dosing interval</Card.Title></Card.Header>
-							<Card.Content class="flex flex-col gap-2">
+							<Card.Content class="flex flex-col gap-1">
 								{#each data.sideEffects.thirds as t, ti (ti)}
 									{#if data.sideEffects.thirds.length > 1}
 										<p class="font-semibold">{t.curve}</p>
 									{/if}
-									<Table.Root label={data.sideEffects.thirds.length > 1 ? `When in the dosing interval, ${t.curve}` : 'When in the dosing interval'}>
-										<Table.Header>
-											<Table.Row>
-												<Table.Head>Effect</Table.Head>
-												<Table.Head>Entries</Table.Head>
-											</Table.Row>
-										</Table.Header>
-										<Table.Body>
-											{#each t.rows as r, ri (ri)}
-												<Table.Row>
-													<Table.Head scope="row">{r.effect}</Table.Head>
-													<Table.Cell>{r.text}</Table.Cell>
-												</Table.Row>
-											{/each}
-										</Table.Body>
-									</Table.Root>
+									{#each t.rows as r, ri (ri)}
+										<p>{r.effect} {r.text}</p>
+									{/each}
 								{/each}
 							</Card.Content>
 						</Card.Root>
