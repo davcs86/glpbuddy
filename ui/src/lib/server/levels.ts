@@ -1,6 +1,8 @@
-import type { LevelCurve, LevelSeries } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import type { LevelCurve, LevelSeries, LevelSideEffects } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatLevel } from '../level.js';
+import { effectLabel } from '../sideEffects.js';
 import { formatDate, msOf } from './records.js';
+import { sideEffectView } from './sideEffects.js';
 
 /** A highest or lowest estimate: the amount in the medication's unit and the day it falls on. */
 export type ExtremeView = { amount: string; on: string };
@@ -22,6 +24,8 @@ export type CurveView = {
 	source: string;
 	points: { at: number; value: number; planned: boolean }[];
 	doses: number[];
+	/** Side effects on this curve, in minor units like the points; empty unless the overlay is on. */
+	markers: { at: number; value: number }[];
 	planned: { at: number; text: string }[];
 	highest: number;
 };
@@ -66,6 +70,7 @@ function curveView(c: LevelCurve, zone: string, version: number): CurveView {
 		source,
 		points,
 		doses: c.doses.map((d) => msOf(d.at) ?? 0),
+		markers: [],
 		planned: c.planned.map((p) => ({
 			at: msOf(p.at) ?? 0,
 			text: `${formatDate(msOf(p.at) ?? 0, zone)}: about ${amount(p.levelMinor)} if you take ${amount(
@@ -89,4 +94,48 @@ export function levelView(s: LevelSeries | undefined, zone: string): LevelView |
 		withoutValues: s.medicationIdsWithoutValues,
 		percent: s.curves.length > 1
 	};
+}
+
+/** The side-effect overlay as the page shows it: a line per entry and the counts by third of each curve's interval. */
+export type SideEffectsView = {
+	list: { id: string; text: string }[];
+	thirds: { curve: string; rows: { effect: string; text: string }[] }[];
+};
+
+/** sideEffectsView lists the entries and their thirds, and fills each curve's markers from the entries sitting on it. */
+export function sideEffectsView(
+	s: LevelSideEffects | undefined,
+	curves: CurveView[],
+	names: Map<string, string>,
+	zone: string
+): SideEffectsView {
+	const list: SideEffectsView['list'] = [];
+	for (const e of s?.entries ?? []) {
+		if (!e.sideEffect) continue;
+		const v = sideEffectView(e.sideEffect, names, zone);
+		list.push({
+			id: v.id,
+			text: `${formatDate(msOf(e.sideEffect.occurredAt) ?? 0, zone)} ${v.text}`
+		});
+		curves
+			.find((c) => c.key === e.curveKey)
+			?.markers.push({
+				at: msOf(e.sideEffect.occurredAt) ?? 0,
+				value: e.levelMinor
+			});
+	}
+	const thirds = (s?.thirds ?? []).flatMap((t) => {
+		const curve = curves.find((c) => c.key === t.curveKey);
+		if (!curve) return [];
+		return [
+			{
+				curve: curve.name,
+				rows: t.effects.map((r) => ({
+					effect: effectLabel(r.effect, r.name),
+					text: `early ${r.early} · middle ${r.middle} · late ${r.late}`
+				}))
+			}
+		];
+	});
+	return { list, thirds };
 }

@@ -179,3 +179,80 @@ test('two medications of one name draw without a key clash, and the axis never g
 	}
 	expect(errors).toEqual([]);
 });
+
+/** Logs one built-in effect on its own page, days from today at the time given. */
+async function effectOn(page: Page, name: string, days: number, time: string) {
+	await page.goto('/side-effects/new');
+	await page.getByRole('checkbox', { name, exact: true }).check();
+	await page.getByLabel('Date').fill(madridDate(days));
+	await page.getByLabel('Time').fill(time);
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/side-effects');
+}
+
+test('Show side effects marks them on the curve and counts them by third', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await doseOn(page, '0.25', -3);
+	await effectOn(page, 'Nausea', -2, '10:00');
+	await page.goto('/level');
+	await expect(page.locator('[data-marker]')).toHaveCount(0);
+	await page.getByRole('checkbox', { name: 'Show side effects' }).check();
+	await page.getByRole('button', { name: 'Show', exact: true }).click();
+	await expect(page).toHaveURL(/effects=1/);
+	await expect(page.getByRole('img', { name: /^Estimated level from/ }).locator('[data-marker]')).toHaveCount(1);
+	await expect(page.getByRole('list', { name: 'Legend' }).getByText('Side effect')).toBeVisible();
+	const list = page.getByRole('heading', { name: 'Side effects in this range' }).locator('xpath=../..');
+	await expect(list.getByText(/Nausea · 1 day after a dose of Ozempic$/)).toBeVisible();
+	const thirds = page.getByRole('heading', { name: 'When in the dosing interval' }).locator('xpath=../..');
+	await expect(thirds.getByText('Nausea', { exact: true })).toBeVisible();
+	await expect(thirds.getByText('early 1 · middle 0 · late 0')).toBeVisible();
+	await expect(page.getByRole('checkbox', { name: 'Show side effects' })).toBeChecked();
+	await expect(page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: '3 months' })).toHaveAttribute(
+		'href',
+		/effects=1/
+	);
+	await page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: '3 months' }).click();
+	await expect(page.getByText(/Nausea · 1 day after a dose of Ozempic$/)).toBeVisible();
+	expect(await page.getByText('caused by').count()).toBe(0);
+});
+
+test('side effects on with none in range', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await doseOn(page, '0.25', -3);
+	await page.goto('/level?effects=1');
+	await expect(page.getByText('No side effects in this range.')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'When in the dosing interval' })).toHaveCount(0);
+	await expect(page.locator('[data-marker]')).toHaveCount(0);
+});
+
+test('a custom medication without a schedule has no interval table', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/medications/new');
+	await page.getByRole('radio', { name: 'Something else' }).check();
+	await page.getByLabel('Name', { exact: true }).fill('My pen');
+	await page.getByRole('radio', { name: 'Injection', exact: true }).check();
+	await page.getByRole('radio', { name: 'mg' }).check();
+	await page.getByLabel('Half-life, in hours').fill('24');
+	await page.getByLabel('Time to peak, in hours').fill('6');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+	await doseOn(page, '1', -3);
+	await effectOn(page, 'Fatigue', -2, '10:00');
+	await page.goto('/level?effects=1');
+	await expect(page.locator('[data-marker]')).toHaveCount(1);
+	await expect(page.getByText(/Fatigue · 1 day after a dose of My pen$/)).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'When in the dosing interval' })).toHaveCount(0);
+});
+
+test('See them on the estimated level lands on the level page with the switch on', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await doseOn(page, '0.25', -3);
+	await effectOn(page, 'Nausea', -2, '10:00');
+	await page.getByRole('link', { name: 'See them on the estimated level' }).click();
+	await expect(page).toHaveURL(/\/level\?range=1m&effects=1/);
+	await expect(page.getByRole('checkbox', { name: 'Show side effects' })).toBeChecked();
+	await expect(page.locator('[data-marker]')).toHaveCount(1);
+});

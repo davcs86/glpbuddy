@@ -12,6 +12,7 @@
 		slot: number;
 		points: { at: number; value: number; planned: boolean }[];
 		doses: number[];
+		markers: { at: number; value: number }[];
 		highest: number;
 	};
 	let {
@@ -75,6 +76,7 @@
 	const fmtDate = (ms: number) =>
 		new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(ms);
 	const anyPlanned = $derived(curves.some((c) => c.points.some((p) => p.planned)));
+	const anyMarker = $derived(curves.some((c) => c.markers.length > 0));
 </script>
 
 <svg
@@ -107,6 +109,16 @@
 				stroke-dasharray="5 4"
 			/>
 		{/if}
+		{#each c.markers as m, i (`${c.key}:m${i}`)}
+			<circle
+				cx={x(m.at)}
+				cy={y(plotted(c, m.value))}
+				r="4"
+				class="fill-card stroke-foreground"
+				stroke-width="1.5"
+				data-marker
+			/>
+		{/each}
 	{/each}
 	{#if anyPlanned}
 		<line x1={x(now)} x2={x(now)} y1={T} y2={H - B} class="stroke-muted-foreground" stroke-width="1" />
@@ -124,6 +136,13 @@
 			<span class="inline-block size-3 rounded-full" style="background: {colour(c.slot)}"></span>{c.name}
 		</li>
 	{/each}
+	{#if anyMarker}
+		<li class="flex items-center gap-1.5">
+			<svg viewBox="0 0 12 12" class="size-3" aria-hidden="true">
+				<circle cx="6" cy="6" r="4" class="fill-card stroke-foreground" stroke-width="1.5" />
+			</svg>Side effect
+		</li>
+	{/if}
 	{#if anyPlanned}
 		<li class="flex items-center gap-1.5">
 			<svg viewBox="0 0 20 6" class="h-1.5 w-5" aria-hidden="true">

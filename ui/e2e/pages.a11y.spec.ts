@@ -192,6 +192,18 @@ for (const theme of ['light', 'dark'] as const) {
 			await expect(page).toHaveURL('/medications');
 			await dose('20', -1, 'My pen');
 			await check(['/level', '/']);
+			// Side effects on: a marker on the Ozempic curve, the list and the thirds table.
+			await page.goto('/side-effects/new');
+			await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
+			await page
+				.getByLabel('Date')
+				.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() - 4 * 86_400_000));
+			await page.getByLabel('Time').fill('10:00');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/side-effects');
+			await page.goto('/level?effects=1');
+			await expect(page.locator('[data-marker]')).toHaveCount(1);
+			await check(['/level?effects=1']);
 		});
 	});
 }
