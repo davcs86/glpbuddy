@@ -1,4 +1,4 @@
-import { MAX_PUSH_DEVICES } from './constants.js';
+import { MAX_PUSH_DEVICES } from './glp.js';
 
 /** The Notifications page's sentences that its page spec does not give. */
 export const BLOCKED = "Notifications are blocked for this site. Allow them in your browser's site settings, then reload this page.";
