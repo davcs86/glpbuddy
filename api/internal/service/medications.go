@@ -52,7 +52,7 @@ func customValues(c *apiv1.CustomMedication) error {
 func medicationMsg(m store.Medication) *apiv1.Medication {
 	msg := &apiv1.Medication{Id: m.ID, CatalogId: m.CatalogID, Brand: m.Brand, Name: m.CustomName,
 		Route: reverse(routes, m.Route), Unit: m.Unit, HalfLifeHours: m.HalfLifeHours, TimeToPeakHours: m.TimeToPeakHours,
-		ColourSlot: m.ColourSlot, Archived: m.Archived, DoseCount: m.DoseCount}
+		StrengthMinor: m.StrengthMinor, ColourSlot: m.ColourSlot, Archived: m.Archived, DoseCount: m.DoseCount}
 	if e, ok := catalogEntry(m.CatalogID); ok && m.CatalogID != "" {
 		msg.Name = e.GenericName
 		if m.Brand != "" {
@@ -87,7 +87,8 @@ func (s *Service) CreateMedication(ctx context.Context, req *connect.Request[api
 		if err := checkBrand(e, req.Msg.GetBrand()); err != nil {
 			return nil, err
 		}
-		m = store.Medication{CatalogID: e.ID, Brand: req.Msg.GetBrand(), Route: e.Route, Unit: e.Unit}
+		m = store.Medication{CatalogID: e.ID, Brand: req.Msg.GetBrand(), Route: e.Route, Unit: e.Unit,
+			StrengthMinor: req.Msg.GetStrengthMinor()}
 	case *apiv1.CreateMedicationRequest_Custom:
 		c := src.Custom
 		if req.Msg.GetBrand() != "" {
@@ -97,7 +98,7 @@ func (s *Service) CreateMedication(ctx context.Context, req *connect.Request[api
 			return nil, err
 		}
 		m = store.Medication{CustomName: c.GetName(), Route: routes[c.GetRoute()], Unit: c.GetUnit(),
-			HalfLifeHours: c.HalfLifeHours, TimeToPeakHours: c.TimeToPeakHours}
+			HalfLifeHours: c.HalfLifeHours, TimeToPeakHours: c.TimeToPeakHours, StrengthMinor: req.Msg.GetStrengthMinor()}
 	}
 	id, err := store.CreateMedication(ctx, s.db, caller(ctx), m, constants.MaxActiveMedications)
 	if errors.Is(err, store.ErrTooManyActive) {
@@ -118,7 +119,7 @@ func (s *Service) ListMedications(ctx context.Context, req *connect.Request[apiv
 	if err != nil {
 		return nil, s.internal(ctx, "list medications", err)
 	}
-	res := &apiv1.ListMedicationsResponse{}
+	res := &apiv1.ListMedicationsResponse{MaxActive: constants.MaxActiveMedications}
 	for _, m := range meds {
 		res.Medications = append(res.Medications, medicationMsg(m))
 	}

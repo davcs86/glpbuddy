@@ -11,19 +11,45 @@ import {
 	refused,
 	zones
 } from '../../lib/server/glp.js';
+import { timestampDate } from '@bufbuild/protobuf/wkt';
+import { Site } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
+import { siteLabel } from '../../lib/dose.js';
+import { doseView, formatDate, medications, namesOf, siteValue } from '../../lib/server/records.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // Home: the one card for an account that manages people, the welcome form for a person with no profile yet, else
-// the person's home (design spec 7.4; the welcome form lives here so that signing in always lands on /).
+// the person's home: the rows of design spec 7.4 whose plans have shipped (the welcome form lives here so that
+// signing in always lands on /).
 export const load: PageServerLoad = async (event) => {
 	const { user } = await event.parent();
 	if (!hasRecord(user.roles)) return { mode: 'manager' as const };
 	noStore(event);
+	let profile;
 	try {
-		const res = await glp(event).getProfile({});
-		return { mode: 'home' as const, profile: profileView(res.profile) };
+		profile = profileView((await glp(event).getProfile({})).profile);
 	} catch (err) {
 		if (codeOf(err) === Code.NotFound) return { mode: 'welcome' as const, zones: zones() };
+		throw toHttpError(err);
+	}
+	const zone = profile.timeZone;
+	const names = namesOf(await medications(event, zone));
+	try {
+		const home = await glp(event).getHome({});
+		const used = home.suggestedLastUsed ? timestampDate(home.suggestedLastUsed).getTime() : undefined;
+		return {
+			mode: 'home' as const,
+			profile,
+			hasMedication: home.hasMedication,
+			suggested:
+				home.suggestedSite === Site.UNSPECIFIED
+					? null
+					: {
+							label: siteLabel(siteValue(home.suggestedSite)),
+							lastUsed: used === undefined ? '' : formatDate(used, zone)
+						},
+			latest: home.latest.flatMap((e) => (e.entry.case === 'dose' ? [doseView(e.entry.value, names, zone)] : []))
+		};
+	} catch (err) {
 		throw toHttpError(err);
 	}
 };

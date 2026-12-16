@@ -21,3 +21,9 @@ export const WATER_UNITS = [
 
 /** The longest display name the API accepts. */
 export const MAX_DISPLAY_NAME = 60;
+
+/** The longest note and medication name, and the custom hours' range, that the API accepts (its contract's rules). */
+export const MAX_NOTE = 500;
+export const MAX_MEDICATION_NAME = 60;
+export const MIN_HOURS = 0.1;
+export const MAX_HOURS = 2000;

@@ -87,6 +87,11 @@ service GlpbuddyService {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
   }
 
+  // Returns one of the caller's doses.
+  rpc GetDose(GetDoseRequest) returns (GetDoseResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
   // Deletes a dose.
   rpc DeleteDose(DeleteDoseRequest) returns (DeleteDoseResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
@@ -310,6 +315,8 @@ message Medication {
   int32 dose_count = 12;
   // Unset when the medication has no dose.
   google.protobuf.Timestamp last_dose_at = 13;
+  // The strength given when the medication was added, in the minor unit; 0 when none was.
+  int64 strength_minor = 14;
 }
 
 message CreateMedicationRequest {
@@ -323,6 +330,11 @@ message CreateMedicationRequest {
   }
   // One of the catalogue entry's brands, or empty for its generic name; empty for a custom medication.
   string brand = 3 [(buf.validate.field).string.max_len = 60];
+  // The strength the person takes now, in the unit's minor unit; 0 when not given. It prefills the dose form.
+  int64 strength_minor = 4 [(buf.validate.field).int64 = {
+    gte: 0
+    lte: 1000000000
+  }];
 }
 
 message CreateMedicationResponse {
@@ -335,6 +347,8 @@ message ListMedicationsRequest {
 
 message ListMedicationsResponse {
   repeated Medication medications = 1;
+  // How many medications may be active at once.
+  int32 max_active = 2;
 }
 
 message UpdateMedicationRequest {
@@ -433,6 +447,17 @@ message UpdateDoseRequest {
 }
 
 message UpdateDoseResponse {
+  Dose dose = 1;
+}
+
+message GetDoseRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message GetDoseResponse {
   Dose dose = 1;
 }
 

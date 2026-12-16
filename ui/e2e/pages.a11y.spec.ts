@@ -1,0 +1,91 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { origin } from './env';
+import { addMedication, freshMember } from './glp-setup';
+import { viewport, WIDTHS } from './views';
+
+/** The controls under 44 × 44 px and the text under 12 px on the page, as the kit's targets.spec.ts measures them. */
+function floor() {
+	const hidden = (el: Element) => {
+		if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return true;
+		for (let a: Element | null = el; a; a = a.parentElement) {
+			const style = getComputedStyle(a);
+			if (style.clip !== 'auto' && style.position === 'absolute') return true;
+			if (style.clipPath === 'inset(50%)') return true;
+		}
+		const box = el.getBoundingClientRect();
+		return box.width <= 1 && box.height <= 1;
+	};
+	const small: string[] = [];
+	for (const el of document.body.querySelectorAll('a, button, input, select, textarea, summary, [role=button]')) {
+		if (hidden(el) || (el instanceof HTMLInputElement && el.type === 'hidden')) continue;
+		if (getComputedStyle(el).pointerEvents === 'none') continue;
+		const label = el.closest('label');
+		const labels = 'labels' in el ? (el.labels as NodeListOf<HTMLLabelElement> | null) : null;
+		const box = (label && labels && [...labels].includes(label) ? label : el).getBoundingClientRect();
+		if (box.width < 43.99 || box.height < 43.99)
+			small.push(`${el.tagName} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40)}"`);
+	}
+	const tiny: string[] = [];
+	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		const el = node.parentElement;
+		if (!(node.textContent ?? '').trim() || !el || hidden(el)) continue;
+		if (parseFloat(getComputedStyle(el).fontSize) < 11.99) tiny.push((node.textContent ?? '').trim().slice(0, 40));
+	}
+	return { small, tiny };
+}
+
+/** How far the page scrolls sideways, and the innermost elements past its right edge. */
+const sideways = () => {
+	const by = Math.max(0, document.scrollingElement!.scrollWidth - innerWidth);
+	const past =
+		by === 0
+			? []
+			: [...document.body.querySelectorAll('*')]
+					.filter((el) => el.getBoundingClientRect().right > innerWidth + 0.5 && el.checkVisibility())
+					.filter((el, _, all) => !all.some((o) => o !== el && el.contains(o)))
+					.slice(0, 5)
+					.map((el) => `<${el.tagName.toLowerCase()}> "${(el.textContent ?? '').trim().slice(0, 40)}"`);
+	return { by, past };
+};
+
+// glpbuddy's own pages, each as a page in each state reached here, pass axe in both themes at the three widths, and
+// at 390 px keep the design system's floor.
+for (const theme of ['light', 'dark'] as const) {
+	test.describe(`${theme} theme`, () => {
+		test.use({ colorScheme: theme });
+
+		test(`the medication, dose, site and timeline pages pass axe`, async ({ browser, context, page }) => {
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const empty = ['/medications', '/sites', '/timeline', '/medications/new'];
+			const check = async (paths: string[]) => {
+				for (const path of paths) {
+					for (const width of WIDTHS) {
+						await page.setViewportSize(viewport(width));
+						expect((await page.goto(path))?.status(), path).toBe(200);
+						await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+						const { violations } = await new AxeBuilder({ page }).analyze();
+						expect.soft(violations, `${path} at ${width} px`).toEqual([]);
+						if (width !== 390 || theme !== 'light') continue;
+						await page.evaluate(() => document.fonts.ready);
+						expect.soft(await page.evaluate(floor), `${path}: targets and text`).toEqual({ small: [], tiny: [] });
+						expect.soft(await page.evaluate(sideways), `${path}: sideways at 100 %`).toEqual({ by: 0, past: [] });
+						await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+						expect.soft(await page.evaluate(sideways), `${path}: sideways at 200 %`).toEqual({ by: 0, past: [] });
+					}
+				}
+			};
+			await check(empty);
+			await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+			await page.goto('/doses/new');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/timeline');
+			const dose = await page.getByRole('link', { name: /Dose · Ozempic/ }).getAttribute('href');
+			await page.goto('/medications');
+			const med = await page.getByRole('link', { name: 'Edit Ozempic' }).getAttribute('href');
+			await check(['/', '/medications', med ?? '', '/doses/new', dose ?? '', '/sites', '/timeline']);
+		});
+	});
+}

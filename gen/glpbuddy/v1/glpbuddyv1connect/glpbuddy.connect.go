@@ -77,6 +77,8 @@ const (
 	// GlpbuddyServiceUpdateDoseProcedure is the fully-qualified name of the GlpbuddyService's
 	// UpdateDose RPC.
 	GlpbuddyServiceUpdateDoseProcedure = "/glpbuddy.v1.GlpbuddyService/UpdateDose"
+	// GlpbuddyServiceGetDoseProcedure is the fully-qualified name of the GlpbuddyService's GetDose RPC.
+	GlpbuddyServiceGetDoseProcedure = "/glpbuddy.v1.GlpbuddyService/GetDose"
 	// GlpbuddyServiceDeleteDoseProcedure is the fully-qualified name of the GlpbuddyService's
 	// DeleteDose RPC.
 	GlpbuddyServiceDeleteDoseProcedure = "/glpbuddy.v1.GlpbuddyService/DeleteDose"
@@ -128,6 +130,8 @@ type GlpbuddyServiceClient interface {
 	LogDose(context.Context, *connect.Request[v1.LogDoseRequest]) (*connect.Response[v1.LogDoseResponse], error)
 	// Replaces a dose's fields.
 	UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error)
+	// Returns one of the caller's doses.
+	GetDose(context.Context, *connect.Request[v1.GetDoseRequest]) (*connect.Response[v1.GetDoseResponse], error)
 	// Deletes a dose.
 	DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error)
 	// Lists the caller's doses in a range, newest first, a page at a time.
@@ -243,6 +247,12 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateDose")),
 			connect.WithClientOptions(opts...),
 		),
+		getDose: connect.NewClient[v1.GetDoseRequest, v1.GetDoseResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetDoseProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetDose")),
+			connect.WithClientOptions(opts...),
+		),
 		deleteDose: connect.NewClient[v1.DeleteDoseRequest, v1.DeleteDoseResponse](
 			httpClient,
 			baseURL+GlpbuddyServiceDeleteDoseProcedure,
@@ -299,6 +309,7 @@ type glpbuddyServiceClient struct {
 	deleteMedication        *connect.Client[v1.DeleteMedicationRequest, v1.DeleteMedicationResponse]
 	logDose                 *connect.Client[v1.LogDoseRequest, v1.LogDoseResponse]
 	updateDose              *connect.Client[v1.UpdateDoseRequest, v1.UpdateDoseResponse]
+	getDose                 *connect.Client[v1.GetDoseRequest, v1.GetDoseResponse]
 	deleteDose              *connect.Client[v1.DeleteDoseRequest, v1.DeleteDoseResponse]
 	listDoses               *connect.Client[v1.ListDosesRequest, v1.ListDosesResponse]
 	getSites                *connect.Client[v1.GetSitesRequest, v1.GetSitesResponse]
@@ -382,6 +393,11 @@ func (c *glpbuddyServiceClient) UpdateDose(ctx context.Context, req *connect.Req
 	return c.updateDose.CallUnary(ctx, req)
 }
 
+// GetDose calls glpbuddy.v1.GlpbuddyService.GetDose.
+func (c *glpbuddyServiceClient) GetDose(ctx context.Context, req *connect.Request[v1.GetDoseRequest]) (*connect.Response[v1.GetDoseResponse], error) {
+	return c.getDose.CallUnary(ctx, req)
+}
+
 // DeleteDose calls glpbuddy.v1.GlpbuddyService.DeleteDose.
 func (c *glpbuddyServiceClient) DeleteDose(ctx context.Context, req *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error) {
 	return c.deleteDose.CallUnary(ctx, req)
@@ -444,6 +460,8 @@ type GlpbuddyServiceHandler interface {
 	LogDose(context.Context, *connect.Request[v1.LogDoseRequest]) (*connect.Response[v1.LogDoseResponse], error)
 	// Replaces a dose's fields.
 	UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error)
+	// Returns one of the caller's doses.
+	GetDose(context.Context, *connect.Request[v1.GetDoseRequest]) (*connect.Response[v1.GetDoseResponse], error)
 	// Deletes a dose.
 	DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error)
 	// Lists the caller's doses in a range, newest first, a page at a time.
@@ -555,6 +573,12 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateDose")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceGetDoseHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetDoseProcedure,
+		svc.GetDose,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetDose")),
+		connect.WithHandlerOptions(opts...),
+	)
 	glpbuddyServiceDeleteDoseHandler := connect.NewUnaryHandler(
 		GlpbuddyServiceDeleteDoseProcedure,
 		svc.DeleteDose,
@@ -623,6 +647,8 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceLogDoseHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceUpdateDoseProcedure:
 			glpbuddyServiceUpdateDoseHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetDoseProcedure:
+			glpbuddyServiceGetDoseHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceDeleteDoseProcedure:
 			glpbuddyServiceDeleteDoseHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceListDosesProcedure:
@@ -702,6 +728,10 @@ func (UnimplementedGlpbuddyServiceHandler) LogDose(context.Context, *connect.Req
 
 func (UnimplementedGlpbuddyServiceHandler) UpdateDose(context.Context, *connect.Request[v1.UpdateDoseRequest]) (*connect.Response[v1.UpdateDoseResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.UpdateDose is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetDose(context.Context, *connect.Request[v1.GetDoseRequest]) (*connect.Response[v1.GetDoseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetDose is not implemented"))
 }
 
 func (UnimplementedGlpbuddyServiceHandler) DeleteDose(context.Context, *connect.Request[v1.DeleteDoseRequest]) (*connect.Response[v1.DeleteDoseResponse], error) {

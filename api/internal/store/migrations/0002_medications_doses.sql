@@ -8,6 +8,7 @@ CREATE TABLE medications (
 	unit               TEXT NOT NULL CHECK (unit IN ('mg', 'mcg', 'units', 'ml')),
 	half_life_hours    REAL,
 	time_to_peak_hours REAL,
+	strength_minor     INTEGER CHECK (strength_minor > 0),
 	colour_slot        INTEGER NOT NULL CHECK (colour_slot BETWEEN 0 AND 7),
 	archived_at        INTEGER,
 	created_at         INTEGER NOT NULL,

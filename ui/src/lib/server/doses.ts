@@ -1,0 +1,151 @@
+import { Code } from '@connectrpc/connect';
+import { timestampFromMs } from '@bufbuild/protobuf/wkt';
+import { fail, type RequestEvent } from '@sveltejs/kit';
+import { toHttpError } from '@hom3lab/tenant-kit-server';
+import { Site } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { formatNumber, parseAmount, type SiteView } from '../dose.js';
+import { MAX_NOTE } from '../glp.js';
+import { FUTURE_TOLERANCE_MS, PREFILL_DOSES } from './constants.js';
+import { codeOf, glp, profileOf } from './glp.js';
+import {
+	localFields,
+	medications,
+	siteOf,
+	siteViews,
+	zonedToMs,
+	type MedicationView
+} from './records.js';
+
+/** A medication the dose form offers, with the amount it prefills. */
+export type DoseMedication = Pick<MedicationView, 'id' | 'name' | 'route' | 'routeWord' | 'unit'> & {
+	amount: string;
+};
+
+export type DoseValues = {
+	medication: string;
+	amount: string;
+	date: string;
+	time: string;
+	site: string;
+	note: string;
+};
+
+export type DoseFormData = {
+	medications: DoseMedication[];
+	sites: SiteView[];
+	values: DoseValues;
+};
+
+/**
+ * What the dose form needs: the medications it offers (the active ones, and keep's even when archived), each with
+ * its last dose's amount, else the strength given when it was added; and the sites with the suggestion.
+ */
+export async function doseFormData(
+	event: RequestEvent,
+	keep?: string
+): Promise<{ zone: string; medications: DoseMedication[]; sites: SiteView[] }> {
+	const { timeZone: zone } = await profileOf(event);
+	const all = await medications(event, zone);
+	try {
+		const [sites, doses] = await Promise.all([
+			glp(event).getSites({}),
+			glp(event).listDoses({ pageSize: PREFILL_DOSES })
+		]);
+		const last = new Map<string, string>();
+		for (const d of doses.doses) {
+			const m = all.find((x) => x.id === d.medicationId);
+			if (m && !last.has(m.id)) last.set(m.id, formatNumber(d.amountMinor, m.unit));
+		}
+		return {
+			zone,
+			medications: all
+				.filter((m) => !m.archived || m.id === keep)
+				.map((m) => ({
+					id: m.id,
+					name: m.name,
+					route: m.route,
+					routeWord: m.routeWord,
+					unit: m.unit,
+					amount: last.get(m.id) ?? m.strength
+				})),
+			sites: siteViews(sites, zone)
+		};
+	} catch (err) {
+		throw toHttpError(err);
+	}
+}
+
+/** The fields as typed now, for a new dose: the first medication, its amount, now, the suggested site. */
+export function newValues(
+	meds: DoseMedication[],
+	sites: SiteView[],
+	zone: string,
+	chosen: string | null
+): DoseValues {
+	const med = meds.find((m) => m.id === chosen) ?? meds[0];
+	const now = localFields(Date.now(), zone);
+	return {
+		medication: med?.id ?? '',
+		amount: med?.amount ?? '',
+		date: now.date,
+		time: now.time,
+		site: med?.route === 'injection' ? (sites.find((s) => s.next)?.site ?? '') : '',
+		note: ''
+	};
+}
+
+const text = (form: FormData, name: string) => {
+	const v = form.get(name);
+	return typeof v === 'string' ? v : '';
+};
+
+/** Reads and checks the dose form; a refusal carries every value and a message per field. */
+export function readDoseForm(form: FormData, meds: DoseMedication[], zone: string) {
+	const values: DoseValues = {
+		medication: text(form, 'medication'),
+		amount: text(form, 'amount').trim(),
+		date: text(form, 'date'),
+		time: text(form, 'time'),
+		site: text(form, 'site'),
+		note: text(form, 'note')
+	};
+	const errors: Record<string, string> = {};
+	const med = meds.find((m) => m.id === values.medication);
+	if (!med) errors.medication = 'Choose a medication';
+	const amount = med ? parseAmount(values.amount, med.unit) : null;
+	if (med && amount === null)
+		errors.amount = med.unit === 'mcg' ? 'Enter a whole amount, like 250' : 'Enter an amount, like 0.25';
+	const at = zonedToMs(values.date, values.time, zone);
+	if (at === null) errors.when = 'Enter a date and a time';
+	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can't be in the future.";
+	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can't be before 2000.";
+	// A pill takes no site; the form may still post the suggestion when JavaScript did not hide it.
+	if (med?.route !== 'injection') values.site = '';
+	if (values.site !== '' && siteOf(values.site) === Site.UNSPECIFIED) errors.site = 'Choose a site';
+	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
+	const ok = Object.keys(errors).length === 0;
+	return {
+		values,
+		errors,
+		ok,
+		fields: ok
+			? {
+					medicationId: values.medication,
+					takenAt: timestampFromMs(at ?? 0),
+					amountMinor: amount ?? 0n,
+					site: siteOf(values.site),
+					note: values.note
+				}
+			: undefined
+	};
+}
+
+/** A refused dose form: 400 with every value. */
+export const refusedDose = (values: DoseValues, errors: Record<string, string>) =>
+	fail(400, { values, errors });
+
+/** The API's answer to a dose write: a medication that is gone reads as one to choose again. */
+export function doseWriteFailed(err: unknown, values: DoseValues) {
+	if (codeOf(err) === Code.NotFound) return refusedDose(values, { medication: 'Choose a medication' });
+	throw toHttpError(err);
+}

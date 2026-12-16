@@ -62,11 +62,20 @@ func TestCreateMedicationFromCatalogue(t *testing.T) {
 		m.GetFirstDoseAt() != nil || m.HalfLifeHours != nil {
 		t.Fatalf("medication %v, want Ozempic, semaglutide injection, mg", m)
 	}
+	withStrength := catalogMed("semaglutide-injection", "Wegovy")
+	withStrength.StrengthMinor = 250
+	if got := addMed(t, e, tk, withStrength); got.GetStrengthMinor() != 250 || m.GetStrengthMinor() != 0 {
+		t.Fatalf("strengths %d and %d, want 250 as given and 0 when none was", got.GetStrengthMinor(), m.GetStrengthMinor())
+	}
+	negative := catalogMed("semaglutide-injection", "")
+	negative.StrengthMinor = -1
+	_, err := e.client.CreateMedication(ctx, as(tk, negative))
+	wantCode(t, "a negative strength", err, connect.CodeInvalidArgument)
 	generic := addMed(t, e, tk, catalogMed("tirzepatide-injection", ""))
 	if generic.GetName() != "tirzepatide" || generic.GetColourSlot() == m.GetColourSlot() {
 		t.Fatalf("medication %v, want the generic name and a colour of its own", generic)
 	}
-	_, err := e.client.CreateMedication(ctx, as(tk, catalogMed("semaglutide-injection", "Mounjaro")))
+	_, err = e.client.CreateMedication(ctx, as(tk, catalogMed("semaglutide-injection", "Mounjaro")))
 	wantCode(t, "a brand of another entry", err, connect.CodeInvalidArgument)
 	_, err = e.client.CreateMedication(ctx, as(tk, catalogMed("no-such-entry", "")))
 	wantCode(t, "an unknown catalogue id", err, connect.CodeInvalidArgument)
@@ -169,8 +178,8 @@ func TestActiveMedicationsAreCapped(t *testing.T) {
 		t.Fatalf("restoring with seven active: %v", err)
 	}
 	list, err := e.client.ListMedications(ctx, as(tk, &apiv1.ListMedicationsRequest{}))
-	if err != nil || len(list.Msg.GetMedications()) != 8 {
-		t.Fatalf("active medications %v, %v; want eight", list, err)
+	if err != nil || len(list.Msg.GetMedications()) != 8 || list.Msg.GetMaxActive() != 8 {
+		t.Fatalf("active medications %v, %v; want eight, and eight the most", list, err)
 	}
 }
 
@@ -227,6 +236,10 @@ func TestDoseRoundTrip(t *testing.T) {
 		d.GetNote() != "left side" || !d.GetTakenAt().AsTime().Equal(at) || d.GetMedicationId() != med.GetId() {
 		t.Fatalf("dose %v, want what was logged", d)
 	}
+	got, err := e.client.GetDose(ctx, as(tk, &apiv1.GetDoseRequest{Id: d.GetId()}))
+	if err != nil || !proto.Equal(got.Msg.GetDose(), d) {
+		t.Fatalf("get dose %v, %v; want %v", got, err, d)
+	}
 	upd := doseAt(med.GetId(), at.Add(-time.Hour), 500, apiv1.Site_SITE_UNSPECIFIED)
 	res, err := e.client.UpdateDose(ctx, as(tk, &apiv1.UpdateDoseRequest{Id: d.GetId(), Dose: upd}))
 	if err != nil {
@@ -244,6 +257,8 @@ func TestDoseRoundTrip(t *testing.T) {
 	}
 	_, err = e.client.DeleteDose(ctx, as(tk, &apiv1.DeleteDoseRequest{Id: d.GetId()}))
 	wantCode(t, "deleting a deleted dose", err, connect.CodeNotFound)
+	_, err = e.client.GetDose(ctx, as(tk, &apiv1.GetDoseRequest{Id: d.GetId()}))
+	wantCode(t, "reading a deleted dose", err, connect.CodeNotFound)
 	list, _ = e.client.ListDoses(ctx, as(tk, &apiv1.ListDosesRequest{}))
 	if len(list.Msg.GetDoses()) != 0 {
 		t.Fatalf("doses after the delete %v, want none", list.Msg.GetDoses())
@@ -298,6 +313,10 @@ func TestOtherPersonsIdsAreNotFound(t *testing.T) {
 		},
 		"UpdateDose onto their medication": func(m, _ string) error {
 			_, err := e.client.UpdateDose(ctx, as(ben, &apiv1.UpdateDoseRequest{Id: bensDose.GetId(), Dose: doseAt(m, time.Now(), 250, 0)}))
+			return err
+		},
+		"GetDose": func(_, d string) error {
+			_, err := e.client.GetDose(ctx, as(ben, &apiv1.GetDoseRequest{Id: d}))
 			return err
 		},
 		"DeleteDose": func(_, d string) error {

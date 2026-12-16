@@ -267,6 +267,10 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.UpdateDose(ctx, as(tk, &apiv1.UpdateDoseRequest{Id: "no-such-dose", Dose: doseAt("no-such-medication", time.Now(), 250, 0)}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/GetDose": func(ctx context.Context, tk string) error {
+			_, err := c.GetDose(ctx, as(tk, &apiv1.GetDoseRequest{Id: "no-such-dose"}))
+			return err
+		},
 		"/glpbuddy.v1.GlpbuddyService/DeleteDose": func(ctx context.Context, tk string) error {
 			_, err := c.DeleteDose(ctx, as(tk, &apiv1.DeleteDoseRequest{Id: "no-such-dose"}))
 			return err

@@ -3,6 +3,9 @@ import type { NavEntry } from '@hom3lab/tenant-kit-ui';
 /** The app's own entries in the main navigation, after the kit's; only people with a record see them. */
 export const nav: NavEntry[] = [
 	{ href: '/', label: 'Home', primary: true },
+	{ href: '/timeline', label: 'Timeline', primary: true },
+	{ href: '/medications', label: 'Medications' },
+	{ href: '/sites', label: 'Sites' },
 	{ href: '/profile', label: 'Profile' }
 ];
 

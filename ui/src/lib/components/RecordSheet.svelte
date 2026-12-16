@@ -1,0 +1,27 @@
+<script lang="ts">
+	import type { Component } from 'svelte';
+	import { page } from '$app/state';
+	import { FormSheet } from '@hom3lab/tenant-kit-ui';
+	import { answerFor, openSheet } from '../sheet.js';
+	import NewMedication from '../../routes/(app)/medications/new/+page.svelte';
+	import EditMedication from '../../routes/(app)/medications/[medication]/+page.svelte';
+	import NewDose from '../../routes/(app)/doses/new/+page.svelte';
+	import EditDose from '../../routes/(app)/doses/[dose]/+page.svelte';
+
+	// The record form a page opened with inSheet, drawn over it; a fixed path wins over a parameter.
+	const forms: [RegExp, Component<any>][] = [
+		[/^\/medications\/new$/, NewMedication],
+		[/^\/medications\/[^/]+$/, EditMedication],
+		[/^\/doses\/new$/, NewDose],
+		[/^\/doses\/[^/]+$/, EditDose]
+	];
+
+	const open = $derived(openSheet());
+	const Form = $derived(open ? forms.find(([re]) => re.test(open.href))?.[1] : undefined);
+</script>
+
+{#if open && Form}
+	<FormSheet title={open.title} open onClose={() => history.back()}>
+		<Form data={open.data} form={answerFor(page.form)} />
+	</FormSheet>
+{/if}

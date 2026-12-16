@@ -91,6 +91,17 @@ func (s *Service) UpdateDose(ctx context.Context, req *connect.Request[apiv1.Upd
 	return connect.NewResponse(&apiv1.UpdateDoseResponse{Dose: msg}), nil
 }
 
+func (s *Service) GetDose(ctx context.Context, req *connect.Request[apiv1.GetDoseRequest]) (*connect.Response[apiv1.GetDoseResponse], error) {
+	d, err := store.GetDose(ctx, s.db, caller(ctx), req.Msg.GetId())
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, notFound()
+	}
+	if err != nil {
+		return nil, s.internal(ctx, "get dose", err)
+	}
+	return connect.NewResponse(&apiv1.GetDoseResponse{Dose: doseMsg(d)}), nil
+}
+
 func (s *Service) DeleteDose(ctx context.Context, req *connect.Request[apiv1.DeleteDoseRequest]) (*connect.Response[apiv1.DeleteDoseResponse], error) {
 	switch err := store.DeleteDose(ctx, s.db, caller(ctx), req.Msg.GetId()); {
 	case errors.Is(err, sql.ErrNoRows):

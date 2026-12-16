@@ -30,6 +30,7 @@ var Methods = map[string]rpc.MethodAccess{
 	"/glpbuddy.v1.GlpbuddyService/DeleteMedication":        {Permission: PermRecordWrite},
 	"/glpbuddy.v1.GlpbuddyService/LogDose":                 {Permission: PermRecordWrite},
 	"/glpbuddy.v1.GlpbuddyService/UpdateDose":              {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/GetDose":                 {Permission: PermRecordRead},
 	"/glpbuddy.v1.GlpbuddyService/DeleteDose":              {Permission: PermRecordWrite},
 	"/glpbuddy.v1.GlpbuddyService/ListDoses":               {Permission: PermRecordRead},
 	"/glpbuddy.v1.GlpbuddyService/GetSites":                {Permission: PermRecordRead},

@@ -28,6 +28,7 @@ type Medication struct {
 	Unit            string
 	HalfLifeHours   *float64
 	TimeToPeakHours *float64
+	StrengthMinor   int64
 	ColourSlot      int32
 	Archived        bool
 	FirstDoseAt     *int64
@@ -38,7 +39,7 @@ type Medication struct {
 func newID() string { return uuid.Must(uuid.NewV7()).String() }
 
 const medicationColumns = `m.id, coalesce(m.catalog_id, ''), coalesce(m.brand, ''), coalesce(m.custom_name, ''), m.route,
-	m.unit, m.half_life_hours, m.time_to_peak_hours, m.colour_slot, m.archived_at IS NOT NULL,
+	m.unit, m.half_life_hours, m.time_to_peak_hours, coalesce(m.strength_minor, 0), m.colour_slot, m.archived_at IS NOT NULL,
 	(SELECT min(taken_at) FROM doses d WHERE d.medication_id = m.id),
 	(SELECT max(taken_at) FROM doses d WHERE d.medication_id = m.id),
 	(SELECT count(*) FROM doses d WHERE d.medication_id = m.id)`
@@ -48,8 +49,15 @@ type scanner interface{ Scan(dest ...any) error }
 func scanMedication(r scanner) (Medication, error) {
 	var m Medication
 	err := r.Scan(&m.ID, &m.CatalogID, &m.Brand, &m.CustomName, &m.Route, &m.Unit, &m.HalfLifeHours, &m.TimeToPeakHours,
-		&m.ColourSlot, &m.Archived, &m.FirstDoseAt, &m.LastDoseAt, &m.DoseCount)
+		&m.StrengthMinor, &m.ColourSlot, &m.Archived, &m.FirstDoseAt, &m.LastDoseAt, &m.DoseCount)
 	return m, err
+}
+
+func positive(n int64) any {
+	if n <= 0 {
+		return nil
+	}
+	return n
 }
 
 func nullable(s string) any {
@@ -170,9 +178,10 @@ func CreateMedication(ctx context.Context, db *kitstore.DB, userID string, m Med
 		}
 		now := time.Now().Unix()
 		_, err = tx.ExecContext(ctx, `INSERT INTO medications (id, user_id, catalog_id, brand, custom_name, route, unit,
-			half_life_hours, time_to_peak_hours, colour_slot, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, nullable(m.CatalogID), nullable(m.Brand),
-			nullable(m.CustomName), m.Route, m.Unit, m.HalfLifeHours, m.TimeToPeakHours, slot, now, now)
+			half_life_hours, time_to_peak_hours, strength_minor, colour_slot, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, nullable(m.CatalogID), nullable(m.Brand),
+			nullable(m.CustomName), m.Route, m.Unit, m.HalfLifeHours, m.TimeToPeakHours, positive(m.StrengthMinor), slot,
+			now, now)
 		return err
 	})
 	return id, err

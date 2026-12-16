@@ -49,6 +49,11 @@ export const profileView = (p: Profile | undefined): ProfileView => ({
  */
 export async function profileOrRedirect(event: RequestEvent): Promise<ProfileView> {
 	noStore(event);
+	return profileOf(event);
+}
+
+/** profileOrRedirect for a form action: the page's load, which runs after it without JavaScript, sets no-store. */
+export async function profileOf(event: RequestEvent): Promise<ProfileView> {
 	try {
 		const res = await glp(event).getProfile({});
 		return profileView(res.profile);
