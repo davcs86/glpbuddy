@@ -1,0 +1,190 @@
+// Package schedule is the arithmetic of design spec 7.3: a schedule's due times in the person's zone, when an
+// occurrence expires, which occurrences should be pending, where the dose plan stands, and which due time a dose
+// settles. It reads and writes nothing.
+package schedule
+
+import (
+	"time"
+)
+
+// Date is a calendar date, with no zone.
+type Date struct {
+	Y int
+	M time.Month
+	D int
+}
+
+// ParseDate reads "2006-01-02"; a date that does not exist is not one.
+func ParseDate(s string) (Date, bool) {
+	t, err := time.Parse(time.DateOnly, s)
+	if err != nil || t.Format(time.DateOnly) != s {
+		return Date{}, false
+	}
+	return DateOf(t, time.UTC), true
+}
+
+func (d Date) String() string { return d.midnight().Format(time.DateOnly) }
+
+// DateOf is t's calendar date in loc.
+func DateOf(t time.Time, loc *time.Location) Date {
+	y, m, day := t.In(loc).Date()
+	return Date{y, m, day}
+}
+
+func (d Date) midnight() time.Time { return time.Date(d.Y, d.M, d.D, 0, 0, 0, 0, time.UTC) }
+
+// AddDays is the date n days later.
+func (d Date) AddDays(n int) Date { return DateOf(d.midnight().AddDate(0, 0, n), time.UTC) }
+
+// days is how many days o is after d.
+func (d Date) days(o Date) int { return int(o.midnight().Sub(d.midnight()).Hours()) / 24 }
+
+// Series is a schedule's due times: the anchor date plus k intervals (k ≥ 0) at the clock time in Zone, from From
+// (a resume date) when set.
+type Series struct {
+	IntervalDays int
+	Anchor       Date
+	ClockMinutes int
+	Zone         *time.Location
+	From         *Date
+}
+
+func (s Series) at(d Date) time.Time {
+	return time.Date(d.Y, d.M, d.D, s.ClockMinutes/60, s.ClockMinutes%60, 0, 0, s.Zone)
+}
+
+// Due is the k-th due time from the anchor.
+func (s Series) Due(k int) time.Time { return s.at(s.Anchor.AddDays(k * s.IntervalDays)) }
+
+// Half is half an interval, the reach of a dose's match (design spec 7.3).
+func (s Series) Half() time.Duration { return time.Duration(s.IntervalDays) * 12 * time.Hour }
+
+// first is the smallest k the series holds: 0, or the first on or after From.
+func (s Series) first() int {
+	if s.From == nil {
+		return 0
+	}
+	n := s.Anchor.days(*s.From)
+	if n <= 0 {
+		return 0
+	}
+	return (n + s.IntervalDays - 1) / s.IntervalDays
+}
+
+// around is a k at or before the element nearest t, and never below first.
+func (s Series) around(t time.Time) int {
+	k := s.Anchor.days(DateOf(t, s.Zone))/s.IntervalDays - 1
+	return max(k, s.first())
+}
+
+// Next is the series' first due time strictly after t.
+func (s Series) Next(t time.Time) time.Time {
+	for k := s.around(t); ; k++ {
+		if d := s.Due(k); d.After(t) {
+			return d
+		}
+	}
+}
+
+// Expiry is when an occurrence due at due expires: one interval later, or when the next due time comes, whichever
+// is first.
+func (s Series) Expiry(due time.Time) time.Time {
+	later := due.In(s.Zone).AddDate(0, 0, s.IntervalDays)
+	if next := s.Next(due); next.Before(later) {
+		return next
+	}
+	return later
+}
+
+func isNear(t time.Time, near []time.Time, half time.Duration) bool {
+	for _, n := range near {
+		if d := t.Sub(n); d <= half && d >= -half {
+			return true
+		}
+	}
+	return false
+}
+
+// Desired is the due times that should be pending at now: not yet expired, within the horizon, and not within
+// half an interval of any instant in near (a settled, skipped or expired due time, or a settled dose), ascending.
+func Desired(s Series, now time.Time, horizon time.Duration, near []time.Time) []time.Time {
+	var out []time.Time
+	until := now.Add(horizon)
+	for k := s.around(now); ; k++ {
+		d := s.Due(k)
+		if d.After(until) {
+			return out
+		}
+		if s.Expiry(d).After(now) && !isNear(d, near, s.Half()) {
+			out = append(out, d)
+		}
+	}
+}
+
+// FirstAfter is the first due time after t not within half an interval of near: the next dose a person sees.
+func FirstAfter(s Series, t time.Time, near []time.Time) (time.Time, bool) {
+	d := t
+	for i := 0; i <= 2*len(near)+1; i++ {
+		d = s.Next(d)
+		if !isNear(d, near, s.Half()) {
+			return d, true
+		}
+	}
+	return time.Time{}, false
+}
+
+// Step is one step of a dose plan: an amount for a number of doses; 0 doses means from then on.
+type Step struct {
+	AmountMinor int64
+	Doses       int
+}
+
+// Position is where a plan stands: the step (from 1) and how many of its doses are taken.
+type Position struct {
+	Step, Taken int
+}
+
+// clamp puts p inside the plan: a step it has, and fewer taken than a counted step holds.
+func clamp(steps []Step, p Position) Position {
+	p.Step = min(max(p.Step, 1), len(steps))
+	p.Taken = max(p.Taken, 0)
+	if d := steps[p.Step-1].Doses; d > 0 && p.Taken >= d {
+		p.Taken = d - 1
+	}
+	return p
+}
+
+// Advance moves p on by n doses taken, or back by -n, never before the first dose of the first step.
+func Advance(steps []Step, p Position, n int) Position {
+	p = clamp(steps, p)
+	for ; n > 0; n-- {
+		p.Taken++
+		if d := steps[p.Step-1].Doses; d > 0 && p.Taken >= d && p.Step < len(steps) {
+			p = Position{p.Step + 1, 0}
+		}
+	}
+	for ; n < 0; n++ {
+		switch {
+		case p.Taken > 0:
+			p.Taken--
+		case p.Step > 1:
+			p = Position{p.Step - 1, steps[p.Step-2].Doses - 1}
+		}
+	}
+	return p
+}
+
+// Nearest is the index of the candidate nearest at and within half of it, the earlier on a tie; -1 when none.
+func Nearest(candidates []time.Time, at time.Time, half time.Duration) int {
+	best, gap := -1, time.Duration(0)
+	for i, c := range candidates {
+		d := c.Sub(at).Abs()
+		if d > half {
+			continue
+		}
+		if best < 0 || d < gap || (d == gap && c.Before(candidates[best])) {
+			best, gap = i, d
+		}
+	}
+	return best
+}
