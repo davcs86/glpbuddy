@@ -15,7 +15,13 @@ import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { Site } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { siteLabel } from '../../lib/dose.js';
 import { doseView, formatDate, medications, namesOf, siteValue } from '../../lib/server/records.js';
+import { lateRow, nextDoseViews, skippedView } from '../../lib/server/schedules.js';
 import type { Actions, PageServerLoad } from './$types';
+
+/** A latest entry: a dose, or a skipped scheduled dose. */
+type Latest =
+	| (ReturnType<typeof doseView> & { kind: 'dose' })
+	| (ReturnType<typeof skippedView> & { kind: 'skipped' });
 
 // Home: the one card for an account that manages people, the welcome form for a person with no profile yet, else
 // the person's home: the rows of design spec 7.4 whose plans have shipped (the welcome form lives here so that
@@ -47,7 +53,13 @@ export const load: PageServerLoad = async (event) => {
 							label: siteLabel(siteValue(home.suggestedSite)),
 							lastUsed: used === undefined ? '' : formatDate(used, zone)
 						},
-			latest: home.latest.flatMap((e) => (e.entry.case === 'dose' ? [doseView(e.entry.value, names, zone)] : []))
+			nextDoses: nextDoseViews(home.nextDoses, names, zone, Date.now()),
+			questions: home.lateQuestions.map((d) => lateRow(d, zone)),
+			latest: home.latest.flatMap((e): Latest[] => {
+				if (e.entry.case === 'dose') return [{ kind: 'dose', ...doseView(e.entry.value, names, zone) }];
+				if (e.entry.case === 'skipped') return [{ kind: 'skipped', ...skippedView(e.entry.value, names, zone) }];
+				return [];
+			})
 		};
 	} catch (err) {
 		throw toHttpError(err);

@@ -8,8 +8,10 @@ import { MAX_NOTE } from '../glp.js';
 import { FUTURE_TOLERANCE_MS, PREFILL_DOSES } from './constants.js';
 import { codeOf, glp, profileOf } from './glp.js';
 import {
+	formatDay,
 	localFields,
 	medications,
+	msOf,
 	siteOf,
 	siteViews,
 	zonedToMs,
@@ -28,6 +30,8 @@ export type DoseValues = {
 	time: string;
 	site: string;
 	note: string;
+	/** "Don't link". */
+	unlinked: boolean;
 };
 
 export type DoseFormData = {
@@ -75,6 +79,34 @@ export async function doseFormData(
 	}
 }
 
+/** What a dose of each medication taken at ms would settle (the dose page spec's "Counts as"), with the planned
+ * amount; the dose being edited counts its own link as free. */
+export async function matchesFor(
+	event: RequestEvent,
+	meds: DoseMedication[],
+	ms: number,
+	zone: string,
+	doseId = ''
+): Promise<Record<string, { label: string; amount: string }>> {
+	try {
+		const found = await Promise.all(
+			meds.map((m) => glp(event).matchDose({ medicationId: m.id, takenAt: timestampFromMs(ms), doseId }))
+		);
+		const out: Record<string, { label: string; amount: string }> = {};
+		found.forEach((res, i) => {
+			const o = res.occurrence;
+			if (o)
+				out[meds[i].id] = {
+					label: `Your dose due ${formatDay(msOf(o.dueAt) ?? 0, zone)}`,
+					amount: formatNumber(o.plannedAmountMinor, o.unit)
+				};
+		});
+		return out;
+	} catch (err) {
+		throw toHttpError(err);
+	}
+}
+
 /** The fields as typed now, for a new dose: the first medication, its amount, now, the suggested site. */
 export function newValues(
 	meds: DoseMedication[],
@@ -90,7 +122,8 @@ export function newValues(
 		date: now.date,
 		time: now.time,
 		site: med?.route === 'injection' ? (sites.find((s) => s.next)?.site ?? '') : '',
-		note: ''
+		note: '',
+		unlinked: false
 	};
 }
 
@@ -107,7 +140,8 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 		date: text(form, 'date'),
 		time: text(form, 'time'),
 		site: text(form, 'site'),
-		note: text(form, 'note')
+		note: text(form, 'note'),
+		unlinked: text(form, 'unlinked') === 'on'
 	};
 	const errors: Record<string, string> = {};
 	const med = meds.find((m) => m.id === values.medication);
@@ -135,7 +169,8 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 					takenAt: timestampFromMs(at ?? 0),
 					amountMinor: amount ?? 0n,
 					site: siteOf(values.site),
-					note: values.note
+					note: values.note,
+					unlinked: values.unlinked
 				}
 			: undefined
 	};

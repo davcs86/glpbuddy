@@ -67,7 +67,7 @@ export const formatTime = (ms: number, zone: string) =>
 export const formatDay = (ms: number, zone: string) =>
 	new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' }).format(ms);
 
-const msOf = (t: Timestamp | undefined) => (t ? timestampDate(t).getTime() : undefined);
+export const msOf = (t: Timestamp | undefined) => (t ? timestampDate(t).getTime() : undefined);
 
 /** A site's name in forms and URLs, and back. */
 export const siteValue = (s: Site) => SITES[s - 1]?.value ?? '';
@@ -84,6 +84,7 @@ export type MedicationView = {
 	routeWord: string;
 	unit: string;
 	custom: boolean;
+	catalogId: string;
 	halfLife: string;
 	timeToPeak: string;
 	archived: boolean;
@@ -105,6 +106,7 @@ export function medicationView(m: Medication, zone: string): MedicationView {
 		routeWord: routeWord(route),
 		unit: m.unit,
 		custom: m.catalogId === '',
+		catalogId: m.catalogId,
 		halfLife: m.halfLifeHours === undefined ? '' : String(m.halfLifeHours),
 		timeToPeak: m.timeToPeakHours === undefined ? '' : String(m.timeToPeakHours),
 		archived: m.archived,

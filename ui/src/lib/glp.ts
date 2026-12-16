@@ -27,3 +27,9 @@ export const MAX_NOTE = 500;
 export const MAX_MEDICATION_NAME = 60;
 export const MIN_HOURS = 0.1;
 export const MAX_HOURS = 2000;
+
+/** The schedule form's bounds, the API contract's rules: interval days, steps, doses per step, a second reminder. */
+export const MAX_INTERVAL_DAYS = 60;
+export const MAX_SCHEDULE_STEPS = 20;
+export const MAX_STEP_DOSES = 1000;
+export const MAX_SECOND_REMINDER_HOURS = 48;

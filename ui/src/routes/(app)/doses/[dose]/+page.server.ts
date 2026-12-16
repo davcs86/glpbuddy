@@ -1,8 +1,10 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { redirect } from '@sveltejs/kit';
+import { LateState } from '../../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import {
 	doseFormData,
 	doseWriteFailed,
+	matchesFor,
 	readDoseForm,
 	refusedDose
 } from '../../../../lib/server/doses.js';
@@ -26,11 +28,13 @@ export const load: PageServerLoad = async (event) => {
 	noStore(event);
 	const d = await dose(event);
 	const { zone, medications, sites } = await doseFormData(event, d?.medicationId);
-	const at = localFields(d?.takenAt ? timestampDate(d.takenAt).getTime() : 0, zone);
+	const ms = d?.takenAt ? timestampDate(d.takenAt).getTime() : 0;
+	const at = localFields(ms, zone);
 	return {
 		id: event.params.dose,
 		medications,
 		sites,
+		matches: await matchesFor(event, medications, ms, zone, event.params.dose),
 		values: {
 			medication: d?.medicationId ?? '',
 			amount: d ? formatNumber(d.amountMinor, d.unit) : '',
@@ -38,7 +42,8 @@ export const load: PageServerLoad = async (event) => {
 			time: at.time,
 			// An injection logged without a site shows as "Not sure".
 			site: d ? siteValue(d.site) || (medications.find((m) => m.id === d.medicationId)?.route === 'injection' ? NOT_SURE : '') : '',
-			note: d?.note ?? ''
+			note: d?.note ?? '',
+			unlinked: d?.unlinked ?? false
 		}
 	};
 };
@@ -49,12 +54,14 @@ export const actions: Actions = {
 		const { zone, medications } = await doseFormData(event, d?.medicationId);
 		const form = readDoseForm(await event.request.formData(), medications, zone);
 		if (!form.ok || !form.fields) return refusedDose(form.values, form.errors);
+		let asks = false;
 		try {
-			await glp(event).updateDose({ id: event.params.dose, dose: form.fields });
+			const res = await glp(event).updateDose({ id: event.params.dose, dose: form.fields });
+			asks = res.dose?.lateQuestion?.state === LateState.PENDING;
 		} catch (err) {
 			return doseWriteFailed(err, form.values);
 		}
-		redirect(303, '/timeline');
+		redirect(303, asks ? `/doses/${event.params.dose}/question` : '/timeline');
 	},
 	delete: async (event) => {
 		try {

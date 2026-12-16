@@ -31,18 +31,36 @@
 		<Card.Root>
 			<Card.Content class="flex flex-col divide-y">
 				{#each data.active as m (m.id)}
-					<div class="flex min-h-14 items-center justify-between gap-3 py-2">
-						<p class="min-w-0 wrap-anywhere">
-							<span class="font-semibold">{m.name}</span> · {m.routeWord}
-						</p>
-						<Button
-							href="/medications/{m.id}"
-							variant="outline"
-							data-drawer="Edit medication"
-							onclick={inSheet}
-						>
-							Edit<span class="sr-only"> {m.name}</span>
-						</Button>
+					<div class="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2">
+						<div class="min-w-0 wrap-anywhere">
+							<p>
+								<span class="font-semibold">{m.name}</span> · {m.routeWord} ·
+								{m.schedule?.scheduled ? m.schedule.plan : 'no schedule'}
+							</p>
+							{#if m.schedule?.next}
+								<p class="text-muted-foreground">Next dose {m.schedule.next.date}</p>
+							{:else if m.schedule?.paused}
+								<p class="text-muted-foreground">Paused</p>
+							{/if}
+						</div>
+						<div class="flex flex-wrap gap-2">
+							<Button
+								href="/medications/{m.id}/schedule"
+								variant="outline"
+								data-drawer="Schedule for {m.name}"
+								onclick={inSheet}
+							>
+								{m.schedule?.scheduled ? 'Schedule' : 'Set a schedule'}<span class="sr-only"> {m.name}</span>
+							</Button>
+							<Button
+								href="/medications/{m.id}"
+								variant="outline"
+								data-drawer="Edit medication"
+								onclick={inSheet}
+							>
+								Edit<span class="sr-only"> {m.name}</span>
+							</Button>
+						</div>
 					</div>
 				{/each}
 			</Card.Content>
