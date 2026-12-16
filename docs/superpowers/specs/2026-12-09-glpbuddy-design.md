@@ -1,6 +1,6 @@
 # glpbuddy — personal GLP-1 medication tracker (PWA): design
 
-Status: **approved by the owner** (merged 2026-12-09, PR #1). **Revised 2026-12-16 against tenantkit v1.4.1**
+Status: **merged by the owner** (2026-12-09, PR #1). **Revised 2026-12-16 against tenantkit v1.4.1**
 (owner's request): every statement about the kit was checked against the kit's source at that version and a
 tree generated from this design's `tenantkit.yaml` (13.1). Nothing is built and the tenant is not generated in
 this repository yet. Plans follow in `docs/superpowers/plans/`.
