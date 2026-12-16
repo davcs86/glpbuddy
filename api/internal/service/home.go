@@ -9,6 +9,7 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/davcs86/glpbuddy/api/internal/constants"
+	"github.com/davcs86/glpbuddy/api/internal/schedule"
 	"github.com/davcs86/glpbuddy/api/internal/store"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
@@ -55,7 +56,27 @@ func (s *Service) GetHome(ctx context.Context, _ *connect.Request[apiv1.GetHomeR
 	if res.Level, err = s.homeLevel(ctx); err != nil {
 		return nil, err
 	}
+	if res.Intake, err = s.homeIntake(ctx); err != nil {
+		return nil, err
+	}
 	return connect.NewResponse(res), nil
+}
+
+// homeIntake is today's totals in the person's zone and the daily targets.
+func (s *Service) homeIntake(ctx context.Context) (*apiv1.HomeIntake, error) {
+	loc, err := store.ZoneOf(ctx, s.db, caller(ctx))
+	if err != nil {
+		return nil, s.internal(ctx, "home intake", err)
+	}
+	today, err := s.dailyIntake(ctx, loc, []schedule.Date{schedule.DateOf(s.now(), loc)})
+	if err != nil {
+		return nil, err
+	}
+	targets, err := s.intakeTargets(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &apiv1.HomeIntake{Today: today[0], Targets: targets}, nil
 }
 
 // nextDoses is one NextDose per active medication: scheduled ones by their next due time, then paused ones, then

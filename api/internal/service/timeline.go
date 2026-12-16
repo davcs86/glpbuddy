@@ -7,6 +7,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/davcs86/glpbuddy/api/internal/schedule"
 	"github.com/davcs86/glpbuddy/api/internal/store"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
@@ -98,5 +99,26 @@ func (s *Service) GetTimeline(ctx context.Context, req *connect.Request[apiv1.Ge
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&apiv1.GetTimelineResponse{Entries: entries, NextPageToken: next}), nil
+	res := &apiv1.GetTimelineResponse{Entries: entries, NextPageToken: next}
+	if res.DayTotals, err = s.pageDayTotals(ctx, entries); err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(res), nil
+}
+
+// pageDayTotals is the whole-day totals of each local date holding an intake among entries, newest first.
+func (s *Service) pageDayTotals(ctx context.Context, entries []*apiv1.TimelineEntry) ([]*apiv1.DailyIntake, error) {
+	loc, err := store.ZoneOf(ctx, s.db, caller(ctx))
+	if err != nil {
+		return nil, s.internal(ctx, "day totals", err)
+	}
+	var dates []schedule.Date
+	for _, e := range entries {
+		if in := e.GetIntake(); in != nil {
+			if d := schedule.DateOf(in.GetAt().AsTime(), loc); !slices.Contains(dates, d) {
+				dates = append(dates, d)
+			}
+		}
+	}
+	return s.dailyIntake(ctx, loc, dates)
 }

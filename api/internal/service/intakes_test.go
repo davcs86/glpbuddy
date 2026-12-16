@@ -302,3 +302,153 @@ func TestIntakeLogsCarryNoValue(t *testing.T) {
 		}
 	}
 }
+
+func daily(t *testing.T, e env, tk, from, to string) *apiv1.GetDailyIntakeResponse {
+	t.Helper()
+	res, err := e.client.GetDailyIntake(context.Background(), as(tk, &apiv1.GetDailyIntakeRequest{FromDate: from, ToDate: to}))
+	if err != nil {
+		t.Fatalf("get daily intake %q..%q: %v", from, to, err)
+	}
+	return res.Msg
+}
+
+// totals is a day as date, protein, calories, millilitres, hundredths of a fl oz.
+func totals(d *apiv1.DailyIntake) []any {
+	return []any{d.GetDate(), d.GetProteinGrams(), d.GetCaloriesKcal(), d.GetWater().GetMillilitres(), d.GetWater().GetCentiFluidOunces()}
+}
+
+func wantDays(t *testing.T, got []*apiv1.DailyIntake, want ...[]any) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Fatalf("%d days, want %d: %v", len(got), len(want), got)
+	}
+	for i, d := range got {
+		if g := totals(d); !slices.Equal(g, want[i]) {
+			t.Errorf("day %d is %v, want %v", i, g, want[i])
+		}
+	}
+}
+
+func TestDailyIntakeTotals(t *testing.T) {
+	e, _, tk := weightEnv(t, intakeNow, "UTC")
+	s := settings("UTC")
+	s.Targets = &apiv1.IntakeTargetsInput{ProteinGrams: 120, Water: ml(2000)}
+	if _, err := e.client.UpdateProfile(context.Background(), as(tk, &apiv1.UpdateProfileRequest{Settings: s})); err != nil {
+		t.Fatal(err)
+	}
+	at := intakeNow.Add(-2 * time.Hour)
+	logIntake(t, e, tk, protein(at, 30))
+	logIntake(t, e, tk, protein(at, 25))
+	logIntake(t, e, tk, calories(at, 450))
+	logIntake(t, e, tk, water(at, ml(250)))
+	logIntake(t, e, tk, water(at, floz(800)))
+	logIntake(t, e, tk, protein(at.Add(-24*time.Hour), 10))
+	res := daily(t, e, tk, "2026-12-15", "2026-12-16")
+	wantDays(t, res.GetDays(), []any{"2026-12-16", int64(55), int64(450), int64(487), int64(1645)},
+		[]any{"2026-12-15", int64(10), int64(0), int64(0), int64(0)})
+	if got := targetsOf(&apiv1.Profile{Targets: res.GetTargets()}); !slices.Equal(got, []int64{120, 0, 2000, 6763, int64(apiv1.WaterUnit_WATER_UNIT_ML)}) {
+		t.Errorf("targets %v, want the profile's", got)
+	}
+}
+
+func TestWaterTotalsSumEachColumn(t *testing.T) {
+	e, _, tk := weightEnv(t, intakeNow, "UTC")
+	at := intakeNow.Add(-time.Hour)
+	logIntake(t, e, tk, water(at, floz(800)))
+	logIntake(t, e, tk, water(at, floz(800)))
+	wantDays(t, daily(t, e, tk, "", "").GetDays(), []any{"2026-12-16", int64(0), int64(0), int64(474), int64(1600)})
+}
+
+func TestDailyIntakeUsesTheProfileZone(t *testing.T) {
+	e, _, tk := weightEnv(t, utc("2026-03-30 10:00"), "Europe/Madrid")
+	for _, f := range []struct {
+		at string
+		g  int64
+	}{{"2026-03-28 22:30", 1}, {"2026-03-29 21:59", 2}, {"2026-03-29 22:30", 4}} {
+		logIntake(t, e, tk, protein(utc(f.at), f.g))
+	}
+	wantDays(t, daily(t, e, tk, "2026-03-28", "2026-03-30").GetDays(),
+		[]any{"2026-03-30", int64(4), int64(0), int64(0), int64(0)},
+		[]any{"2026-03-29", int64(2), int64(0), int64(0), int64(0)},
+		[]any{"2026-03-28", int64(1), int64(0), int64(0), int64(0)})
+	wantDays(t, daily(t, e, tk, "", "").GetDays(), []any{"2026-03-30", int64(4), int64(0), int64(0), int64(0)})
+}
+
+func TestDailyIntakeRangeRules(t *testing.T) {
+	e, _, tk := weightEnv(t, intakeNow, "UTC")
+	ctx := context.Background()
+	for name, r := range map[string][2]string{
+		"backwards": {"2026-12-16", "2026-12-15"}, "32 days": {"2026-11-15", "2026-12-16"}, "no such date": {"2026-02-30", "2026-03-01"},
+	} {
+		_, err := e.client.GetDailyIntake(ctx, as(tk, &apiv1.GetDailyIntakeRequest{FromDate: r[0], ToDate: r[1]}))
+		wantCode(t, name, err, connect.CodeInvalidArgument)
+		if err != nil && !strings.Contains(err.Error(), "intake_range") {
+			t.Errorf("%s: %v, want intake_range", name, err)
+		}
+	}
+	if got := len(daily(t, e, tk, "2026-11-16", "2026-12-16").GetDays()); got != 31 {
+		t.Errorf("31 days read %d days", got)
+	}
+	_, err := e.client.GetDailyIntake(ctx, as(tk, &apiv1.GetDailyIntakeRequest{FromDate: "1999-12-31", ToDate: "2000-01-02"}))
+	wantCode(t, "before 2000", err, connect.CodeInvalidArgument)
+
+	e2 := newEnv(t)
+	_, tk2 := e2.signIn(t, "pat", "member")
+	res := daily(t, e2, tk2, "", "")
+	if len(res.GetDays()) != 1 || res.GetTargets().GetProteinGrams() != 0 || res.GetTargets().GetWater() != nil || res.GetTargets().GetWaterTypedUnit() != apiv1.WaterUnit_WATER_UNIT_UNSPECIFIED {
+		t.Errorf("no profile: %v, want today alone and no targets", res)
+	}
+}
+
+func TestHomeIntake(t *testing.T) {
+	e, _, tk := weightEnv(t, intakeNow, "UTC")
+	ctx := context.Background()
+	home := func() *apiv1.HomeIntake {
+		res, err := e.client.GetHome(ctx, as(tk, &apiv1.GetHomeRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res.Msg.GetIntake()
+	}
+	h := home()
+	if h == nil || h.GetToday() == nil {
+		t.Fatalf("home intake %v, want today set", h)
+	}
+	wantDays(t, []*apiv1.DailyIntake{h.GetToday()}, []any{"2026-12-16", int64(0), int64(0), int64(0), int64(0)})
+	s := settings("UTC")
+	s.Targets = &apiv1.IntakeTargetsInput{CaloriesKcal: 1800}
+	if _, err := e.client.UpdateProfile(ctx, as(tk, &apiv1.UpdateProfileRequest{Settings: s})); err != nil {
+		t.Fatal(err)
+	}
+	logIntake(t, e, tk, protein(intakeNow.Add(-time.Hour), 30))
+	logIntake(t, e, tk, protein(intakeNow.Add(-25*time.Hour), 99))
+	h = home()
+	wantDays(t, []*apiv1.DailyIntake{h.GetToday()}, []any{"2026-12-16", int64(30), int64(0), int64(0), int64(0)})
+	if h.GetTargets().GetCaloriesKcal() != 1800 {
+		t.Errorf("targets %v, want 1800 kcal", h.GetTargets())
+	}
+}
+
+func TestTimelineDayTotals(t *testing.T) {
+	e, _, tk := weightEnv(t, intakeNow, "UTC")
+	ctx := context.Background()
+	d16, d15 := intakeNow.Add(-time.Hour), intakeNow.Add(-25*time.Hour)
+	logIntake(t, e, tk, protein(d16, 30))
+	logIntake(t, e, tk, protein(d16.Add(-time.Minute), 20))
+	logIntake(t, e, tk, calories(d15, 500))
+	logWeight(t, e, tk, weighed(intakeNow.Add(-49*time.Hour), grams(80000)))
+	timeline := func(size int32, types ...apiv1.EntryType) *apiv1.GetTimelineResponse {
+		res, err := e.client.GetTimeline(ctx, as(tk, &apiv1.GetTimelineRequest{Types: types, PageSize: size}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res.Msg
+	}
+	both := [][]any{{"2026-12-16", int64(50), int64(0), int64(0), int64(0)}, {"2026-12-15", int64(0), int64(500), int64(0), int64(0)}}
+	wantDays(t, timeline(0).GetDayTotals(), both...)
+	wantDays(t, timeline(0, apiv1.EntryType_ENTRY_TYPE_INTAKE).GetDayTotals(), both...)
+	if got := timeline(0, apiv1.EntryType_ENTRY_TYPE_WEIGHT).GetDayTotals(); len(got) != 0 {
+		t.Errorf("weights alone carry day totals %v", got)
+	}
+	wantDays(t, timeline(1).GetDayTotals(), both[0])
+}

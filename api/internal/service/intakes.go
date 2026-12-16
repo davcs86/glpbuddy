@@ -4,9 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"time"
 
 	"connectrpc.com/connect"
 
+	"github.com/davcs86/glpbuddy/api/internal/constants"
+	"github.com/davcs86/glpbuddy/api/internal/schedule"
 	"github.com/davcs86/glpbuddy/api/internal/store"
 	"github.com/davcs86/glpbuddy/api/internal/units"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
@@ -157,4 +160,70 @@ func (s *Service) ListIntakes(ctx context.Context, req *connect.Request[apiv1.Li
 		res.Intakes = append(res.Intakes, intakeMsg(in))
 	}
 	return connect.NewResponse(res), nil
+}
+
+// dailyIntake is one DailyIntake per date, in the order given, each over the date's local day in loc.
+func (s *Service) dailyIntake(ctx context.Context, loc *time.Location, dates []schedule.Date) ([]*apiv1.DailyIntake, error) {
+	out := make([]*apiv1.DailyIntake, 0, len(dates))
+	for _, d := range dates {
+		t, err := store.SumIntakes(ctx, s.db, caller(ctx), d.At(0, loc).Unix(), d.AddDays(1).At(0, loc).Unix())
+		if err != nil {
+			return nil, s.internal(ctx, "daily intake", err)
+		}
+		out = append(out, &apiv1.DailyIntake{Date: d.String(), ProteinGrams: t.ProteinGrams, CaloriesKcal: t.CaloriesKcal,
+			Water: volumeMsg(units.Volume{Millilitres: t.WaterML, CentiFluidOunces: t.WaterCentiFloz})})
+	}
+	return out, nil
+}
+
+// intakeTargets is the profile's daily targets; none without a profile.
+func (s *Service) intakeTargets(ctx context.Context) (*apiv1.IntakeTargets, error) {
+	p, err := store.GetProfile(ctx, s.db, caller(ctx))
+	if errors.Is(err, sql.ErrNoRows) {
+		return &apiv1.IntakeTargets{}, nil
+	}
+	if err != nil {
+		return nil, s.internal(ctx, "intake targets", err)
+	}
+	return targetsMsg(p), nil
+}
+
+func (s *Service) GetDailyIntake(ctx context.Context, req *connect.Request[apiv1.GetDailyIntakeRequest]) (*connect.Response[apiv1.GetDailyIntakeResponse], error) {
+	loc, err := store.ZoneOf(ctx, s.db, caller(ctx))
+	if err != nil {
+		return nil, s.internal(ctx, "daily intake", err)
+	}
+	to := schedule.DateOf(s.now(), loc)
+	if v := req.Msg.GetToDate(); v != "" {
+		var ok bool
+		if to, ok = schedule.ParseDate(v); !ok {
+			return nil, invalid("intake_range")
+		}
+	}
+	from := to
+	if v := req.Msg.GetFromDate(); v != "" {
+		var ok bool
+		if from, ok = schedule.ParseDate(v); !ok {
+			return nil, invalid("intake_range")
+		}
+	}
+	var dates []schedule.Date
+	for d := to; !before(d, from); d = d.AddDays(-1) {
+		if len(dates) == constants.MaxDailyIntakeDays {
+			return nil, invalid("intake_range")
+		}
+		dates = append(dates, d)
+	}
+	if len(dates) == 0 {
+		return nil, invalid("intake_range")
+	}
+	days, err := s.dailyIntake(ctx, loc, dates)
+	if err != nil {
+		return nil, err
+	}
+	targets, err := s.intakeTargets(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&apiv1.GetDailyIntakeResponse{Days: days, Targets: targets}), nil
 }

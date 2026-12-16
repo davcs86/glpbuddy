@@ -299,6 +299,10 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.GetTimeline(ctx, as(tk, &apiv1.GetTimelineRequest{}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/GetDailyIntake": func(ctx context.Context, tk string) error {
+			_, err := c.GetDailyIntake(ctx, as(tk, &apiv1.GetDailyIntakeRequest{}))
+			return err
+		},
 		"/glpbuddy.v1.GlpbuddyService/GetHome": func(ctx context.Context, tk string) error {
 			_, err := c.GetHome(ctx, as(tk, &apiv1.GetHomeRequest{}))
 			return err

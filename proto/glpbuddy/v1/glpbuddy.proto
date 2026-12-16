@@ -258,6 +258,11 @@ service GlpbuddyService {
   rpc ListIntakes(ListIntakesRequest) returns (ListIntakesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
   }
+
+  // Returns each day's intake totals over a range, and the daily targets; computed now, never stored.
+  rpc GetDailyIntake(GetDailyIntakeRequest) returns (GetDailyIntakeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -776,6 +781,8 @@ message GetTimelineResponse {
   repeated TimelineEntry entries = 1;
   // Empty on the last page.
   string next_page_token = 2;
+  // One per local day holding an intake on this page, newest first, each the whole day's totals; empty without intakes among the kinds.
+  repeated DailyIntake day_totals = 3;
 }
 
 message GetHomeRequest {}
@@ -797,6 +804,14 @@ message GetHomeResponse {
   HomeWeight weight = 7;
   // The estimated level over the last and next interval; unset when no medication has a curve with a dose.
   LevelSeries level = 8;
+  // Today's intake totals and the daily targets.
+  HomeIntake intake = 9;
+}
+
+// What Home says about intake.
+message HomeIntake {
+  DailyIntake today = 1;
+  IntakeTargets targets = 2;
 }
 
 // What Home says about weight.
@@ -1684,4 +1699,40 @@ message IntakeTargetsInput {
     lte: 20000
   }];
   VolumeInput water = 3;
+}
+
+// One local day's intake totals; water sums each stored column on its own.
+message DailyIntake {
+  // "2006-01-02" in the person's zone.
+  string date = 1;
+  int64 protein_grams = 2;
+  int64 calories_kcal = 3;
+  Volume water = 4;
+}
+
+message GetDailyIntakeRequest {
+  // "2006-01-02"; empty for to_date.
+  string from_date = 1 [
+    (buf.validate.field).string.pattern = "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+    (buf.validate.field).cel = {
+      id: "date.range"
+      message: "date is outside 2000 to 2100"
+      expression: "this == '' || (this >= '2000-01-01' && this <= '2100-12-31')"
+    }
+  ];
+  // "2006-01-02"; empty for today in the person's zone.
+  string to_date = 2 [
+    (buf.validate.field).string.pattern = "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+    (buf.validate.field).cel = {
+      id: "date.range"
+      message: "date is outside 2000 to 2100"
+      expression: "this == '' || (this >= '2000-01-01' && this <= '2100-12-31')"
+    }
+  ];
+}
+
+message GetDailyIntakeResponse {
+  // Every date from from_date to to_date, newest first, zero days included.
+  repeated DailyIntake days = 1;
+  IntakeTargets targets = 2;
 }

@@ -87,3 +87,24 @@ func ListIntakes(ctx context.Context, db *kitstore.DB, userID string, r Range, l
 	}
 	return out, nil
 }
+
+// IntakeTotals is the sums of a span's intakes per kind; water sums each stored column on its own.
+type IntakeTotals struct {
+	ProteinGrams, CaloriesKcal, WaterML, WaterCentiFloz int64
+}
+
+// SumIntakes sums userID's intakes with at in [from, to).
+func SumIntakes(ctx context.Context, db *kitstore.DB, userID string, from, to int64) (IntakeTotals, error) {
+	var t IntakeTotals
+	err := db.Reader().QueryRowContext(ctx, `SELECT
+		coalesce(sum(CASE WHEN kind = 'protein' THEN amount END), 0),
+		coalesce(sum(CASE WHEN kind = 'calories' THEN amount END), 0),
+		coalesce(sum(CASE WHEN kind = 'water' THEN amount END), 0),
+		coalesce(sum(CASE WHEN kind = 'water' THEN centi_floz END), 0)
+		FROM intakes WHERE user_id = ? AND at >= ? AND at < ?`, userID, from, to).Scan(
+		&t.ProteinGrams, &t.CaloriesKcal, &t.WaterML, &t.WaterCentiFloz)
+	if err != nil {
+		return IntakeTotals{}, fmt.Errorf("store: sum intakes: %w", err)
+	}
+	return t, nil
+}

@@ -177,6 +177,9 @@ const (
 	// GlpbuddyServiceListIntakesProcedure is the fully-qualified name of the GlpbuddyService's
 	// ListIntakes RPC.
 	GlpbuddyServiceListIntakesProcedure = "/glpbuddy.v1.GlpbuddyService/ListIntakes"
+	// GlpbuddyServiceGetDailyIntakeProcedure is the fully-qualified name of the GlpbuddyService's
+	// GetDailyIntake RPC.
+	GlpbuddyServiceGetDailyIntakeProcedure = "/glpbuddy.v1.GlpbuddyService/GetDailyIntake"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -282,6 +285,8 @@ type GlpbuddyServiceClient interface {
 	DeleteIntake(context.Context, *connect.Request[v1.DeleteIntakeRequest]) (*connect.Response[v1.DeleteIntakeResponse], error)
 	// Lists the caller's intakes in a range, newest first, a page at a time.
 	ListIntakes(context.Context, *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error)
+	// Returns each day's intake totals over a range, and the daily targets; computed now, never stored.
+	GetDailyIntake(context.Context, *connect.Request[v1.GetDailyIntakeRequest]) (*connect.Response[v1.GetDailyIntakeResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -589,6 +594,12 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("ListIntakes")),
 			connect.WithClientOptions(opts...),
 		),
+		getDailyIntake: connect.NewClient[v1.GetDailyIntakeRequest, v1.GetDailyIntakeResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetDailyIntakeProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetDailyIntake")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -643,6 +654,7 @@ type glpbuddyServiceClient struct {
 	updateIntake            *connect.Client[v1.UpdateIntakeRequest, v1.UpdateIntakeResponse]
 	deleteIntake            *connect.Client[v1.DeleteIntakeRequest, v1.DeleteIntakeResponse]
 	listIntakes             *connect.Client[v1.ListIntakesRequest, v1.ListIntakesResponse]
+	getDailyIntake          *connect.Client[v1.GetDailyIntakeRequest, v1.GetDailyIntakeResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -890,6 +902,11 @@ func (c *glpbuddyServiceClient) ListIntakes(ctx context.Context, req *connect.Re
 	return c.listIntakes.CallUnary(ctx, req)
 }
 
+// GetDailyIntake calls glpbuddy.v1.GlpbuddyService.GetDailyIntake.
+func (c *glpbuddyServiceClient) GetDailyIntake(ctx context.Context, req *connect.Request[v1.GetDailyIntakeRequest]) (*connect.Response[v1.GetDailyIntakeResponse], error) {
+	return c.getDailyIntake.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -993,6 +1010,8 @@ type GlpbuddyServiceHandler interface {
 	DeleteIntake(context.Context, *connect.Request[v1.DeleteIntakeRequest]) (*connect.Response[v1.DeleteIntakeResponse], error)
 	// Lists the caller's intakes in a range, newest first, a page at a time.
 	ListIntakes(context.Context, *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error)
+	// Returns each day's intake totals over a range, and the daily targets; computed now, never stored.
+	GetDailyIntake(context.Context, *connect.Request[v1.GetDailyIntakeRequest]) (*connect.Response[v1.GetDailyIntakeResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -1296,6 +1315,12 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("ListIntakes")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceGetDailyIntakeHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetDailyIntakeProcedure,
+		svc.GetDailyIntake,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetDailyIntake")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -1396,6 +1421,8 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceDeleteIntakeHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceListIntakesProcedure:
 			glpbuddyServiceListIntakesHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetDailyIntakeProcedure:
+			glpbuddyServiceGetDailyIntakeHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1599,4 +1626,8 @@ func (UnimplementedGlpbuddyServiceHandler) DeleteIntake(context.Context, *connec
 
 func (UnimplementedGlpbuddyServiceHandler) ListIntakes(context.Context, *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListIntakes is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetDailyIntake(context.Context, *connect.Request[v1.GetDailyIntakeRequest]) (*connect.Response[v1.GetDailyIntakeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetDailyIntake is not implemented"))
 }
