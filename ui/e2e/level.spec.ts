@@ -140,3 +140,42 @@ test('Home shows the estimated level now', async ({ browser, page }) => {
 	await expect(card.getByText(DISCLAIMER)).toBeVisible();
 	await expect(card.getByRole('link', { name: 'Estimated level' })).toBeVisible();
 });
+
+test('two medications of one name draw without a key clash, and the axis never goes below zero', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	const errors: string[] = [];
+	page.on('pageerror', (err) => errors.push(err.message));
+	const addPen = async () => {
+		await page.goto('/medications/new');
+		await page.getByRole('radio', { name: 'Something else' }).check();
+		await page.getByLabel('Name', { exact: true }).fill('My pen');
+		await page.getByRole('radio', { name: 'Injection', exact: true }).check();
+		await page.getByRole('radio', { name: 'mg' }).check();
+		await page.getByLabel('Half-life, in hours').fill('24');
+		await page.getByLabel('Time to peak, in hours').fill('6');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/medications');
+	};
+	await addPen();
+	await doseOn(page, '0.25', -2);
+	await page.goto('/medications');
+	await page.getByRole('link', { name: 'Edit My pen' }).click();
+	await page.getByText('Archive this medication').click();
+	await page.getByRole('button', { name: 'Archive' }).click();
+	await expect(page.getByText('Medication archived')).toBeVisible();
+	await addPen();
+	await doseOn(page, '0.5', -1);
+	for (const path of ['/level', '/']) {
+		await page.goto(path);
+		await page.waitForLoadState('networkidle');
+		await expect(page.getByText(/^My pen: about [\d.]+ mg$/)).toBeVisible();
+		await expect(page.getByText(/^My pen \(archived\): about [\d.]+ mg$/)).toBeVisible();
+		const ticks = await page.locator('[data-tick]').allTextContents();
+		expect(ticks.length).toBeGreaterThan(0);
+		expect(ticks.filter((t) => t.trimStart().startsWith('-') || t.trimStart().startsWith('−'))).toEqual([]);
+	}
+	expect(errors).toEqual([]);
+});

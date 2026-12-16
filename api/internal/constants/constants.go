@@ -50,6 +50,10 @@ const (
 // MaxLevelDoses caps the doses one curve reads for a window; the newest are kept.
 const MaxLevelDoses = 5000
 
+// MaxLevelScan caps how many points the peak, the trough and a planned estimate are read at; they are read from
+// the model at an hour's resolution, coarsened for a longer window, never from the samples a chart draws.
+const MaxLevelScan = 20000
+
 // The level chart's ranges, in days ending now (design spec 8.3).
 const (
 	LevelTwoWeeksDays    = 14

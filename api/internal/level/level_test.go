@@ -2,6 +2,7 @@ package level_test
 
 import (
 	"math"
+	"slices"
 	"testing"
 	"time"
 
@@ -196,21 +197,99 @@ func TestStepFitsTheCap(t *testing.T) {
 			t.Errorf("span %v, cap %d: step %v, want %v", c.span, c.cap, got, c.want)
 		}
 	}
+	// With now and the window's end added to the grid, the samples never pass the cap.
+	for _, d := range []int{2800, 3660, 1000, 400} {
+		span := time.Duration(d) * day
+		if n := int(span/level.Step(span, 400)) + 3; n > 400 {
+			t.Errorf("%d days: %d samples, want at most 400", d, n)
+		}
+	}
 }
 
-func TestExtremesReadTheRecordedSamples(t *testing.T) {
-	samples := []level.Sample{
-		{At: t0, Amount: 5},
-		{At: t0.Add(time.Hour), Amount: 9},
-		{At: t0.Add(2 * time.Hour), Amount: 2},
-		{At: t0.Add(3 * time.Hour), Amount: 100, Planned: true},
-		{At: t0.Add(4 * time.Hour), Amount: 0, Planned: true},
+// regular is n doses of amount every interval hours from t0.
+func regular(n int, interval float64, amount int64) []level.Dose {
+	var out []level.Dose
+	for i := range n {
+		out = append(out, level.Dose{At: t0.Add(hours(float64(i) * interval)), AmountMinor: amount})
 	}
-	peak, trough, ok := level.Extremes(samples)
-	if !ok || peak.Amount != 9 || !peak.At.Equal(t0.Add(time.Hour)) || trough.Amount != 2 {
-		t.Fatalf("peak %v, trough %v, ok %v; want 9 at +1h and 2", peak, trough, ok)
+	return out
+}
+
+func TestExtremesAreTheSteadyStatePeakAndTrough(t *testing.T) {
+	// The resonant cases: a daily medication read off daily samples, or a weekly one off weekly samples, would
+	// report one phase of the curve as both its peak and its trough.
+	for _, c := range []struct{ halfLife, tmax, interval float64 }{{13, 11, 24}, {168, 48, 168}} {
+		ka, _ := level.SolveKa(c.halfLife, c.tmax)
+		ke := level.Ke(c.halfLife)
+		doses := regular(80, c.interval, 1000)
+		steady := func(h float64) float64 {
+			return 1000 * ka / (ka - ke) * (math.Exp(-ke*h)/(1-math.Exp(-ke*c.interval)) -
+				math.Exp(-ka*h)/(1-math.Exp(-ka*c.interval)))
+		}
+		best := 0.0
+		for h := 0.0; h <= c.interval; h += 0.01 {
+			best = math.Max(best, steady(h))
+		}
+		// Three whole intervals at steady state, ending just before the dose that would follow.
+		from, to := t0.Add(hours(76*c.interval)), t0.Add(hours(79*c.interval)-time.Minute)
+		peak, trough, ok := level.Extremes(doses, c.halfLife, c.tmax, from, to)
+		if !ok {
+			t.Fatalf("interval %v: no extremes", c.interval)
+		}
+		if math.Abs(peak.Amount-best) > best*0.005 {
+			t.Errorf("interval %v: peak %v, want the steady-state peak %v", c.interval, peak.Amount, best)
+		}
+		if want := steady(c.interval); math.Abs(trough.Amount-want) > want*0.005 {
+			t.Errorf("interval %v: trough %v, want the steady-state trough %v", c.interval, trough.Amount, want)
+		}
 	}
-	if _, _, ok := level.Extremes([]level.Sample{{At: t0, Amount: 1, Planned: true}}); ok {
-		t.Error("planned samples alone give extremes, want none")
+}
+
+func TestExtremesOfOneDose(t *testing.T) {
+	doses := []level.Dose{{At: t0, AmountMinor: 1000}}
+	ka, _ := level.SolveKa(120, 24)
+	peak, trough, ok := level.Extremes(doses, 120, 24, t0.Add(-time.Hour), t0.Add(240*time.Hour))
+	if !ok || math.Abs(peak.At.Sub(t0).Hours()-24) > 0.05 {
+		t.Fatalf("the peak falls %v after the dose, want 24 h", peak.At.Sub(t0))
+	}
+	if want := closed(1000, ka, level.Ke(120), 24); math.Abs(peak.Amount-want) > want*0.0005 {
+		t.Errorf("peak %v, want the closed form %v", peak.Amount, want)
+	}
+	if trough.Amount != 0 {
+		t.Errorf("trough %v, want 0 before the dose", trough.Amount)
+	}
+	if _, _, ok := level.Extremes(doses, 120, 24, t0, t0.Add(-time.Hour)); ok {
+		t.Error("a window that ends before it starts has extremes")
+	}
+}
+
+func TestSeriesReachesNowAndTheEnd(t *testing.T) {
+	from, now, to := t0, t0.Add(30*time.Hour), t0.Add(50*time.Hour)
+	samples, ok := level.Series([]level.Dose{{At: t0, AmountMinor: 1000}}, nil, 120, 24, from, to, now, 24*time.Hour)
+	if !ok {
+		t.Fatal("no solution")
+	}
+	var at []float64
+	for _, s := range samples {
+		at = append(at, s.At.Sub(t0).Hours())
+	}
+	if !slices.Equal(at, []float64{0, 24, 30, 48, 50}) {
+		t.Fatalf("samples at %v hours, want 0, 24, now (30), 48 and the end (50)", at)
+	}
+	if samples[2].Planned || !samples[4].Planned {
+		t.Errorf("now planned %v, the end planned %v; want now recorded and the end planned", samples[2].Planned,
+			samples[4].Planned)
+	}
+}
+
+func TestHighestOverAWindow(t *testing.T) {
+	doses := []level.Dose{{At: t0, AmountMinor: 1000}}
+	ka, _ := level.SolveKa(120, 24)
+	want := closed(1000, ka, level.Ke(120), 24)
+	if got := level.Highest(doses, 120, 24, t0, t0.Add(120*time.Hour)); math.Abs(got-want) > want*0.0005 {
+		t.Errorf("highest %v, want the peak %v", got, want)
+	}
+	if got := level.Highest(doses, 120, 24, t0.Add(-48*time.Hour), t0.Add(-time.Hour)); got != 0 {
+		t.Errorf("highest before the dose %v, want 0", got)
 	}
 }

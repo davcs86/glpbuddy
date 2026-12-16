@@ -6,6 +6,7 @@
 	// labelled "Planned", a tick per dose on the time axis. With two or more curves each is drawn against its own peak,
 	// because the units are not comparable. The numbers are also in the page's text and table.
 	export type ChartCurve = {
+		key: string;
 		name: string;
 		unit: string;
 		slot: number;
@@ -47,9 +48,12 @@
 		percent ? (c.highest > 0 ? (value / c.highest) * 100 : 0) : value / minor(c.unit);
 	const minor = (unit: string) => (unit === 'mcg' ? 1 : 1000);
 
+	// The axis starts at zero: an estimate is never negative, so a tick below it would be a number nobody can read.
 	const scale = $derived.by(() => {
 		const values = curves.flatMap((c) => c.points.map((p) => plotted(c, p.value)));
-		return ticksFor(0, Math.max(percent ? 100 : 0, ...values, 0));
+		const { high, ticks } = ticksFor(0, Math.max(percent ? 100 : 0, ...values, 0));
+		const above = ticks.filter((v) => v >= 0);
+		return { low: 0, high, ticks: above.length > 0 ? above : [0, high] };
 	});
 	const y = (v: number) => T + ((scale.high - v) / (scale.high - scale.low || 1)) * (H - T - B);
 
@@ -89,8 +93,8 @@
 	<text x={L} y={H - 6} font-size="11" class="fill-muted-foreground" data-tick>{fmtDate(from)}</text>
 	<text x={W - R} y={H - 6} text-anchor="end" font-size="11" class="fill-muted-foreground" data-tick>{fmtDate(to)}</text
 	>
-	{#each curves as c (c.name)}
-		{#each c.doses as d (d)}
+	{#each curves as c (c.key)}
+		{#each c.doses as d, i (`${c.key}:${i}`)}
 			<line x1={x(d)} x2={x(d)} y1={H - B} y2={H - B - 6} style="stroke: {colour(c.slot)}" stroke-width="1.5" />
 		{/each}
 		<polyline points={line(c, false)} fill="none" style="stroke: {colour(c.slot)}" stroke-width="1.5" />
@@ -115,7 +119,7 @@
 	</p>
 {/if}
 <ul aria-label="Legend" class="flex flex-wrap gap-x-4 gap-y-1 text-(length:--font-size-secondary-sm)">
-	{#each curves as c (c.name)}
+	{#each curves as c (c.key)}
 		<li class="flex items-center gap-1.5">
 			<span class="inline-block size-3 rounded-full" style="background: {colour(c.slot)}"></span>{c.name}
 		</li>

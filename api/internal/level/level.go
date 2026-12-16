@@ -95,46 +95,100 @@ func Series(recorded, planned []Dose, halfLifeHours, timeToPeakHours float64, fr
 	}
 	recorded, planned = within(recorded), within(planned)
 	both := slices.Concat(recorded, planned)
-	var out []Sample
-	for at := from; !at.After(to); at = at.Add(step) {
-		if at.After(now) {
-			out = append(out, Sample{At: at, Amount: Amount(both, ka, ke, at), Planned: true})
+	at := []time.Time{}
+	for t := from; t.Before(to); t = t.Add(step) {
+		at = append(at, t)
+	}
+	// now and the window's end join the grid, so the planned part is drawn whatever the step (design spec 8.2).
+	if now.After(from) && now.Before(to) {
+		at = append(at, now)
+	}
+	at = append(at, to)
+	slices.SortFunc(at, func(a, b time.Time) int { return a.Compare(b) })
+	at = slices.CompactFunc(at, func(a, b time.Time) bool { return a.Equal(b) })
+	out := make([]Sample, 0, len(at))
+	for _, t := range at {
+		if t.After(now) {
+			out = append(out, Sample{At: t, Amount: Amount(both, ka, ke, t), Planned: true})
 			continue
 		}
-		out = append(out, Sample{At: at, Amount: Amount(recorded, ka, ke, at)})
+		out = append(out, Sample{At: t, Amount: Amount(recorded, ka, ke, t)})
 	}
 	return out, true
 }
 
 // Step is the sample step of a window: the smallest of constants.LevelSampleSteps whose samples fit cap, else whole
-// days rounded up from span / cap.
+// days rounded up from span / cap. Series adds now and the window's end, so three samples are kept in reserve.
 func Step(span time.Duration, cap int) time.Duration {
-	if cap < 1 {
-		cap = 1
+	if cap < 4 {
+		cap = 4
 	}
+	cap -= 3
+	fits := func(s time.Duration) bool { return int(span/s)+1 <= cap }
 	for _, s := range constants.LevelSampleSteps {
-		if int(span/s)+1 <= cap {
+		if fits(s) {
 			return s
 		}
 	}
 	const day = 24 * time.Hour
 	days := (span/time.Duration(cap) + day - 1) / day
-	return max(days, 1) * day
+	step := max(days, 1) * day
+	for !fits(step) {
+		step += day
+	}
+	return step
 }
 
-// Extremes are the highest and lowest recorded samples; ok is false when there are none.
-func Extremes(samples []Sample) (peak, trough Sample, ok bool) {
-	for _, s := range samples {
-		if s.Planned {
-			continue
+// fineStep is how finely Extremes and Highest read a window: an hour, or as coarse as the window needs to stay
+// within constants.MaxLevelScan points.
+func fineStep(span time.Duration) time.Duration {
+	step := time.Hour
+	for span/step > constants.MaxLevelScan {
+		step *= 2
+	}
+	return step
+}
+
+// Extremes are the highest and lowest estimates in [from, to], read from the model itself at a fine step and at
+// each dose's own peak, so the numbers never depend on the step a chart is drawn at. ok is false for an empty
+// window.
+func Extremes(doses []Dose, halfLifeHours, timeToPeakHours float64, from, to time.Time) (peak, trough Sample, ok bool) {
+	ka, solved := SolveKa(halfLifeHours, timeToPeakHours)
+	if !solved || to.Before(from) {
+		return peak, trough, false
+	}
+	ke := Ke(halfLifeHours)
+	at := []time.Time{from, to}
+	// Each dose's own peak and the instant before the next dose: the extremes of a regular series fall there.
+	for _, d := range doses {
+		for _, t := range []time.Time{d.At, d.At.Add(time.Duration(timeToPeakHours * float64(time.Hour)))} {
+			if !t.Before(from) && !t.After(to) {
+				at = append(at, t)
+			}
 		}
-		if !ok || s.Amount > peak.Amount {
-			peak = s
+	}
+	step := fineStep(to.Sub(from))
+	for t := from; t.Before(to); t = t.Add(step) {
+		at = append(at, t)
+	}
+	for _, t := range at {
+		v := Amount(doses, ka, ke, t)
+		if !ok || v > peak.Amount {
+			peak = Sample{At: t, Amount: v}
 		}
-		if !ok || s.Amount < trough.Amount {
-			trough = s
+		if !ok || v < trough.Amount {
+			trough = Sample{At: t, Amount: v}
 		}
 		ok = true
 	}
 	return peak, trough, ok
+}
+
+// Highest is the highest estimate in [from, to], read at the same fine step as Extremes; 0 for an empty window.
+func Highest(doses []Dose, halfLifeHours, timeToPeakHours float64, from, to time.Time) float64 {
+	peak, _, ok := Extremes(doses, halfLifeHours, timeToPeakHours, from, to)
+	if !ok {
+		return 0
+	}
+	return peak.Amount
 }

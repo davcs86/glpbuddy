@@ -19,7 +19,8 @@ import (
 const (
 	disclaimer = "Estimated from the doses you logged and published averages for this medication. It is not a " +
 		"measurement of your body and not medical advice."
-	customDisclaimer = "Estimated from the doses you logged and the half-life and time to peak you entered."
+	customDisclaimer = "Estimated from the doses you logged and the half-life and time to peak you entered. It is " +
+		"not a measurement of your body and not medical advice."
 )
 
 func levels(t *testing.T, e env, tk string, r apiv1.LevelRange) *apiv1.LevelSeries {
@@ -113,8 +114,8 @@ func TestLevelsSumsEveryRowOnOneCatalogueEntry(t *testing.T) {
 		t.Fatalf("curves %d, want one per substance and route", len(s.GetCurves()))
 	}
 	c := curveOf(t, s, "semaglutide-injection")
-	if c.GetName() != "semaglutide" {
-		t.Errorf("curve named %q, want the generic name when the brands differ", c.GetName())
+	if c.GetName() != "semaglutide, injection" {
+		t.Errorf("curve named %q, want the generic name and route when the brands differ", c.GetName())
 	}
 	if len(c.GetMedicationIds()) != 2 {
 		t.Errorf("medication ids %v, want both rows", c.GetMedicationIds())
@@ -179,7 +180,8 @@ func TestLevelsCustomMedication(t *testing.T) {
 	if c.GetHalfLifeCitation() != nil || c.GetTimeToPeakCitation() != nil {
 		t.Errorf("a custom curve carries citations: %v, %v", c.GetHalfLifeCitation(), c.GetTimeToPeakCitation())
 	}
-	if s.GetCustomDisclaimer() != customDisclaimer || s.GetDisclaimer() != disclaimer {
+	// Only the person's own values are drawn, so only their sentence is sent (design spec 8.4).
+	if s.GetCustomDisclaimer() != customDisclaimer || s.GetDisclaimer() != "" {
 		t.Errorf("disclaimers %q and %q", s.GetDisclaimer(), s.GetCustomDisclaimer())
 	}
 	if !slices.Equal(s.GetMedicationIdsWithoutValues(), []string{bare.GetId()}) {
@@ -382,5 +384,169 @@ func TestLevelsRefusesAnUnspecifiedRange(t *testing.T) {
 	_, err := e.client.GetLevels(context.Background(), as(tk, &apiv1.GetLevelsRequest{}))
 	if connect.CodeOf(err) != connect.CodeInvalidArgument {
 		t.Fatalf("no range: %v, want invalid_argument", err)
+	}
+}
+
+// dailyHistory is a daily medication with a long history: 12 recent doses, one 500 days old, and a daily schedule.
+func dailyHistory(t *testing.T, now time.Time) (env, string, *apiv1.Medication) {
+	t.Helper()
+	e, _, tk := weightEnv(t, now, "UTC")
+	med := addMed(t, e, tk, catalogMed("liraglutide-injection", "Saxenda"))
+	put(t, e, tk, putReq(med.GetId(), 1, now.Add(-500*24*time.Hour).Format(time.DateOnly), "09:00", step(1800, 0)))
+	for i := range 12 {
+		logDose(t, e, tk, doseAt(med.GetId(), now.Add(-time.Duration(i)*24*time.Hour-3*time.Hour), 1800,
+			apiv1.Site_SITE_THIGH_LEFT))
+	}
+	logDose(t, e, tk, doseAt(med.GetId(), now.Add(-500*24*time.Hour), 1800, apiv1.Site_SITE_THIGH_LEFT))
+	return e, tk, med
+}
+
+func TestLevelsPeakAndTroughDoNotFollowTheStep(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, tk, _ := dailyHistory(t, now)
+	short := curveOf(t, levels(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_TWO_WEEKS), "liraglutide-injection")
+	all := curveOf(t, levels(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_ALL), "liraglutide-injection")
+	if short.GetPeak().GetAmountMinor() <= short.GetTrough().GetAmountMinor() {
+		t.Fatalf("peak %v is not above trough %v", short.GetPeak().GetAmountMinor(), short.GetTrough().GetAmountMinor())
+	}
+	// The two ranges hold the same doses over the last fortnight, so they must report the same peak.
+	if got, want := all.GetPeak().GetAmountMinor(), short.GetPeak().GetAmountMinor(); math.Abs(got-want) > want*0.005 {
+		t.Errorf("All reports a peak of %v, two weeks %v; want the same number whatever the step", got, want)
+	}
+	// The true steady-state peak of 1.8 mg a day: the model, not the drawn grid.
+	ka, _ := level.SolveKa(13, 11)
+	ke := level.Ke(13)
+	var doses []level.Dose
+	for i := range 12 {
+		doses = append(doses, level.Dose{At: now.Add(-time.Duration(i)*24*time.Hour - 3*time.Hour), AmountMinor: 1800})
+	}
+	best := 0.0
+	for h := 0.0; h <= 24; h += 0.01 {
+		best = math.Max(best, level.Amount(doses, ka, ke, now.Add(-24*time.Hour+time.Duration(h*float64(time.Hour)))))
+	}
+	if got := short.GetPeak().GetAmountMinor(); got < best*0.995 {
+		t.Errorf("peak %v, want at least the steady-state peak %v", got, best)
+	}
+}
+
+func TestLevelsPlannedEstimateDoesNotFollowTheStep(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, tk, _ := dailyHistory(t, now)
+	for _, r := range []apiv1.LevelRange{apiv1.LevelRange_LEVEL_RANGE_TWO_WEEKS, apiv1.LevelRange_LEVEL_RANGE_ALL} {
+		s := levels(t, e, tk, r)
+		c := curveOf(t, s, "liraglutide-injection")
+		if len(c.GetPlanned()) == 0 {
+			t.Fatalf("range %v: no planned dose", r)
+		}
+		for _, p := range c.GetPlanned() {
+			if p.GetLevelMinor() <= 0 {
+				t.Errorf("range %v: planned dose at %v estimates %v, want an estimate above 0", r, p.GetAt().AsTime(),
+					p.GetLevelMinor())
+			}
+		}
+		var planned int
+		for _, sample := range c.GetSamples() {
+			if sample.GetPlanned() {
+				planned++
+			}
+		}
+		if planned == 0 {
+			t.Errorf("range %v: no planned sample, so the dashed part cannot be drawn", r)
+		}
+		if last := c.GetSamples()[len(c.GetSamples())-1]; !last.GetAt().AsTime().Equal(s.GetTo().AsTime()) {
+			t.Errorf("range %v: the last sample is at %v, want the window's end %v", r, last.GetAt().AsTime(),
+				s.GetTo().AsTime())
+		}
+	}
+}
+
+func TestLevelsNamesTellTwoCurvesApart(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	ctx := context.Background()
+	mine := func() *apiv1.Medication {
+		req := customMed("My pen", apiv1.Route_ROUTE_INJECTION, "mg")
+		req.GetCustom().HalfLifeHours, req.GetCustom().TimeToPeakHours = proto.Float64(24), proto.Float64(6)
+		return addMed(t, e, tk, req)
+	}
+	first := mine()
+	logDose(t, e, tk, doseAt(first.GetId(), now.Add(-12*time.Hour), 1000, apiv1.Site_SITE_THIGH_LEFT))
+	if _, err := e.client.ArchiveMedication(ctx, as(tk, &apiv1.ArchiveMedicationRequest{Id: first.GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	second := mine()
+	logDose(t, e, tk, doseAt(second.GetId(), now.Add(-6*time.Hour), 1000, apiv1.Site_SITE_THIGH_RIGHT))
+	// A catalogue medication added with its generic name, beside the two of the same name.
+	generic := addMed(t, e, tk, catalogMed("semaglutide-injection", ""))
+	logDose(t, e, tk, doseAt(generic.GetId(), now.Add(-24*time.Hour), 1000, apiv1.Site_SITE_ABDOMEN_UPPER_LEFT))
+	s := levels(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_TWO_WEEKS)
+	if len(s.GetCurves()) != 3 {
+		t.Fatalf("curves %d, want 3", len(s.GetCurves()))
+	}
+	names, slots := map[string]int{}, map[int32]int{}
+	for _, c := range s.GetCurves() {
+		names[c.GetName()]++
+		slots[c.GetColourSlot()]++
+	}
+	for name, n := range names {
+		if n > 1 {
+			t.Errorf("%d curves are both named %q", n, name)
+		}
+	}
+	for slot, n := range slots {
+		if n > 1 {
+			t.Errorf("%d curves are drawn in colour slot %d", n, slot)
+		}
+	}
+	if names["My pen (archived)"] != 1 || names["My pen"] != 1 {
+		t.Errorf("names %v, want the archived one marked", names)
+	}
+	if names["semaglutide, injection"] != 1 {
+		t.Errorf("names %v, want the generic name with its route", names)
+	}
+}
+
+func TestLevelsColourSlotsNeverCollide(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	ctx := context.Background()
+	// An archived medication frees its colour slot, so the next one is given the same stored slot.
+	oz := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	logDose(t, e, tk, doseAt(oz.GetId(), now.Add(-24*time.Hour), 1000, apiv1.Site_SITE_THIGH_LEFT))
+	if _, err := e.client.ArchiveMedication(ctx, as(tk, &apiv1.ArchiveMedicationRequest{Id: oz.GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	mj := addMed(t, e, tk, catalogMed("tirzepatide-injection", "Mounjaro"))
+	logDose(t, e, tk, doseAt(mj.GetId(), now.Add(-24*time.Hour), 5000, apiv1.Site_SITE_THIGH_RIGHT))
+	s := levels(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_TWO_WEEKS)
+	if len(s.GetCurves()) != 2 {
+		t.Fatalf("curves %d, want 2", len(s.GetCurves()))
+	}
+	if s.GetCurves()[0].GetColourSlot() == s.GetCurves()[1].GetColourSlot() {
+		t.Errorf("both curves are drawn in colour slot %d", s.GetCurves()[0].GetColourSlot())
+	}
+}
+
+func TestLevelsCustomSentenceReplacesTheOther(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	req := customMed("Mine", apiv1.Route_ROUTE_INJECTION, "mg")
+	req.GetCustom().HalfLifeHours, req.GetCustom().TimeToPeakHours = proto.Float64(24), proto.Float64(6)
+	own := addMed(t, e, tk, req)
+	logDose(t, e, tk, doseAt(own.GetId(), now.Add(-6*time.Hour), 1000, apiv1.Site_SITE_THIGH_LEFT))
+	// Only the person's own values are drawn: the published-averages sentence has nothing to describe.
+	s := levels(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_TWO_WEEKS)
+	if s.GetDisclaimer() != "" || s.GetCustomDisclaimer() != customDisclaimer {
+		t.Errorf("with one custom curve: disclaimer %q, custom %q", s.GetDisclaimer(), s.GetCustomDisclaimer())
+	}
+	if h := home(t, e, tk).GetLevel(); h.GetDisclaimer() != "" || h.GetCustomDisclaimer() != customDisclaimer {
+		t.Errorf("Home with one custom curve: disclaimer %q, custom %q", h.GetDisclaimer(), h.GetCustomDisclaimer())
+	}
+	// With a catalogue curve beside it, both sentences apply.
+	oz := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	logDose(t, e, tk, doseAt(oz.GetId(), now.Add(-24*time.Hour), 1000, apiv1.Site_SITE_THIGH_RIGHT))
+	s = levels(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_TWO_WEEKS)
+	if s.GetDisclaimer() != disclaimer || s.GetCustomDisclaimer() != customDisclaimer {
+		t.Errorf("with both kinds: disclaimer %q, custom %q", s.GetDisclaimer(), s.GetCustomDisclaimer())
 	}
 }

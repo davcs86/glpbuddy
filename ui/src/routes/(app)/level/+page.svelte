@@ -5,8 +5,10 @@
 
 	let { data } = $props();
 	const curves = $derived(data.level?.curves ?? []);
-	const planned = $derived(curves.flatMap((c) => c.planned.map((p) => p.text)));
+	const planned = $derived(curves.flatMap((c) => c.planned.map((p) => ({ key: `${c.key}:${p.at}`, text: p.text }))));
 	const drawn = $derived(curves.some((c) => c.highest > 0));
+	// A single point draws an invisible line, so it is a sentence instead (COMPONENTS §12).
+	const points = $derived(Math.max(0, ...curves.map((c) => c.points.length)));
 </script>
 
 <svelte:head><title>Estimated level · {appName}</title></svelte:head>
@@ -60,7 +62,7 @@
 				</nav>
 				<Card.Root>
 					<Card.Content class="flex flex-col gap-3">
-						{#if drawn && data.level}
+						{#if drawn && points > 1 && data.level}
 							<LevelChart
 								from={data.level.from}
 								to={data.level.to}
@@ -70,6 +72,8 @@
 								label={data.chartLabel}
 								describedby="level-summary"
 							/>
+						{:else if points < 2}
+							<p>Only one estimate in this range, so there is no line to draw.</p>
 						{:else}
 							<p>Nothing of this medication is estimated to be active in this range.</p>
 						{/if}
@@ -110,8 +114,8 @@
 									</Table.Row>
 								</Table.Header>
 								<Table.Body>
-									{#each planned as p (p)}
-										<Table.Row><Table.Cell>{p}</Table.Cell></Table.Row>
+									{#each planned as p (p.key)}
+										<Table.Row><Table.Cell>{p.text}</Table.Cell></Table.Row>
 									{/each}
 								</Table.Body>
 							</Table.Root>
@@ -148,8 +152,8 @@
 					<Card.Root>
 						<Card.Header><Card.Title level={2}>Planned</Card.Title></Card.Header>
 						<Card.Content class="flex flex-col gap-1">
-							{#each planned as p (p)}
-								<p>{p}</p>
+							{#each planned as p (p.key)}
+								<p>{p.text}</p>
 							{/each}
 						</Card.Content>
 					</Card.Root>

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"slices"
+	"strconv"
 	"time"
 
 	"connectrpc.com/connect"
@@ -21,14 +22,18 @@ import (
 const (
 	levelDisclaimer = "Estimated from the doses you logged and published averages for this medication. It is not " +
 		"a measurement of your body and not medical advice."
-	customLevelDisclaimer = "Estimated from the doses you logged and the half-life and time to peak you entered."
+	// For a curve of the person's own values the first sentence of 8.4 becomes this one; the second stays.
+	customLevelDisclaimer = "Estimated from the doses you logged and the half-life and time to peak you entered. " +
+		"It is not a measurement of your body and not medical advice."
 )
 
 // levelCurve is one curve before its samples: the rows it sums and the two values it is drawn from.
 type levelCurve struct {
-	key, name, unit  string
-	colourSlot       int32
-	custom           bool
+	key, name, unit string
+	route           string
+	custom          bool
+	// archived is true while every row of the curve is archived.
+	archived         bool
 	halfLife, tmax   float64
 	halfLifeSource   *catalog.Citation
 	tmaxSource       *catalog.Citation
@@ -68,15 +73,15 @@ func (s *Service) levelCurves(ctx context.Context) ([]levelCurve, []string, erro
 			i, seen := at[m.CatalogID]
 			if !seen {
 				half, peak := e.HalfLifeCitation, e.TimeToPeakCitation
-				out = append(out, levelCurve{key: e.ID, name: e.GenericName, unit: e.Unit, colourSlot: m.ColourSlot,
-					halfLife: e.HalfLifeHours, tmax: e.TimeToPeakHours, halfLifeSource: &half, tmaxSource: &peak,
-					usualIntervalDay: int(e.UsualIntervalDays)})
+				out = append(out, levelCurve{key: e.ID, name: e.GenericName, unit: e.Unit, route: e.Route,
+					archived: true, halfLife: e.HalfLifeHours, tmax: e.TimeToPeakHours, halfLifeSource: &half,
+					tmaxSource: &peak, usualIntervalDay: int(e.UsualIntervalDays)})
 				i = len(out) - 1
 				at[m.CatalogID], brands[m.CatalogID] = i, map[string]bool{}
 			}
 			c := &out[i]
 			c.medicationIDs = append(c.medicationIDs, m.ID)
-			c.colourSlot = min(c.colourSlot, m.ColourSlot)
+			c.archived = c.archived && m.Archived
 			c.intervalDays = max(c.intervalDays, interval)
 			brands[m.CatalogID][m.Brand] = true
 			continue
@@ -91,21 +96,66 @@ func (s *Service) levelCurves(ctx context.Context) ([]levelCurve, []string, erro
 		if m.Route == "oral" {
 			usual = 1
 		}
-		out = append(out, levelCurve{key: "custom:" + m.ID, name: m.CustomName, unit: m.Unit, colourSlot: m.ColourSlot,
-			custom: true, halfLife: *m.HalfLifeHours, tmax: *m.TimeToPeakHours, medicationIDs: []string{m.ID},
-			intervalDays: interval, usualIntervalDay: usual})
+		out = append(out, levelCurve{key: "custom:" + m.ID, name: m.CustomName, unit: m.Unit, route: m.Route,
+			custom: true, archived: m.Archived, halfLife: *m.HalfLifeHours, tmax: *m.TimeToPeakHours,
+			medicationIDs: []string{m.ID}, intervalDays: interval, usualIntervalDay: usual})
 	}
-	// One curve carries one name: the brand while every row of the entry shares it, else the generic name.
+	// One curve carries one name: the brand while every row of the entry shares it, else the generic name with its
+	// route, since two entries of one substance differ only by route.
 	for id, set := range brands {
+		c := &out[at[id]]
+		named := false
 		if len(set) == 1 {
 			for brand := range set {
 				if brand != "" {
-					out[at[id]].name = brand
+					c.name, named = brand, true
 				}
 			}
 		}
+		if !named {
+			c.name += ", " + routeWord(c.route)
+		}
 	}
+	nameApart(out)
 	return out, without, nil
+}
+
+// routeWord is how the app names a route to a person (the medications page spec).
+func routeWord(route string) string {
+	if route == "oral" {
+		return "pill"
+	}
+	return "injection"
+}
+
+// nameApart makes every curve's name its own: a curve whose rows are all archived says so, and any name still
+// shared is numbered in the curves' order. Two medications may carry one name, and a reader must tell the lines
+// apart.
+func nameApart(curves []levelCurve) {
+	count := func() map[string]int {
+		n := map[string]int{}
+		for _, c := range curves {
+			n[c.name]++
+		}
+		return n
+	}
+	shared := count()
+	for i := range curves {
+		if shared[curves[i].name] > 1 && curves[i].archived {
+			curves[i].name += " (archived)"
+		}
+	}
+	shared = count()
+	seen := map[string]int{}
+	for i := range curves {
+		if shared[curves[i].name] < 2 {
+			continue
+		}
+		seen[curves[i].name]++
+		if n := seen[curves[i].name]; n > 1 {
+			curves[i].name += " (" + strconv.Itoa(n) + ")"
+		}
+	}
 }
 
 // levelInterval is a medication's dosing interval in days while its schedule is running, else 0.
@@ -128,7 +178,7 @@ func (s *Service) levelSeries(ctx context.Context, curves []levelCurve, without 
 	userID := caller(ctx)
 	step := level.Step(to.Sub(from), cap)
 	res := &apiv1.LevelSeries{From: timestamppb.New(from), To: timestamppb.New(to), Now: timestamppb.New(now),
-		StepSeconds: int64(step / time.Second), CatalogVersion: int32(catalog.Version()), Disclaimer: levelDisclaimer,
+		StepSeconds: int64(step / time.Second), CatalogVersion: int32(catalog.Version()),
 		MedicationIdsWithoutValues: without}
 	for _, c := range curves {
 		recorded, ticks, err := s.levelDoses(ctx, userID, c, from, to)
@@ -147,12 +197,15 @@ func (s *Service) levelSeries(ctx context.Context, curves []levelCurve, without 
 			continue
 		}
 		ka, _ := level.SolveKa(c.halfLife, c.tmax)
-		msg := &apiv1.LevelCurve{Key: c.key, Name: c.name, Unit: c.unit, ColourSlot: c.colourSlot, Custom: c.custom,
-			HalfLifeHours: c.halfLife, TimeToPeakHours: c.tmax, Doses: ticks, MedicationIds: c.medicationIDs,
-			NowMinor: level.Amount(recorded, ka, level.Ke(c.halfLife), now)}
+		// The drawing slot is the curve's place in this series, so no two curves drawn together share a colour; a
+		// stored slot is freed by archiving and can be held twice (design spec 7.1: colours belong to curves).
+		msg := &apiv1.LevelCurve{Key: c.key, Name: c.name, Unit: c.unit, ColourSlot: int32(len(res.Curves)),
+			Custom: c.custom, HalfLifeHours: c.halfLife, TimeToPeakHours: c.tmax, Doses: ticks,
+			MedicationIds: c.medicationIDs, NowMinor: level.Amount(recorded, ka, level.Ke(c.halfLife), now)}
 		if !c.custom {
 			msg.HalfLifeCitation = citationMsg(c.halfLifeSource)
 			msg.TimeToPeakCitation = citationMsg(c.tmaxSource)
+			res.Disclaimer = levelDisclaimer
 		} else {
 			res.CustomDisclaimer = customLevelDisclaimer
 		}
@@ -160,14 +213,26 @@ func (s *Service) levelSeries(ctx context.Context, curves []levelCurve, without 
 			msg.Samples = append(msg.Samples, &apiv1.LevelSample{At: timestamppb.New(sample.At),
 				AmountMinor: sample.Amount, Planned: sample.Planned})
 		}
-		if peak, trough, ok := level.Extremes(samples); ok {
+		// The peak, the trough and a planned estimate are read from the model, never from the drawn samples, so a
+		// coarse step never aliases with the dosing interval.
+		if peak, trough, ok := level.Extremes(recorded, c.halfLife, c.tmax, from, earlier(now, to)); ok {
 			msg.Peak = &apiv1.LevelExtreme{At: timestamppb.New(peak.At), AmountMinor: peak.Amount}
 			msg.Trough = &apiv1.LevelExtreme{At: timestamppb.New(trough.At), AmountMinor: trough.Amount}
 		}
-		msg.Planned = plannedMsg(planned, samples, to)
+		msg.Planned = plannedMsg(slices.Concat(recorded, planned), planned, c, to)
 		res.Curves = append(res.Curves, msg)
 	}
+	if len(res.GetCurves()) == 0 {
+		res.Disclaimer = levelDisclaimer
+	}
 	return res, nil
+}
+
+func earlier(a, b time.Time) time.Time {
+	if a.Before(b) {
+		return a
+	}
+	return b
 }
 
 func citationMsg(c *catalog.Citation) *apiv1.Citation {
@@ -177,21 +242,16 @@ func citationMsg(c *catalog.Citation) *apiv1.Citation {
 	return &apiv1.Citation{Document: c.Document, Section: c.Section, Revised: c.Revised, Url: c.URL}
 }
 
-// plannedMsg pairs each planned dose with the highest estimate between it and the next, or the window's end.
-func plannedMsg(planned []level.Dose, samples []level.Sample, to time.Time) []*apiv1.PlannedDose {
+// plannedMsg pairs each planned dose with the highest estimate between it and the next, or the window's end, read
+// from the model over all of the curve's doses.
+func plannedMsg(all, planned []level.Dose, c levelCurve, to time.Time) []*apiv1.PlannedDose {
 	out := make([]*apiv1.PlannedDose, 0, len(planned))
 	for i, d := range planned {
 		end := to
 		if i+1 < len(planned) {
 			end = planned[i+1].At
 		}
-		var highest float64
-		for _, sample := range samples {
-			if sample.At.Before(d.At) || sample.At.After(end) {
-				continue
-			}
-			highest = max(highest, sample.Amount)
-		}
+		highest := level.Highest(all, c.halfLife, c.tmax, d.At, end)
 		out = append(out, &apiv1.PlannedDose{At: timestamppb.New(d.At), AmountMinor: d.AmountMinor, LevelMinor: highest})
 	}
 	return out
