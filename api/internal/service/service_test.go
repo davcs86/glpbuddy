@@ -103,6 +103,7 @@ func serve(t *testing.T, db *kitstore.DB, roles acl.RoleSet, opts ...service.Opt
 	chain := rpc.NewHandler(methods, []rpc.Authenticator{internal, sessions}, acl.NewAuthorizer(db, roles), rpc.WithLogger(discard))
 	logs := &syncBuffer{}
 	mux := http.NewServeMux()
+	opts = append([]service.Option{service.WithNotifications(testNotifications)}, opts...)
 	mux.Handle(apiv1connect.NewGlpbuddyServiceHandler(service.New(db, slog.New(slog.NewJSONHandler(logs, nil)), opts...), chain))
 	mux.Handle(identityv1connect.NewSessionServiceHandler(signIn, chain))
 	srv := httptest.NewServer(mux)
@@ -416,6 +417,31 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.ListIntakes(ctx, as(tk, &apiv1.ListIntakesRequest{}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/GetNotificationSettings": func(ctx context.Context, tk string) error {
+			_, err := c.GetNotificationSettings(ctx, as(tk, &apiv1.GetNotificationSettingsRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/RegisterPushDevice": func(ctx context.Context, tk string) error {
+			p256dh, auth, _, _ := pushKeys()
+			_, err := c.RegisterPushDevice(ctx, as(tk, &apiv1.RegisterPushDeviceRequest{Endpoint: pushEndpoint(1), P256Dh: p256dh, Auth: auth, Label: "Matrix"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/RemovePushDevice": func(ctx context.Context, tk string) error {
+			_, err := c.RemovePushDevice(ctx, as(tk, &apiv1.RemovePushDeviceRequest{Id: "no-such-device"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/EnableNtfy": func(ctx context.Context, tk string) error {
+			_, err := c.EnableNtfy(ctx, as(tk, &apiv1.EnableNtfyRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/RegenerateNtfyTopic": func(ctx context.Context, tk string) error {
+			_, err := c.RegenerateNtfyTopic(ctx, as(tk, &apiv1.RegenerateNtfyTopicRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/DisableNtfy": func(ctx context.Context, tk string) error {
+			_, err := c.DisableNtfy(ctx, as(tk, &apiv1.DisableNtfyRequest{}))
+			return err
+		},
 	}
 }
 
@@ -638,6 +664,10 @@ func populate(t *testing.T, e env, tk string) {
 	logEffects(t, e, tk, ownAt(time.Now(), brain.GetId()))
 	logEffects(t, e, tk, effectAt(time.Now(), apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))
 	logIntake(t, e, tk, water(time.Now(), ml(250)))
+	registerDevice(t, e, tk, 1)
+	if _, err := e.client.EnableNtfy(ctx, as(tk, &apiv1.EnableNtfyRequest{})); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestEraseTwiceAndWithoutProfile(t *testing.T) {

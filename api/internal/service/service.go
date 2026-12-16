@@ -30,6 +30,8 @@ type Service struct {
 	log      *slog.Logger
 	now      func() time.Time
 	authMode string
+
+	notifications Notifications
 }
 
 // Option configures a Service beyond what the kit's main passes.

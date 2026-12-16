@@ -102,3 +102,9 @@ const (
 	OutboundMaxConnsPerHost        = 8
 	OutboundMaxResponseHeaderBytes = 8192
 )
+
+// MaxPushDevices is how many push devices one person may hold.
+const MaxPushDevices = 10
+
+// NtfyTopicRandomLen is the length of the random part of an ntfy topic, after the prefix and a hyphen.
+const NtfyTopicRandomLen = 22

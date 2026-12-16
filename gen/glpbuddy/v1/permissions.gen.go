@@ -65,6 +65,12 @@ var Methods = map[string]rpc.MethodAccess{
 	"/glpbuddy.v1.GlpbuddyService/DeleteIntake":            {Permission: PermRecordWrite},
 	"/glpbuddy.v1.GlpbuddyService/ListIntakes":             {Permission: PermRecordRead},
 	"/glpbuddy.v1.GlpbuddyService/GetDailyIntake":          {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/GetNotificationSettings": {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/RegisterPushDevice":      {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/RemovePushDevice":        {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/EnableNtfy":              {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/RegenerateNtfyTopic":     {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/DisableNtfy":             {Permission: PermRecordWrite},
 }
 
 // MCPTools is mcp_tools.gen.json: the package's methods exposed as MCP tools.

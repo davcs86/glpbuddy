@@ -180,6 +180,24 @@ const (
 	// GlpbuddyServiceGetDailyIntakeProcedure is the fully-qualified name of the GlpbuddyService's
 	// GetDailyIntake RPC.
 	GlpbuddyServiceGetDailyIntakeProcedure = "/glpbuddy.v1.GlpbuddyService/GetDailyIntake"
+	// GlpbuddyServiceGetNotificationSettingsProcedure is the fully-qualified name of the
+	// GlpbuddyService's GetNotificationSettings RPC.
+	GlpbuddyServiceGetNotificationSettingsProcedure = "/glpbuddy.v1.GlpbuddyService/GetNotificationSettings"
+	// GlpbuddyServiceRegisterPushDeviceProcedure is the fully-qualified name of the GlpbuddyService's
+	// RegisterPushDevice RPC.
+	GlpbuddyServiceRegisterPushDeviceProcedure = "/glpbuddy.v1.GlpbuddyService/RegisterPushDevice"
+	// GlpbuddyServiceRemovePushDeviceProcedure is the fully-qualified name of the GlpbuddyService's
+	// RemovePushDevice RPC.
+	GlpbuddyServiceRemovePushDeviceProcedure = "/glpbuddy.v1.GlpbuddyService/RemovePushDevice"
+	// GlpbuddyServiceEnableNtfyProcedure is the fully-qualified name of the GlpbuddyService's
+	// EnableNtfy RPC.
+	GlpbuddyServiceEnableNtfyProcedure = "/glpbuddy.v1.GlpbuddyService/EnableNtfy"
+	// GlpbuddyServiceRegenerateNtfyTopicProcedure is the fully-qualified name of the GlpbuddyService's
+	// RegenerateNtfyTopic RPC.
+	GlpbuddyServiceRegenerateNtfyTopicProcedure = "/glpbuddy.v1.GlpbuddyService/RegenerateNtfyTopic"
+	// GlpbuddyServiceDisableNtfyProcedure is the fully-qualified name of the GlpbuddyService's
+	// DisableNtfy RPC.
+	GlpbuddyServiceDisableNtfyProcedure = "/glpbuddy.v1.GlpbuddyService/DisableNtfy"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -287,6 +305,18 @@ type GlpbuddyServiceClient interface {
 	ListIntakes(context.Context, *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error)
 	// Returns each day's intake totals over a range, and the daily targets; computed now, never stored.
 	GetDailyIntake(context.Context, *connect.Request[v1.GetDailyIntakeRequest]) (*connect.Response[v1.GetDailyIntakeResponse], error)
+	// Returns the caller's push devices and ntfy topic, and whether this server offers each.
+	GetNotificationSettings(context.Context, *connect.Request[v1.GetNotificationSettingsRequest]) (*connect.Response[v1.GetNotificationSettingsResponse], error)
+	// Registers the caller's browser for reminders, or refreshes its keys and label when the endpoint is already theirs.
+	RegisterPushDevice(context.Context, *connect.Request[v1.RegisterPushDeviceRequest]) (*connect.Response[v1.RegisterPushDeviceResponse], error)
+	// Removes one of the caller's push devices.
+	RemovePushDevice(context.Context, *connect.Request[v1.RemovePushDeviceRequest]) (*connect.Response[v1.RemovePushDeviceResponse], error)
+	// Turns ntfy on for the caller and returns the topic, keeping an existing one.
+	EnableNtfy(context.Context, *connect.Request[v1.EnableNtfyRequest]) (*connect.Response[v1.EnableNtfyResponse], error)
+	// Replaces the caller's ntfy topic with a new one; failed_precondition ntfy_off when ntfy is off.
+	RegenerateNtfyTopic(context.Context, *connect.Request[v1.RegenerateNtfyTopicRequest]) (*connect.Response[v1.RegenerateNtfyTopicResponse], error)
+	// Turns ntfy off for the caller, deleting the topic.
+	DisableNtfy(context.Context, *connect.Request[v1.DisableNtfyRequest]) (*connect.Response[v1.DisableNtfyResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -600,6 +630,42 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("GetDailyIntake")),
 			connect.WithClientOptions(opts...),
 		),
+		getNotificationSettings: connect.NewClient[v1.GetNotificationSettingsRequest, v1.GetNotificationSettingsResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetNotificationSettingsProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetNotificationSettings")),
+			connect.WithClientOptions(opts...),
+		),
+		registerPushDevice: connect.NewClient[v1.RegisterPushDeviceRequest, v1.RegisterPushDeviceResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceRegisterPushDeviceProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("RegisterPushDevice")),
+			connect.WithClientOptions(opts...),
+		),
+		removePushDevice: connect.NewClient[v1.RemovePushDeviceRequest, v1.RemovePushDeviceResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceRemovePushDeviceProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("RemovePushDevice")),
+			connect.WithClientOptions(opts...),
+		),
+		enableNtfy: connect.NewClient[v1.EnableNtfyRequest, v1.EnableNtfyResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceEnableNtfyProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("EnableNtfy")),
+			connect.WithClientOptions(opts...),
+		),
+		regenerateNtfyTopic: connect.NewClient[v1.RegenerateNtfyTopicRequest, v1.RegenerateNtfyTopicResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceRegenerateNtfyTopicProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("RegenerateNtfyTopic")),
+			connect.WithClientOptions(opts...),
+		),
+		disableNtfy: connect.NewClient[v1.DisableNtfyRequest, v1.DisableNtfyResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceDisableNtfyProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("DisableNtfy")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -655,6 +721,12 @@ type glpbuddyServiceClient struct {
 	deleteIntake            *connect.Client[v1.DeleteIntakeRequest, v1.DeleteIntakeResponse]
 	listIntakes             *connect.Client[v1.ListIntakesRequest, v1.ListIntakesResponse]
 	getDailyIntake          *connect.Client[v1.GetDailyIntakeRequest, v1.GetDailyIntakeResponse]
+	getNotificationSettings *connect.Client[v1.GetNotificationSettingsRequest, v1.GetNotificationSettingsResponse]
+	registerPushDevice      *connect.Client[v1.RegisterPushDeviceRequest, v1.RegisterPushDeviceResponse]
+	removePushDevice        *connect.Client[v1.RemovePushDeviceRequest, v1.RemovePushDeviceResponse]
+	enableNtfy              *connect.Client[v1.EnableNtfyRequest, v1.EnableNtfyResponse]
+	regenerateNtfyTopic     *connect.Client[v1.RegenerateNtfyTopicRequest, v1.RegenerateNtfyTopicResponse]
+	disableNtfy             *connect.Client[v1.DisableNtfyRequest, v1.DisableNtfyResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -907,6 +979,36 @@ func (c *glpbuddyServiceClient) GetDailyIntake(ctx context.Context, req *connect
 	return c.getDailyIntake.CallUnary(ctx, req)
 }
 
+// GetNotificationSettings calls glpbuddy.v1.GlpbuddyService.GetNotificationSettings.
+func (c *glpbuddyServiceClient) GetNotificationSettings(ctx context.Context, req *connect.Request[v1.GetNotificationSettingsRequest]) (*connect.Response[v1.GetNotificationSettingsResponse], error) {
+	return c.getNotificationSettings.CallUnary(ctx, req)
+}
+
+// RegisterPushDevice calls glpbuddy.v1.GlpbuddyService.RegisterPushDevice.
+func (c *glpbuddyServiceClient) RegisterPushDevice(ctx context.Context, req *connect.Request[v1.RegisterPushDeviceRequest]) (*connect.Response[v1.RegisterPushDeviceResponse], error) {
+	return c.registerPushDevice.CallUnary(ctx, req)
+}
+
+// RemovePushDevice calls glpbuddy.v1.GlpbuddyService.RemovePushDevice.
+func (c *glpbuddyServiceClient) RemovePushDevice(ctx context.Context, req *connect.Request[v1.RemovePushDeviceRequest]) (*connect.Response[v1.RemovePushDeviceResponse], error) {
+	return c.removePushDevice.CallUnary(ctx, req)
+}
+
+// EnableNtfy calls glpbuddy.v1.GlpbuddyService.EnableNtfy.
+func (c *glpbuddyServiceClient) EnableNtfy(ctx context.Context, req *connect.Request[v1.EnableNtfyRequest]) (*connect.Response[v1.EnableNtfyResponse], error) {
+	return c.enableNtfy.CallUnary(ctx, req)
+}
+
+// RegenerateNtfyTopic calls glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic.
+func (c *glpbuddyServiceClient) RegenerateNtfyTopic(ctx context.Context, req *connect.Request[v1.RegenerateNtfyTopicRequest]) (*connect.Response[v1.RegenerateNtfyTopicResponse], error) {
+	return c.regenerateNtfyTopic.CallUnary(ctx, req)
+}
+
+// DisableNtfy calls glpbuddy.v1.GlpbuddyService.DisableNtfy.
+func (c *glpbuddyServiceClient) DisableNtfy(ctx context.Context, req *connect.Request[v1.DisableNtfyRequest]) (*connect.Response[v1.DisableNtfyResponse], error) {
+	return c.disableNtfy.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -1012,6 +1114,18 @@ type GlpbuddyServiceHandler interface {
 	ListIntakes(context.Context, *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error)
 	// Returns each day's intake totals over a range, and the daily targets; computed now, never stored.
 	GetDailyIntake(context.Context, *connect.Request[v1.GetDailyIntakeRequest]) (*connect.Response[v1.GetDailyIntakeResponse], error)
+	// Returns the caller's push devices and ntfy topic, and whether this server offers each.
+	GetNotificationSettings(context.Context, *connect.Request[v1.GetNotificationSettingsRequest]) (*connect.Response[v1.GetNotificationSettingsResponse], error)
+	// Registers the caller's browser for reminders, or refreshes its keys and label when the endpoint is already theirs.
+	RegisterPushDevice(context.Context, *connect.Request[v1.RegisterPushDeviceRequest]) (*connect.Response[v1.RegisterPushDeviceResponse], error)
+	// Removes one of the caller's push devices.
+	RemovePushDevice(context.Context, *connect.Request[v1.RemovePushDeviceRequest]) (*connect.Response[v1.RemovePushDeviceResponse], error)
+	// Turns ntfy on for the caller and returns the topic, keeping an existing one.
+	EnableNtfy(context.Context, *connect.Request[v1.EnableNtfyRequest]) (*connect.Response[v1.EnableNtfyResponse], error)
+	// Replaces the caller's ntfy topic with a new one; failed_precondition ntfy_off when ntfy is off.
+	RegenerateNtfyTopic(context.Context, *connect.Request[v1.RegenerateNtfyTopicRequest]) (*connect.Response[v1.RegenerateNtfyTopicResponse], error)
+	// Turns ntfy off for the caller, deleting the topic.
+	DisableNtfy(context.Context, *connect.Request[v1.DisableNtfyRequest]) (*connect.Response[v1.DisableNtfyResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -1321,6 +1435,42 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("GetDailyIntake")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceGetNotificationSettingsHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetNotificationSettingsProcedure,
+		svc.GetNotificationSettings,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetNotificationSettings")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceRegisterPushDeviceHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceRegisterPushDeviceProcedure,
+		svc.RegisterPushDevice,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("RegisterPushDevice")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceRemovePushDeviceHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceRemovePushDeviceProcedure,
+		svc.RemovePushDevice,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("RemovePushDevice")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceEnableNtfyHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceEnableNtfyProcedure,
+		svc.EnableNtfy,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("EnableNtfy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceRegenerateNtfyTopicHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceRegenerateNtfyTopicProcedure,
+		svc.RegenerateNtfyTopic,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("RegenerateNtfyTopic")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceDisableNtfyHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceDisableNtfyProcedure,
+		svc.DisableNtfy,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("DisableNtfy")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -1423,6 +1573,18 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceListIntakesHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceGetDailyIntakeProcedure:
 			glpbuddyServiceGetDailyIntakeHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetNotificationSettingsProcedure:
+			glpbuddyServiceGetNotificationSettingsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceRegisterPushDeviceProcedure:
+			glpbuddyServiceRegisterPushDeviceHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceRemovePushDeviceProcedure:
+			glpbuddyServiceRemovePushDeviceHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceEnableNtfyProcedure:
+			glpbuddyServiceEnableNtfyHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceRegenerateNtfyTopicProcedure:
+			glpbuddyServiceRegenerateNtfyTopicHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceDisableNtfyProcedure:
+			glpbuddyServiceDisableNtfyHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1630,4 +1792,28 @@ func (UnimplementedGlpbuddyServiceHandler) ListIntakes(context.Context, *connect
 
 func (UnimplementedGlpbuddyServiceHandler) GetDailyIntake(context.Context, *connect.Request[v1.GetDailyIntakeRequest]) (*connect.Response[v1.GetDailyIntakeResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetDailyIntake is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetNotificationSettings(context.Context, *connect.Request[v1.GetNotificationSettingsRequest]) (*connect.Response[v1.GetNotificationSettingsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetNotificationSettings is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) RegisterPushDevice(context.Context, *connect.Request[v1.RegisterPushDeviceRequest]) (*connect.Response[v1.RegisterPushDeviceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.RegisterPushDevice is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) RemovePushDevice(context.Context, *connect.Request[v1.RemovePushDeviceRequest]) (*connect.Response[v1.RemovePushDeviceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.RemovePushDevice is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) EnableNtfy(context.Context, *connect.Request[v1.EnableNtfyRequest]) (*connect.Response[v1.EnableNtfyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.EnableNtfy is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) RegenerateNtfyTopic(context.Context, *connect.Request[v1.RegenerateNtfyTopicRequest]) (*connect.Response[v1.RegenerateNtfyTopicResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) DisableNtfy(context.Context, *connect.Request[v1.DisableNtfyRequest]) (*connect.Response[v1.DisableNtfyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.DisableNtfy is not implemented"))
 }
