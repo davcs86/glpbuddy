@@ -94,3 +94,11 @@ const OutboundResponseMaxBytes = 4096
 
 // MaxPushEndpointLen is the longest push endpoint accepted, the contract's bound on RegisterPushDevice.
 const MaxPushEndpointLen = 2048
+
+// The outbound push transport's bounds: idle connections kept, connections per host, response header size.
+const (
+	OutboundIdleConnTimeout        = 30 * time.Second
+	OutboundMaxIdleConnsPerHost    = 1
+	OutboundMaxConnsPerHost        = 8
+	OutboundMaxResponseHeaderBytes = 8192
+)

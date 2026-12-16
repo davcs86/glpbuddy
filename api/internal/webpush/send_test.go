@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/davcs86/glpbuddy/api/internal/constants"
 	"github.com/davcs86/glpbuddy/api/internal/webpush/webpushtest"
 )
 
@@ -195,7 +196,7 @@ func TestSendClassifies(t *testing.T) {
 }
 
 type fakeResolver struct {
-	addr  netip.Addr
+	addrs []netip.Addr
 	calls atomic.Int32
 }
 
@@ -204,7 +205,7 @@ func (f *fakeResolver) LookupNetIP(_ context.Context, _, host string) ([]netip.A
 	if host != "push.example" {
 		return nil, &net.DNSError{Err: "no such host", IsNotFound: true}
 	}
-	return []netip.Addr{f.addr}, nil
+	return f.addrs, nil
 }
 
 func TestSendRefusesNonPublicAddresses(t *testing.T) {
@@ -219,8 +220,13 @@ func TestSendRefusesNonPublicAddresses(t *testing.T) {
 	defer srv.Close()
 	port := strconv.Itoa(srv.Listener.Addr().(*net.TCPAddr).Port)
 	sig := newTestSigner(t)
-	for _, a := range []string{"127.0.0.1", "10.0.0.1", "100.64.0.1", "169.254.1.1", "::1", "fd00::1", "::ffff:127.0.0.1"} {
-		r := &fakeResolver{addr: netip.MustParseAddr(a)}
+	for _, a := range []string{"127.0.0.1", "10.0.0.1", "100.64.0.1", "169.254.1.1", "::1", "fd00::1", "::ffff:127.0.0.1",
+		"64:ff9b::a00:1", "64:ff9b:1::a00:1", "2002:a00:1::1", "2001:0:a00:1::", "::7f00:1", "0.1.2.3", "198.18.0.1",
+		"240.0.0.1", "255.255.255.255", "192.0.0.170", "8.8.8.8,127.0.0.1", "2606:4700::1111,fd00::1"} {
+		r := &fakeResolver{}
+		for _, s := range strings.Split(a, ",") {
+			r.addrs = append(r.addrs, netip.MustParseAddr(s))
+		}
 		sub, _ := newDevice(t, "https://push.example:"+port+"/x")
 		got := NewSender(sig, clock, WithResolver(r)).Send(context.Background(), sub, []byte("Dose due"), time.Minute)
 		if got != (Result{Outcome: Failed}) || r.calls.Load() == 0 {
@@ -250,5 +256,15 @@ func TestSendHonoursTheContext(t *testing.T) {
 	got := s.Send(ctx, sub, []byte("Dose due"), time.Minute)
 	if el := time.Since(start); got.Outcome != Retry || el > time.Second {
 		t.Fatalf("%+v after %v", got, el)
+	}
+}
+
+func TestSendTransportBounds(t *testing.T) {
+	tr := NewSender(newTestSigner(t), clock).(*sender).client.Transport.(*http.Transport)
+	if tr.Proxy != nil || tr.IdleConnTimeout != constants.OutboundIdleConnTimeout ||
+		tr.MaxIdleConnsPerHost != constants.OutboundMaxIdleConnsPerHost ||
+		tr.MaxConnsPerHost != constants.OutboundMaxConnsPerHost ||
+		tr.MaxResponseHeaderBytes != constants.OutboundMaxResponseHeaderBytes {
+		t.Fatalf("transport %+v", tr)
 	}
 }

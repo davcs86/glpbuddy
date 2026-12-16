@@ -74,7 +74,23 @@ func ValidEndpoint(endpoint string) bool {
 		return false
 	}
 	name := strings.ToLower(strings.TrimSuffix(host, "."))
-	return name != "localhost" && !strings.HasSuffix(name, ".localhost")
+	if name == "localhost" || strings.HasSuffix(name, ".localhost") {
+		return false
+	}
+	for _, l := range strings.Split(name, ".") {
+		if numericLabel(l) {
+			return false
+		}
+	}
+	return true
+}
+
+// numericLabel is a label some resolvers read as legacy IPv4 (2130706433, 127.1, 0x7f.1).
+func numericLabel(l string) bool {
+	if h, ok := strings.CutPrefix(l, "0x"); ok {
+		return strings.Trim(h, "0123456789abcdef") == ""
+	}
+	return strings.Trim(l, "0123456789") == ""
 }
 
 type Signer struct {

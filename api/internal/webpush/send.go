@@ -70,9 +70,13 @@ func NewSender(sig *Signer, now func() time.Time, opts ...Option) Sender {
 		o(s)
 	}
 	c := &http.Client{Transport: &http.Transport{
-		DialContext:         (&publicDialer{resolver: s.resolver}).DialContext,
-		ForceAttemptHTTP2:   true,
-		TLSHandshakeTimeout: constants.PushSendTimeout,
+		DialContext:            (&publicDialer{resolver: s.resolver}).DialContext,
+		ForceAttemptHTTP2:      true,
+		TLSHandshakeTimeout:    constants.PushSendTimeout,
+		IdleConnTimeout:        constants.OutboundIdleConnTimeout,
+		MaxIdleConnsPerHost:    constants.OutboundMaxIdleConnsPerHost,
+		MaxConnsPerHost:        constants.OutboundMaxConnsPerHost,
+		MaxResponseHeaderBytes: constants.OutboundMaxResponseHeaderBytes,
 	}}
 	if s.client != nil {
 		cp := *s.client
@@ -191,10 +195,30 @@ func (p *publicDialer) DialContext(ctx context.Context, network, addr string) (n
 	return nil, err
 }
 
-var sharedAddressSpace = netip.MustParsePrefix("100.64.0.0/10")
+// nonGlobal is the special-use space IsGlobalUnicast and IsPrivate miss, including forms that embed an IPv4 address.
+var nonGlobal = []netip.Prefix{
+	netip.MustParsePrefix("0.0.0.0/8"),
+	netip.MustParsePrefix("100.64.0.0/10"),
+	netip.MustParsePrefix("192.0.0.0/24"),
+	netip.MustParsePrefix("198.18.0.0/15"),
+	netip.MustParsePrefix("240.0.0.0/4"),
+	netip.MustParsePrefix("::/96"),
+	netip.MustParsePrefix("64:ff9b::/96"),
+	netip.MustParsePrefix("64:ff9b:1::/48"),
+	netip.MustParsePrefix("2001::/32"),
+	netip.MustParsePrefix("2002::/16"),
+}
 
-// public refuses loopback, private, link-local, unique-local, shared (100.64.0.0/10), multicast and unspecified.
+// public refuses loopback, private, link-local, unique-local, multicast, unspecified and nonGlobal.
 func public(a netip.Addr) bool {
 	a = a.Unmap()
-	return a.IsGlobalUnicast() && !a.IsPrivate() && !sharedAddressSpace.Contains(a)
+	if !a.IsGlobalUnicast() || a.IsPrivate() {
+		return false
+	}
+	for _, p := range nonGlobal {
+		if p.Contains(a) {
+			return false
+		}
+	}
+	return true
 }
