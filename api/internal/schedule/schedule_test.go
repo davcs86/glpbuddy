@@ -181,3 +181,32 @@ func TestNearest(t *testing.T) {
 		t.Fatalf("outside half: %d, want -1", got)
 	}
 }
+
+// A clock time a spring-forward skips falls just after the change, on its own day: Madrid's 02:30 on 29 March is 03:30;
+// Santiago's 00:30 on 6 September (clocks go from 00:00 to 01:00) is 01:30 on the 6th, not 23:30 on the 5th.
+func TestDueTimeInASpringForwardGap(t *testing.T) {
+	santiago, err := time.LoadLocation("America/Santiago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	madrid, err := time.LoadLocation("Europe/Madrid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		zone   *time.Location
+		anchor string
+		clock  int
+		want   time.Time
+	}{
+		{santiago, "2026-09-04", 30, time.Date(2026, 9, 6, 4, 30, 0, 0, time.UTC)},
+		{madrid, "2026-03-27", 150, time.Date(2026, 3, 29, 1, 30, 0, 0, time.UTC)},
+	}
+	for _, c := range cases {
+		a, _ := ParseDate(c.anchor)
+		s := Series{IntervalDays: 1, Anchor: a, ClockMinutes: c.clock, Zone: c.zone}
+		if got := s.Due(2); !got.Equal(c.want) {
+			t.Errorf("%s: due %v, want %v", c.zone, got.In(c.zone), c.want.In(c.zone))
+		}
+	}
+}

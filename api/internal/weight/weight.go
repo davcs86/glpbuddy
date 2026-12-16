@@ -39,10 +39,8 @@ type Change struct {
 	AmountMinor int64
 }
 
-// Midnight is d's first instant in loc.
-func Midnight(d schedule.Date, loc *time.Location) time.Time {
-	return time.Date(d.Y, d.M, d.D, 0, 0, 0, 0, loc)
-}
+// Midnight is d's first instant in loc (01:00 where the clocks spring forward at midnight).
+func Midnight(d schedule.Date, loc *time.Location) time.Time { return d.At(0, loc) }
 
 func roundDiv(n, d int64) int64 {
 	if n < 0 {

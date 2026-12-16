@@ -127,3 +127,23 @@ func TestMidnight(t *testing.T) {
 		t.Fatalf("midnight %v, want 23:00Z the day before", got)
 	}
 }
+
+// Santiago springs forward at 00:00 on 2026-09-06: the 6th starts at 01:00, and the 5th runs until then.
+func TestDaysAroundASpringForwardAtMidnight(t *testing.T) {
+	loc, err := time.LoadLocation("America/Santiago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := weight.Midnight(date("2026-09-06"), loc); !got.Equal(at("2026-09-06 04:00")) {
+		t.Fatalf("the 6th starts at %v, want 01:00 local (04:00Z)", got.In(loc))
+	}
+	dose := []weight.Dose{{At: time.Date(2026, 9, 5, 23, 30, 0, 0, loc), AmountMinor: 500}}
+	entries := []weight.Entry{{ID: "a", At: time.Date(2026, 9, 5, 23, 45, 0, 0, loc), Grams: 80000}}
+	days := weight.Series(entries, dose, loc, date("2026-09-05"), date("2026-09-05"))
+	if len(days) != 1 || days[0].DoseMinor != 500 {
+		t.Fatalf("days %+v: the weight at 23:45 on the 5th is the 5th's, with the dose at 23:30 in effect", days)
+	}
+	if c := weight.DoseChanges(dose, loc, date("2026-09-05"), date("2026-09-05")); len(c) != 1 {
+		t.Fatalf("changes %+v, want the dose's day", c)
+	}
+}

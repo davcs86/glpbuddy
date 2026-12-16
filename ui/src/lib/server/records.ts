@@ -45,7 +45,12 @@ export function zonedToMs(date: string, time: string, zone: string): number | nu
 	if (new Date(guess).getUTCDate() !== d) return null;
 	const first = guess - offset(guess, zone);
 	const second = guess - offset(first, zone);
-	return second;
+	const got = localFields(second, zone);
+	if (got.date === date && got.time === time) return second;
+	// A time a spring-forward skips: read with the offset before the change, so it lands just after it on that day
+	// (as the API's schedule.Date.At does).
+	const day = 86_400_000;
+	return guess - Math.min(offset(guess - day, zone), offset(guess + day, zone));
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

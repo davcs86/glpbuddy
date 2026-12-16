@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember, hydrated } from './glp-setup';
+import { addMedication, createMember, freshMember, hydrated, signInMember, welcome } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
@@ -164,6 +164,23 @@ test("Home's Weight row and the timeline's weight entries", async ({ browser, pa
 	await expect(page.getByText('Nothing in this range')).toBeVisible();
 	await page.getByRole('link', { name: 'Last 7 days' }).click();
 	await expect(page.getByRole('checkbox', { name: 'Weight' })).not.toBeChecked();
+});
+
+test('a time a spring-forward skips is kept on its own day, just after the change', async ({ browser, page }) => {
+	await signInMember(page, await createMember(browser));
+	await welcome(page, 'America/Santiago');
+	// Santiago's clocks went from 00:00 to 01:00 on 6 September 2026: 00:30 that day is 01:30, not 23:30 the day before.
+	await page.goto('/weight/new');
+	await page.getByLabel('Weight (kg)').fill('80');
+	await page.getByLabel('Date').fill('2026-09-06');
+	await page.getByLabel('Time').fill('00:30');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/weight');
+	await page.goto('/weight?range=start');
+	const entry = entries(page).getByRole('link', { name: /80 kg$/ });
+	await page.goto((await entry.getAttribute('href')) ?? '');
+	await expect(page.getByLabel('Date')).toHaveValue('2026-09-06');
+	await expect(page.getByLabel('Time')).toHaveValue('01:30');
 });
 
 test.describe('without JavaScript', () => {
