@@ -160,6 +160,30 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/side-effects', entry ?? '', '/timeline']);
 		});
 
+		test(`the intake pages pass axe`, async ({ browser, context, page }) => {
+			test.setTimeout(60_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			// Nothing yet, then entries, then targets.
+			await check(['/intake', '/intake/new?kind=water']);
+			await page.goto('/intake/new?kind=protein');
+			await page.getByLabel('Amount (g)').fill('30');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/intake');
+			await page.getByRole('button', { name: '+250 ml' }).click();
+			await expect(page.getByText('Water 250 ml', { exact: true }).first()).toBeVisible();
+			await page.goto('/profile');
+			await page.getByLabel('Protein (g)').fill('120');
+			await page.getByLabel('Calories (kcal)').fill('1800');
+			await page.getByLabel('Water (ml)').fill('2000');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page.getByText('Saved')).toBeVisible();
+			await page.goto('/intake');
+			const entry = await page.getByRole('link', { name: /Protein 30 g$/ }).getAttribute('href');
+			await check(['/intake', entry ?? '', '/profile', '/', '/timeline']);
+		});
+
 		test(`the level pages pass axe`, async ({ browser, context, page }) => {
 			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);

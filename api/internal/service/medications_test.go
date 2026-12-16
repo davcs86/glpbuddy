@@ -470,6 +470,34 @@ func TestOtherPersonsIdsAreNotFound(t *testing.T) {
 	if names := typeNames(listTypes(t, e, ben)); len(names) != 0 {
 		t.Fatalf("ben's names %v, want none", names)
 	}
+	intake := logIntake(t, e, ana, protein(time.Now(), 30))
+	intakeCalls := map[string]func(id string) error{
+		"GetIntake": func(id string) error {
+			_, err := e.client.GetIntake(ctx, as(ben, &apiv1.GetIntakeRequest{Id: id}))
+			return err
+		},
+		"UpdateIntake": func(id string) error {
+			_, err := e.client.UpdateIntake(ctx, as(ben, &apiv1.UpdateIntakeRequest{Id: id, Intake: protein(time.Now(), 99)}))
+			return err
+		},
+		"DeleteIntake": func(id string) error {
+			_, err := e.client.DeleteIntake(ctx, as(ben, &apiv1.DeleteIntakeRequest{Id: id}))
+			return err
+		},
+	}
+	for name, call := range intakeCalls {
+		theirs := call(intake.GetId())
+		unknown := call("no-such-intake")
+		if connect.CodeOf(theirs) != connect.CodeNotFound || theirs.Error() != unknown.Error() {
+			t.Errorf("%s with another person's id: %v; with an unknown id: %v; want the same not_found", name, theirs, unknown)
+		}
+	}
+	if got := getIntake(t, e, ana, intake.GetId()); got.GetProteinGrams() != 30 {
+		t.Fatalf("ana's intake %v, want it untouched", got)
+	}
+	if bens, err := e.client.ListIntakes(ctx, as(ben, &apiv1.ListIntakesRequest{})); err != nil || len(bens.Msg.GetIntakes()) != 0 {
+		t.Fatalf("ben's intakes %v, %v; want none", bens, err)
+	}
 	list, err := e.client.ListDoses(ctx, as(ben, &apiv1.ListDosesRequest{}))
 	if err != nil || len(list.Msg.GetDoses()) != 1 || list.Msg.GetDoses()[0].GetId() != bensDose.GetId() {
 		t.Fatalf("ben's doses %v, %v; want his own only", list, err)

@@ -47,3 +47,11 @@ export const MAX_HEIGHT_CENTI_INCHES = 10_709;
 /** The side-effect name and own-name limits the API accepts (its contract's rules). */
 export const MAX_SIDE_EFFECT_NAME = 40;
 export const MAX_SIDE_EFFECT_TYPES = 30;
+
+/** The intake and daily-target bounds the API accepts (its contract's rules): protein, calories and water, each both ways. */
+export const MAX_PROTEIN_GRAMS = 1000;
+export const MAX_CALORIES_KCAL = 20_000;
+export const MIN_WATER_ML = 1;
+export const MAX_WATER_ML = 10_000;
+export const MIN_WATER_CENTI_FLOZ = 4;
+export const MAX_WATER_CENTI_FLOZ = 33_814;

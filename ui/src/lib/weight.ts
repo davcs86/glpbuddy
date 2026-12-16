@@ -73,9 +73,6 @@ export const weightUnitName = (name: string): WeightUnitName => (name === 'lb' |
 /** A stored unit name as one of the height units (cm when unknown). */
 export const heightUnitName = (name: string): HeightUnitName => (name === 'ft_in' ? 'ft_in' : 'cm');
 
-/**
- * A stored value as it was typed (unit: kg, lb, cm or in; value: grams, hundredths of a pound, millimetres or
- * hundredths of an inch), and the text a form drew for it: sent back unchanged while that text is not edited, so a
- * save that does not touch it stores exactly what was stored.
- */
+/** A stored value as typed (unit: kg, lb, cm, in, ml or floz; value: that unit's column) and the text a form drew for
+ * it, re-sent unchanged while that text is not edited. */
 export type Kept = { unit: string; value: string; main: string; minor: string };

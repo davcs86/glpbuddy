@@ -12,6 +12,9 @@ const DefaultPageSize = 50
 // HomeLatestEntries is how many entries Home lists (design spec 7.4, row 6).
 const HomeLatestEntries = 5
 
+// MaxDailyIntakeDays is the longest range GetDailyIntake computes (design spec 6.5).
+const MaxDailyIntakeDays = 31
+
 // OccurrenceHorizon is how far ahead a schedule's occurrences are materialised (design spec 7.3).
 const OccurrenceHorizon = 60 * 24 * time.Hour
 

@@ -8,6 +8,9 @@ type Mass struct{ Grams, CentiPounds int64 }
 // Length is a height in millimetres and in hundredths of an inch.
 type Length struct{ Millimetres, CentiInches int64 }
 
+// Volume is an amount of water in millilitres and in hundredths of a US fluid ounce.
+type Volume struct{ Millilitres, CentiFluidOunces int64 }
+
 // One pound is 453.59237 g, so a hundredth is 45359237 / 10^7 g; one inch is 25.4 mm.
 const (
 	centiPoundNano = 45359237
@@ -21,6 +24,12 @@ func round(n, d int64) int64 {
 	}
 	return (2*n + d) / (2 * d)
 }
+
+// One US fluid ounce is 29.5735 ml, so a hundredth is 295735 / 10^6 ml.
+const (
+	centiFlozMicro = 295735
+	centiFlozDen   = 1_000_000
+)
 
 // FromGrams is g with its pounds derived.
 func FromGrams(g int64) Mass {
@@ -40,4 +49,14 @@ func FromMillimetres(mm int64) Length {
 // FromCentiInches is ci hundredths of an inch with its millimetres derived.
 func FromCentiInches(ci int64) Length {
 	return Length{Millimetres: round(ci*254, 1000), CentiInches: ci}
+}
+
+// FromMillilitres is ml with its US fluid ounces derived.
+func FromMillilitres(ml int64) Volume {
+	return Volume{Millilitres: ml, CentiFluidOunces: round(ml*centiFlozDen, centiFlozMicro)}
+}
+
+// FromCentiFluidOunces is c hundredths of a US fluid ounce with its millilitres derived.
+func FromCentiFluidOunces(c int64) Volume {
+	return Volume{Millilitres: round(c*centiFlozMicro, centiFlozDen), CentiFluidOunces: c}
 }

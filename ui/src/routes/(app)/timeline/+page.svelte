@@ -116,6 +116,16 @@
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>
 										<span>Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}</span>
 									</a>
+								{:else if d.kind === 'intake'}
+									<a
+										href="/intake/{d.id}"
+										data-drawer="Edit {d.label.toLowerCase()}"
+										onclick={inSheet}
+										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
+									>
+										<span class="tabular-nums text-muted-foreground">{d.time}</span>
+										<span>{d.label} · {d.value}</span>
+									</a>
 								{:else}
 									<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>
@@ -125,6 +135,11 @@
 							{/each}
 						</Card.Content>
 					</Card.Root>
+					{#if day.total}
+						<p class="text-muted-foreground">
+							Day total: protein {day.total.protein} · calories {day.total.calories} · water {day.total.water}
+						</p>
+					{/if}
 				</section>
 			{/each}
 			{#if data.older}

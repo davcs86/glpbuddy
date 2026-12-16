@@ -58,7 +58,7 @@ export function readKept(form: FormData, name: string): Kept | null {
 		main: text(form, `${name}_kept_main`),
 		minor: text(form, `${name}_kept_minor`)
 	};
-	return /^\d{1,9}$/.test(kept.value) && ['kg', 'lb', 'cm', 'in'].includes(kept.unit) ? kept : null;
+	return /^\d{1,9}$/.test(kept.value) && ['kg', 'lb', 'cm', 'in', 'ml', 'floz'].includes(kept.unit) ? kept : null;
 }
 
 /** Whether fields still hold the text drawn for kept. */
@@ -85,7 +85,7 @@ const text = (form: FormData, name: string) => {
 };
 
 /** Hundredths of the number typed (a comma is a decimal point), up to places decimals; null for anything else. */
-function hundredths(v: string, places: number): number | null {
+export function hundredths(v: string, places: number): number | null {
 	const m = v.replace(',', '.').match(/^(\d{1,4})(?:\.(\d+))?$/);
 	if (!m || (m[2] !== undefined && m[2].length > places)) return null;
 	return Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));

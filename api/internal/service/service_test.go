@@ -299,6 +299,10 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.GetTimeline(ctx, as(tk, &apiv1.GetTimelineRequest{}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/GetDailyIntake": func(ctx context.Context, tk string) error {
+			_, err := c.GetDailyIntake(ctx, as(tk, &apiv1.GetDailyIntakeRequest{}))
+			return err
+		},
 		"/glpbuddy.v1.GlpbuddyService/GetHome": func(ctx context.Context, tk string) error {
 			_, err := c.GetHome(ctx, as(tk, &apiv1.GetHomeRequest{}))
 			return err
@@ -390,6 +394,26 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 		},
 		"/glpbuddy.v1.GlpbuddyService/PutSideEffectTypes": func(ctx context.Context, tk string) error {
 			_, err := c.PutSideEffectTypes(ctx, as(tk, &apiv1.PutSideEffectTypesRequest{Types: []*apiv1.SideEffectTypeInput{typeInput("no-such-type", "Matrix")}}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/LogIntake": func(ctx context.Context, tk string) error {
+			_, err := c.LogIntake(ctx, as(tk, &apiv1.LogIntakeRequest{Intake: protein(time.Now(), 30)}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/GetIntake": func(ctx context.Context, tk string) error {
+			_, err := c.GetIntake(ctx, as(tk, &apiv1.GetIntakeRequest{Id: "no-such-intake"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/UpdateIntake": func(ctx context.Context, tk string) error {
+			_, err := c.UpdateIntake(ctx, as(tk, &apiv1.UpdateIntakeRequest{Id: "no-such-intake", Intake: protein(time.Now(), 30)}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/DeleteIntake": func(ctx context.Context, tk string) error {
+			_, err := c.DeleteIntake(ctx, as(tk, &apiv1.DeleteIntakeRequest{Id: "no-such-intake"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ListIntakes": func(ctx context.Context, tk string) error {
+			_, err := c.ListIntakes(ctx, as(tk, &apiv1.ListIntakesRequest{}))
 			return err
 		},
 	}
@@ -593,6 +617,11 @@ func populate(t *testing.T, e env, tk string) {
 	if _, err := e.client.CreateProfile(ctx, as(tk, &apiv1.CreateProfileRequest{Settings: settings("UTC")})); err != nil && connect.CodeOf(err) != connect.CodeAlreadyExists {
 		t.Fatal(err)
 	}
+	targeted := settings("UTC")
+	targeted.Targets = &apiv1.IntakeTargetsInput{ProteinGrams: 120, CaloriesKcal: 1800, Water: ml(2000)}
+	if _, err := e.client.UpdateProfile(ctx, as(tk, &apiv1.UpdateProfileRequest{Settings: targeted})); err != nil {
+		t.Fatal(err)
+	}
 	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
 	// A weekly schedule from today: today's dose settled, next week's skipped.
 	put(t, e, tk, putReq(med.GetId(), 7, time.Now().UTC().Format(time.DateOnly), "00:00", step(250, 0)))
@@ -608,6 +637,7 @@ func populate(t *testing.T, e env, tk string) {
 	brain := putTypes(t, e, tk, "Brain fog")[0]
 	logEffects(t, e, tk, ownAt(time.Now(), brain.GetId()))
 	logEffects(t, e, tk, effectAt(time.Now(), apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))
+	logIntake(t, e, tk, water(time.Now(), ml(250)))
 }
 
 func TestEraseTwiceAndWithoutProfile(t *testing.T) {
