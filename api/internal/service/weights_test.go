@@ -346,3 +346,30 @@ func TestWeightKeepsTheTypedValue(t *testing.T) {
 		t.Fatalf("stored %s %d %d, want lb, 80014, 17640", typed, g, c)
 	}
 }
+
+func TestProfileBodyColumnsComeTogether(t *testing.T) {
+	e, _, _ := weightEnv(t, utc("2026-03-16 12:00"), "UTC")
+	refused := map[string]string{
+		"a height without its unit":    `height_mm = 1700, height_centi_inches = 6693`,
+		"a height without inches":      `height_mm = 1700, height_typed = 'cm'`,
+		"a height without millimetres": `height_centi_inches = 6693, height_typed = 'cm'`,
+		"a goal without its unit":      `goal_grams = 80000, goal_centi_pounds = 17637`,
+		"a goal without pounds":        `goal_grams = 80000, goal_typed = 'kg'`,
+		"a goal without grams":         `goal_centi_pounds = 17637, goal_typed = 'kg'`,
+		"inches alone":                 `height_centi_inches = 6693`,
+		"pounds alone":                 `goal_centi_pounds = 17637`,
+	}
+	for name, set := range refused {
+		if _, err := e.db.Writer().Exec(`UPDATE profiles SET height_mm = NULL, height_centi_inches = NULL, height_typed = NULL,
+			goal_grams = NULL, goal_centi_pounds = NULL, goal_typed = NULL`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := e.db.Writer().Exec(`UPDATE profiles SET ` + set); err == nil {
+			t.Errorf("%s was stored", name)
+		}
+	}
+	if _, err := e.db.Writer().Exec(`UPDATE profiles SET height_mm = 1700, height_centi_inches = 6693, height_typed = 'cm',
+		goal_grams = 80000, goal_centi_pounds = 17637, goal_typed = 'kg'`); err != nil {
+		t.Fatalf("a whole height and goal: %v", err)
+	}
+}
