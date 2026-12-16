@@ -63,7 +63,7 @@ func (s *syncBuffer) String() string {
 
 // newEnv serves the service and the kit's session service behind the kit's real chain over a fresh,
 // migrated database.
-func newEnv(t *testing.T) env {
+func newEnv(t *testing.T, opts ...service.Option) env {
 	t.Helper()
 	ctx := context.Background()
 	roles, err := acl.LoadRoles(aclfiles.FS, "roles.yaml")
@@ -96,7 +96,7 @@ func newEnv(t *testing.T) env {
 	chain := rpc.NewHandler(methods, []rpc.Authenticator{internal, sessions}, acl.NewAuthorizer(db, roles), rpc.WithLogger(discard))
 	logs := &syncBuffer{}
 	mux := http.NewServeMux()
-	mux.Handle(apiv1connect.NewGlpbuddyServiceHandler(service.New(db, slog.New(slog.NewJSONHandler(logs, nil))), chain))
+	mux.Handle(apiv1connect.NewGlpbuddyServiceHandler(service.New(db, slog.New(slog.NewJSONHandler(logs, nil)), opts...), chain))
 	mux.Handle(identityv1connect.NewSessionServiceHandler(signIn, chain))
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
@@ -242,10 +242,23 @@ func TestAccessMatrix(t *testing.T) {
 	e := newEnv(t)
 	_, member := e.signIn(t, "mia", "member")
 	_, admin := e.signIn(t, "ada", "admin")
+	bothID, both := e.signIn(t, "bo", "member", "admin")
+	disabledID, disabled := e.signIn(t, "di", "member")
+	if _, err := e.db.Writer().Exec(`UPDATE users SET disabled = 1 WHERE id = ?`, disabledID); err != nil {
+		t.Fatal(err)
+	}
 	calls := recordCalls(e.client)
 	ctx := context.Background()
 	for procedure, rule := range apiv1.Methods {
-		if !strings.HasPrefix(rule.Permission, "record:") || rule.Permission == apiv1.PermRecordEraseDisabled {
+		switch {
+		case procedure == "/glpbuddy.v1.GlpbuddyService/GetStatus" && rule.Public:
+			continue
+		case procedure == "/glpbuddy.v1.GlpbuddyService/ListCatalog" && rule.Permission == apiv1.PermCatalogRead:
+			continue
+		case procedure == "/glpbuddy.v1.GlpbuddyService/EraseDisabledUserRecord" && rule.Permission == apiv1.PermRecordEraseDisabled:
+			continue
+		case rule.Permission != apiv1.PermRecordRead && rule.Permission != apiv1.PermRecordWrite:
+			t.Errorf("%s: access %+v is neither a record permission nor one of the classified exceptions", procedure, rule)
 			continue
 		}
 		call, ok := calls[procedure]
@@ -262,6 +275,20 @@ func TestAccessMatrix(t *testing.T) {
 		if code := connect.CodeOf(call(ctx, member)); code == connect.CodePermissionDenied || code == connect.CodeUnauthenticated {
 			t.Errorf("%s as member: %v, want the method to run", procedure, code)
 		}
+		if code := connect.CodeOf(call(ctx, both)); code == connect.CodePermissionDenied || code == connect.CodeUnauthenticated {
+			t.Errorf("%s as member and admin: %v, want the method to run", procedure, code)
+		}
+		if code := connect.CodeOf(call(ctx, disabled)); code != connect.CodeUnauthenticated {
+			t.Errorf("%s as a disabled person: %v, want unauthenticated", procedure, code)
+		}
+	}
+	// The account holding both roles sees only its own profile.
+	if _, err := e.client.CreateProfile(ctx, as(member, &apiv1.CreateProfileRequest{Settings: settings("Asia/Tokyo")})); err != nil && connect.CodeOf(err) != connect.CodeAlreadyExists {
+		t.Fatal(err)
+	}
+	got, err := e.client.GetProfile(ctx, as(both, &apiv1.GetProfileRequest{}))
+	if connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("both-roles account %s reads %v, %v; want not_found, its own profile being absent", bothID, got, err)
 	}
 }
 
@@ -409,7 +436,21 @@ func linkSSO(t *testing.T, e env, userID, issuer, subject string) {
 }
 
 func TestEraseWithSSORequiresFreshProof(t *testing.T) {
-	e := newEnv(t)
+	for _, mode := range []string{"both", "oidc"} {
+		t.Run(mode, func(t *testing.T) { eraseNeedsFreshProof(t, newEnv(t, service.WithAuthMode(mode))) })
+	}
+}
+
+func TestEraseUnderLocalNeedsNoSSOProof(t *testing.T) {
+	e := newEnv(t, service.WithAuthMode("local"))
+	id, token := e.signIn(t, "sso", "member")
+	linkSSO(t, e, id, "https://auth.example", "sub-1")
+	if _, err := e.client.EraseMyRecord(context.Background(), as(token, &apiv1.EraseMyRecordRequest{})); err != nil {
+		t.Fatalf("erase without proof under local: %v", err)
+	}
+}
+
+func eraseNeedsFreshProof(t *testing.T, e env) {
 	id, token := e.signIn(t, "sso", "member")
 	linkSSO(t, e, id, "https://auth.example", "sub-1")
 	ctx := context.Background()

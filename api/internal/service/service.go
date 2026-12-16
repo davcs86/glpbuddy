@@ -3,10 +3,12 @@
 package service
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
 	"log/slog"
+	"os"
 	"time"
 
 	"connectrpc.com/connect"
@@ -24,16 +26,27 @@ const ssoProofMaxAge = 5 * time.Minute
 
 // Service implements apiv1connect.GlpbuddyServiceHandler.
 type Service struct {
-	db  *kitstore.DB
-	log *slog.Logger
-	now func() time.Time
+	db       *kitstore.DB
+	log      *slog.Logger
+	now      func() time.Time
+	authMode string
 }
+
+// Option configures a Service beyond what the kit's main passes.
+type Option func(*Service)
+
+// WithAuthMode sets the sign-in mode (local, oidc or both); without it New reads AUTH_MODE, as the kit does.
+func WithAuthMode(mode string) Option { return func(s *Service) { s.authMode = mode } }
 
 var _ apiv1connect.GlpbuddyServiceHandler = (*Service)(nil)
 
 // New returns the service over db; log receives the causes of internal errors.
-func New(db *kitstore.DB, log *slog.Logger) *Service {
-	return &Service{db: db, log: log, now: time.Now}
+func New(db *kitstore.DB, log *slog.Logger, opts ...Option) *Service {
+	s := &Service{db: db, log: log, now: time.Now, authMode: cmp.Or(os.Getenv("AUTH_MODE"), "both")}
+	for _, o := range opts {
+		o(s)
+	}
+	return s
 }
 
 // caller is the person the chain authenticated; every method on a record acts on this id only.
@@ -102,7 +115,8 @@ func (s *Service) EraseMyRecord(ctx context.Context, req *connect.Request[apiv1.
 	if err != nil {
 		return nil, s.internal(ctx, "erase record", err)
 	}
-	if hasSSO {
+	// A fresh sign-in proves it is the person only where single sign-on is offered (design spec 5.5).
+	if hasSSO && s.authMode != "local" {
 		at := proof.GetAuthTime().AsTime()
 		age := s.now().Sub(at)
 		if proof == nil || !linked || age > ssoProofMaxAge || age < -time.Minute {

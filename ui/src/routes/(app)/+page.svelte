@@ -17,7 +17,7 @@
 		<Card.Root>
 			<Card.Content class="flex flex-col gap-2">
 				<p>This account manages people. It has no record of its own.</p>
-				<Button href="/manage/erase" variant="secondary">Erase a record</Button>
+				<Button href="/admin/users" variant="secondary">Manage people</Button>
 			</Card.Content>
 		</Card.Root>
 	{:else if data.mode === 'welcome'}

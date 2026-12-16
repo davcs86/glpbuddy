@@ -31,7 +31,7 @@ export async function signInMember(page: Page, who: { username: string; password
 export async function welcome(page: Page, zone = 'Europe/Madrid', name = 'Sam') {
 	await expect(page).toHaveURL('/');
 	await expect(page.getByRole('heading', { level: 1, name: 'Welcome to glpbuddy' })).toBeVisible();
-	await page.getByLabel('Your name').fill(name);
+	await page.getByLabel('Display name').fill(name);
 	await page.getByLabel('Time zone').selectOption(zone);
 	await page.getByRole('button', { name: 'Start' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();

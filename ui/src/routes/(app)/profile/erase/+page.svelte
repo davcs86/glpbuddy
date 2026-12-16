@@ -31,7 +31,7 @@
 		</Alert.Root>
 		{#if data.ssoOffered}
 			<form method="POST" action="?/sso">
-				<Button type="submit" size="lg">Confirm with single sign-on and erase</Button>
+				<Button type="submit" size="lg">Confirm with single sign-on</Button>
 			</form>
 		{/if}
 	{:else}

@@ -26,8 +26,10 @@
 		{/if}
 		<ProfileFields values={form?.values ?? data.profile} errors={form?.errors} zones={data.zones} />
 		<p class="text-muted-foreground">
-			Future doses keep their clock time in a new time zone; past entries do not move. Your entries are kept
-			exactly as you typed them and shown in the unit you choose.
+			Future doses keep their clock time in the new time zone. Past entries do not move.
+		</p>
+		<p class="text-muted-foreground">
+			Your entries are kept exactly as you typed them and shown in the new unit.
 		</p>
 		<Button type="submit" size="lg">Save</Button>
 	</form>

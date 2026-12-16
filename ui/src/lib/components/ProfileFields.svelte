@@ -29,7 +29,11 @@
 	});
 </script>
 
-<Field label="Your name" hint="Shown to you and on your PDF. Administrators do not see it." error={errors.displayName}>
+<Field
+	label="Display name"
+	hint="Shown to you and printed on your PDF. Administrators do not see it."
+	error={errors.displayName}
+>
 	{#snippet children(control)}
 		<Input {...control} name="display_name" autocomplete="name" required value={values.displayName} />
 	{/snippet}
