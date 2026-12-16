@@ -120,9 +120,12 @@ type Read<T> = { ok: true; value: T } | { ok: false; error: string };
 
 type VolumeInit = MessageInitShape<typeof VolumeInputSchema>;
 
-function readNumber(typed: string, min: number, max: number, unit: string, what: string): Read<bigint> {
+function readNumber(typed: string, min: number, max: number, unit: string, what: string, whole = false): Read<bigint> {
+	const range = `from ${min} to ${max} ${unit}`;
+	if (whole && typed !== '' && !/^\d+$/.test(typed))
+		return { ok: false, error: `Enter a whole number${what === 'a target' ? ' target' : ''} ${range}` };
 	const n = /^\d{1,5}$/.test(typed) ? Number(typed) : null;
-	if (n === null || n < min || n > max) return { ok: false, error: `Enter ${what} from ${min} to ${max} ${unit}` };
+	if (n === null || n < min || n > max) return { ok: false, error: `Enter ${what} ${range}` };
 	return { ok: true, value: BigInt(n) };
 }
 
@@ -189,8 +192,8 @@ export function readIntakeForm(form: FormData, kind: IntakeKind, water: WaterUni
 	} else {
 		const r =
 			kind === 'protein'
-				? readNumber(values.amount, 1, MAX_PROTEIN_GRAMS, 'g', 'an amount')
-				: readNumber(values.amount, 1, MAX_CALORIES_KCAL, 'kcal', 'an amount');
+				? readNumber(values.amount, 1, MAX_PROTEIN_GRAMS, 'g', 'an amount', true)
+				: readNumber(values.amount, 1, MAX_CALORIES_KCAL, 'kcal', 'an amount', true);
 		if (r.ok) amount = { case: kind === 'protein' ? 'proteinGrams' : 'caloriesKcal', value: r.value };
 		else errors.amount = r.error;
 	}
@@ -240,12 +243,12 @@ export function readTargets(form: FormData) {
 	const errors: Record<string, string> = {};
 	const input: MessageInitShape<typeof IntakeTargetsInputSchema> = { proteinGrams: 0n, caloriesKcal: 0n };
 	if (values.protein !== '') {
-		const r = readNumber(values.protein, 1, MAX_PROTEIN_GRAMS, 'g', 'a target');
+		const r = readNumber(values.protein, 1, MAX_PROTEIN_GRAMS, 'g', 'a target', true);
 		if (r.ok) input.proteinGrams = r.value;
 		else errors.proteinTarget = r.error;
 	}
 	if (values.calories !== '') {
-		const r = readNumber(values.calories, 1, MAX_CALORIES_KCAL, 'kcal', 'a target');
+		const r = readNumber(values.calories, 1, MAX_CALORIES_KCAL, 'kcal', 'a target', true);
 		if (r.ok) input.caloriesKcal = r.value;
 		else errors.caloriesTarget = r.error;
 	}
