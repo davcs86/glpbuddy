@@ -76,7 +76,8 @@ The design and the page spec are silent or disagree on the items below (AGENTS r
    (AGENTS rule 1), so a browser where both turned reminders on gets both people's "Dose due" until one turns off or
    the push service answers 410. The alternative, moving the endpoint to the latest person, writes to another person's
    record. Signing out removes nothing (spec 5.5/5.6 name erasure, disabling and unlinking only), and the page adds no
-   sentence about it (the page spec has none). **Recommended as written.** (Task 2.)
+   sentence about it (the page spec has none). Turn off and Remove delete the person's row only; the browser's subscription
+   is left for anyone else on it. **Recommended as written.** (Task 2.)
 9. **The device label.** **Recommended:** the UI server derives it from the `User-Agent` with the kit's closed set of
    words ("Chrome on Android", "Safari on iPhone", "Browser"), copied from the kit's `device-label.ts`, which
    `@hom3lab/tenant-kit-server` does not export; never typed, never the agent string itself. (Task 4.)
@@ -85,7 +86,7 @@ The design and the page spec are silent or disagree on the items below (AGENTS r
     browsers' cap); the row reads "On" when that id is among the person's devices and, with JavaScript, the browser
     still holds a push subscription. (Task 4.)
 11. **What an ntfy message carries.** Spec 13.3 gives the API no origin for ntfy. **Recommended:** the body "Dose due",
-    no `Title` (it would add a word to the lock screen), and `Click: <VAPID_SUBJECT>/` when Web Push is configured, no
+    `Title: Dose due` (without it ntfy shows the topic's address as the title), and `Click: <VAPID_SUBJECT>/` when Web Push is configured, no
     click address otherwise. (Tasks 1, 3.)
 12. **`SMOKE_ENV`.** Spec 14 sets `GLPB_ALLOW_FAKE_PUSH=1` and a throwaway VAPID pair. **Recommended:** also
     `NTFY_URL=https://ntfy.invalid` and `NTFY_TOPIC_PREFIX=glpbuddy`, so the end-to-end run covers the ntfy states;
@@ -362,8 +363,8 @@ NULL, settled_at INTEGER, created_at, updated_at, UNIQUE (occurrence_id, due_at,
   `reminder_delivery` (open question 5, via `store.DeliveryHealthy`).
 - Store (`reminders.go`): `ScheduleOwners(ctx, db) ([]string, error)`; `OpenDue(ctx, db, now time.Time, push, ntfy
   bool) (int, error)` (`INSERT OR IGNORE` one row per due reminder and current target, `next_attempt_at = now`);
-  `ExpireDeliveries(ctx, db, now time.Time) (int, error)` (`pending` past `remind_at + ReminderWindow`);
-  `MarkUnconfirmed(ctx, db) (int, error)`; `type Delivery struct{ ID, UserID, OccurrenceID, Channel, TargetID string;
+  `ExpireDeliveries(ctx, db, now time.Time, push, ntfy bool) (int, error)` (`pending` past `remind_at + ReminderWindow`,
+  cancelled when no longer due); `MarkUnconfirmed(ctx, db, now time.Time) (int, error)`; `type Delivery struct{ ID, UserID, OccurrenceID, Channel, TargetID string;
   Which, Attempts int; RemindAt int64 }`; `type Target struct{ Endpoint, P256dh, Auth, Topic string }`;
   `ClaimDelivery(ctx, db, now time.Time, push, ntfy bool) (Delivery, Target, bool, error)` (one transaction: the
   oldest `pending` with `next_attempt_at ≤ now`; one no longer due by the Global Constraints' rules, or whose target or

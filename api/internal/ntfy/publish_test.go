@@ -37,6 +37,9 @@ func TestPublish(t *testing.T) {
 		if g.method != http.MethodPost || g.path != "/glpb-abc" || g.body != "Dose due" {
 			t.Errorf("request %d: %s %s %q", i, g.method, g.path, g.body)
 		}
+		if title := g.header.Get("Title"); title != "Dose due" {
+			t.Errorf("request %d: Title %q, want Dose due", i, title)
+		}
 	}
 	if a, c := got[0].header.Get("Authorization"), got[0].header.Get("Click"); a != "Bearer tk" || c != "https://glpbuddy.example/" {
 		t.Errorf("with token and click: Authorization %q, Click %q", a, c)

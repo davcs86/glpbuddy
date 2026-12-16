@@ -67,6 +67,7 @@ func (p *Publisher) Publish(ctx context.Context, topic string) Result {
 	if err != nil {
 		return Result{Outcome: Failed}
 	}
+	req.Header.Set("Title", message)
 	if p.token != "" {
 		req.Header.Set("Authorization", "Bearer "+p.token)
 	}

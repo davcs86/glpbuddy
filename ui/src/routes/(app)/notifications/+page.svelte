@@ -60,16 +60,6 @@
 		};
 	};
 
-	const turnOff: SubmitFunction = async (input) => {
-		try {
-			await (await (await registration()).pushManager.getSubscription())?.unsubscribe();
-			held = false;
-		} catch {
-			// The server's row goes either way.
-		}
-		return after(input);
-	};
-
 	async function copy() {
 		await navigator.clipboard.writeText(data.topic);
 		toast('Topic copied');
@@ -95,7 +85,7 @@
 			{:else if mode === 'unsupported' || (mode === 'server' && !data.thisDevice)}
 				<p>{NO_BROWSER}</p>
 			{:else if mode === 'server' || (held && data.thisDevice)}
-				<form method="POST" action="?/off" class="flex flex-wrap items-center justify-between gap-3" use:enhance={turnOff}>
+				<form method="POST" action="?/off" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after}>
 					<p class="font-semibold">On · {data.thisDevice?.label}</p>
 					<Button type="submit" variant="outline">Turn off</Button>
 				</form>

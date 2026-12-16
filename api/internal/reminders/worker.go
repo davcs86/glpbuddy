@@ -45,7 +45,7 @@ func New(d Deps) *Worker {
 // Run marks the deliveries a stopped process left sending unconfirmed, then ticks at once and every ReminderTick
 // until ctx ends, and returns nil.
 func (w *Worker) Run(ctx context.Context) error {
-	if n, err := store.MarkUnconfirmed(ctx, w.d.DB); err != nil {
+	if n, err := store.MarkUnconfirmed(ctx, w.d.DB, w.d.Now()); err != nil {
 		w.d.Log.WarnContext(ctx, "reminder step failed", slog.String("step", "mark_unconfirmed"),
 			slog.String("error", err.Error()))
 	} else if n > 0 {
@@ -102,7 +102,7 @@ func (w *Worker) Tick(ctx context.Context) error {
 	if _, err := store.OpenDue(ctx, w.d.DB, now, w.d.Push != nil, w.d.Ntfy != nil); err != nil {
 		t.fail("open", err)
 	}
-	if _, err := store.ExpireDeliveries(ctx, w.d.DB, now); err != nil {
+	if _, err := store.ExpireDeliveries(ctx, w.d.DB, now, w.d.Push != nil, w.d.Ntfy != nil); err != nil {
 		t.fail("expire", err)
 	}
 	w.deliver(t)
@@ -187,8 +187,9 @@ func (w *Worker) send(t *tick, d store.Delivery, tg store.Target) {
 		}
 	}
 	settle := func() error {
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(t.ctx), constants.ReminderSettleTimeout)
+		ctx, cancel := context.WithCancel(context.WithoutCancel(t.ctx))
 		defer cancel()
+		defer context.AfterFunc(t.ctx, func() { time.AfterFunc(constants.ReminderSettleTimeout, cancel) })()
 		return store.SettleDelivery(ctx, w.d.DB, d.ID, state, next, now)
 	}
 	// Retried once outside shutdown: a row left sending is only freed, as unconfirmed, by the next start.

@@ -160,28 +160,62 @@ func pushIDs(ctx context.Context, tx *sql.Tx, userID string) ([]string, error) {
 	return out, rows.Err()
 }
 
-// ExpireDeliveries marks expired every pending delivery whose window has passed, and returns how many.
-func ExpireDeliveries(ctx context.Context, db *kitstore.DB, now time.Time) (int, error) {
+// ExpireDeliveries settles every pending delivery whose window has passed, and returns how many: cancelled when it
+// is no longer due, whose target is gone or whose channel is off (push, ntfy), else expired.
+func ExpireDeliveries(ctx context.Context, db *kitstore.DB, now time.Time, push, ntfy bool) (int, error) {
 	n := 0
 	err := inTx(ctx, db, "expire deliveries", func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE reminder_deliveries SET state = 'expired', settled_at = ?, updated_at = ?
-			WHERE state = 'pending' AND remind_at <= ?`, now.Unix(), now.Unix(), now.Unix()-reminderWindow)
+		n = 0
+		rows, err := tx.QueryContext(ctx, `SELECT id, user_id, coalesce(occurrence_id, ''), due_at, which, remind_at, channel,
+			target_id, attempts FROM reminder_deliveries WHERE state = 'pending' AND remind_at <= ?`, now.Unix()-reminderWindow)
 		if err != nil {
 			return err
 		}
-		affected, err := res.RowsAffected()
-		n = int(affected)
-		return err
+		type past struct {
+			d   Delivery
+			due int64
+		}
+		var all []past
+		for rows.Next() {
+			var p past
+			if err := rows.Scan(&p.d.ID, &p.d.UserID, &p.d.OccurrenceID, &p.due, &p.d.Which, &p.d.RemindAt, &p.d.Channel,
+				&p.d.TargetID, &p.d.Attempts); err != nil {
+				rows.Close()
+				return err
+			}
+			all = append(all, p)
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		for _, p := range all {
+			var tg Target
+			state, err := claimable(ctx, tx, p.d, p.due, now, push, ntfy, &tg)
+			if err != nil {
+				return err
+			}
+			if state == "sending" {
+				state = "expired"
+			}
+			if _, err := tx.ExecContext(ctx, `UPDATE reminder_deliveries SET state = ?, settled_at = ?, updated_at = ?
+				WHERE id = ?`, state, now.Unix(), now.Unix(), p.d.ID); err != nil {
+				return err
+			}
+			n++
+		}
+		return nil
 	})
 	return n, err
 }
 
 // MarkUnconfirmed runs before the first claim: a delivery left sending may have been delivered, so it is never sent
 // again. It returns how many.
-func MarkUnconfirmed(ctx context.Context, db *kitstore.DB) (int, error) {
+func MarkUnconfirmed(ctx context.Context, db *kitstore.DB, now time.Time) (int, error) {
 	n := 0
 	err := inTx(ctx, db, "mark unconfirmed", func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE reminder_deliveries SET state = 'unconfirmed' WHERE state = 'sending'`)
+		res, err := tx.ExecContext(ctx, `UPDATE reminder_deliveries SET state = 'unconfirmed', settled_at = ?, updated_at = ?
+			WHERE state = 'sending'`, now.Unix(), now.Unix())
 		if err != nil {
 			return err
 		}
@@ -236,12 +270,10 @@ func ClaimDelivery(ctx context.Context, db *kitstore.DB, now time.Time, push, nt
 	return d, tg, true, nil
 }
 
-// claimable is the state d moves to at a claim: sending (filling tg), expired or cancelled.
+// claimable is the state d moves to at a claim: cancelled when no longer due, else expired past its window, else
+// sending (filling tg).
 func claimable(ctx context.Context, tx *sql.Tx, d Delivery, due int64, now time.Time, push, ntfy bool,
 	tg *Target) (string, error) {
-	if now.Unix() >= d.RemindAt+reminderWindow {
-		return "expired", nil
-	}
 	if (d.Channel == ChannelPush && !push) || (d.Channel == ChannelNtfy && !ntfy) {
 		return "cancelled", nil
 	}
@@ -272,6 +304,9 @@ func claimable(ctx context.Context, tx *sql.Tx, d Delivery, due int64, now time.
 	}
 	if err != nil {
 		return "", err
+	}
+	if now.Unix() >= d.RemindAt+reminderWindow {
+		return "expired", nil
 	}
 	return "sending", nil
 }

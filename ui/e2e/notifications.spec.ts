@@ -54,8 +54,17 @@ test('a member turns reminders on and off on this device', async ({ browser, con
 	await expect(device.getByText('Off', { exact: true })).toBeVisible();
 	await expect(page.getByText('Reminders off for this device')).toBeVisible();
 	await expect(region(page, 'Your devices').getByText(NO_DEVICE)).toBeVisible();
-	expect(await unsubscribed(page)).toBe(1);
+	// The browser's subscription is left for anyone else on this browser; only this person's row goes.
+	expect(await unsubscribed(page)).toBe(0);
+	expect(await heldKey(page)).toBe(key);
 	expect((await page.context().cookies()).find((c) => c.name === 'glpbuddy_push_device')).toBeUndefined();
+
+	await page.reload();
+	await expect(device.getByText('Off', { exact: true })).toBeVisible();
+	await turnOn(page).click();
+	await expect(device.getByText('On · Chrome on Linux', { exact: true })).toBeVisible();
+	await expect(region(page, 'Your devices').getByRole('listitem')).toHaveCount(1);
+	expect(await unsubscribed(page)).toBe(0);
 });
 
 test('Remove takes a device off the list', async ({ browser, context, page }) => {

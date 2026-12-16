@@ -100,14 +100,32 @@ func NtfyTopic(ctx context.Context, db *kitstore.DB, userID string) (string, err
 	return topic, nil
 }
 
-// PutNtfyTopic sets userID's topic, replacing any.
-func PutNtfyTopic(ctx context.Context, db *kitstore.DB, userID, topic string, now time.Time) error {
-	return inTx(ctx, db, "put ntfy topic", func(tx *sql.Tx) error {
-		_, err := tx.ExecContext(ctx, `INSERT INTO ntfy_topics (user_id, topic, created_at, updated_at) VALUES (?, ?, ?, ?)
-			ON CONFLICT (user_id) DO UPDATE SET topic = excluded.topic, updated_at = excluded.updated_at`,
-			userID, topic, now.Unix(), now.Unix())
+// EnsureNtfyTopic stores topic as userID's unless they hold one, and returns the stored topic.
+func EnsureNtfyTopic(ctx context.Context, db *kitstore.DB, userID, topic string, now time.Time) (string, error) {
+	var stored string
+	err := inTx(ctx, db, "ensure ntfy topic", func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO ntfy_topics (user_id, topic, created_at, updated_at) VALUES (?, ?, ?, ?)
+			ON CONFLICT (user_id) DO NOTHING`, userID, topic, now.Unix(), now.Unix()); err != nil {
+			return err
+		}
+		return tx.QueryRowContext(ctx, `SELECT topic FROM ntfy_topics WHERE user_id = ?`, userID).Scan(&stored)
+	})
+	return stored, err
+}
+
+// ReplaceNtfyTopic replaces the topic userID holds; false when they hold none.
+func ReplaceNtfyTopic(ctx context.Context, db *kitstore.DB, userID, topic string, now time.Time) (bool, error) {
+	replaced := false
+	err := inTx(ctx, db, "replace ntfy topic", func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE ntfy_topics SET topic = ?, updated_at = ? WHERE user_id = ?`, topic, now.Unix(), userID)
+		if err != nil {
+			return err
+		}
+		n, err := res.RowsAffected()
+		replaced = n > 0
 		return err
 	})
+	return replaced, err
 }
 
 // DeleteNtfyTopic deletes userID's topic, if any.

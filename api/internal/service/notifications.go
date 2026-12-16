@@ -105,14 +105,13 @@ func (s *Service) EnableNtfy(ctx context.Context, _ *connect.Request[apiv1.Enabl
 	if s.notifications.NtfyTopicPrefix == "" {
 		return nil, rpc.Refuse(connect.CodeFailedPrecondition, "ntfy_unavailable")
 	}
-	topic, err := store.NtfyTopic(ctx, s.db, caller(ctx))
+	fresh, err := newTopic(s.notifications.NtfyTopicPrefix)
 	if err != nil {
-		return nil, s.internal(ctx, "read ntfy topic", err)
+		return nil, s.internal(ctx, "make ntfy topic", err)
 	}
-	if topic == "" {
-		if topic, err = s.putNewTopic(ctx); err != nil {
-			return nil, err
-		}
+	topic, err := store.EnsureNtfyTopic(ctx, s.db, caller(ctx), fresh, s.now())
+	if err != nil {
+		return nil, s.internal(ctx, "store ntfy topic", err)
 	}
 	return connect.NewResponse(&apiv1.EnableNtfyResponse{Topic: topic}), nil
 }
@@ -121,16 +120,16 @@ func (s *Service) RegenerateNtfyTopic(ctx context.Context, _ *connect.Request[ap
 	if s.notifications.NtfyTopicPrefix == "" {
 		return nil, rpc.Refuse(connect.CodeFailedPrecondition, "ntfy_unavailable")
 	}
-	current, err := store.NtfyTopic(ctx, s.db, caller(ctx))
+	topic, err := newTopic(s.notifications.NtfyTopicPrefix)
 	if err != nil {
-		return nil, s.internal(ctx, "read ntfy topic", err)
+		return nil, s.internal(ctx, "make ntfy topic", err)
 	}
-	if current == "" {
+	replaced, err := store.ReplaceNtfyTopic(ctx, s.db, caller(ctx), topic, s.now())
+	if err != nil {
+		return nil, s.internal(ctx, "store ntfy topic", err)
+	}
+	if !replaced {
 		return nil, rpc.Refuse(connect.CodeFailedPrecondition, "ntfy_off")
-	}
-	topic, err := s.putNewTopic(ctx)
-	if err != nil {
-		return nil, err
 	}
 	return connect.NewResponse(&apiv1.RegenerateNtfyTopicResponse{Topic: topic}), nil
 }
@@ -140,16 +139,4 @@ func (s *Service) DisableNtfy(ctx context.Context, _ *connect.Request[apiv1.Disa
 		return nil, s.internal(ctx, "disable ntfy", err)
 	}
 	return connect.NewResponse(&apiv1.DisableNtfyResponse{}), nil
-}
-
-// putNewTopic makes a topic and stores it as the caller's, replacing any.
-func (s *Service) putNewTopic(ctx context.Context) (string, error) {
-	topic, err := newTopic(s.notifications.NtfyTopicPrefix)
-	if err != nil {
-		return "", s.internal(ctx, "make ntfy topic", err)
-	}
-	if err := store.PutNtfyTopic(ctx, s.db, caller(ctx), topic, s.now()); err != nil {
-		return "", s.internal(ctx, "store ntfy topic", err)
-	}
-	return topic, nil
 }

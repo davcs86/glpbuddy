@@ -329,6 +329,23 @@ func TestNoSendAfterThirtyMinutes(t *testing.T) {
 	}
 }
 
+func TestCancelledBeatsExpiredWhileWaitingOnRetryAfter(t *testing.T) {
+	r := newReminderEnv(t, nil)
+	r.push.answer(r.devicePath, reply{status: http.StatusServiceUnavailable, retryAfter: "1799"})
+	w := r.worker(t, true, true)
+	checks := w.Checks()
+	r.remindTick(t, w, at16(9, 0, 0))
+	r.c.set(at16(9, 5, 0))
+	logDose(t, r.env, r.tk, doseAt(r.med, at16(9, 5, 0), 3000, apiv1.Site_SITE_UNSPECIFIED))
+	r.remindTick(t, w, at16(9, 30, 0))
+	if r.pushes() != 1 || r.states(t, "push") != "cancelled" {
+		t.Fatalf("dose logged while waiting: %d pushes, state %s; want 1 and cancelled", r.pushes(), r.states(t, "push"))
+	}
+	if err := checkAt(r, checks, "reminder_delivery", at16(9, 31, 0)); err != nil {
+		t.Fatalf("a cancelled reminder fails reminder_delivery: %v", err)
+	}
+}
+
 func TestGoneRemovesTheDevice(t *testing.T) {
 	for _, status := range []int{http.StatusGone, http.StatusNotFound} {
 		r := newReminderEnv(t, nil)
@@ -550,6 +567,11 @@ func TestNoDuplicateAfterRestartMidSend(t *testing.T) {
 	}
 	if got := r.states(t, "push"); got != "unconfirmed" {
 		t.Fatalf("state %s after the restart, want unconfirmed", got)
+	}
+	var settled, updated int64
+	if err := r.db.Reader().QueryRow(`SELECT coalesce(settled_at, 0), updated_at FROM reminder_deliveries`).Scan(&settled, &updated); err != nil ||
+		settled != at16(9, 1, 31).Unix() || updated != settled {
+		t.Fatalf("settled_at %d, updated_at %d (%v); want both the restart's 09:01:31", settled, updated, err)
 	}
 	r.remindTick(t, again, at16(9, 2, 0))
 	r.remindTick(t, again, at16(9, 5, 0))
@@ -805,5 +827,28 @@ func TestSettleIsRetriedOnce(t *testing.T) {
 	<-done
 	if got := r.states(t, "push"); got != "sent" {
 		t.Fatalf("state %s after one failed settle, want sent", got)
+	}
+}
+
+func TestSettleWaitsForABusyWriterOutsideShutdown(t *testing.T) {
+	r := newReminderEnv(t, nil)
+	r.push.setFallback(reply{status: http.StatusCreated, held: true})
+	w := r.worker(t, true, false)
+	r.c.set(at16(9, 0, 0))
+	done := make(chan error, 1)
+	go func() { done <- w.Tick(context.Background()) }()
+	r.push.waitFor(t, r.devicePath, constants.PushSendTimeout)
+	tx, err := r.db.Writer().BeginTx(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.push.open()
+	time.Sleep(2*constants.ReminderSettleTimeout + time.Second)
+	if err := tx.Rollback(); err != nil {
+		t.Fatal(err)
+	}
+	<-done
+	if got := r.states(t, "push"); got != "sent" {
+		t.Fatalf("state %s after a writer busy past two settle timeouts, want sent", got)
 	}
 }

@@ -257,6 +257,9 @@ func TestNtfyTopics(t *testing.T) {
 	}
 	_, err = e.client.RegenerateNtfyTopic(ctx, as(tk, &apiv1.RegenerateNtfyTopicRequest{}))
 	wantNamedRefusal(t, "regenerate when off", err, connect.CodeFailedPrecondition, "ntfy_off")
+	if err := e.db.Reader().QueryRow(`SELECT count(*) FROM ntfy_topics`).Scan(&n); err != nil || n != 0 {
+		t.Fatalf("%d topics after regenerate when off (%v), want none", n, err)
+	}
 
 	none := newEnv(t, service.WithNotifications(service.Notifications{}))
 	_, tk = none.signIn(t, "pat", "member")
