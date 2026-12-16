@@ -1,0 +1,164 @@
+import { timestampFromMs } from '@bufbuild/protobuf/wkt';
+import { fail } from '@sveltejs/kit';
+import type { Length, Mass, Weight } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import {
+	MAX_HEIGHT_CENTI_INCHES,
+	MAX_HEIGHT_MM,
+	MAX_NOTE,
+	MAX_WEIGHT_CENTI_POUNDS,
+	MAX_WEIGHT_GRAMS,
+	MIN_HEIGHT_CENTI_INCHES,
+	MIN_HEIGHT_MM,
+	MIN_WEIGHT_CENTI_POUNDS,
+	MIN_WEIGHT_GRAMS
+} from '../glp.js';
+import {
+	formatMass,
+	massFields,
+	weightUnitName,
+	type HeightUnitName,
+	type LengthView,
+	type MassView,
+	type PairFields,
+	type WeightUnitName
+} from '../weight.js';
+import { FUTURE_TOLERANCE_MS } from './constants.js';
+import { formatDate, formatDay, localFields, msOf, zonedToMs } from './records.js';
+
+export const massView = (m: Mass | undefined): MassView | undefined =>
+	m ? { grams: Number(m.grams), centiPounds: Number(m.centiPounds) } : undefined;
+
+export const lengthView = (l: Length | undefined): LengthView | undefined =>
+	l ? { millimetres: Number(l.millimetres), centiInches: Number(l.centiInches) } : undefined;
+
+
+/** A weight as lists show it, in unit. */
+export function weightView(w: Weight, unit: WeightUnitName, zone: string) {
+	const ms = msOf(w.measuredAt) ?? 0;
+	const local = localFields(ms, zone);
+	return {
+		id: w.id,
+		value: formatMass(massView(w.weight) ?? { grams: 0, centiPounds: 0 }, unit),
+		time: local.time,
+		day: local.date,
+		dayLabel: formatDay(ms, zone),
+		when: `${formatDate(ms, zone)} ${local.time}`
+	};
+}
+
+const text = (form: FormData, name: string) => {
+	const v = form.get(name);
+	return typeof v === 'string' ? v.trim() : '';
+};
+
+/** Hundredths of the number typed (a comma is a decimal point), up to places decimals; null for anything else. */
+function hundredths(v: string, places: number): number | null {
+	const m = v.replace(',', '.').match(/^(\d{1,4})(?:\.(\d+))?$/);
+	if (!m || (m[2] !== undefined && m[2].length > places)) return null;
+	return Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
+}
+
+/** A typed weight, as the contract's MassInput, or the rule's message. */
+export type MassRead =
+	| { ok: true; input: { value: { case: 'grams' | 'centiPounds'; value: bigint } } }
+	| { ok: false; error: string };
+
+const WEIGHT_RULE: Record<WeightUnitName, string> = {
+	kg: 'from 20 to 500 kg',
+	lb: 'from 44.1 to 1102.3 lb',
+	st_lb: 'from 3 st 2.1 lb to 78 st 10.3 lb'
+};
+
+/** Reads a weight typed in unit from field (field_st and field_lb for st and lb); what names the field in messages. */
+export function readMass(fields: PairFields, unit: WeightUnitName, what: string): MassRead {
+	const error = `Enter ${what} ${WEIGHT_RULE[unit]}`;
+	if (unit === 'kg') {
+		const c = hundredths(fields.main, 2);
+		const g = c === null ? null : c * 10;
+		if (g === null || g < MIN_WEIGHT_GRAMS || g > MAX_WEIGHT_GRAMS) return { ok: false, error };
+		return { ok: true, input: { value: { case: 'grams', value: BigInt(g) } } };
+	}
+	let c: number | null;
+	if (unit === 'lb') c = hundredths(fields.main, 2);
+	else {
+		const st = /^\d{1,3}$/.test(fields.main) ? Number(fields.main) : null;
+		const lb = fields.minor === '' ? 0 : hundredths(fields.minor, 2);
+		c = st === null || lb === null || lb >= 1400 ? null : st * 1400 + lb;
+	}
+	if (c === null || c < MIN_WEIGHT_CENTI_POUNDS || c > MAX_WEIGHT_CENTI_POUNDS) return { ok: false, error };
+	return { ok: true, input: { value: { case: 'centiPounds', value: BigInt(c) } } };
+}
+
+/** A typed height, as the contract's LengthInput, or the rule's message. */
+export type LengthRead =
+	| { ok: true; input: { value: { case: 'millimetres' | 'centiInches'; value: bigint } } }
+	| { ok: false; error: string };
+
+export function readLength(fields: PairFields, unit: HeightUnitName): LengthRead {
+	if (unit === 'cm') {
+		const c = hundredths(fields.main, 1);
+		const mm = c === null ? null : c / 10;
+		if (mm === null || mm < MIN_HEIGHT_MM || mm > MAX_HEIGHT_MM)
+			return { ok: false, error: 'Enter a height from 50 to 272 cm' };
+		return { ok: true, input: { value: { case: 'millimetres', value: BigInt(mm) } } };
+	}
+	const ft = /^\d$/.test(fields.main) ? Number(fields.main) : null;
+	const inches = fields.minor === '' ? 0 : hundredths(fields.minor, 2);
+	const ci = ft === null || inches === null || inches >= 1200 ? null : ft * 1200 + inches;
+	if (ci === null || ci < MIN_HEIGHT_CENTI_INCHES || ci > MAX_HEIGHT_CENTI_INCHES)
+		return { ok: false, error: 'Enter a height from 1 ft 8 in to 8 ft 11 in' };
+	return { ok: true, input: { value: { case: 'centiInches', value: BigInt(ci) } } };
+}
+
+/** The pair of fields named name (name, or name_st and name_lb, or name_ft and name_in) in the unit drawn. */
+export function pairOf(form: FormData, name: string, unit: WeightUnitName | HeightUnitName): PairFields {
+	if (unit === 'st_lb') return { main: text(form, `${name}_st`), minor: text(form, `${name}_lb`) };
+	if (unit === 'ft_in') return { main: text(form, `${name}_ft`), minor: text(form, `${name}_in`) };
+	return { main: text(form, name), minor: '' };
+}
+
+export type WeightValues = PairFields & { date: string; time: string; note: string };
+
+/** A new weight's fields: empty, now. */
+export function newWeightValues(zone: string): WeightValues {
+	const now = localFields(Date.now(), zone);
+	return { main: '', minor: '', date: now.date, time: now.time, note: '' };
+}
+
+/** A stored weight's fields, in unit. */
+export function weightValues(w: Weight | undefined, unit: WeightUnitName, zone: string): WeightValues {
+	const at = localFields(msOf(w?.measuredAt) ?? 0, zone);
+	return { ...massFields(massView(w?.weight), unit), date: at.date, time: at.time, note: w?.note ?? '' };
+}
+
+/** Reads and checks the weight form, in the unit its fields were drawn in; a refusal carries every value. */
+export function readWeightForm(form: FormData, profileUnit: WeightUnitName, zone: string) {
+	const unit = weightUnitName(text(form, 'weight_shown') || profileUnit);
+	const pair = pairOf(form, 'weight', unit);
+	const raw = form.get('note');
+	const values: WeightValues = {
+		...pair,
+		date: text(form, 'date'),
+		time: text(form, 'time'),
+		note: typeof raw === 'string' ? raw : ''
+	};
+	const errors: Record<string, string> = {};
+	const mass = readMass(pair, unit, 'a weight');
+	if (!mass.ok) errors.weight = mass.error;
+	const at = zonedToMs(values.date, values.time, zone);
+	if (at === null) errors.when = 'Enter a date and a time';
+	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can't be in the future.";
+	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can't be before 2000.";
+	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
+	const ok = Object.keys(errors).length === 0;
+	return {
+		values,
+		errors,
+		ok,
+		fields:
+			ok && mass.ok ? { measuredAt: timestampFromMs(at ?? 0), weight: mass.input, note: values.note } : undefined
+	};
+}
+
+/** A refused weight form: 400 with every value. */
+export const refusedWeight = (values: WeightValues, errors: Record<string, string>) => fail(400, { values, errors });
