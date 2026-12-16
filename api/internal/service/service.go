@@ -103,7 +103,7 @@ func (s *Service) ListCatalog(context.Context, *connect.Request[apiv1.ListCatalo
 			route = apiv1.Route_ROUTE_ORAL
 		}
 		res.Entries = append(res.Entries, &apiv1.CatalogEntry{Id: e.ID, GenericName: e.GenericName,
-			Brands: e.Brands, Route: route, Unit: e.Unit})
+			Brands: e.Brands, Route: route, Unit: e.Unit, StrengthsMinor: e.StrengthsMinor, UsualIntervalDays: e.UsualIntervalDays})
 	}
 	return connect.NewResponse(res), nil
 }

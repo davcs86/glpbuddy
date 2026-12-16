@@ -720,9 +720,12 @@ type CatalogEntry struct {
 	Brands      []string               `protobuf:"bytes,3,rep,name=brands,proto3" json:"brands,omitempty"`
 	Route       Route                  `protobuf:"varint,4,opt,name=route,proto3,enum=glpbuddy.v1.Route" json:"route,omitempty"`
 	// The unit doses are written in: mg, mcg, units or ml.
-	Unit          string `protobuf:"bytes,5,opt,name=unit,proto3" json:"unit,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Unit string `protobuf:"bytes,5,opt,name=unit,proto3" json:"unit,omitempty"`
+	// Amounts the form offers, in the unit's minor unit (micrograms for mg), ascending; choices, not claims.
+	StrengthsMinor    []int64 `protobuf:"varint,6,rep,packed,name=strengths_minor,json=strengthsMinor,proto3" json:"strengths_minor,omitempty"`
+	UsualIntervalDays int32   `protobuf:"varint,7,opt,name=usual_interval_days,json=usualIntervalDays,proto3" json:"usual_interval_days,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CatalogEntry) Reset() {
@@ -788,6 +791,20 @@ func (x *CatalogEntry) GetUnit() string {
 		return x.Unit
 	}
 	return ""
+}
+
+func (x *CatalogEntry) GetStrengthsMinor() []int64 {
+	if x != nil {
+		return x.StrengthsMinor
+	}
+	return nil
+}
+
+func (x *CatalogEntry) GetUsualIntervalDays() int32 {
+	if x != nil {
+		return x.UsualIntervalDays
+	}
+	return 0
 }
 
 type ListCatalogRequest struct {
@@ -1130,13 +1147,15 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x14UpdateProfileRequest\x12@\n" +
 	"\bsettings\x18\x01 \x01(\v2\x1c.glpbuddy.v1.ProfileSettingsB\x06\xbaH\x03\xc8\x01\x01R\bsettings\"G\n" +
 	"\x15UpdateProfileResponse\x12.\n" +
-	"\aprofile\x18\x01 \x01(\v2\x14.glpbuddy.v1.ProfileR\aprofile\"\x97\x01\n" +
+	"\aprofile\x18\x01 \x01(\v2\x14.glpbuddy.v1.ProfileR\aprofile\"\xf0\x01\n" +
 	"\fCatalogEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fgeneric_name\x18\x02 \x01(\tR\vgenericName\x12\x16\n" +
 	"\x06brands\x18\x03 \x03(\tR\x06brands\x12(\n" +
 	"\x05route\x18\x04 \x01(\x0e2\x12.glpbuddy.v1.RouteR\x05route\x12\x12\n" +
-	"\x04unit\x18\x05 \x01(\tR\x04unit\"\x14\n" +
+	"\x04unit\x18\x05 \x01(\tR\x04unit\x12'\n" +
+	"\x0fstrengths_minor\x18\x06 \x03(\x03R\x0estrengthsMinor\x12.\n" +
+	"\x13usual_interval_days\x18\a \x01(\x05R\x11usualIntervalDays\"\x14\n" +
 	"\x12ListCatalogRequest\"J\n" +
 	"\x13ListCatalogResponse\x123\n" +
 	"\aentries\x18\x01 \x03(\v2\x19.glpbuddy.v1.CatalogEntryR\aentries\"\x95\x01\n" +

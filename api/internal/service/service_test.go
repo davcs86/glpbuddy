@@ -329,7 +329,8 @@ func TestListCatalogForBothRoles(t *testing.T) {
 		}
 		var semaglutide bool
 		for _, entry := range res.Msg.GetEntries() {
-			if entry.GetId() == "semaglutide-injection" && slices.Contains(entry.GetBrands(), "Ozempic") && entry.GetUnit() == "mg" {
+			if entry.GetId() == "semaglutide-injection" && slices.Contains(entry.GetBrands(), "Ozempic") && entry.GetUnit() == "mg" &&
+				slices.Equal(entry.GetStrengthsMinor(), []int64{250, 500, 1000, 1700, 2000, 2400}) && entry.GetUsualIntervalDays() == 7 {
 				semaglutide = true
 			}
 		}

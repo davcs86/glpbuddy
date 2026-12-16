@@ -141,6 +141,9 @@ message CatalogEntry {
   Route route = 4;
   // The unit doses are written in: mg, mcg, units or ml.
   string unit = 5;
+  // Amounts the form offers, in the unit's minor unit (micrograms for mg), ascending; choices, not claims.
+  repeated int64 strengths_minor = 6;
+  int32 usual_interval_days = 7;
 }
 
 message ListCatalogRequest {}
