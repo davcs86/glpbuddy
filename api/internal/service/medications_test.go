@@ -419,6 +419,57 @@ func TestOtherPersonsIdsAreNotFound(t *testing.T) {
 	if bens, err := e.client.ListWeights(ctx, as(ben, &apiv1.ListWeightsRequest{})); err != nil || len(bens.Msg.GetWeights()) != 1 || bens.Msg.GetWeights()[0].GetWeight().GetGrams() != 70000 {
 		t.Fatalf("ben's weights %v, %v; want his own only", bens, err)
 	}
+	anasType := putTypes(t, e, ana, "Brain fog")[0]
+	anasEntry := logEffects(t, e, ana, ownAt(time.Now(), anasType.GetId()))[0]
+	bensEntry := logEffects(t, e, ben, effectAt(time.Now(), apiv1.BuiltinEffect_BUILTIN_EFFECT_FATIGUE))[0]
+	effectCalls := map[string]func(entryID, typeID string) error{
+		"GetSideEffect": func(en, _ string) error {
+			_, err := e.client.GetSideEffect(ctx, as(ben, &apiv1.GetSideEffectRequest{Id: en}))
+			return err
+		},
+		"UpdateSideEffect": func(en, _ string) error {
+			_, err := e.client.UpdateSideEffect(ctx, as(ben, &apiv1.UpdateSideEffectRequest{Id: en,
+				SideEffect: effectFields(time.Now(), builtinRef(apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))}))
+			return err
+		},
+		"DeleteSideEffect": func(en, _ string) error {
+			_, err := e.client.DeleteSideEffect(ctx, as(ben, &apiv1.DeleteSideEffectRequest{Id: en}))
+			return err
+		},
+		"UpdateSideEffect onto their name": func(_, ty string) error {
+			_, err := e.client.UpdateSideEffect(ctx, as(ben, &apiv1.UpdateSideEffectRequest{Id: bensEntry.GetId(),
+				SideEffect: effectFields(time.Now(), typeRef(ty))}))
+			return err
+		},
+		"LogSideEffects with their name": func(_, ty string) error {
+			_, err := e.client.LogSideEffects(ctx, as(ben, ownAt(time.Now(), ty)))
+			return err
+		},
+		"PutSideEffectTypes naming their name": func(_, ty string) error {
+			_, err := putTypeInputs(e, ben, typeInput(ty, "Renamed"))
+			return err
+		},
+	}
+	for name, call := range effectCalls {
+		theirs := call(anasEntry.GetId(), anasType.GetId())
+		unknown := call("no-such-side-effect", "no-such-type")
+		if connect.CodeOf(theirs) != connect.CodeNotFound || theirs.Error() != unknown.Error() {
+			t.Errorf("%s with another person's id: %v; with an unknown id: %v; want the same not_found", name, theirs, unknown)
+		}
+	}
+	if got, err := e.client.GetSideEffect(ctx, as(ana, &apiv1.GetSideEffectRequest{Id: anasEntry.GetId()})); err != nil ||
+		got.Msg.GetSideEffect().GetEffect().GetTypeId() != anasType.GetId() || got.Msg.GetSideEffect().GetName() != "Brain fog" {
+		t.Fatalf("ana's side effect %v, %v; want it untouched", got, err)
+	}
+	if names := typeNames(listTypes(t, e, ana)); len(names) != 1 || names[0] != "Brain fog" {
+		t.Fatalf("ana's names %v, want hers untouched", names)
+	}
+	if bens := listEffects(t, e, ben, &apiv1.ListSideEffectsRequest{}).GetSideEffects(); len(bens) != 1 || bens[0].GetId() != bensEntry.GetId() {
+		t.Fatalf("ben's side effects %v, want his own only", bens)
+	}
+	if names := typeNames(listTypes(t, e, ben)); len(names) != 0 {
+		t.Fatalf("ben's names %v, want none", names)
+	}
 	list, err := e.client.ListDoses(ctx, as(ben, &apiv1.ListDosesRequest{}))
 	if err != nil || len(list.Msg.GetDoses()) != 1 || list.Msg.GetDoses()[0].GetId() != bensDose.GetId() {
 		t.Fatalf("ben's doses %v, %v; want his own only", list, err)

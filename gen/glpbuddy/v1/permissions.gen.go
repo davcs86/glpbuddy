@@ -52,6 +52,13 @@ var Methods = map[string]rpc.MethodAccess{
 	"/glpbuddy.v1.GlpbuddyService/ListWeights":             {Permission: PermRecordRead},
 	"/glpbuddy.v1.GlpbuddyService/GetWeightSeries":         {Permission: PermRecordRead},
 	"/glpbuddy.v1.GlpbuddyService/GetLevels":               {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/LogSideEffects":          {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/GetSideEffect":           {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/UpdateSideEffect":        {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/DeleteSideEffect":        {Permission: PermRecordWrite},
+	"/glpbuddy.v1.GlpbuddyService/ListSideEffects":         {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/ListSideEffectTypes":     {Permission: PermRecordRead},
+	"/glpbuddy.v1.GlpbuddyService/PutSideEffectTypes":      {Permission: PermRecordWrite},
 }
 
 // MCPTools is mcp_tools.gen.json: the package's methods exposed as MCP tools.

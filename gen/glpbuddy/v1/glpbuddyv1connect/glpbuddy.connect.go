@@ -141,6 +141,27 @@ const (
 	// GlpbuddyServiceGetLevelsProcedure is the fully-qualified name of the GlpbuddyService's GetLevels
 	// RPC.
 	GlpbuddyServiceGetLevelsProcedure = "/glpbuddy.v1.GlpbuddyService/GetLevels"
+	// GlpbuddyServiceLogSideEffectsProcedure is the fully-qualified name of the GlpbuddyService's
+	// LogSideEffects RPC.
+	GlpbuddyServiceLogSideEffectsProcedure = "/glpbuddy.v1.GlpbuddyService/LogSideEffects"
+	// GlpbuddyServiceGetSideEffectProcedure is the fully-qualified name of the GlpbuddyService's
+	// GetSideEffect RPC.
+	GlpbuddyServiceGetSideEffectProcedure = "/glpbuddy.v1.GlpbuddyService/GetSideEffect"
+	// GlpbuddyServiceUpdateSideEffectProcedure is the fully-qualified name of the GlpbuddyService's
+	// UpdateSideEffect RPC.
+	GlpbuddyServiceUpdateSideEffectProcedure = "/glpbuddy.v1.GlpbuddyService/UpdateSideEffect"
+	// GlpbuddyServiceDeleteSideEffectProcedure is the fully-qualified name of the GlpbuddyService's
+	// DeleteSideEffect RPC.
+	GlpbuddyServiceDeleteSideEffectProcedure = "/glpbuddy.v1.GlpbuddyService/DeleteSideEffect"
+	// GlpbuddyServiceListSideEffectsProcedure is the fully-qualified name of the GlpbuddyService's
+	// ListSideEffects RPC.
+	GlpbuddyServiceListSideEffectsProcedure = "/glpbuddy.v1.GlpbuddyService/ListSideEffects"
+	// GlpbuddyServiceListSideEffectTypesProcedure is the fully-qualified name of the GlpbuddyService's
+	// ListSideEffectTypes RPC.
+	GlpbuddyServiceListSideEffectTypesProcedure = "/glpbuddy.v1.GlpbuddyService/ListSideEffectTypes"
+	// GlpbuddyServicePutSideEffectTypesProcedure is the fully-qualified name of the GlpbuddyService's
+	// PutSideEffectTypes RPC.
+	GlpbuddyServicePutSideEffectTypesProcedure = "/glpbuddy.v1.GlpbuddyService/PutSideEffectTypes"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -221,6 +242,21 @@ type GlpbuddyServiceClient interface {
 	// Returns the estimated level of each medication over a range, computed now from the doses logged and the
 	// published averages of the catalogue or the person's own values.
 	GetLevels(context.Context, *connect.Request[v1.GetLevelsRequest]) (*connect.Response[v1.GetLevelsResponse], error)
+	// Records side effects: one entry per effect picked, all at one moment, with one severity and note.
+	LogSideEffects(context.Context, *connect.Request[v1.LogSideEffectsRequest]) (*connect.Response[v1.LogSideEffectsResponse], error)
+	// Returns one of the caller's side effects, with the dose it came after when that dose was within 7 days.
+	GetSideEffect(context.Context, *connect.Request[v1.GetSideEffectRequest]) (*connect.Response[v1.GetSideEffectResponse], error)
+	// Replaces a side effect's fields.
+	UpdateSideEffect(context.Context, *connect.Request[v1.UpdateSideEffectRequest]) (*connect.Response[v1.UpdateSideEffectResponse], error)
+	// Deletes a side effect.
+	DeleteSideEffect(context.Context, *connect.Request[v1.DeleteSideEffectRequest]) (*connect.Response[v1.DeleteSideEffectResponse], error)
+	// Lists the caller's side effects in a range, newest first, a page at a time, with the count of each effect over
+	// the whole range.
+	ListSideEffects(context.Context, *connect.Request[v1.ListSideEffectsRequest]) (*connect.Response[v1.ListSideEffectsResponse], error)
+	// Lists the caller's own side-effect names, by name.
+	ListSideEffectTypes(context.Context, *connect.Request[v1.ListSideEffectTypesRequest]) (*connect.Response[v1.ListSideEffectTypesResponse], error)
+	// Makes the caller's own side-effect names exactly the list: ids kept are renamed, new ones added, the rest removed.
+	PutSideEffectTypes(context.Context, *connect.Request[v1.PutSideEffectTypesRequest]) (*connect.Response[v1.PutSideEffectTypesResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -456,6 +492,48 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("GetLevels")),
 			connect.WithClientOptions(opts...),
 		),
+		logSideEffects: connect.NewClient[v1.LogSideEffectsRequest, v1.LogSideEffectsResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceLogSideEffectsProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("LogSideEffects")),
+			connect.WithClientOptions(opts...),
+		),
+		getSideEffect: connect.NewClient[v1.GetSideEffectRequest, v1.GetSideEffectResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetSideEffectProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetSideEffect")),
+			connect.WithClientOptions(opts...),
+		),
+		updateSideEffect: connect.NewClient[v1.UpdateSideEffectRequest, v1.UpdateSideEffectResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceUpdateSideEffectProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateSideEffect")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteSideEffect: connect.NewClient[v1.DeleteSideEffectRequest, v1.DeleteSideEffectResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceDeleteSideEffectProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteSideEffect")),
+			connect.WithClientOptions(opts...),
+		),
+		listSideEffects: connect.NewClient[v1.ListSideEffectsRequest, v1.ListSideEffectsResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceListSideEffectsProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ListSideEffects")),
+			connect.WithClientOptions(opts...),
+		),
+		listSideEffectTypes: connect.NewClient[v1.ListSideEffectTypesRequest, v1.ListSideEffectTypesResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceListSideEffectTypesProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ListSideEffectTypes")),
+			connect.WithClientOptions(opts...),
+		),
+		putSideEffectTypes: connect.NewClient[v1.PutSideEffectTypesRequest, v1.PutSideEffectTypesResponse](
+			httpClient,
+			baseURL+GlpbuddyServicePutSideEffectTypesProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("PutSideEffectTypes")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -498,6 +576,13 @@ type glpbuddyServiceClient struct {
 	listWeights             *connect.Client[v1.ListWeightsRequest, v1.ListWeightsResponse]
 	getWeightSeries         *connect.Client[v1.GetWeightSeriesRequest, v1.GetWeightSeriesResponse]
 	getLevels               *connect.Client[v1.GetLevelsRequest, v1.GetLevelsResponse]
+	logSideEffects          *connect.Client[v1.LogSideEffectsRequest, v1.LogSideEffectsResponse]
+	getSideEffect           *connect.Client[v1.GetSideEffectRequest, v1.GetSideEffectResponse]
+	updateSideEffect        *connect.Client[v1.UpdateSideEffectRequest, v1.UpdateSideEffectResponse]
+	deleteSideEffect        *connect.Client[v1.DeleteSideEffectRequest, v1.DeleteSideEffectResponse]
+	listSideEffects         *connect.Client[v1.ListSideEffectsRequest, v1.ListSideEffectsResponse]
+	listSideEffectTypes     *connect.Client[v1.ListSideEffectTypesRequest, v1.ListSideEffectTypesResponse]
+	putSideEffectTypes      *connect.Client[v1.PutSideEffectTypesRequest, v1.PutSideEffectTypesResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -685,6 +770,41 @@ func (c *glpbuddyServiceClient) GetLevels(ctx context.Context, req *connect.Requ
 	return c.getLevels.CallUnary(ctx, req)
 }
 
+// LogSideEffects calls glpbuddy.v1.GlpbuddyService.LogSideEffects.
+func (c *glpbuddyServiceClient) LogSideEffects(ctx context.Context, req *connect.Request[v1.LogSideEffectsRequest]) (*connect.Response[v1.LogSideEffectsResponse], error) {
+	return c.logSideEffects.CallUnary(ctx, req)
+}
+
+// GetSideEffect calls glpbuddy.v1.GlpbuddyService.GetSideEffect.
+func (c *glpbuddyServiceClient) GetSideEffect(ctx context.Context, req *connect.Request[v1.GetSideEffectRequest]) (*connect.Response[v1.GetSideEffectResponse], error) {
+	return c.getSideEffect.CallUnary(ctx, req)
+}
+
+// UpdateSideEffect calls glpbuddy.v1.GlpbuddyService.UpdateSideEffect.
+func (c *glpbuddyServiceClient) UpdateSideEffect(ctx context.Context, req *connect.Request[v1.UpdateSideEffectRequest]) (*connect.Response[v1.UpdateSideEffectResponse], error) {
+	return c.updateSideEffect.CallUnary(ctx, req)
+}
+
+// DeleteSideEffect calls glpbuddy.v1.GlpbuddyService.DeleteSideEffect.
+func (c *glpbuddyServiceClient) DeleteSideEffect(ctx context.Context, req *connect.Request[v1.DeleteSideEffectRequest]) (*connect.Response[v1.DeleteSideEffectResponse], error) {
+	return c.deleteSideEffect.CallUnary(ctx, req)
+}
+
+// ListSideEffects calls glpbuddy.v1.GlpbuddyService.ListSideEffects.
+func (c *glpbuddyServiceClient) ListSideEffects(ctx context.Context, req *connect.Request[v1.ListSideEffectsRequest]) (*connect.Response[v1.ListSideEffectsResponse], error) {
+	return c.listSideEffects.CallUnary(ctx, req)
+}
+
+// ListSideEffectTypes calls glpbuddy.v1.GlpbuddyService.ListSideEffectTypes.
+func (c *glpbuddyServiceClient) ListSideEffectTypes(ctx context.Context, req *connect.Request[v1.ListSideEffectTypesRequest]) (*connect.Response[v1.ListSideEffectTypesResponse], error) {
+	return c.listSideEffectTypes.CallUnary(ctx, req)
+}
+
+// PutSideEffectTypes calls glpbuddy.v1.GlpbuddyService.PutSideEffectTypes.
+func (c *glpbuddyServiceClient) PutSideEffectTypes(ctx context.Context, req *connect.Request[v1.PutSideEffectTypesRequest]) (*connect.Response[v1.PutSideEffectTypesResponse], error) {
+	return c.putSideEffectTypes.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -763,6 +883,21 @@ type GlpbuddyServiceHandler interface {
 	// Returns the estimated level of each medication over a range, computed now from the doses logged and the
 	// published averages of the catalogue or the person's own values.
 	GetLevels(context.Context, *connect.Request[v1.GetLevelsRequest]) (*connect.Response[v1.GetLevelsResponse], error)
+	// Records side effects: one entry per effect picked, all at one moment, with one severity and note.
+	LogSideEffects(context.Context, *connect.Request[v1.LogSideEffectsRequest]) (*connect.Response[v1.LogSideEffectsResponse], error)
+	// Returns one of the caller's side effects, with the dose it came after when that dose was within 7 days.
+	GetSideEffect(context.Context, *connect.Request[v1.GetSideEffectRequest]) (*connect.Response[v1.GetSideEffectResponse], error)
+	// Replaces a side effect's fields.
+	UpdateSideEffect(context.Context, *connect.Request[v1.UpdateSideEffectRequest]) (*connect.Response[v1.UpdateSideEffectResponse], error)
+	// Deletes a side effect.
+	DeleteSideEffect(context.Context, *connect.Request[v1.DeleteSideEffectRequest]) (*connect.Response[v1.DeleteSideEffectResponse], error)
+	// Lists the caller's side effects in a range, newest first, a page at a time, with the count of each effect over
+	// the whole range.
+	ListSideEffects(context.Context, *connect.Request[v1.ListSideEffectsRequest]) (*connect.Response[v1.ListSideEffectsResponse], error)
+	// Lists the caller's own side-effect names, by name.
+	ListSideEffectTypes(context.Context, *connect.Request[v1.ListSideEffectTypesRequest]) (*connect.Response[v1.ListSideEffectTypesResponse], error)
+	// Makes the caller's own side-effect names exactly the list: ids kept are renamed, new ones added, the rest removed.
+	PutSideEffectTypes(context.Context, *connect.Request[v1.PutSideEffectTypesRequest]) (*connect.Response[v1.PutSideEffectTypesResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -994,6 +1129,48 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("GetLevels")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceLogSideEffectsHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceLogSideEffectsProcedure,
+		svc.LogSideEffects,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("LogSideEffects")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceGetSideEffectHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetSideEffectProcedure,
+		svc.GetSideEffect,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetSideEffect")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceUpdateSideEffectHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceUpdateSideEffectProcedure,
+		svc.UpdateSideEffect,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateSideEffect")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceDeleteSideEffectHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceDeleteSideEffectProcedure,
+		svc.DeleteSideEffect,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteSideEffect")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceListSideEffectsHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceListSideEffectsProcedure,
+		svc.ListSideEffects,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ListSideEffects")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceListSideEffectTypesHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceListSideEffectTypesProcedure,
+		svc.ListSideEffectTypes,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ListSideEffectTypes")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServicePutSideEffectTypesHandler := connect.NewUnaryHandler(
+		GlpbuddyServicePutSideEffectTypesProcedure,
+		svc.PutSideEffectTypes,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("PutSideEffectTypes")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -1070,6 +1247,20 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceGetWeightSeriesHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceGetLevelsProcedure:
 			glpbuddyServiceGetLevelsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceLogSideEffectsProcedure:
+			glpbuddyServiceLogSideEffectsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetSideEffectProcedure:
+			glpbuddyServiceGetSideEffectHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceUpdateSideEffectProcedure:
+			glpbuddyServiceUpdateSideEffectHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceDeleteSideEffectProcedure:
+			glpbuddyServiceDeleteSideEffectHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceListSideEffectsProcedure:
+			glpbuddyServiceListSideEffectsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceListSideEffectTypesProcedure:
+			glpbuddyServiceListSideEffectTypesHandler.ServeHTTP(w, r)
+		case GlpbuddyServicePutSideEffectTypesProcedure:
+			glpbuddyServicePutSideEffectTypesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1225,4 +1416,32 @@ func (UnimplementedGlpbuddyServiceHandler) GetWeightSeries(context.Context, *con
 
 func (UnimplementedGlpbuddyServiceHandler) GetLevels(context.Context, *connect.Request[v1.GetLevelsRequest]) (*connect.Response[v1.GetLevelsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetLevels is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) LogSideEffects(context.Context, *connect.Request[v1.LogSideEffectsRequest]) (*connect.Response[v1.LogSideEffectsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.LogSideEffects is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetSideEffect(context.Context, *connect.Request[v1.GetSideEffectRequest]) (*connect.Response[v1.GetSideEffectResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetSideEffect is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) UpdateSideEffect(context.Context, *connect.Request[v1.UpdateSideEffectRequest]) (*connect.Response[v1.UpdateSideEffectResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.UpdateSideEffect is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) DeleteSideEffect(context.Context, *connect.Request[v1.DeleteSideEffectRequest]) (*connect.Response[v1.DeleteSideEffectResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.DeleteSideEffect is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ListSideEffects(context.Context, *connect.Request[v1.ListSideEffectsRequest]) (*connect.Response[v1.ListSideEffectsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListSideEffects is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ListSideEffectTypes(context.Context, *connect.Request[v1.ListSideEffectTypesRequest]) (*connect.Response[v1.ListSideEffectTypesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListSideEffectTypes is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) PutSideEffectTypes(context.Context, *connect.Request[v1.PutSideEffectTypesRequest]) (*connect.Response[v1.PutSideEffectTypesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.PutSideEffectTypes is not implemented"))
 }

@@ -363,6 +363,35 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.GetLevels(ctx, as(tk, &apiv1.GetLevelsRequest{Range: apiv1.LevelRange_LEVEL_RANGE_MONTH}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/LogSideEffects": func(ctx context.Context, tk string) error {
+			_, err := c.LogSideEffects(ctx, as(tk, effectAt(time.Now(), apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA)))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/GetSideEffect": func(ctx context.Context, tk string) error {
+			_, err := c.GetSideEffect(ctx, as(tk, &apiv1.GetSideEffectRequest{Id: "no-such-side-effect"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/UpdateSideEffect": func(ctx context.Context, tk string) error {
+			_, err := c.UpdateSideEffect(ctx, as(tk, &apiv1.UpdateSideEffectRequest{Id: "no-such-side-effect",
+				SideEffect: effectFields(time.Now(), builtinRef(apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/DeleteSideEffect": func(ctx context.Context, tk string) error {
+			_, err := c.DeleteSideEffect(ctx, as(tk, &apiv1.DeleteSideEffectRequest{Id: "no-such-side-effect"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ListSideEffects": func(ctx context.Context, tk string) error {
+			_, err := c.ListSideEffects(ctx, as(tk, &apiv1.ListSideEffectsRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ListSideEffectTypes": func(ctx context.Context, tk string) error {
+			_, err := c.ListSideEffectTypes(ctx, as(tk, &apiv1.ListSideEffectTypesRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/PutSideEffectTypes": func(ctx context.Context, tk string) error {
+			_, err := c.PutSideEffectTypes(ctx, as(tk, &apiv1.PutSideEffectTypesRequest{Types: []*apiv1.SideEffectTypeInput{typeInput("no-such-type", "Matrix")}}))
+			return err
+		},
 	}
 }
 
@@ -576,6 +605,9 @@ func populate(t *testing.T, e env, tk string) {
 		t.Fatal(err)
 	}
 	logWeight(t, e, tk, weighed(time.Now(), grams(80000)))
+	brain := putTypes(t, e, tk, "Brain fog")[0]
+	logEffects(t, e, tk, ownAt(time.Now(), brain.GetId()))
+	logEffects(t, e, tk, effectAt(time.Now(), apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))
 }
 
 func TestEraseTwiceAndWithoutProfile(t *testing.T) {
