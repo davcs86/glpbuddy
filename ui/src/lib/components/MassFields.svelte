@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Field, Input } from '@hom3lab/tenant-kit-ui';
-	import type { PairFields, WeightUnitName } from '../weight.js';
+	import type { Kept, PairFields, WeightUnitName } from '../weight.js';
+	import KeptFields from './KeptFields.svelte';
 
 	// A weight's fields in the person's unit: one ("Weight (kg)"), or stones and pounds side by side. The hidden field
 	// names the unit they were drawn in, so a unit changed in the same save does not misread them.
@@ -10,12 +11,21 @@
 		unit,
 		values,
 		error,
-		hint
-	}: { name: string; label: string; unit: WeightUnitName; values: PairFields; error?: string; hint?: string } =
-		$props();
+		hint,
+		kept = null
+	}: {
+		name: string;
+		label: string;
+		unit: WeightUnitName;
+		values: PairFields;
+		error?: string;
+		hint?: string;
+		kept?: Kept | null;
+	} = $props();
 </script>
 
 <input type="hidden" name="{name}_shown" value={unit} />
+<KeptFields {name} {kept} />
 {#if unit === 'st_lb'}
 	<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 		<Field label="{label} (st)" {hint} {error}>

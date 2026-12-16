@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Field, Input } from '@hom3lab/tenant-kit-ui';
-	import type { HeightUnitName, PairFields, WeightUnitName } from '../weight.js';
+	import type { HeightUnitName, Kept, PairFields, WeightUnitName } from '../weight.js';
+	import KeptFields from './KeptFields.svelte';
 	import MassFields from './MassFields.svelte';
 
 	// The profile's Body group (the profile page spec): a height, used only for BMI, and a goal weight, both optional.
@@ -9,12 +10,16 @@
 		weightUnit,
 		height,
 		goal,
+		heightKept = null,
+		goalKept = null,
 		errors = {}
 	}: {
 		heightUnit: HeightUnitName;
 		weightUnit: WeightUnitName;
 		height: PairFields;
 		goal: PairFields;
+		heightKept?: Kept | null;
+		goalKept?: Kept | null;
 		errors?: Record<string, string>;
 	} = $props();
 	const hint = 'Optional; used only to show BMI.';
@@ -23,6 +28,7 @@
 <fieldset class="grid min-w-0 gap-3.5">
 	<legend class="mb-2 font-heading">Body</legend>
 	<input type="hidden" name="height_shown" value={heightUnit} />
+	<KeptFields name="height" kept={heightKept} />
 	{#if heightUnit === 'ft_in'}
 		<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 			<Field label="Height (ft)" {hint} error={errors.height}>
@@ -43,5 +49,13 @@
 			{/snippet}
 		</Field>
 	{/if}
-	<MassFields name="goal" label="Goal weight" unit={weightUnit} values={goal} error={errors.goal} hint="Optional" />
+	<MassFields
+		name="goal"
+		label="Goal weight"
+		unit={weightUnit}
+		values={goal}
+		kept={goalKept}
+		error={errors.goal}
+		hint="Optional"
+	/>
 </fieldset>

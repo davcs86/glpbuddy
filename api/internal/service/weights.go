@@ -19,7 +19,7 @@ import (
 )
 
 func weightMsg(w store.Weight) *apiv1.Weight {
-	return &apiv1.Weight{Id: w.ID, MeasuredAt: instant(w.MeasuredAt), Note: w.Note,
+	return &apiv1.Weight{Id: w.ID, MeasuredAt: instant(w.MeasuredAt), Note: w.Note, TypedUnit: typedWeightUnit(w.TypedUnit),
 		Weight: massMsg(units.Mass{Grams: w.Grams, CentiPounds: w.CentiPounds})}
 }
 

@@ -1,6 +1,6 @@
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail } from '@sveltejs/kit';
-import type { Length, Mass, Weight } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { HeightUnit, WeightUnit, type Length, type Mass, type Weight } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import {
 	MAX_HEIGHT_CENTI_INCHES,
 	MAX_HEIGHT_MM,
@@ -14,8 +14,10 @@ import {
 } from '../glp.js';
 import {
 	formatMass,
+	lengthFields,
 	massFields,
 	weightUnitName,
+	type Kept,
 	type HeightUnitName,
 	type LengthView,
 	type MassView,
@@ -31,6 +33,37 @@ export const massView = (m: Mass | undefined): MassView | undefined =>
 export const lengthView = (l: Length | undefined): LengthView | undefined =>
 	l ? { millimetres: Number(l.millimetres), centiInches: Number(l.centiInches) } : undefined;
 
+
+/** A stored weight as typed, with the text a form in unit draws for it; null without one. */
+export function keptMass(m: Mass | undefined, typed: WeightUnit, unit: WeightUnitName): Kept | null {
+	const v = massView(m);
+	if (!v) return null;
+	const lb = typed === WeightUnit.LB;
+	return { unit: lb ? 'lb' : 'kg', value: String(lb ? v.centiPounds : v.grams), ...massFields(v, unit) };
+}
+
+/** A stored height as typed, with the text a form in unit draws for it; null without one. */
+export function keptLength(l: Length | undefined, typed: HeightUnit, unit: HeightUnitName): Kept | null {
+	const v = lengthView(l);
+	if (!v) return null;
+	const inches = typed === HeightUnit.FT_IN;
+	return { unit: inches ? 'in' : 'cm', value: String(inches ? v.centiInches : v.millimetres), ...lengthFields(v, unit) };
+}
+
+/** The kept value a form posted for name, or null. */
+export function readKept(form: FormData, name: string): Kept | null {
+	const kept = {
+		unit: text(form, `${name}_kept_unit`),
+		value: text(form, `${name}_kept_value`),
+		main: text(form, `${name}_kept_main`),
+		minor: text(form, `${name}_kept_minor`)
+	};
+	return /^\d{1,9}$/.test(kept.value) && ['kg', 'lb', 'cm', 'in'].includes(kept.unit) ? kept : null;
+}
+
+/** Whether fields still hold the text drawn for kept. */
+const untouched = (fields: PairFields, kept: Kept | null | undefined): kept is Kept =>
+	!!kept && fields.main === kept.main && fields.minor === kept.minor;
 
 /** A weight as lists show it, in unit. */
 export function weightView(w: Weight, unit: WeightUnitName, zone: string) {
@@ -70,7 +103,9 @@ const WEIGHT_RULE: Record<WeightUnitName, string> = {
 };
 
 /** Reads a weight typed in unit from field (field_st and field_lb for st and lb); what names the field in messages. */
-export function readMass(fields: PairFields, unit: WeightUnitName, what: string): MassRead {
+export function readMass(fields: PairFields, unit: WeightUnitName, what: string, kept?: Kept | null): MassRead {
+	if (untouched(fields, kept) && (kept.unit === 'kg' || kept.unit === 'lb'))
+		return { ok: true, input: { value: { case: kept.unit === 'lb' ? 'centiPounds' : 'grams', value: BigInt(kept.value) } } };
 	const error = `Enter ${what} ${WEIGHT_RULE[unit]}`;
 	if (unit === 'kg') {
 		const c = hundredths(fields.main, 2);
@@ -94,7 +129,12 @@ export type LengthRead =
 	| { ok: true; input: { value: { case: 'millimetres' | 'centiInches'; value: bigint } } }
 	| { ok: false; error: string };
 
-export function readLength(fields: PairFields, unit: HeightUnitName): LengthRead {
+export function readLength(fields: PairFields, unit: HeightUnitName, kept?: Kept | null): LengthRead {
+	if (untouched(fields, kept) && (kept.unit === 'cm' || kept.unit === 'in'))
+		return {
+			ok: true,
+			input: { value: { case: kept.unit === 'in' ? 'centiInches' : 'millimetres', value: BigInt(kept.value) } }
+		};
 	if (unit === 'cm') {
 		const c = hundredths(fields.main, 1);
 		const mm = c === null ? null : c / 10;
@@ -117,18 +157,24 @@ export function pairOf(form: FormData, name: string, unit: WeightUnitName | Heig
 	return { main: text(form, name), minor: '' };
 }
 
-export type WeightValues = PairFields & { date: string; time: string; note: string };
+export type WeightValues = PairFields & { date: string; time: string; note: string; kept: Kept | null };
 
 /** A new weight's fields: empty, now. */
 export function newWeightValues(zone: string): WeightValues {
 	const now = localFields(Date.now(), zone);
-	return { main: '', minor: '', date: now.date, time: now.time, note: '' };
+	return { main: '', minor: '', date: now.date, time: now.time, note: '', kept: null };
 }
 
-/** A stored weight's fields, in unit. */
+/** A stored weight's fields, in unit, with the value as it was typed. */
 export function weightValues(w: Weight | undefined, unit: WeightUnitName, zone: string): WeightValues {
 	const at = localFields(msOf(w?.measuredAt) ?? 0, zone);
-	return { ...massFields(massView(w?.weight), unit), date: at.date, time: at.time, note: w?.note ?? '' };
+	return {
+		...massFields(massView(w?.weight), unit),
+		date: at.date,
+		time: at.time,
+		note: w?.note ?? '',
+		kept: keptMass(w?.weight, w?.typedUnit ?? WeightUnit.KG, unit)
+	};
 }
 
 /** Reads and checks the weight form, in the unit its fields were drawn in; a refusal carries every value. */
@@ -140,10 +186,11 @@ export function readWeightForm(form: FormData, profileUnit: WeightUnitName, zone
 		...pair,
 		date: text(form, 'date'),
 		time: text(form, 'time'),
-		note: typeof raw === 'string' ? raw : ''
+		note: typeof raw === 'string' ? raw : '',
+		kept: readKept(form, 'weight')
 	};
 	const errors: Record<string, string> = {};
-	const mass = readMass(pair, unit, 'a weight');
+	const mass = readMass(pair, unit, 'a weight', values.kept);
 	if (!mass.ok) errors.weight = mass.error;
 	const at = zonedToMs(values.date, values.time, zone);
 	if (at === null) errors.when = 'Enter a date and a time';

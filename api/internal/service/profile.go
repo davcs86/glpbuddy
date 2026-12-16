@@ -62,6 +62,14 @@ func massFrom(in *apiv1.MassInput) (units.Mass, string) {
 	return units.FromGrams(in.GetGrams()), "kg"
 }
 
+// typedWeightUnit is a stored typed unit (kg or lb) on the wire.
+func typedWeightUnit(typed string) apiv1.WeightUnit {
+	if typed == "lb" {
+		return apiv1.WeightUnit_WEIGHT_UNIT_LB
+	}
+	return apiv1.WeightUnit_WEIGHT_UNIT_KG
+}
+
 func massMsg(m units.Mass) *apiv1.Mass {
 	return &apiv1.Mass{Grams: m.Grams, CentiPounds: m.CentiPounds}
 }
@@ -82,9 +90,14 @@ func profileMsg(p store.Profile) *apiv1.Profile {
 		WaterUnit: reverse(waterUnits, p.WaterUnit)}
 	if p.HeightTyped != "" {
 		msg.Height = &apiv1.Length{Millimetres: p.HeightMM, CentiInches: p.HeightCentiInches}
+		msg.HeightTypedUnit = apiv1.HeightUnit_HEIGHT_UNIT_CM
+		if p.HeightTyped == "in" {
+			msg.HeightTypedUnit = apiv1.HeightUnit_HEIGHT_UNIT_FT_IN
+		}
 	}
 	if p.GoalTyped != "" {
 		msg.GoalWeight = massMsg(units.Mass{Grams: p.GoalGrams, CentiPounds: p.GoalCentiPounds})
+		msg.GoalTypedUnit = typedWeightUnit(p.GoalTyped)
 	}
 	return msg
 }

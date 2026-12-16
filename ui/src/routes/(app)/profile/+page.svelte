@@ -33,6 +33,8 @@
 			weightUnit={weightUnitName(values.goalShown)}
 			height={values.height}
 			goal={values.goal}
+			heightKept={values.heightKept}
+			goalKept={values.goalKept}
 			errors={form?.errors}
 		/>
 		<p class="text-muted-foreground">

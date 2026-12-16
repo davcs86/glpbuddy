@@ -229,6 +229,10 @@ message Profile {
   Length height = 6;
   // Unset when none was given.
   Mass goal_weight = 7;
+  // The unit the height was typed in: centimetres, or feet and inches (stored as inches); unspecified without one.
+  HeightUnit height_typed_unit = 8;
+  // The unit the goal was typed in: kilograms, or pounds (stones are typed as pounds); unspecified without one.
+  WeightUnit goal_typed_unit = 9;
 }
 
 // The settings a person writes; the same shape for creating and replacing.
@@ -970,6 +974,8 @@ message Weight {
   google.protobuf.Timestamp measured_at = 2;
   Mass weight = 3;
   string note = 4;
+  // The unit the weight was typed in: kilograms, or pounds (stones are typed as pounds); its column is exact.
+  WeightUnit typed_unit = 5;
 }
 
 // A weight as the person writes it.

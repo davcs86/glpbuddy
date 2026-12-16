@@ -9,9 +9,9 @@ import {
 	type Profile
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { MAX_DISPLAY_NAME } from '../glp.js';
-import { heightUnitName, lengthFields, massFields, weightUnitName, type PairFields } from '../weight.js';
+import { heightUnitName, lengthFields, massFields, weightUnitName, type Kept, type PairFields } from '../weight.js';
 import { server } from './api.js';
-import { lengthView, massView, pairOf, readLength, readMass } from './weights.js';
+import { keptLength, keptMass, lengthView, massView, pairOf, readKept, readLength, readMass } from './weights.js';
 
 /** glpbuddy's API as the signed-in person. */
 export const glp = (event: RequestEvent) => server().api.forRequest(event).service(GlpbuddyService);
@@ -35,6 +35,9 @@ export type ProfileView = {
 	goal: PairFields;
 	heightShown: string;
 	goalShown: string;
+	/** The stored height and goal as typed, re-sent while their fields are not edited. */
+	heightKept: Kept | null;
+	goalKept: Kept | null;
 };
 
 const weight: Record<string, WeightUnit> = { kg: WeightUnit.KG, lb: WeightUnit.LB, st_lb: WeightUnit.ST_LB };
@@ -54,7 +57,9 @@ export function profileView(p: Profile | undefined): ProfileView {
 		height: lengthFields(lengthView(p?.height), heightUnitName(heightUnit)),
 		goal: massFields(massView(p?.goalWeight), weightUnitName(weightUnit)),
 		heightShown: heightUnitName(heightUnit),
-		goalShown: weightUnitName(weightUnit)
+		goalShown: weightUnitName(weightUnit),
+		heightKept: keptLength(p?.height, p?.heightTypedUnit ?? HeightUnit.CM, heightUnitName(heightUnit)),
+		goalKept: keptMass(p?.goalWeight, p?.goalTypedUnit ?? WeightUnit.KG, weightUnitName(weightUnit))
 	};
 }
 
@@ -94,7 +99,9 @@ export function readProfileForm(form: FormData) {
 		height: pairOf(form, 'height', heightShown),
 		goal: pairOf(form, 'goal', goalShown),
 		heightShown,
-		goalShown
+		goalShown,
+		heightKept: readKept(form, 'height'),
+		goalKept: readKept(form, 'goal')
 	};
 	const errors: Record<string, string> = {};
 	if (values.displayName === '') errors.displayName = 'Enter your name';
@@ -106,8 +113,8 @@ export function readProfileForm(form: FormData) {
 	if (!(values.waterUnit in water)) errors.waterUnit = 'Choose a unit';
 	// The Body fields, on the profile page only: empty is none; each is read in the unit it was drawn in.
 	const blank = (f: PairFields) => f.main === '' && f.minor === '';
-	const heightRead = blank(values.height) ? undefined : readLength(values.height, heightShown);
-	const goalRead = blank(values.goal) ? undefined : readMass(values.goal, goalShown, 'a goal');
+	const heightRead = blank(values.height) ? undefined : readLength(values.height, heightShown, values.heightKept);
+	const goalRead = blank(values.goal) ? undefined : readMass(values.goal, goalShown, 'a goal', values.goalKept);
 	if (heightRead && !heightRead.ok) errors.height = heightRead.error;
 	if (goalRead && !goalRead.ok) errors.goal = goalRead.error;
 	const settings = {

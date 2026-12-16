@@ -29,6 +29,12 @@ async function doseOn(page: Page, amount: string, days: number, medication?: str
 	await expect(page).toHaveURL('/timeline');
 }
 
+/** Saves the profile form and waits for its answer. */
+async function save(page: Page) {
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved')).toBeVisible();
+}
+
 const entries = (page: Page) => page.getByRole('heading', { level: 2, name: 'Entries' }).locator('xpath=../..');
 
 test('weights added from the Weight page draw the chart, its table and the change over the range', async ({
@@ -113,10 +119,50 @@ test('changing units keeps height and goal', async ({ browser, page }) => {
 	await expect(page.getByLabel('Height (ft)')).toHaveValue('5');
 	await expect(page.getByLabel('Height (in)')).toHaveValue('8.9');
 	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('165.35');
-	await page.getByLabel('Height (in)').fill('9');
+	await page.getByLabel('Height (in)').fill('8.91');
+	await page.getByLabel('Goal weight (lb)').fill('176.4');
+	await save(page);
+	await expect(page.getByLabel('Height (in)')).toHaveValue('8.91');
+	// Typed now in inches and pounds: shown in cm and kg, saved untouched twice (a unit switch, then a rename), and
+	// shown back in inches and pounds exactly as typed. Re-typing 175 cm or 80.01 kg would read 8.9 in and 176.39 lb.
+	await page.getByRole('radio', { name: 'cm', exact: true }).check();
+	await page.getByRole('radio', { name: 'kg', exact: true }).check();
+	await save(page);
+	await expect(page.getByLabel('Height (cm)')).toHaveValue('175');
+	await expect(page.getByLabel('Goal weight (kg)')).toHaveValue('80.01');
+	await page.getByLabel('Display name').fill('Sam R');
+	await save(page);
+	await page.getByRole('radio', { name: 'ft and in' }).check();
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await save(page);
+	await expect(page.getByLabel('Height (in)')).toHaveValue('8.91');
+	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('176.4');
+});
+
+test('a note-only edit keeps a weight typed in pounds exactly as typed', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await save(page);
+	await page.goto('/weight/new');
+	await page.getByLabel('Weight (lb)').fill('176.4');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
-	await expect(page.getByLabel('Height (in)')).toHaveValue('9');
+	await expect(page).toHaveURL('/weight');
+	const href = (await entries(page).getByRole('link', { name: /176\.4 lb$/ }).getAttribute('href')) ?? '';
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'kg', exact: true }).check();
+	await save(page);
+	await page.goto(href);
+	await expect(page.getByLabel('Weight (kg)')).toHaveValue('80.01');
+	await page.getByLabel('Note').fill('after breakfast');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/weight');
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await save(page);
+	await page.goto(href);
+	await expect(page.getByLabel('Weight (lb)')).toHaveValue('176.4');
+	await expect(page.getByLabel('Note')).toHaveValue('after breakfast');
 });
 
 test('the chart is coloured by the dose in effect, and two medications offer a choice', async ({ browser, page }) => {

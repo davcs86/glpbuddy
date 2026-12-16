@@ -373,3 +373,38 @@ func TestProfileBodyColumnsComeTogether(t *testing.T) {
 		t.Fatalf("a whole height and goal: %v", err)
 	}
 }
+
+func TestTypedUnitsAreOnTheWire(t *testing.T) {
+	e, _, tk := weightEnv(t, utc("2026-03-16 12:00"), "UTC")
+	ctx := context.Background()
+	lb := logWeight(t, e, tk, weighed(utc("2026-03-16 08:00"), centiPounds(17640)))
+	kg := logWeight(t, e, tk, weighed(utc("2026-03-15 08:00"), grams(80000)))
+	if lb.GetTypedUnit() != apiv1.WeightUnit_WEIGHT_UNIT_LB || kg.GetTypedUnit() != apiv1.WeightUnit_WEIGHT_UNIT_KG {
+		t.Fatalf("typed units %v and %v, want lb and kg", lb.GetTypedUnit(), kg.GetTypedUnit())
+	}
+	// A note-only edit from a profile in kg re-sends the value as it was typed, in pounds.
+	upd := weighed(utc("2026-03-16 08:00"), centiPounds(17640))
+	upd.Note = "after breakfast"
+	res, err := e.client.UpdateWeight(ctx, as(tk, &apiv1.UpdateWeightRequest{Id: lb.GetId(), Weight: upd}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := res.Msg.GetWeight(); mass(w.GetWeight()) != [2]int64{80014, 17640} || w.GetTypedUnit() != apiv1.WeightUnit_WEIGHT_UNIT_LB {
+		t.Fatalf("after a note-only edit %v, want 176.40 lb as typed", w)
+	}
+	list, err := e.client.ListWeights(ctx, as(tk, &apiv1.ListWeightsRequest{}))
+	if err != nil || list.Msg.GetWeights()[0].GetTypedUnit() != apiv1.WeightUnit_WEIGHT_UNIT_LB {
+		t.Fatalf("list %v, %v; want the typed unit", list, err)
+	}
+	p := setBody(t, e, tk, mm(1705), centiPounds(17640))
+	if p.GetHeightTypedUnit() != apiv1.HeightUnit_HEIGHT_UNIT_CM || p.GetGoalTypedUnit() != apiv1.WeightUnit_WEIGHT_UNIT_LB {
+		t.Fatalf("profile typed units %v and %v, want cm and lb", p.GetHeightTypedUnit(), p.GetGoalTypedUnit())
+	}
+	inches := &apiv1.LengthInput{Value: &apiv1.LengthInput_CentiInches{CentiInches: 6891}}
+	if p := setBody(t, e, tk, inches, grams(75000)); p.GetHeightTypedUnit() != apiv1.HeightUnit_HEIGHT_UNIT_FT_IN || p.GetGoalTypedUnit() != apiv1.WeightUnit_WEIGHT_UNIT_KG {
+		t.Fatalf("profile typed units %v and %v, want ft and in, and kg", p.GetHeightTypedUnit(), p.GetGoalTypedUnit())
+	}
+	if p := setBody(t, e, tk, nil, nil); p.GetHeightTypedUnit() != 0 || p.GetGoalTypedUnit() != 0 {
+		t.Fatalf("profile without a height or goal: typed units %v and %v, want none", p.GetHeightTypedUnit(), p.GetGoalTypedUnit())
+	}
+}
