@@ -12,3 +12,7 @@ export const SIDE_EFFECT_RANGE_DAYS = { '30d': 30, '3m': 91 } as const;
 
 /** The days the Intake page's "Last 7 days" covers, today included. */
 export const INTAKE_LAST_DAYS = 7;
+
+/** The cookie that names the device a browser turned reminders on for, and how long it lives (the browsers' cap). */
+export const PUSH_DEVICE_COOKIE = 'glpbuddy_push_device';
+export const PUSH_DEVICE_COOKIE_DAYS = 400;
