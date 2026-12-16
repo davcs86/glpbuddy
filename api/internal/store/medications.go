@@ -40,9 +40,9 @@ func newID() string { return uuid.Must(uuid.NewV7()).String() }
 
 const medicationColumns = `m.id, coalesce(m.catalog_id, ''), coalesce(m.brand, ''), coalesce(m.custom_name, ''), m.route,
 	m.unit, m.half_life_hours, m.time_to_peak_hours, coalesce(m.strength_minor, 0), m.colour_slot, m.archived_at IS NOT NULL,
-	(SELECT min(taken_at) FROM doses d WHERE d.medication_id = m.id),
-	(SELECT max(taken_at) FROM doses d WHERE d.medication_id = m.id),
-	(SELECT count(*) FROM doses d WHERE d.medication_id = m.id)`
+	(SELECT min(taken_at) FROM doses d WHERE d.medication_id = m.id AND d.user_id = m.user_id),
+	(SELECT max(taken_at) FROM doses d WHERE d.medication_id = m.id AND d.user_id = m.user_id),
+	(SELECT count(*) FROM doses d WHERE d.medication_id = m.id AND d.user_id = m.user_id)`
 
 type scanner interface{ Scan(dest ...any) error }
 

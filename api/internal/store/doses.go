@@ -63,7 +63,7 @@ func DeleteDose(ctx context.Context, db *kitstore.DB, userID, id string) error {
 // ListDoses returns up to limit of userID's doses in r, newest first (ties by id, descending).
 func ListDoses(ctx context.Context, db *kitstore.DB, userID string, r Range, limit int) ([]Dose, error) {
 	q := `SELECT d.id, d.medication_id, d.taken_at, d.amount_minor, m.unit, coalesce(d.site, ''), coalesce(d.note, '')
-		FROM doses d JOIN medications m ON m.id = d.medication_id WHERE d.user_id = ?`
+		FROM doses d JOIN medications m ON m.id = d.medication_id AND m.user_id = d.user_id WHERE d.user_id = ?`
 	args := []any{userID}
 	if r.From != nil {
 		q += ` AND d.taken_at >= ?`
@@ -102,7 +102,8 @@ func ListDoses(ctx context.Context, db *kitstore.DB, userID string, r Range, lim
 func GetDose(ctx context.Context, db *kitstore.DB, userID, id string) (Dose, error) {
 	var d Dose
 	err := db.Reader().QueryRowContext(ctx, `SELECT d.id, d.medication_id, d.taken_at, d.amount_minor, m.unit,
-		coalesce(d.site, ''), coalesce(d.note, '') FROM doses d JOIN medications m ON m.id = d.medication_id
+		coalesce(d.site, ''), coalesce(d.note, '') FROM doses d
+		JOIN medications m ON m.id = d.medication_id AND m.user_id = d.user_id
 		WHERE d.user_id = ? AND d.id = ?`, userID, id).Scan(&d.ID, &d.MedicationID, &d.TakenAt, &d.AmountMinor, &d.Unit,
 		&d.Site, &d.Note)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {

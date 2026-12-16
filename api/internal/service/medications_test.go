@@ -571,3 +571,15 @@ func TestHome(t *testing.T) {
 		t.Fatalf("home %v, want no active medication and the history kept", h)
 	}
 }
+
+func TestDoseCannotReferenceAnotherPersonsMedication(t *testing.T) {
+	e := newEnv(t)
+	_, ana := e.signIn(t, "ana", "member")
+	benID, _ := e.signIn(t, "ben", "member")
+	med := addMed(t, e, ana, catalogMed("semaglutide-injection", "Ozempic"))
+	_, err := e.db.Writer().Exec(`INSERT INTO doses (id, user_id, medication_id, taken_at, amount_minor, created_at,
+		updated_at) VALUES ('d-foreign', ?, ?, 1, 250, 1, 1)`, benID, med.GetId())
+	if err == nil {
+		t.Fatal("a dose of ben's pointing at ana's medication was stored")
+	}
+}
