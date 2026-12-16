@@ -32,7 +32,7 @@ for every page here:
 The sketches use plain words for controls ("Range: 1 week | 1 month", a body map of labelled buttons, a
 chart). Where the kit's package has no such part, that is an open item (spec 17), not a licence to improvise.
 
-Rules these pages add to the kit's, from `docs/agents/glpbuddy-rules.md`: one primary action per screen;
+Rules these pages add to the kit's, from `AGENTS.md` ("Rules (glpbuddy)"): one primary action per screen;
 colour is never the only signal; nothing celebrates, scores or grades; every chart has its numbers as text;
 fixed words are copied, not reworded.
 

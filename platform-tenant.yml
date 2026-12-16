@@ -14,7 +14,13 @@ secrets:
 settings:
   auth_mode: {type: string, enum: [local, oidc, both], default: both}
 routes:
-  ui: {service: ui, port: 3000}
+  ui:
+    service: ui
+    port: 3000
+    # The password POSTs (design spec 15): the platform's login zones and the API's limiter are their throttle.
+    rate_limits:
+      - {name: login, methods: [POST], paths: [/login, /account]}
+      - {name: login_hourly, methods: [POST], paths: [/login, /account]}
   # MCP clients reach the API's MCP listener only; its other listener is never routed.
   mcp:
     service: api
@@ -26,7 +32,8 @@ routes:
       - {name: mcp}
 oidc:
   - {client: web, route: ui, redirect_path: /auth/callback, groups: true}
-  - {client: mcp, name: mcp, route: mcp, scopes: [glpbuddy], groups: true}
+  # A token carries glpbuddy, groups and at least one scope of api/acl/roles.yaml, which narrows its roles.
+  - {client: mcp, name: mcp, route: mcp, scopes: [glpbuddy, record.read, record.write, catalog.read], groups: true}
 services:
   api:
     image: api
@@ -55,5 +62,9 @@ services:
     needs_sso_issuer: true
     mem_limit: 128m
     healthcheck: {http: {port: 3000, path: /healthz, runtime: node}}
+probes:
+  - {name: ui-public, route: ui, path: /healthz, status: 200, certificate: true}
+  # The API's /healthz through the UI: the store, and from plan 9 the reminder checks.
+  - {name: api-public, route: ui, path: /healthz/api, status: 200}
 backup:
   - {volume: data, sqlite: glpbuddy.db, uid: 10001}
