@@ -1,0 +1,23 @@
+/** The fixed sentence on who could read the database (design spec 18, residual 4; 19, item 6). */
+export const OPERATOR_SENTENCE =
+	'The person who operates the server glpbuddy runs on could read its database and its backups.';
+
+/** Whether roles open a record of one's own. */
+export const hasRecord = (roles: readonly string[]) => roles.includes('member');
+
+export const WEIGHT_UNITS = [
+	{ value: 'kg', label: 'kg' },
+	{ value: 'lb', label: 'lb' },
+	{ value: 'st_lb', label: 'st and lb' }
+] as const;
+export const HEIGHT_UNITS = [
+	{ value: 'cm', label: 'cm' },
+	{ value: 'ft_in', label: 'ft and in' }
+] as const;
+export const WATER_UNITS = [
+	{ value: 'ml', label: 'ml' },
+	{ value: 'floz', label: 'US fl oz' }
+] as const;
+
+/** The longest display name the API accepts. */
+export const MAX_DISPLAY_NAME = 60;
