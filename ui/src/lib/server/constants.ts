@@ -6,3 +6,6 @@ export const FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
 
 /** The most doses the dose form reads to prefill each medication's last amount. */
 export const PREFILL_DOSES = 200;
+
+/** The side-effects page's ranges that end today, in days: the last 30 days, and the last 3 months. */
+export const SIDE_EFFECT_RANGE_DAYS = { '30d': 30, '3m': 91 } as const;

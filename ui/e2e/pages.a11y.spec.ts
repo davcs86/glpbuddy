@@ -138,6 +138,28 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/weight', weight ?? '', '/profile', '/timeline', '/']);
 		});
 
+		test(`the side-effect pages pass axe`, async ({ browser, context, page }) => {
+			test.setTimeout(60_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			// Nothing yet, then the names with and without names, then entries.
+			await check(['/side-effects', '/side-effects/new', '/side-effects/names']);
+			await page.goto('/side-effects/names');
+			await page.getByLabel('New name').fill('Brain fog');
+			await page.getByRole('button', { name: 'Add', exact: true }).click();
+			await expect(page.getByRole('textbox', { name: 'Name: Brain fog' })).toBeVisible();
+			await check(['/side-effects/names']);
+			await page.goto('/side-effects/new');
+			await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
+			await page.getByRole('checkbox', { name: 'Brain fog', exact: true }).check();
+			await page.getByRole('radio', { name: 'Mild' }).check();
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/side-effects');
+			const entry = await page.getByRole('link', { name: /Nausea · mild$/ }).getAttribute('href');
+			await check(['/side-effects', entry ?? '', '/timeline']);
+		});
+
 		test(`the level pages pass axe`, async ({ browser, context, page }) => {
 			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
