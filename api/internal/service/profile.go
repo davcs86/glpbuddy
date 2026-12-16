@@ -43,6 +43,7 @@ func profileFrom(s *apiv1.ProfileSettings) (store.Profile, error) {
 		m, typed := massFrom(g)
 		p.GoalGrams, p.GoalCentiPounds, p.GoalTyped = m.Grams, m.CentiPounds, typed
 	}
+	targetsFrom(s.GetTargets(), &p)
 	return p, nil
 }
 
@@ -99,5 +100,6 @@ func profileMsg(p store.Profile) *apiv1.Profile {
 		msg.GoalWeight = massMsg(units.Mass{Grams: p.GoalGrams, CentiPounds: p.GoalCentiPounds})
 		msg.GoalTypedUnit = typedWeightUnit(p.GoalTyped)
 	}
+	msg.Targets = targetsMsg(p)
 	return msg
 }

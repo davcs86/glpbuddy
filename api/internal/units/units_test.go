@@ -25,3 +25,24 @@ func TestConversionsRound(t *testing.T) {
 		}
 	}
 }
+
+func TestVolumeConversions(t *testing.T) {
+	cases := []struct {
+		name      string
+		got, want units.Volume
+	}{
+		{"250 ml", units.FromMillilitres(250), units.Volume{Millilitres: 250, CentiFluidOunces: 845}},
+		{"500 ml", units.FromMillilitres(500), units.Volume{Millilitres: 500, CentiFluidOunces: 1691}},
+		{"1 ml", units.FromMillilitres(1), units.Volume{Millilitres: 1, CentiFluidOunces: 3}},
+		{"10000 ml", units.FromMillilitres(10000), units.Volume{Millilitres: 10000, CentiFluidOunces: 33814}},
+		{"8 fl oz", units.FromCentiFluidOunces(800), units.Volume{Millilitres: 237, CentiFluidOunces: 800}},
+		{"16 fl oz", units.FromCentiFluidOunces(1600), units.Volume{Millilitres: 473, CentiFluidOunces: 1600}},
+		{"0.04 fl oz", units.FromCentiFluidOunces(4), units.Volume{Millilitres: 1, CentiFluidOunces: 4}},
+		{"338.14 fl oz", units.FromCentiFluidOunces(33814), units.Volume{Millilitres: 10000, CentiFluidOunces: 33814}},
+	}
+	for _, c := range cases {
+		if c.got != c.want {
+			t.Errorf("%s: %+v, want %+v", c.name, c.got, c.want)
+		}
+	}
+}

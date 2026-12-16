@@ -233,6 +233,31 @@ service GlpbuddyService {
   rpc PutSideEffectTypes(PutSideEffectTypesRequest) returns (PutSideEffectTypesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
   }
+
+  // Records an intake: protein, calories or water.
+  rpc LogIntake(LogIntakeRequest) returns (LogIntakeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Returns one of the caller's intakes.
+  rpc GetIntake(GetIntakeRequest) returns (GetIntakeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+
+  // Replaces an intake's fields; it may change the kind.
+  rpc UpdateIntake(UpdateIntakeRequest) returns (UpdateIntakeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Deletes an intake.
+  rpc DeleteIntake(DeleteIntakeRequest) returns (DeleteIntakeResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:write"};
+  }
+
+  // Lists the caller's intakes in a range, newest first, a page at a time.
+  rpc ListIntakes(ListIntakesRequest) returns (ListIntakesResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -275,6 +300,8 @@ message Profile {
   HeightUnit height_typed_unit = 8;
   // The unit the goal was typed in: kilograms, or pounds (stones are typed as pounds); unspecified without one.
   WeightUnit goal_typed_unit = 9;
+  // The daily targets; always set, each none when 0 or unset.
+  IntakeTargets targets = 10;
 }
 
 // The settings a person writes; the same shape for creating and replacing.
@@ -303,6 +330,8 @@ message ProfileSettings {
   LengthInput height = 6;
   // Unset for none.
   MassInput goal_weight = 7;
+  // Unset for no targets at all.
+  IntakeTargetsInput targets = 8;
 }
 
 // A weight stored both ways (design spec 6.2); a change may be negative.
@@ -705,6 +734,7 @@ enum EntryType {
   ENTRY_TYPE_DOSE = 1;
   ENTRY_TYPE_WEIGHT = 2;
   ENTRY_TYPE_SIDE_EFFECT = 3;
+  ENTRY_TYPE_INTAKE = 4;
 }
 
 message TimelineEntry {
@@ -714,6 +744,7 @@ message TimelineEntry {
     Occurrence skipped = 2;
     Weight weight = 3;
     SideEffect side_effect = 4;
+    Intake intake = 5;
   }
 }
 
@@ -1508,4 +1539,149 @@ message PutSideEffectTypesRequest {
 
 message PutSideEffectTypesResponse {
   repeated SideEffectType types = 1;
+}
+
+// A volume of water stored both ways (design spec 6.2).
+message Volume {
+  int64 millilitres = 1;
+  // Hundredths of a US fluid ounce.
+  int64 centi_fluid_ounces = 2;
+}
+
+// A volume as typed: millilitres, or US fluid ounces as hundredths; from 1 to 10000 ml.
+message VolumeInput {
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    int64 millilitres = 1 [(buf.validate.field).int64 = {
+      gte: 1
+      lte: 10000
+    }];
+    int64 centi_fluid_ounces = 2 [(buf.validate.field).int64 = {
+      gte: 4
+      lte: 33814
+    }];
+  }
+}
+
+// An intake as the person writes it; the kind is the amount's case.
+message IntakeFields {
+  oneof amount {
+    option (buf.validate.oneof).required = true;
+    // Whole grams.
+    int64 protein_grams = 1 [(buf.validate.field).int64 = {
+      gte: 1
+      lte: 1000
+    }];
+    // Whole kilocalories.
+    int64 calories_kcal = 2 [(buf.validate.field).int64 = {
+      gte: 1
+      lte: 20000
+    }];
+    VolumeInput water = 3;
+  }
+  // From 2000-01-01, and at most a day ahead.
+  google.protobuf.Timestamp at = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).timestamp.gte = {seconds: 946684800},
+    (buf.validate.field).cel = {
+      id: "at.not_ahead"
+      message: "at is more than a day ahead"
+      expression: "this <= now + duration('86400s')"
+    }
+  ];
+  string note = 5 [(buf.validate.field).string.max_len = 500];
+}
+
+message Intake {
+  string id = 1;
+  google.protobuf.Timestamp at = 2;
+  oneof amount {
+    int64 protein_grams = 3;
+    int64 calories_kcal = 4;
+    Volume water = 5;
+  }
+  // The unit the water was typed in; its column is exact. Unspecified unless water.
+  WaterUnit water_typed_unit = 6;
+  string note = 7;
+}
+
+message LogIntakeRequest {
+  IntakeFields intake = 1 [(buf.validate.field).required = true];
+}
+
+message LogIntakeResponse {
+  Intake intake = 1;
+}
+
+message GetIntakeRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message GetIntakeResponse {
+  Intake intake = 1;
+}
+
+message UpdateIntakeRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  IntakeFields intake = 2 [(buf.validate.field).required = true];
+}
+
+message UpdateIntakeResponse {
+  Intake intake = 1;
+}
+
+message DeleteIntakeRequest {
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message DeleteIntakeResponse {}
+
+message ListIntakesRequest {
+  // Inclusive; unset for no lower bound.
+  google.protobuf.Timestamp from = 1;
+  // Exclusive; unset for no upper bound.
+  google.protobuf.Timestamp to = 2;
+  string page_token = 3 [(buf.validate.field).string.max_len = 128];
+  // 0 for the default.
+  int32 page_size = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListIntakesResponse {
+  repeated Intake intakes = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// A person's daily targets; 0 or unset is none.
+message IntakeTargets {
+  int64 protein_grams = 1;
+  int64 calories_kcal = 2;
+  Volume water = 3;
+  // The unit the water target was typed in; unspecified without one.
+  WaterUnit water_typed_unit = 4;
+}
+
+// Daily targets as typed; 0 or unset is none.
+message IntakeTargetsInput {
+  int64 protein_grams = 1 [(buf.validate.field).int64 = {
+    gte: 0
+    lte: 1000
+  }];
+  int64 calories_kcal = 2 [(buf.validate.field).int64 = {
+    gte: 0
+    lte: 20000
+  }];
+  VolumeInput water = 3;
 }

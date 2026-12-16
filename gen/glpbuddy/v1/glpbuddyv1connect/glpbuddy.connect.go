@@ -162,6 +162,21 @@ const (
 	// GlpbuddyServicePutSideEffectTypesProcedure is the fully-qualified name of the GlpbuddyService's
 	// PutSideEffectTypes RPC.
 	GlpbuddyServicePutSideEffectTypesProcedure = "/glpbuddy.v1.GlpbuddyService/PutSideEffectTypes"
+	// GlpbuddyServiceLogIntakeProcedure is the fully-qualified name of the GlpbuddyService's LogIntake
+	// RPC.
+	GlpbuddyServiceLogIntakeProcedure = "/glpbuddy.v1.GlpbuddyService/LogIntake"
+	// GlpbuddyServiceGetIntakeProcedure is the fully-qualified name of the GlpbuddyService's GetIntake
+	// RPC.
+	GlpbuddyServiceGetIntakeProcedure = "/glpbuddy.v1.GlpbuddyService/GetIntake"
+	// GlpbuddyServiceUpdateIntakeProcedure is the fully-qualified name of the GlpbuddyService's
+	// UpdateIntake RPC.
+	GlpbuddyServiceUpdateIntakeProcedure = "/glpbuddy.v1.GlpbuddyService/UpdateIntake"
+	// GlpbuddyServiceDeleteIntakeProcedure is the fully-qualified name of the GlpbuddyService's
+	// DeleteIntake RPC.
+	GlpbuddyServiceDeleteIntakeProcedure = "/glpbuddy.v1.GlpbuddyService/DeleteIntake"
+	// GlpbuddyServiceListIntakesProcedure is the fully-qualified name of the GlpbuddyService's
+	// ListIntakes RPC.
+	GlpbuddyServiceListIntakesProcedure = "/glpbuddy.v1.GlpbuddyService/ListIntakes"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -257,6 +272,16 @@ type GlpbuddyServiceClient interface {
 	ListSideEffectTypes(context.Context, *connect.Request[v1.ListSideEffectTypesRequest]) (*connect.Response[v1.ListSideEffectTypesResponse], error)
 	// Makes the caller's own side-effect names exactly the list: ids kept are renamed, new ones added, the rest removed.
 	PutSideEffectTypes(context.Context, *connect.Request[v1.PutSideEffectTypesRequest]) (*connect.Response[v1.PutSideEffectTypesResponse], error)
+	// Records an intake: protein, calories or water.
+	LogIntake(context.Context, *connect.Request[v1.LogIntakeRequest]) (*connect.Response[v1.LogIntakeResponse], error)
+	// Returns one of the caller's intakes.
+	GetIntake(context.Context, *connect.Request[v1.GetIntakeRequest]) (*connect.Response[v1.GetIntakeResponse], error)
+	// Replaces an intake's fields; it may change the kind.
+	UpdateIntake(context.Context, *connect.Request[v1.UpdateIntakeRequest]) (*connect.Response[v1.UpdateIntakeResponse], error)
+	// Deletes an intake.
+	DeleteIntake(context.Context, *connect.Request[v1.DeleteIntakeRequest]) (*connect.Response[v1.DeleteIntakeResponse], error)
+	// Lists the caller's intakes in a range, newest first, a page at a time.
+	ListIntakes(context.Context, *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -534,6 +559,36 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("PutSideEffectTypes")),
 			connect.WithClientOptions(opts...),
 		),
+		logIntake: connect.NewClient[v1.LogIntakeRequest, v1.LogIntakeResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceLogIntakeProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("LogIntake")),
+			connect.WithClientOptions(opts...),
+		),
+		getIntake: connect.NewClient[v1.GetIntakeRequest, v1.GetIntakeResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetIntakeProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetIntake")),
+			connect.WithClientOptions(opts...),
+		),
+		updateIntake: connect.NewClient[v1.UpdateIntakeRequest, v1.UpdateIntakeResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceUpdateIntakeProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateIntake")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteIntake: connect.NewClient[v1.DeleteIntakeRequest, v1.DeleteIntakeResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceDeleteIntakeProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteIntake")),
+			connect.WithClientOptions(opts...),
+		),
+		listIntakes: connect.NewClient[v1.ListIntakesRequest, v1.ListIntakesResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceListIntakesProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ListIntakes")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -583,6 +638,11 @@ type glpbuddyServiceClient struct {
 	listSideEffects         *connect.Client[v1.ListSideEffectsRequest, v1.ListSideEffectsResponse]
 	listSideEffectTypes     *connect.Client[v1.ListSideEffectTypesRequest, v1.ListSideEffectTypesResponse]
 	putSideEffectTypes      *connect.Client[v1.PutSideEffectTypesRequest, v1.PutSideEffectTypesResponse]
+	logIntake               *connect.Client[v1.LogIntakeRequest, v1.LogIntakeResponse]
+	getIntake               *connect.Client[v1.GetIntakeRequest, v1.GetIntakeResponse]
+	updateIntake            *connect.Client[v1.UpdateIntakeRequest, v1.UpdateIntakeResponse]
+	deleteIntake            *connect.Client[v1.DeleteIntakeRequest, v1.DeleteIntakeResponse]
+	listIntakes             *connect.Client[v1.ListIntakesRequest, v1.ListIntakesResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -805,6 +865,31 @@ func (c *glpbuddyServiceClient) PutSideEffectTypes(ctx context.Context, req *con
 	return c.putSideEffectTypes.CallUnary(ctx, req)
 }
 
+// LogIntake calls glpbuddy.v1.GlpbuddyService.LogIntake.
+func (c *glpbuddyServiceClient) LogIntake(ctx context.Context, req *connect.Request[v1.LogIntakeRequest]) (*connect.Response[v1.LogIntakeResponse], error) {
+	return c.logIntake.CallUnary(ctx, req)
+}
+
+// GetIntake calls glpbuddy.v1.GlpbuddyService.GetIntake.
+func (c *glpbuddyServiceClient) GetIntake(ctx context.Context, req *connect.Request[v1.GetIntakeRequest]) (*connect.Response[v1.GetIntakeResponse], error) {
+	return c.getIntake.CallUnary(ctx, req)
+}
+
+// UpdateIntake calls glpbuddy.v1.GlpbuddyService.UpdateIntake.
+func (c *glpbuddyServiceClient) UpdateIntake(ctx context.Context, req *connect.Request[v1.UpdateIntakeRequest]) (*connect.Response[v1.UpdateIntakeResponse], error) {
+	return c.updateIntake.CallUnary(ctx, req)
+}
+
+// DeleteIntake calls glpbuddy.v1.GlpbuddyService.DeleteIntake.
+func (c *glpbuddyServiceClient) DeleteIntake(ctx context.Context, req *connect.Request[v1.DeleteIntakeRequest]) (*connect.Response[v1.DeleteIntakeResponse], error) {
+	return c.deleteIntake.CallUnary(ctx, req)
+}
+
+// ListIntakes calls glpbuddy.v1.GlpbuddyService.ListIntakes.
+func (c *glpbuddyServiceClient) ListIntakes(ctx context.Context, req *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error) {
+	return c.listIntakes.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -898,6 +983,16 @@ type GlpbuddyServiceHandler interface {
 	ListSideEffectTypes(context.Context, *connect.Request[v1.ListSideEffectTypesRequest]) (*connect.Response[v1.ListSideEffectTypesResponse], error)
 	// Makes the caller's own side-effect names exactly the list: ids kept are renamed, new ones added, the rest removed.
 	PutSideEffectTypes(context.Context, *connect.Request[v1.PutSideEffectTypesRequest]) (*connect.Response[v1.PutSideEffectTypesResponse], error)
+	// Records an intake: protein, calories or water.
+	LogIntake(context.Context, *connect.Request[v1.LogIntakeRequest]) (*connect.Response[v1.LogIntakeResponse], error)
+	// Returns one of the caller's intakes.
+	GetIntake(context.Context, *connect.Request[v1.GetIntakeRequest]) (*connect.Response[v1.GetIntakeResponse], error)
+	// Replaces an intake's fields; it may change the kind.
+	UpdateIntake(context.Context, *connect.Request[v1.UpdateIntakeRequest]) (*connect.Response[v1.UpdateIntakeResponse], error)
+	// Deletes an intake.
+	DeleteIntake(context.Context, *connect.Request[v1.DeleteIntakeRequest]) (*connect.Response[v1.DeleteIntakeResponse], error)
+	// Lists the caller's intakes in a range, newest first, a page at a time.
+	ListIntakes(context.Context, *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -1171,6 +1266,36 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("PutSideEffectTypes")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceLogIntakeHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceLogIntakeProcedure,
+		svc.LogIntake,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("LogIntake")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceGetIntakeHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetIntakeProcedure,
+		svc.GetIntake,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetIntake")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceUpdateIntakeHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceUpdateIntakeProcedure,
+		svc.UpdateIntake,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("UpdateIntake")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceDeleteIntakeHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceDeleteIntakeProcedure,
+		svc.DeleteIntake,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("DeleteIntake")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceListIntakesHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceListIntakesProcedure,
+		svc.ListIntakes,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ListIntakes")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -1261,6 +1386,16 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceListSideEffectTypesHandler.ServeHTTP(w, r)
 		case GlpbuddyServicePutSideEffectTypesProcedure:
 			glpbuddyServicePutSideEffectTypesHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceLogIntakeProcedure:
+			glpbuddyServiceLogIntakeHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetIntakeProcedure:
+			glpbuddyServiceGetIntakeHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceUpdateIntakeProcedure:
+			glpbuddyServiceUpdateIntakeHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceDeleteIntakeProcedure:
+			glpbuddyServiceDeleteIntakeHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceListIntakesProcedure:
+			glpbuddyServiceListIntakesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1444,4 +1579,24 @@ func (UnimplementedGlpbuddyServiceHandler) ListSideEffectTypes(context.Context, 
 
 func (UnimplementedGlpbuddyServiceHandler) PutSideEffectTypes(context.Context, *connect.Request[v1.PutSideEffectTypesRequest]) (*connect.Response[v1.PutSideEffectTypesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.PutSideEffectTypes is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) LogIntake(context.Context, *connect.Request[v1.LogIntakeRequest]) (*connect.Response[v1.LogIntakeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.LogIntake is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetIntake(context.Context, *connect.Request[v1.GetIntakeRequest]) (*connect.Response[v1.GetIntakeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetIntake is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) UpdateIntake(context.Context, *connect.Request[v1.UpdateIntakeRequest]) (*connect.Response[v1.UpdateIntakeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.UpdateIntake is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) DeleteIntake(context.Context, *connect.Request[v1.DeleteIntakeRequest]) (*connect.Response[v1.DeleteIntakeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.DeleteIntake is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ListIntakes(context.Context, *connect.Request[v1.ListIntakesRequest]) (*connect.Response[v1.ListIntakesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ListIntakes is not implemented"))
 }
