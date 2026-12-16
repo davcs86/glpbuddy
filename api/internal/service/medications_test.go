@@ -302,47 +302,86 @@ func TestOtherPersonsIdsAreNotFound(t *testing.T) {
 	dose := logDose(t, e, ana, doseAt(med.GetId(), time.Now(), 250, apiv1.Site_SITE_THIGH_LEFT))
 	bensMed := addMed(t, e, ben, customMed("Ben's", apiv1.Route_ROUTE_INJECTION, "mg"))
 	bensDose := logDose(t, e, ben, doseAt(bensMed.GetId(), time.Now(), 250, 0))
-	calls := map[string]func(medID, doseID string) error{
-		"LogDose": func(m, _ string) error {
+	put(t, e, ana, putReq(med.GetId(), 7, time.Now().Format(time.DateOnly), "00:00", step(250, 0)))
+	put(t, e, ben, putReq(bensMed.GetId(), 7, time.Now().Format(time.DateOnly), "00:00", step(250, 0)))
+	occ := upcoming(t, e, ana, med.GetId())[0]
+	calls := map[string]func(medID, doseID, occID string) error{
+		"LogDose": func(m, _, _ string) error {
 			_, err := e.client.LogDose(ctx, as(ben, &apiv1.LogDoseRequest{Dose: doseAt(m, time.Now(), 250, 0)}))
 			return err
 		},
-		"UpdateDose": func(_, d string) error {
+		"UpdateDose": func(_, d, _ string) error {
 			_, err := e.client.UpdateDose(ctx, as(ben, &apiv1.UpdateDoseRequest{Id: d, Dose: doseAt(bensMed.GetId(), time.Now(), 250, 0)}))
 			return err
 		},
-		"UpdateDose onto their medication": func(m, _ string) error {
+		"UpdateDose onto their medication": func(m, _, _ string) error {
 			_, err := e.client.UpdateDose(ctx, as(ben, &apiv1.UpdateDoseRequest{Id: bensDose.GetId(), Dose: doseAt(m, time.Now(), 250, 0)}))
 			return err
 		},
-		"GetDose": func(_, d string) error {
+		"GetDose": func(_, d, _ string) error {
 			_, err := e.client.GetDose(ctx, as(ben, &apiv1.GetDoseRequest{Id: d}))
 			return err
 		},
-		"DeleteDose": func(_, d string) error {
+		"DeleteDose": func(_, d, _ string) error {
 			_, err := e.client.DeleteDose(ctx, as(ben, &apiv1.DeleteDoseRequest{Id: d}))
 			return err
 		},
-		"UpdateMedication": func(m, _ string) error {
+		"UpdateMedication": func(m, _, _ string) error {
 			_, err := e.client.UpdateMedication(ctx, as(ben, &apiv1.UpdateMedicationRequest{Id: m, Brand: proto.String("Wegovy")}))
 			return err
 		},
-		"ArchiveMedication": func(m, _ string) error {
+		"ArchiveMedication": func(m, _, _ string) error {
 			_, err := e.client.ArchiveMedication(ctx, as(ben, &apiv1.ArchiveMedicationRequest{Id: m}))
 			return err
 		},
-		"RestoreMedication": func(m, _ string) error {
+		"RestoreMedication": func(m, _, _ string) error {
 			_, err := e.client.RestoreMedication(ctx, as(ben, &apiv1.RestoreMedicationRequest{Id: m}))
 			return err
 		},
-		"DeleteMedication": func(m, _ string) error {
+		"DeleteMedication": func(m, _, _ string) error {
 			_, err := e.client.DeleteMedication(ctx, as(ben, &apiv1.DeleteMedicationRequest{Id: m}))
+			return err
+		},
+		"GetSchedule": func(m, _, _ string) error {
+			_, err := e.client.GetSchedule(ctx, as(ben, &apiv1.GetScheduleRequest{MedicationId: m}))
+			return err
+		},
+		"PutSchedule": func(m, _, _ string) error {
+			_, err := e.client.PutSchedule(ctx, as(ben, putReq(m, 7, "2026-03-02", "09:00", step(250, 0))))
+			return err
+		},
+		"PauseSchedule": func(m, _, _ string) error {
+			_, err := e.client.PauseSchedule(ctx, as(ben, &apiv1.PauseScheduleRequest{MedicationId: m}))
+			return err
+		},
+		"ResumeSchedule": func(m, _, _ string) error {
+			_, err := e.client.ResumeSchedule(ctx, as(ben, &apiv1.ResumeScheduleRequest{MedicationId: m}))
+			return err
+		},
+		"ListUpcoming": func(m, _, _ string) error {
+			_, err := e.client.ListUpcoming(ctx, as(ben, &apiv1.ListUpcomingRequest{MedicationId: m}))
+			return err
+		},
+		"MatchDose": func(m, _, _ string) error {
+			_, err := e.client.MatchDose(ctx, as(ben, &apiv1.MatchDoseRequest{MedicationId: m, TakenAt: timestamppb.Now()}))
+			return err
+		},
+		"MatchDose with their dose": func(_, d, _ string) error {
+			_, err := e.client.MatchDose(ctx, as(ben, &apiv1.MatchDoseRequest{MedicationId: bensMed.GetId(), TakenAt: timestamppb.Now(), DoseId: d}))
+			return err
+		},
+		"SkipOccurrence": func(_, _, o string) error {
+			_, err := e.client.SkipOccurrence(ctx, as(ben, &apiv1.SkipOccurrenceRequest{Id: o}))
+			return err
+		},
+		"AnswerLateDose": func(_, d, _ string) error {
+			_, err := e.client.AnswerLateDose(ctx, as(ben, &apiv1.AnswerLateDoseRequest{DoseId: d, Answer: apiv1.LateState_LATE_STATE_KEEP}))
 			return err
 		},
 	}
 	for name, call := range calls {
-		theirs := call(med.GetId(), dose.GetId())
-		unknown := call("no-such-medication", "no-such-dose")
+		theirs := call(med.GetId(), dose.GetId(), occ.GetId())
+		unknown := call("no-such-medication", "no-such-dose", "no-such-occurrence")
 		if connect.CodeOf(theirs) != connect.CodeNotFound || theirs.Error() != unknown.Error() {
 			t.Errorf("%s with another person's id: %v; with an unknown id: %v; want the same not_found", name, theirs, unknown)
 		}
@@ -358,6 +397,17 @@ func TestOtherPersonsIdsAreNotFound(t *testing.T) {
 	sites, err := e.client.GetSites(ctx, as(ben, &apiv1.GetSitesRequest{}))
 	if err != nil || sites.Msg.GetNext() != apiv1.Site_SITE_ABDOMEN_UPPER_LEFT {
 		t.Fatalf("ben's sites %v, %v; want ana's dose not to count", sites, err)
+	}
+	if got := upcoming(t, e, ben, ""); len(got) == 0 || got[0].GetMedicationId() != bensMed.GetId() {
+		t.Fatalf("ben's upcoming %v, want his own only", got)
+	}
+	for _, o := range upcoming(t, e, ben, "") {
+		if o.GetMedicationId() != bensMed.GetId() {
+			t.Fatalf("ben sees ana's scheduled dose %v", o)
+		}
+	}
+	if s := getSchedule(t, e, ana, med.GetId()); s.GetPaused() || s.GetIntervalDays() != 7 {
+		t.Fatalf("ana's schedule %v, want it untouched", s)
 	}
 	mine, _ := e.client.ListDoses(ctx, as(ana, &apiv1.ListDosesRequest{}))
 	if len(mine.Msg.GetDoses()) != 1 || mine.Msg.GetDoses()[0].GetMedicationId() != med.GetId() {

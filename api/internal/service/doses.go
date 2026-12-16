@@ -19,9 +19,37 @@ import (
 
 func timeUnix(unix int64) time.Time { return time.Unix(unix, 0).UTC() }
 
-func doseMsg(d store.Dose) *apiv1.Dose {
-	return &apiv1.Dose{Id: d.ID, MedicationId: d.MedicationID, TakenAt: instant(d.TakenAt), AmountMinor: d.AmountMinor,
-		Unit: d.Unit, Site: reverse(siteNames, d.Site), Note: d.Note}
+var lateStates = map[apiv1.LateState]string{apiv1.LateState_LATE_STATE_PENDING: "pending",
+	apiv1.LateState_LATE_STATE_KEEP: "keep", apiv1.LateState_LATE_STATE_COUNT: "count"}
+
+// doseMsg is d on the wire at now: a pending question past its time has lapsed, keeping the usual day.
+func doseMsg(d store.Dose, now time.Time) *apiv1.Dose {
+	msg := &apiv1.Dose{Id: d.ID, MedicationId: d.MedicationID, TakenAt: instant(d.TakenAt), AmountMinor: d.AmountMinor,
+		Unit: d.Unit, Site: reverse(siteNames, d.Site), Note: d.Note, Unlinked: d.Unlinked}
+	if d.Settles != nil {
+		msg.Settles = occurrenceMsg(*d.Settles)
+	}
+	if d.LateQuestion != "" {
+		state := reverse(lateStates, d.LateQuestion)
+		if state == apiv1.LateState_LATE_STATE_PENDING && d.LateUntil <= now.Unix() {
+			state = apiv1.LateState_LATE_STATE_KEEP
+		}
+		msg.LateQuestion = &apiv1.LateQuestion{State: state}
+	}
+	return msg
+}
+
+// fullDoseMsg is doseMsg with, for a pending question, the next dose under each answer.
+func (s *Service) fullDoseMsg(ctx context.Context, d store.Dose) (*apiv1.Dose, error) {
+	msg := doseMsg(d, s.now())
+	if q := msg.GetLateQuestion(); q.GetState() == apiv1.LateState_LATE_STATE_PENDING {
+		keep, count, err := store.LateNext(ctx, s.db, caller(ctx), d.MedicationID, d.TakenAt)
+		if err != nil {
+			return nil, s.internal(ctx, "late next", err)
+		}
+		q.KeepNextAt, q.CountNextAt = timestamppb.New(keep), timestamppb.New(count)
+	}
+	return msg, nil
 }
 
 // doseFrom checks a dose against its medication, which must be the caller's: a pill takes no site.
@@ -37,7 +65,7 @@ func (s *Service) doseFrom(ctx context.Context, f *apiv1.DoseFields) (store.Dose
 		return store.Dose{}, invalid("site_on_pill")
 	}
 	return store.Dose{MedicationID: m.ID, TakenAt: f.GetTakenAt().AsTime().Unix(), AmountMinor: f.GetAmountMinor(),
-		Site: siteNames[f.GetSite()], Note: f.GetNote()}, nil
+		Site: siteNames[f.GetSite()], Note: f.GetNote(), Unlinked: f.GetUnlinked()}, nil
 }
 
 func (s *Service) doseResponse(ctx context.Context, id string) (*apiv1.Dose, error) {
@@ -45,7 +73,7 @@ func (s *Service) doseResponse(ctx context.Context, id string) (*apiv1.Dose, err
 	if err != nil {
 		return nil, s.internal(ctx, "read dose", err)
 	}
-	return doseMsg(d), nil
+	return s.fullDoseMsg(ctx, d)
 }
 
 func (s *Service) LogDose(ctx context.Context, req *connect.Request[apiv1.LogDoseRequest]) (*connect.Response[apiv1.LogDoseResponse], error) {
@@ -53,7 +81,7 @@ func (s *Service) LogDose(ctx context.Context, req *connect.Request[apiv1.LogDos
 	if err != nil {
 		return nil, err
 	}
-	id, err := store.LogDose(ctx, s.db, caller(ctx), d)
+	id, err := store.LogDose(ctx, s.db, caller(ctx), d, s.now())
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, notFound()
 	}
@@ -78,7 +106,7 @@ func (s *Service) UpdateDose(ctx context.Context, req *connect.Request[apiv1.Upd
 		return nil, err
 	}
 	d.ID = req.Msg.GetId()
-	switch err := store.UpdateDose(ctx, s.db, caller(ctx), d); {
+	switch err := store.UpdateDose(ctx, s.db, caller(ctx), d, s.now()); {
 	case errors.Is(err, sql.ErrNoRows):
 		return nil, notFound()
 	case err != nil:
@@ -99,11 +127,15 @@ func (s *Service) GetDose(ctx context.Context, req *connect.Request[apiv1.GetDos
 	if err != nil {
 		return nil, s.internal(ctx, "get dose", err)
 	}
-	return connect.NewResponse(&apiv1.GetDoseResponse{Dose: doseMsg(d)}), nil
+	msg, err := s.fullDoseMsg(ctx, d)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&apiv1.GetDoseResponse{Dose: msg}), nil
 }
 
 func (s *Service) DeleteDose(ctx context.Context, req *connect.Request[apiv1.DeleteDoseRequest]) (*connect.Response[apiv1.DeleteDoseResponse], error) {
-	switch err := store.DeleteDose(ctx, s.db, caller(ctx), req.Msg.GetId()); {
+	switch err := store.DeleteDose(ctx, s.db, caller(ctx), req.Msg.GetId(), s.now()); {
 	case errors.Is(err, sql.ErrNoRows):
 		return nil, notFound()
 	case err != nil:
@@ -184,7 +216,7 @@ func (s *Service) ListDoses(ctx context.Context, req *connect.Request[apiv1.List
 	}
 	res := &apiv1.ListDosesResponse{NextPageToken: next}
 	for _, d := range doses {
-		res.Doses = append(res.Doses, doseMsg(d))
+		res.Doses = append(res.Doses, doseMsg(d, s.now()))
 	}
 	return connect.NewResponse(res), nil
 }

@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file glpbuddy/v1/glpbuddy.proto.
  */
 export const file_glpbuddy_v1_glpbuddy: GenFile = /*@__PURE__*/
-  fileDesc("ChpnbHBidWRkeS92MS9nbHBidWRkeS5wcm90bxILZ2xwYnVkZHkudjEiEgoQR2V0U3RhdHVzUmVxdWVzdCIfChFHZXRTdGF0dXNSZXNwb25zZRIKCgJvaxgBIAEoCCK6AQoHUHJvZmlsZRIUCgxkaXNwbGF5X25hbWUYASABKAkSEQoJdGltZV96b25lGAIgASgJEiwKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdBIsCgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXQSKgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdCL8AQoPUHJvZmlsZVNldHRpbmdzEh8KDGRpc3BsYXlfbmFtZRgBIAEoCUIJukgGcgQQARg8EhwKCXRpbWVfem9uZRgCIAEoCUIJukgGcgQQARhAEjgKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdEIKukgHggEEEAEgABI4CgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXRCCrpIB4IBBBABIAASNgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdEIKukgHggEEEAEgACITChFHZXRQcm9maWxlUmVxdWVzdCI7ChJHZXRQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUQ3JlYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVDcmVhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVVcGRhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUipwEKDENhdGFsb2dFbnRyeRIKCgJpZBgBIAEoCRIUCgxnZW5lcmljX25hbWUYAiABKAkSDgoGYnJhbmRzGAMgAygJEiEKBXJvdXRlGAQgASgOMhIuZ2xwYnVkZHkudjEuUm91dGUSDAoEdW5pdBgFIAEoCRIXCg9zdHJlbmd0aHNfbWlub3IYBiADKAMSGwoTdXN1YWxfaW50ZXJ2YWxfZGF5cxgHIAEoBSIUChJMaXN0Q2F0YWxvZ1JlcXVlc3QiQQoTTGlzdENhdGFsb2dSZXNwb25zZRIqCgdlbnRyaWVzGAEgAygLMhkuZ2xwYnVkZHkudjEuQ2F0YWxvZ0VudHJ5InoKCFNzb1Byb29mEhoKBmlzc3VlchgBIAEoCUIKukgHcgUQARiABBIbCgdzdWJqZWN0GAIgASgJQgq6SAdyBRABGIACEjUKCWF1dGhfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBrpIA8gBASJAChRFcmFzZU15UmVjb3JkUmVxdWVzdBIoCglzc29fcHJvb2YYASABKAsyFS5nbHBidWRkeS52MS5Tc29Qcm9vZiIXChVFcmFzZU15UmVjb3JkUmVzcG9uc2UiPAoeRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXF1ZXN0EhoKB3VzZXJfaWQYASABKAlCCbpIBnIEEAEYQCIhCh9FcmFzZURpc2FibGVkVXNlclJlY29yZFJlc3BvbnNlIp8CChBDdXN0b21NZWRpY2F0aW9uEhcKBG5hbWUYASABKAlCCbpIBnIEEAEYPBItCgVyb3V0ZRgCIAEoDjISLmdscGJ1ZGR5LnYxLlJvdXRlQgq6SAeCAQQQASAAEicKBHVuaXQYAyABKAlCGbpIFnIUUgJtZ1IDbWNnUgV1bml0c1ICbWwSNQoPaGFsZl9saWZlX2hvdXJzGAQgASgBQhe6SBQSEhkAAAAAAECfQCmamZmZmZm5P0gAiAEBEjgKEnRpbWVfdG9fcGVha19ob3VycxgFIAEoAUIXukgUEhIZAAAAAABAn0ApmpmZmZmZuT9IAYgBAUISChBfaGFsZl9saWZlX2hvdXJzQhUKE190aW1lX3RvX3BlYWtfaG91cnMinAMKCk1lZGljYXRpb24SCgoCaWQYASABKAkSEgoKY2F0YWxvZ19pZBgCIAEoCRINCgVicmFuZBgDIAEoCRIMCgRuYW1lGAQgASgJEiEKBXJvdXRlGAUgASgOMhIuZ2xwYnVkZHkudjEuUm91dGUSDAoEdW5pdBgGIAEoCRIcCg9oYWxmX2xpZmVfaG91cnMYByABKAFIAIgBARIfChJ0aW1lX3RvX3BlYWtfaG91cnMYCCABKAFIAYgBARITCgtjb2xvdXJfc2xvdBgJIAEoBRIQCghhcmNoaXZlZBgKIAEoCBIxCg1maXJzdF9kb3NlX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpkb3NlX2NvdW50GAwgASgFEjAKDGxhc3RfZG9zZV9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOc3RyZW5ndGhfbWlub3IYDiABKANCEgoQX2hhbGZfbGlmZV9ob3Vyc0IVChNfdGltZV90b19wZWFrX2hvdXJzIrsBChdDcmVhdGVNZWRpY2F0aW9uUmVxdWVzdBIfCgpjYXRhbG9nX2lkGAEgASgJQgm6SAZyBBABGEBIABIvCgZjdXN0b20YAiABKAsyHS5nbHBidWRkeS52MS5DdXN0b21NZWRpY2F0aW9uSAASFgoFYnJhbmQYAyABKAlCB7pIBHICGDwSJQoOc3RyZW5ndGhfbWlub3IYBCABKANCDbpICiIIGICU69wDKABCDwoGc291cmNlEgW6SAIIASJHChhDcmVhdGVNZWRpY2F0aW9uUmVzcG9uc2USKwoKbWVkaWNhdGlvbhgBIAEoCzIXLmdscGJ1ZGR5LnYxLk1lZGljYXRpb24iMgoWTGlzdE1lZGljYXRpb25zUmVxdWVzdBIYChBpbmNsdWRlX2FyY2hpdmVkGAEgASgIIlsKF0xpc3RNZWRpY2F0aW9uc1Jlc3BvbnNlEiwKC21lZGljYXRpb25zGAEgAygLMhcuZ2xwYnVkZHkudjEuTWVkaWNhdGlvbhISCgptYXhfYWN0aXZlGAIgASgFIpYBChdVcGRhdGVNZWRpY2F0aW9uUmVxdWVzdBIVCgJpZBgBIAEoCUIJukgGcgQQARhAEjIKBmN1c3RvbRgCIAEoCzIdLmdscGJ1ZGR5LnYxLkN1c3RvbU1lZGljYXRpb25IAIgBARIbCgVicmFuZBgDIAEoCUIHukgEcgIYPEgBiAEBQgkKB19jdXN0b21CCAoGX2JyYW5kIkcKGFVwZGF0ZU1lZGljYXRpb25SZXNwb25zZRIrCgptZWRpY2F0aW9uGAEgASgLMhcuZ2xwYnVkZHkudjEuTWVkaWNhdGlvbiIxChhBcmNoaXZlTWVkaWNhdGlvblJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQCIbChlBcmNoaXZlTWVkaWNhdGlvblJlc3BvbnNlIjEKGFJlc3RvcmVNZWRpY2F0aW9uUmVxdWVzdBIVCgJpZBgBIAEoCUIJukgGcgQQARhAIhsKGVJlc3RvcmVNZWRpY2F0aW9uUmVzcG9uc2UiMAoXRGVsZXRlTWVkaWNhdGlvblJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQCIaChhEZWxldGVNZWRpY2F0aW9uUmVzcG9uc2UiqgEKBERvc2USCgoCaWQYASABKAkSFQoNbWVkaWNhdGlvbl9pZBgCIAEoCRIsCgh0YWtlbl9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMYW1vdW50X21pbm9yGAQgASgDEgwKBHVuaXQYBSABKAkSHwoEc2l0ZRgGIAEoDjIRLmdscGJ1ZGR5LnYxLlNpdGUSDAoEbm90ZRgHIAEoCSK0AgoKRG9zZUZpZWxkcxIgCg1tZWRpY2F0aW9uX2lkGAEgASgJQgm6SAZyBBABGEASmwEKCHRha2VuX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEJtukhqugFZChJ0YWtlbl9hdC5ub3RfYWhlYWQSIXRha2VuX2F0IGlzIG1vcmUgdGhhbiBhIGRheSBhaGVhZBogdGhpcyA8PSBub3cgKyBkdXJhdGlvbignODY0MDBzJynIAQGyAQgyBgiAh7XDAxIjCgxhbW91bnRfbWlub3IYAyABKANCDbpICiIIGICU69wDIAASKQoEc2l0ZRgEIAEoDjIRLmdscGJ1ZGR5LnYxLlNpdGVCCLpIBYIBAhABEhYKBG5vdGUYBSABKAlCCLpIBXIDGPQDIj8KDkxvZ0Rvc2VSZXF1ZXN0Ei0KBGRvc2UYASABKAsyFy5nbHBidWRkeS52MS5Eb3NlRmllbGRzQga6SAPIAQEiMgoPTG9nRG9zZVJlc3BvbnNlEh8KBGRvc2UYASABKAsyES5nbHBidWRkeS52MS5Eb3NlIlkKEVVwZGF0ZURvc2VSZXF1ZXN0EhUKAmlkGAEgASgJQgm6SAZyBBABGEASLQoEZG9zZRgCIAEoCzIXLmdscGJ1ZGR5LnYxLkRvc2VGaWVsZHNCBrpIA8gBASI1ChJVcGRhdGVEb3NlUmVzcG9uc2USHwoEZG9zZRgBIAEoCzIRLmdscGJ1ZGR5LnYxLkRvc2UiJwoOR2V0RG9zZVJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQCIyCg9HZXREb3NlUmVzcG9uc2USHwoEZG9zZRgBIAEoCzIRLmdscGJ1ZGR5LnYxLkRvc2UiKgoRRGVsZXRlRG9zZVJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQCIUChJEZWxldGVEb3NlUmVzcG9uc2UioQEKEExpc3REb3Nlc1JlcXVlc3QSKAoEZnJvbRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJgoCdG8YAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhwKCnBhZ2VfdG9rZW4YAyABKAlCCLpIBXIDGIABEh0KCXBhZ2Vfc2l6ZRgEIAEoBUIKukgHGgUYyAEoACJOChFMaXN0RG9zZXNSZXNwb25zZRIgCgVkb3NlcxgBIAMoCzIRLmdscGJ1ZGR5LnYxLkRvc2USFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIoABCglTaXRlU3RhdGUSHwoEc2l0ZRgBIAEoDjIRLmdscGJ1ZGR5LnYxLlNpdGUSDwoHZW5hYmxlZBgCIAEoCBItCglsYXN0X3VzZWQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnRpbWVzX3VzZWQYBCABKAUiEQoPR2V0U2l0ZXNSZXF1ZXN0IloKEEdldFNpdGVzUmVzcG9uc2USJQoFc2l0ZXMYASADKAsyFi5nbHBidWRkeS52MS5TaXRlU3RhdGUSHwoEbmV4dBgCIAEoDjIRLmdscGJ1ZGR5LnYxLlNpdGUiUwoWUHV0U2l0ZVNldHRpbmdzUmVxdWVzdBI5CgdlbmFibGVkGAEgAygOMhEuZ2xwYnVkZHkudjEuU2l0ZUIVukgSkgEPCAEQCBgBIgeCAQQQASAAIhkKF1B1dFNpdGVTZXR0aW5nc1Jlc3BvbnNlIjsKDVRpbWVsaW5lRW50cnkSIQoEZG9zZRgBIAEoCzIRLmdscGJ1ZGR5LnYxLkRvc2VIAEIHCgVlbnRyeSLfAQoSR2V0VGltZWxpbmVSZXF1ZXN0EigKBGZyb20YASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKAnRvGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI6CgV0eXBlcxgDIAMoDjIWLmdscGJ1ZGR5LnYxLkVudHJ5VHlwZUITukgQkgENEBAYASIHggEEEAEgABIcCgpwYWdlX3Rva2VuGAQgASgJQgi6SAVyAxiAARIdCglwYWdlX3NpemUYBSABKAVCCrpIBxoFGMgBKAAiWwoTR2V0VGltZWxpbmVSZXNwb25zZRIrCgdlbnRyaWVzGAEgAygLMhouZ2xwYnVkZHkudjEuVGltZWxpbmVFbnRyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiEAoOR2V0SG9tZVJlcXVlc3QiuQEKD0dldEhvbWVSZXNwb25zZRIpCg5zdWdnZXN0ZWRfc2l0ZRgBIAEoDjIRLmdscGJ1ZGR5LnYxLlNpdGUSNwoTc3VnZ2VzdGVkX2xhc3RfdXNlZBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKgoGbGF0ZXN0GAMgAygLMhouZ2xwYnVkZHkudjEuVGltZWxpbmVFbnRyeRIWCg5oYXNfbWVkaWNhdGlvbhgEIAEoCCpoCgpXZWlnaHRVbml0EhsKF1dFSUdIVF9VTklUX1VOU1BFQ0lGSUVEEAASEgoOV0VJR0hUX1VOSVRfS0cQARISCg5XRUlHSFRfVU5JVF9MQhACEhUKEVdFSUdIVF9VTklUX1NUX0xCEAMqVAoKSGVpZ2h0VW5pdBIbChdIRUlHSFRfVU5JVF9VTlNQRUNJRklFRBAAEhIKDkhFSUdIVF9VTklUX0NNEAESFQoRSEVJR0hUX1VOSVRfRlRfSU4QAipPCglXYXRlclVuaXQSGgoWV0FURVJfVU5JVF9VTlNQRUNJRklFRBAAEhEKDVdBVEVSX1VOSVRfTUwQARITCg9XQVRFUl9VTklUX0ZMT1oQAipDCgVSb3V0ZRIVChFST1VURV9VTlNQRUNJRklFRBAAEhMKD1JPVVRFX0lOSkVDVElPThABEg4KClJPVVRFX09SQUwQAiruAQoEU2l0ZRIUChBTSVRFX1VOU1BFQ0lGSUVEEAASGwoXU0lURV9BQkRPTUVOX1VQUEVSX0xFRlQQARIcChhTSVRFX0FCRE9NRU5fVVBQRVJfUklHSFQQAhIbChdTSVRFX0FCRE9NRU5fTE9XRVJfTEVGVBADEhwKGFNJVEVfQUJET01FTl9MT1dFUl9SSUdIVBAEEhMKD1NJVEVfVEhJR0hfTEVGVBAFEhQKEFNJVEVfVEhJR0hfUklHSFQQBhIWChJTSVRFX0FSTV9MRUZUX0JBQ0sQBxIXChNTSVRFX0FSTV9SSUdIVF9CQUNLEAgqPAoJRW50cnlUeXBlEhoKFkVOVFJZX1RZUEVfVU5TUEVDSUZJRUQQABITCg9FTlRSWV9UWVBFX0RPU0UQATLEEwoPR2xwYnVkZHlTZXJ2aWNlElIKCUdldFN0YXR1cxIdLmdscGJ1ZGR5LnYxLkdldFN0YXR1c1JlcXVlc3QaHi5nbHBidWRkeS52MS5HZXRTdGF0dXNSZXNwb25zZSIGirUYAhABEmAKCkdldFByb2ZpbGUSHi5nbHBidWRkeS52MS5HZXRQcm9maWxlUmVxdWVzdBofLmdscGJ1ZGR5LnYxLkdldFByb2ZpbGVSZXNwb25zZSIRirUYDQoLcmVjb3JkOnJlYWQSagoNQ3JlYXRlUHJvZmlsZRIhLmdscGJ1ZGR5LnYxLkNyZWF0ZVByb2ZpbGVSZXF1ZXN0GiIuZ2xwYnVkZHkudjEuQ3JlYXRlUHJvZmlsZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSagoNVXBkYXRlUHJvZmlsZRIhLmdscGJ1ZGR5LnYxLlVwZGF0ZVByb2ZpbGVSZXF1ZXN0GiIuZ2xwYnVkZHkudjEuVXBkYXRlUHJvZmlsZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUS/gEKC0xpc3RDYXRhbG9nEh8uZ2xwYnVkZHkudjEuTGlzdENhdGFsb2dSZXF1ZXN0GiAuZ2xwYnVkZHkudjEuTGlzdENhdGFsb2dSZXNwb25zZSKrAYq1GA4KDGNhdGFsb2c6cmVhZJK1GJQBCpEBTGlzdCB0aGUgR0xQLTEgbWVkaWNhdGlvbnMgZ2xwYnVkZHkga25vd3M6IGVhY2ggc3Vic3RhbmNlIGFuZCByb3V0ZSB3aXRoIGl0cyBicmFuZCBuYW1lcyBhbmQgdW5pdC4gUmVmZXJlbmNlIGRhdGEgb25seTsgaXQgaG9sZHMgbm8gb25lJ3MgcmVjb3JkLhJqCg1FcmFzZU15UmVjb3JkEiEuZ2xwYnVkZHkudjEuRXJhc2VNeVJlY29yZFJlcXVlc3QaIi5nbHBidWRkeS52MS5FcmFzZU15UmVjb3JkUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRKRAQoXRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmQSKy5nbHBidWRkeS52MS5FcmFzZURpc2FibGVkVXNlclJlY29yZFJlcXVlc3QaLC5nbHBidWRkeS52MS5FcmFzZURpc2FibGVkVXNlclJlY29yZFJlc3BvbnNlIhuKtRgXChVyZWNvcmQ6ZXJhc2VfZGlzYWJsZWQScwoQQ3JlYXRlTWVkaWNhdGlvbhIkLmdscGJ1ZGR5LnYxLkNyZWF0ZU1lZGljYXRpb25SZXF1ZXN0GiUuZ2xwYnVkZHkudjEuQ3JlYXRlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSbwoPTGlzdE1lZGljYXRpb25zEiMuZ2xwYnVkZHkudjEuTGlzdE1lZGljYXRpb25zUmVxdWVzdBokLmdscGJ1ZGR5LnYxLkxpc3RNZWRpY2F0aW9uc1Jlc3BvbnNlIhGKtRgNCgtyZWNvcmQ6cmVhZBJzChBVcGRhdGVNZWRpY2F0aW9uEiQuZ2xwYnVkZHkudjEuVXBkYXRlTWVkaWNhdGlvblJlcXVlc3QaJS5nbHBidWRkeS52MS5VcGRhdGVNZWRpY2F0aW9uUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJ2ChFBcmNoaXZlTWVkaWNhdGlvbhIlLmdscGJ1ZGR5LnYxLkFyY2hpdmVNZWRpY2F0aW9uUmVxdWVzdBomLmdscGJ1ZGR5LnYxLkFyY2hpdmVNZWRpY2F0aW9uUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJ2ChFSZXN0b3JlTWVkaWNhdGlvbhIlLmdscGJ1ZGR5LnYxLlJlc3RvcmVNZWRpY2F0aW9uUmVxdWVzdBomLmdscGJ1ZGR5LnYxLlJlc3RvcmVNZWRpY2F0aW9uUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJzChBEZWxldGVNZWRpY2F0aW9uEiQuZ2xwYnVkZHkudjEuRGVsZXRlTWVkaWNhdGlvblJlcXVlc3QaJS5nbHBidWRkeS52MS5EZWxldGVNZWRpY2F0aW9uUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJYCgdMb2dEb3NlEhsuZ2xwYnVkZHkudjEuTG9nRG9zZVJlcXVlc3QaHC5nbHBidWRkeS52MS5Mb2dEb3NlUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJhCgpVcGRhdGVEb3NlEh4uZ2xwYnVkZHkudjEuVXBkYXRlRG9zZVJlcXVlc3QaHy5nbHBidWRkeS52MS5VcGRhdGVEb3NlUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJXCgdHZXREb3NlEhsuZ2xwYnVkZHkudjEuR2V0RG9zZVJlcXVlc3QaHC5nbHBidWRkeS52MS5HZXREb3NlUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkEmEKCkRlbGV0ZURvc2USHi5nbHBidWRkeS52MS5EZWxldGVEb3NlUmVxdWVzdBofLmdscGJ1ZGR5LnYxLkRlbGV0ZURvc2VSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEl0KCUxpc3REb3NlcxIdLmdscGJ1ZGR5LnYxLkxpc3REb3Nlc1JlcXVlc3QaHi5nbHBidWRkeS52MS5MaXN0RG9zZXNSZXNwb25zZSIRirUYDQoLcmVjb3JkOnJlYWQSWgoIR2V0U2l0ZXMSHC5nbHBidWRkeS52MS5HZXRTaXRlc1JlcXVlc3QaHS5nbHBidWRkeS52MS5HZXRTaXRlc1Jlc3BvbnNlIhGKtRgNCgtyZWNvcmQ6cmVhZBJwCg9QdXRTaXRlU2V0dGluZ3MSIy5nbHBidWRkeS52MS5QdXRTaXRlU2V0dGluZ3NSZXF1ZXN0GiQuZ2xwYnVkZHkudjEuUHV0U2l0ZVNldHRpbmdzUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJjCgtHZXRUaW1lbGluZRIfLmdscGJ1ZGR5LnYxLkdldFRpbWVsaW5lUmVxdWVzdBogLmdscGJ1ZGR5LnYxLkdldFRpbWVsaW5lUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkElcKB0dldEhvbWUSGy5nbHBidWRkeS52MS5HZXRIb21lUmVxdWVzdBocLmdscGJ1ZGR5LnYxLkdldEhvbWVSZXNwb25zZSIRirUYDQoLcmVjb3JkOnJlYWRCOFo2Z2l0aHViLmNvbS9kYXZjczg2L2dscGJ1ZGR5L2dlbi9nbHBidWRkeS92MTtnbHBidWRkeXYxYgZwcm90bzM", [file_buf_validate_validate, file_google_protobuf_timestamp, file_tenantkit_auth_v1_options]);
+  fileDesc("ChpnbHBidWRkeS92MS9nbHBidWRkeS5wcm90bxILZ2xwYnVkZHkudjEiEgoQR2V0U3RhdHVzUmVxdWVzdCIfChFHZXRTdGF0dXNSZXNwb25zZRIKCgJvaxgBIAEoCCK6AQoHUHJvZmlsZRIUCgxkaXNwbGF5X25hbWUYASABKAkSEQoJdGltZV96b25lGAIgASgJEiwKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdBIsCgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXQSKgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdCL8AQoPUHJvZmlsZVNldHRpbmdzEh8KDGRpc3BsYXlfbmFtZRgBIAEoCUIJukgGcgQQARg8EhwKCXRpbWVfem9uZRgCIAEoCUIJukgGcgQQARhAEjgKC3dlaWdodF91bml0GAMgASgOMhcuZ2xwYnVkZHkudjEuV2VpZ2h0VW5pdEIKukgHggEEEAEgABI4CgtoZWlnaHRfdW5pdBgEIAEoDjIXLmdscGJ1ZGR5LnYxLkhlaWdodFVuaXRCCrpIB4IBBBABIAASNgoKd2F0ZXJfdW5pdBgFIAEoDjIWLmdscGJ1ZGR5LnYxLldhdGVyVW5pdEIKukgHggEEEAEgACITChFHZXRQcm9maWxlUmVxdWVzdCI7ChJHZXRQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUQ3JlYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVDcmVhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUiTgoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSNgoIc2V0dGluZ3MYASABKAsyHC5nbHBidWRkeS52MS5Qcm9maWxlU2V0dGluZ3NCBrpIA8gBASI+ChVVcGRhdGVQcm9maWxlUmVzcG9uc2USJQoHcHJvZmlsZRgBIAEoCzIULmdscGJ1ZGR5LnYxLlByb2ZpbGUipwEKDENhdGFsb2dFbnRyeRIKCgJpZBgBIAEoCRIUCgxnZW5lcmljX25hbWUYAiABKAkSDgoGYnJhbmRzGAMgAygJEiEKBXJvdXRlGAQgASgOMhIuZ2xwYnVkZHkudjEuUm91dGUSDAoEdW5pdBgFIAEoCRIXCg9zdHJlbmd0aHNfbWlub3IYBiADKAMSGwoTdXN1YWxfaW50ZXJ2YWxfZGF5cxgHIAEoBSIUChJMaXN0Q2F0YWxvZ1JlcXVlc3QiQQoTTGlzdENhdGFsb2dSZXNwb25zZRIqCgdlbnRyaWVzGAEgAygLMhkuZ2xwYnVkZHkudjEuQ2F0YWxvZ0VudHJ5InoKCFNzb1Byb29mEhoKBmlzc3VlchgBIAEoCUIKukgHcgUQARiABBIbCgdzdWJqZWN0GAIgASgJQgq6SAdyBRABGIACEjUKCWF1dGhfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBrpIA8gBASJAChRFcmFzZU15UmVjb3JkUmVxdWVzdBIoCglzc29fcHJvb2YYASABKAsyFS5nbHBidWRkeS52MS5Tc29Qcm9vZiIXChVFcmFzZU15UmVjb3JkUmVzcG9uc2UiPAoeRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXF1ZXN0EhoKB3VzZXJfaWQYASABKAlCCbpIBnIEEAEYQCIhCh9FcmFzZURpc2FibGVkVXNlclJlY29yZFJlc3BvbnNlIp8CChBDdXN0b21NZWRpY2F0aW9uEhcKBG5hbWUYASABKAlCCbpIBnIEEAEYPBItCgVyb3V0ZRgCIAEoDjISLmdscGJ1ZGR5LnYxLlJvdXRlQgq6SAeCAQQQASAAEicKBHVuaXQYAyABKAlCGbpIFnIUUgJtZ1IDbWNnUgV1bml0c1ICbWwSNQoPaGFsZl9saWZlX2hvdXJzGAQgASgBQhe6SBQSEhkAAAAAAECfQCmamZmZmZm5P0gAiAEBEjgKEnRpbWVfdG9fcGVha19ob3VycxgFIAEoAUIXukgUEhIZAAAAAABAn0ApmpmZmZmZuT9IAYgBAUISChBfaGFsZl9saWZlX2hvdXJzQhUKE190aW1lX3RvX3BlYWtfaG91cnMinAMKCk1lZGljYXRpb24SCgoCaWQYASABKAkSEgoKY2F0YWxvZ19pZBgCIAEoCRINCgVicmFuZBgDIAEoCRIMCgRuYW1lGAQgASgJEiEKBXJvdXRlGAUgASgOMhIuZ2xwYnVkZHkudjEuUm91dGUSDAoEdW5pdBgGIAEoCRIcCg9oYWxmX2xpZmVfaG91cnMYByABKAFIAIgBARIfChJ0aW1lX3RvX3BlYWtfaG91cnMYCCABKAFIAYgBARITCgtjb2xvdXJfc2xvdBgJIAEoBRIQCghhcmNoaXZlZBgKIAEoCBIxCg1maXJzdF9kb3NlX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpkb3NlX2NvdW50GAwgASgFEjAKDGxhc3RfZG9zZV9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOc3RyZW5ndGhfbWlub3IYDiABKANCEgoQX2hhbGZfbGlmZV9ob3Vyc0IVChNfdGltZV90b19wZWFrX2hvdXJzIrsBChdDcmVhdGVNZWRpY2F0aW9uUmVxdWVzdBIfCgpjYXRhbG9nX2lkGAEgASgJQgm6SAZyBBABGEBIABIvCgZjdXN0b20YAiABKAsyHS5nbHBidWRkeS52MS5DdXN0b21NZWRpY2F0aW9uSAASFgoFYnJhbmQYAyABKAlCB7pIBHICGDwSJQoOc3RyZW5ndGhfbWlub3IYBCABKANCDbpICiIIGICU69wDKABCDwoGc291cmNlEgW6SAIIASJHChhDcmVhdGVNZWRpY2F0aW9uUmVzcG9uc2USKwoKbWVkaWNhdGlvbhgBIAEoCzIXLmdscGJ1ZGR5LnYxLk1lZGljYXRpb24iMgoWTGlzdE1lZGljYXRpb25zUmVxdWVzdBIYChBpbmNsdWRlX2FyY2hpdmVkGAEgASgIIlsKF0xpc3RNZWRpY2F0aW9uc1Jlc3BvbnNlEiwKC21lZGljYXRpb25zGAEgAygLMhcuZ2xwYnVkZHkudjEuTWVkaWNhdGlvbhISCgptYXhfYWN0aXZlGAIgASgFIpYBChdVcGRhdGVNZWRpY2F0aW9uUmVxdWVzdBIVCgJpZBgBIAEoCUIJukgGcgQQARhAEjIKBmN1c3RvbRgCIAEoCzIdLmdscGJ1ZGR5LnYxLkN1c3RvbU1lZGljYXRpb25IAIgBARIbCgVicmFuZBgDIAEoCUIHukgEcgIYPEgBiAEBQgkKB19jdXN0b21CCAoGX2JyYW5kIkcKGFVwZGF0ZU1lZGljYXRpb25SZXNwb25zZRIrCgptZWRpY2F0aW9uGAEgASgLMhcuZ2xwYnVkZHkudjEuTWVkaWNhdGlvbiIxChhBcmNoaXZlTWVkaWNhdGlvblJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQCIbChlBcmNoaXZlTWVkaWNhdGlvblJlc3BvbnNlIjEKGFJlc3RvcmVNZWRpY2F0aW9uUmVxdWVzdBIVCgJpZBgBIAEoCUIJukgGcgQQARhAIhsKGVJlc3RvcmVNZWRpY2F0aW9uUmVzcG9uc2UiMAoXRGVsZXRlTWVkaWNhdGlvblJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQCIaChhEZWxldGVNZWRpY2F0aW9uUmVzcG9uc2UimAIKBERvc2USCgoCaWQYASABKAkSFQoNbWVkaWNhdGlvbl9pZBgCIAEoCRIsCgh0YWtlbl9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMYW1vdW50X21pbm9yGAQgASgDEgwKBHVuaXQYBSABKAkSHwoEc2l0ZRgGIAEoDjIRLmdscGJ1ZGR5LnYxLlNpdGUSDAoEbm90ZRgHIAEoCRIoCgdzZXR0bGVzGAggASgLMhcuZ2xwYnVkZHkudjEuT2NjdXJyZW5jZRIwCg1sYXRlX3F1ZXN0aW9uGAkgASgLMhkuZ2xwYnVkZHkudjEuTGF0ZVF1ZXN0aW9uEhAKCHVubGlua2VkGAogASgIIsYCCgpEb3NlRmllbGRzEiAKDW1lZGljYXRpb25faWQYASABKAlCCbpIBnIEEAEYQBKbAQoIdGFrZW5fYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQm26SGq6AVkKEnRha2VuX2F0Lm5vdF9haGVhZBIhdGFrZW5fYXQgaXMgbW9yZSB0aGFuIGEgZGF5IGFoZWFkGiB0aGlzIDw9IG5vdyArIGR1cmF0aW9uKCc4NjQwMHMnKcgBAbIBCDIGCICHtcMDEiMKDGFtb3VudF9taW5vchgDIAEoA0INukgKIggYgJTr3AMgABIpCgRzaXRlGAQgASgOMhEuZ2xwYnVkZHkudjEuU2l0ZUIIukgFggECEAESFgoEbm90ZRgFIAEoCUIIukgFcgMY9AMSEAoIdW5saW5rZWQYBiABKAgiPwoOTG9nRG9zZVJlcXVlc3QSLQoEZG9zZRgBIAEoCzIXLmdscGJ1ZGR5LnYxLkRvc2VGaWVsZHNCBrpIA8gBASIyCg9Mb2dEb3NlUmVzcG9uc2USHwoEZG9zZRgBIAEoCzIRLmdscGJ1ZGR5LnYxLkRvc2UiWQoRVXBkYXRlRG9zZVJlcXVlc3QSFQoCaWQYASABKAlCCbpIBnIEEAEYQBItCgRkb3NlGAIgASgLMhcuZ2xwYnVkZHkudjEuRG9zZUZpZWxkc0IGukgDyAEBIjUKElVwZGF0ZURvc2VSZXNwb25zZRIfCgRkb3NlGAEgASgLMhEuZ2xwYnVkZHkudjEuRG9zZSInCg5HZXREb3NlUmVxdWVzdBIVCgJpZBgBIAEoCUIJukgGcgQQARhAIjIKD0dldERvc2VSZXNwb25zZRIfCgRkb3NlGAEgASgLMhEuZ2xwYnVkZHkudjEuRG9zZSIqChFEZWxldGVEb3NlUmVxdWVzdBIVCgJpZBgBIAEoCUIJukgGcgQQARhAIhQKEkRlbGV0ZURvc2VSZXNwb25zZSKhAQoQTGlzdERvc2VzUmVxdWVzdBIoCgRmcm9tGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBImCgJ0bxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHAoKcGFnZV90b2tlbhgDIAEoCUIIukgFcgMYgAESHQoJcGFnZV9zaXplGAQgASgFQgq6SAcaBRjIASgAIk4KEUxpc3REb3Nlc1Jlc3BvbnNlEiAKBWRvc2VzGAEgAygLMhEuZ2xwYnVkZHkudjEuRG9zZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkigAEKCVNpdGVTdGF0ZRIfCgRzaXRlGAEgASgOMhEuZ2xwYnVkZHkudjEuU2l0ZRIPCgdlbmFibGVkGAIgASgIEi0KCWxhc3RfdXNlZBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKdGltZXNfdXNlZBgEIAEoBSIRCg9HZXRTaXRlc1JlcXVlc3QiWgoQR2V0U2l0ZXNSZXNwb25zZRIlCgVzaXRlcxgBIAMoCzIWLmdscGJ1ZGR5LnYxLlNpdGVTdGF0ZRIfCgRuZXh0GAIgASgOMhEuZ2xwYnVkZHkudjEuU2l0ZSJTChZQdXRTaXRlU2V0dGluZ3NSZXF1ZXN0EjkKB2VuYWJsZWQYASADKA4yES5nbHBidWRkeS52MS5TaXRlQhW6SBKSAQ8IARAIGAEiB4IBBBABIAAiGQoXUHV0U2l0ZVNldHRpbmdzUmVzcG9uc2UiZwoNVGltZWxpbmVFbnRyeRIhCgRkb3NlGAEgASgLMhEuZ2xwYnVkZHkudjEuRG9zZUgAEioKB3NraXBwZWQYAiABKAsyFy5nbHBidWRkeS52MS5PY2N1cnJlbmNlSABCBwoFZW50cnki3wEKEkdldFRpbWVsaW5lUmVxdWVzdBIoCgRmcm9tGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBImCgJ0bxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASOgoFdHlwZXMYAyADKA4yFi5nbHBidWRkeS52MS5FbnRyeVR5cGVCE7pIEJIBDRAQGAEiB4IBBBABIAASHAoKcGFnZV90b2tlbhgEIAEoCUIIukgFcgMYgAESHQoJcGFnZV9zaXplGAUgASgFQgq6SAcaBRjIASgAIlsKE0dldFRpbWVsaW5lUmVzcG9uc2USKwoHZW50cmllcxgBIAMoCzIaLmdscGJ1ZGR5LnYxLlRpbWVsaW5lRW50cnkSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIhAKDkdldEhvbWVSZXF1ZXN0Io8CCg9HZXRIb21lUmVzcG9uc2USKQoOc3VnZ2VzdGVkX3NpdGUYASABKA4yES5nbHBidWRkeS52MS5TaXRlEjcKE3N1Z2dlc3RlZF9sYXN0X3VzZWQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBmxhdGVzdBgDIAMoCzIaLmdscGJ1ZGR5LnYxLlRpbWVsaW5lRW50cnkSFgoOaGFzX21lZGljYXRpb24YBCABKAgSKQoKbmV4dF9kb3NlcxgFIAMoCzIVLmdscGJ1ZGR5LnYxLk5leHREb3NlEikKDmxhdGVfcXVlc3Rpb25zGAYgAygLMhEuZ2xwYnVkZHkudjEuRG9zZSKmAQoITmV4dERvc2USFQoNbWVkaWNhdGlvbl9pZBgBIAEoCRIRCglzY2hlZHVsZWQYAiABKAgSDgoGcGF1c2VkGAMgASgIEhUKDWludGVydmFsX2RheXMYBCABKAUSFAoMYW1vdW50X21pbm9yGAUgASgDEgwKBHVuaXQYBiABKAkSJQoEbmV4dBgHIAEoCzIXLmdscGJ1ZGR5LnYxLk9jY3VycmVuY2UitAEKCk9jY3VycmVuY2USCgoCaWQYASABKAkSFQoNbWVkaWNhdGlvbl9pZBgCIAEoCRIqCgZkdWVfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhwKFHBsYW5uZWRfYW1vdW50X21pbm9yGAQgASgDEgwKBHVuaXQYBSABKAkSKwoFc3RhdGUYBiABKA4yHC5nbHBidWRkeS52MS5PY2N1cnJlbmNlU3RhdGUimgEKDExhdGVRdWVzdGlvbhIlCgVzdGF0ZRgBIAEoDjIWLmdscGJ1ZGR5LnYxLkxhdGVTdGF0ZRIwCgxrZWVwX25leHRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjEKDWNvdW50X25leHRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk4KDFNjaGVkdWxlU3RlcBIjCgxhbW91bnRfbWlub3IYASABKANCDbpICiIIGICU69wDIAASGQoFZG9zZXMYAiABKAVCCrpIBxoFGOgHKAAiRgoQU2NoZWR1bGVQb3NpdGlvbhIXCgRzdGVwGAEgASgFQgm6SAYaBBgUKAESGQoFdGFrZW4YAiABKAVCCrpIBxoFGOgHKAAihwIKCFNjaGVkdWxlEgoKAmlkGAEgASgJEhUKDW1lZGljYXRpb25faWQYAiABKAkSFQoNaW50ZXJ2YWxfZGF5cxgDIAEoBRITCgthbmNob3JfZGF0ZRgEIAEoCRISCgpjbG9ja190aW1lGAUgASgJEigKBXN0ZXBzGAYgAygLMhkuZ2xwYnVkZHkudjEuU2NoZWR1bGVTdGVwEi8KCHBvc2l0aW9uGAcgASgLMh0uZ2xwYnVkZHkudjEuU2NoZWR1bGVQb3NpdGlvbhIOCgZwYXVzZWQYCCABKAgSDgoGcmVtaW5kGAkgASgIEh0KFXNlY29uZF9yZW1pbmRlcl9ob3VycxgKIAEoBSI2ChJHZXRTY2hlZHVsZVJlcXVlc3QSIAoNbWVkaWNhdGlvbl9pZBgBIAEoCUIJukgGcgQQARhAIj4KE0dldFNjaGVkdWxlUmVzcG9uc2USJwoIc2NoZWR1bGUYASABKAsyFS5nbHBidWRkeS52MS5TY2hlZHVsZSKhBgoSUHV0U2NoZWR1bGVSZXF1ZXN0EiAKDW1lZGljYXRpb25faWQYASABKAlCCbpIBnIEEAEYQBIgCg1pbnRlcnZhbF9kYXlzGAIgASgFQgm6SAYaBBg8KAESowEKC2FuY2hvcl9kYXRlGAMgASgJQo0BukiJAboBZgoRYW5jaG9yX2RhdGUucmFuZ2USI2FuY2hvcl9kYXRlIGlzIG91dHNpZGUgMjAwMCB0byAyMTAwGix0aGlzID49ICcyMDAwLTAxLTAxJyAmJiB0aGlzIDw9ICcyMTAwLTEyLTMxJ3IeMhxeWzAtOV17NH0tWzAtOV17Mn0tWzAtOV17Mn0kEjoKCmNsb2NrX3RpbWUYBCABKAlCJrpII3IhMh9eKFswMV1bMC05XXwyWzAtM10pOlswLTVdWzAtOV0kEjQKBXN0ZXBzGAUgAygLMhkuZ2xwYnVkZHkudjEuU2NoZWR1bGVTdGVwQgq6SAeSAQQIARAUEi8KCHBvc2l0aW9uGAYgASgLMh0uZ2xwYnVkZHkudjEuU2NoZWR1bGVQb3NpdGlvbhIOCgZyZW1pbmQYByABKAgSKAoVc2Vjb25kX3JlbWluZGVyX2hvdXJzGAggASgFQgm6SAYaBBgwKAA6wwK6SL8CGqkBCg9zdGVwcy5sYXN0X29wZW4SJ3RoZSBsYXN0IHN0ZXAsIGFuZCBvbmx5IGl0LCBoYXMgMCBkb3Nlcxptc2l6ZSh0aGlzLnN0ZXBzKSA+IDAgJiYgdGhpcy5zdGVwc1tzaXplKHRoaXMuc3RlcHMpIC0gMV0uZG9zZXMgPT0gMCAmJiB0aGlzLnN0ZXBzLmV4aXN0c19vbmUocywgcy5kb3NlcyA9PSAwKRqQAQojc2Vjb25kX3JlbWluZGVyX2hvdXJzLmJlZm9yZV9leHBpcnkSM3NlY29uZF9yZW1pbmRlcl9ob3VycyBpcyBub3QgbGVzcyB0aGFuIHRoZSBpbnRlcnZhbBo0dGhpcy5zZWNvbmRfcmVtaW5kZXJfaG91cnMgPCB0aGlzLmludGVydmFsX2RheXMgKiAyNCI+ChNQdXRTY2hlZHVsZVJlc3BvbnNlEicKCHNjaGVkdWxlGAEgASgLMhUuZ2xwYnVkZHkudjEuU2NoZWR1bGUiOAoUUGF1c2VTY2hlZHVsZVJlcXVlc3QSIAoNbWVkaWNhdGlvbl9pZBgBIAEoCUIJukgGcgQQARhAIhcKFVBhdXNlU2NoZWR1bGVSZXNwb25zZSI5ChVSZXN1bWVTY2hlZHVsZVJlcXVlc3QSIAoNbWVkaWNhdGlvbl9pZBgBIAEoCUIJukgGcgQQARhAIhgKFlJlc3VtZVNjaGVkdWxlUmVzcG9uc2UiLgoVU2tpcE9jY3VycmVuY2VSZXF1ZXN0EhUKAmlkGAEgASgJQgm6SAZyBBABGEAiRQoWU2tpcE9jY3VycmVuY2VSZXNwb25zZRIrCgpvY2N1cnJlbmNlGAEgASgLMhcuZ2xwYnVkZHkudjEuT2NjdXJyZW5jZSLEAQoTTGlzdFVwY29taW5nUmVxdWVzdBIeCg1tZWRpY2F0aW9uX2lkGAEgASgJQge6SARyAhhAEigKBGZyb20YAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKAnRvGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcCgpwYWdlX3Rva2VuGAQgASgJQgi6SAVyAxiAARIdCglwYWdlX3NpemUYBSABKAVCCrpIBxoFGMgBKAAiXQoUTGlzdFVwY29taW5nUmVzcG9uc2USLAoLb2NjdXJyZW5jZXMYASADKAsyFy5nbHBidWRkeS52MS5PY2N1cnJlbmNlEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJnChVBbnN3ZXJMYXRlRG9zZVJlcXVlc3QSGgoHZG9zZV9pZBgBIAEoCUIJukgGcgQQARhAEjIKBmFuc3dlchgCIAEoDjIWLmdscGJ1ZGR5LnYxLkxhdGVTdGF0ZUIKukgHggEEGAIYAyI5ChZBbnN3ZXJMYXRlRG9zZVJlc3BvbnNlEh8KBGRvc2UYASABKAsyES5nbHBidWRkeS52MS5Eb3NlIuwBChBNYXRjaERvc2VSZXF1ZXN0EiAKDW1lZGljYXRpb25faWQYASABKAlCCbpIBnIEEAEYQBKbAQoIdGFrZW5fYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQm26SGq6AVkKEnRha2VuX2F0Lm5vdF9haGVhZBIhdGFrZW5fYXQgaXMgbW9yZSB0aGFuIGEgZGF5IGFoZWFkGiB0aGlzIDw9IG5vdyArIGR1cmF0aW9uKCc4NjQwMHMnKcgBAbIBCDIGCICHtcMDEhgKB2Rvc2VfaWQYAyABKAlCB7pIBHICGEAiQAoRTWF0Y2hEb3NlUmVzcG9uc2USKwoKb2NjdXJyZW5jZRgBIAEoCzIXLmdscGJ1ZGR5LnYxLk9jY3VycmVuY2UqaAoKV2VpZ2h0VW5pdBIbChdXRUlHSFRfVU5JVF9VTlNQRUNJRklFRBAAEhIKDldFSUdIVF9VTklUX0tHEAESEgoOV0VJR0hUX1VOSVRfTEIQAhIVChFXRUlHSFRfVU5JVF9TVF9MQhADKlQKCkhlaWdodFVuaXQSGwoXSEVJR0hUX1VOSVRfVU5TUEVDSUZJRUQQABISCg5IRUlHSFRfVU5JVF9DTRABEhUKEUhFSUdIVF9VTklUX0ZUX0lOEAIqTwoJV2F0ZXJVbml0EhoKFldBVEVSX1VOSVRfVU5TUEVDSUZJRUQQABIRCg1XQVRFUl9VTklUX01MEAESEwoPV0FURVJfVU5JVF9GTE9aEAIqQwoFUm91dGUSFQoRUk9VVEVfVU5TUEVDSUZJRUQQABITCg9ST1VURV9JTkpFQ1RJT04QARIOCgpST1VURV9PUkFMEAIq7gEKBFNpdGUSFAoQU0lURV9VTlNQRUNJRklFRBAAEhsKF1NJVEVfQUJET01FTl9VUFBFUl9MRUZUEAESHAoYU0lURV9BQkRPTUVOX1VQUEVSX1JJR0hUEAISGwoXU0lURV9BQkRPTUVOX0xPV0VSX0xFRlQQAxIcChhTSVRFX0FCRE9NRU5fTE9XRVJfUklHSFQQBBITCg9TSVRFX1RISUdIX0xFRlQQBRIUChBTSVRFX1RISUdIX1JJR0hUEAYSFgoSU0lURV9BUk1fTEVGVF9CQUNLEAcSFwoTU0lURV9BUk1fUklHSFRfQkFDSxAIKjwKCUVudHJ5VHlwZRIaChZFTlRSWV9UWVBFX1VOU1BFQ0lGSUVEEAASEwoPRU5UUllfVFlQRV9ET1NFEAEqqAEKD09jY3VycmVuY2VTdGF0ZRIgChxPQ0NVUlJFTkNFX1NUQVRFX1VOU1BFQ0lGSUVEEAASHAoYT0NDVVJSRU5DRV9TVEFURV9QRU5ESU5HEAESGQoVT0NDVVJSRU5DRV9TVEFURV9ET05FEAISHAoYT0NDVVJSRU5DRV9TVEFURV9TS0lQUEVEEAMSHAoYT0NDVVJSRU5DRV9TVEFURV9FWFBJUkVEEAQqagoJTGF0ZVN0YXRlEhoKFkxBVEVfU1RBVEVfVU5TUEVDSUZJRUQQABIWChJMQVRFX1NUQVRFX1BFTkRJTkcQARITCg9MQVRFX1NUQVRFX0tFRVAQAhIUChBMQVRFX1NUQVRFX0NPVU5UEAMyjxoKD0dscGJ1ZGR5U2VydmljZRJSCglHZXRTdGF0dXMSHS5nbHBidWRkeS52MS5HZXRTdGF0dXNSZXF1ZXN0Gh4uZ2xwYnVkZHkudjEuR2V0U3RhdHVzUmVzcG9uc2UiBoq1GAIQARJgCgpHZXRQcm9maWxlEh4uZ2xwYnVkZHkudjEuR2V0UHJvZmlsZVJlcXVlc3QaHy5nbHBidWRkeS52MS5HZXRQcm9maWxlUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkEmoKDUNyZWF0ZVByb2ZpbGUSIS5nbHBidWRkeS52MS5DcmVhdGVQcm9maWxlUmVxdWVzdBoiLmdscGJ1ZGR5LnYxLkNyZWF0ZVByb2ZpbGVSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEmoKDVVwZGF0ZVByb2ZpbGUSIS5nbHBidWRkeS52MS5VcGRhdGVQcm9maWxlUmVxdWVzdBoiLmdscGJ1ZGR5LnYxLlVwZGF0ZVByb2ZpbGVSZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEv4BCgtMaXN0Q2F0YWxvZxIfLmdscGJ1ZGR5LnYxLkxpc3RDYXRhbG9nUmVxdWVzdBogLmdscGJ1ZGR5LnYxLkxpc3RDYXRhbG9nUmVzcG9uc2UiqwGKtRgOCgxjYXRhbG9nOnJlYWSStRiUAQqRAUxpc3QgdGhlIEdMUC0xIG1lZGljYXRpb25zIGdscGJ1ZGR5IGtub3dzOiBlYWNoIHN1YnN0YW5jZSBhbmQgcm91dGUgd2l0aCBpdHMgYnJhbmQgbmFtZXMgYW5kIHVuaXQuIFJlZmVyZW5jZSBkYXRhIG9ubHk7IGl0IGhvbGRzIG5vIG9uZSdzIHJlY29yZC4SagoNRXJhc2VNeVJlY29yZBIhLmdscGJ1ZGR5LnYxLkVyYXNlTXlSZWNvcmRSZXF1ZXN0GiIuZ2xwYnVkZHkudjEuRXJhc2VNeVJlY29yZFJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSkQEKF0VyYXNlRGlzYWJsZWRVc2VyUmVjb3JkEisuZ2xwYnVkZHkudjEuRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXF1ZXN0GiwuZ2xwYnVkZHkudjEuRXJhc2VEaXNhYmxlZFVzZXJSZWNvcmRSZXNwb25zZSIbirUYFwoVcmVjb3JkOmVyYXNlX2Rpc2FibGVkEnMKEENyZWF0ZU1lZGljYXRpb24SJC5nbHBidWRkeS52MS5DcmVhdGVNZWRpY2F0aW9uUmVxdWVzdBolLmdscGJ1ZGR5LnYxLkNyZWF0ZU1lZGljYXRpb25SZXNwb25zZSISirUYDgoMcmVjb3JkOndyaXRlEm8KD0xpc3RNZWRpY2F0aW9ucxIjLmdscGJ1ZGR5LnYxLkxpc3RNZWRpY2F0aW9uc1JlcXVlc3QaJC5nbHBidWRkeS52MS5MaXN0TWVkaWNhdGlvbnNSZXNwb25zZSIRirUYDQoLcmVjb3JkOnJlYWQScwoQVXBkYXRlTWVkaWNhdGlvbhIkLmdscGJ1ZGR5LnYxLlVwZGF0ZU1lZGljYXRpb25SZXF1ZXN0GiUuZ2xwYnVkZHkudjEuVXBkYXRlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSdgoRQXJjaGl2ZU1lZGljYXRpb24SJS5nbHBidWRkeS52MS5BcmNoaXZlTWVkaWNhdGlvblJlcXVlc3QaJi5nbHBidWRkeS52MS5BcmNoaXZlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSdgoRUmVzdG9yZU1lZGljYXRpb24SJS5nbHBidWRkeS52MS5SZXN0b3JlTWVkaWNhdGlvblJlcXVlc3QaJi5nbHBidWRkeS52MS5SZXN0b3JlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUScwoQRGVsZXRlTWVkaWNhdGlvbhIkLmdscGJ1ZGR5LnYxLkRlbGV0ZU1lZGljYXRpb25SZXF1ZXN0GiUuZ2xwYnVkZHkudjEuRGVsZXRlTWVkaWNhdGlvblJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSWAoHTG9nRG9zZRIbLmdscGJ1ZGR5LnYxLkxvZ0Rvc2VSZXF1ZXN0GhwuZ2xwYnVkZHkudjEuTG9nRG9zZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSYQoKVXBkYXRlRG9zZRIeLmdscGJ1ZGR5LnYxLlVwZGF0ZURvc2VSZXF1ZXN0Gh8uZ2xwYnVkZHkudjEuVXBkYXRlRG9zZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSVwoHR2V0RG9zZRIbLmdscGJ1ZGR5LnYxLkdldERvc2VSZXF1ZXN0GhwuZ2xwYnVkZHkudjEuR2V0RG9zZVJlc3BvbnNlIhGKtRgNCgtyZWNvcmQ6cmVhZBJhCgpEZWxldGVEb3NlEh4uZ2xwYnVkZHkudjEuRGVsZXRlRG9zZVJlcXVlc3QaHy5nbHBidWRkeS52MS5EZWxldGVEb3NlUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJdCglMaXN0RG9zZXMSHS5nbHBidWRkeS52MS5MaXN0RG9zZXNSZXF1ZXN0Gh4uZ2xwYnVkZHkudjEuTGlzdERvc2VzUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkEloKCEdldFNpdGVzEhwuZ2xwYnVkZHkudjEuR2V0U2l0ZXNSZXF1ZXN0Gh0uZ2xwYnVkZHkudjEuR2V0U2l0ZXNSZXNwb25zZSIRirUYDQoLcmVjb3JkOnJlYWQScAoPUHV0U2l0ZVNldHRpbmdzEiMuZ2xwYnVkZHkudjEuUHV0U2l0ZVNldHRpbmdzUmVxdWVzdBokLmdscGJ1ZGR5LnYxLlB1dFNpdGVTZXR0aW5nc1Jlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSYwoLR2V0VGltZWxpbmUSHy5nbHBidWRkeS52MS5HZXRUaW1lbGluZVJlcXVlc3QaIC5nbHBidWRkeS52MS5HZXRUaW1lbGluZVJlc3BvbnNlIhGKtRgNCgtyZWNvcmQ6cmVhZBJXCgdHZXRIb21lEhsuZ2xwYnVkZHkudjEuR2V0SG9tZVJlcXVlc3QaHC5nbHBidWRkeS52MS5HZXRIb21lUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkEmMKC0dldFNjaGVkdWxlEh8uZ2xwYnVkZHkudjEuR2V0U2NoZWR1bGVSZXF1ZXN0GiAuZ2xwYnVkZHkudjEuR2V0U2NoZWR1bGVSZXNwb25zZSIRirUYDQoLcmVjb3JkOnJlYWQSZAoLUHV0U2NoZWR1bGUSHy5nbHBidWRkeS52MS5QdXRTY2hlZHVsZVJlcXVlc3QaIC5nbHBidWRkeS52MS5QdXRTY2hlZHVsZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSagoNUGF1c2VTY2hlZHVsZRIhLmdscGJ1ZGR5LnYxLlBhdXNlU2NoZWR1bGVSZXF1ZXN0GiIuZ2xwYnVkZHkudjEuUGF1c2VTY2hlZHVsZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSbQoOUmVzdW1lU2NoZWR1bGUSIi5nbHBidWRkeS52MS5SZXN1bWVTY2hlZHVsZVJlcXVlc3QaIy5nbHBidWRkeS52MS5SZXN1bWVTY2hlZHVsZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSbQoOU2tpcE9jY3VycmVuY2USIi5nbHBidWRkeS52MS5Ta2lwT2NjdXJyZW5jZVJlcXVlc3QaIy5nbHBidWRkeS52MS5Ta2lwT2NjdXJyZW5jZVJlc3BvbnNlIhKKtRgOCgxyZWNvcmQ6d3JpdGUSZgoMTGlzdFVwY29taW5nEiAuZ2xwYnVkZHkudjEuTGlzdFVwY29taW5nUmVxdWVzdBohLmdscGJ1ZGR5LnYxLkxpc3RVcGNvbWluZ1Jlc3BvbnNlIhGKtRgNCgtyZWNvcmQ6cmVhZBJtCg5BbnN3ZXJMYXRlRG9zZRIiLmdscGJ1ZGR5LnYxLkFuc3dlckxhdGVEb3NlUmVxdWVzdBojLmdscGJ1ZGR5LnYxLkFuc3dlckxhdGVEb3NlUmVzcG9uc2UiEoq1GA4KDHJlY29yZDp3cml0ZRJdCglNYXRjaERvc2USHS5nbHBidWRkeS52MS5NYXRjaERvc2VSZXF1ZXN0Gh4uZ2xwYnVkZHkudjEuTWF0Y2hEb3NlUmVzcG9uc2UiEYq1GA0KC3JlY29yZDpyZWFkQjhaNmdpdGh1Yi5jb20vZGF2Y3M4Ni9nbHBidWRkeS9nZW4vZ2xwYnVkZHkvdjE7Z2xwYnVkZHl2MWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp, file_tenantkit_auth_v1_options]);
 
 /**
  * @generated from message glpbuddy.v1.GetStatusRequest
@@ -806,6 +806,27 @@ export type Dose = Message<"glpbuddy.v1.Dose"> & {
    * @generated from field: string note = 7;
    */
   note: string;
+
+  /**
+   * The scheduled dose it settles; unset when none.
+   *
+   * @generated from field: glpbuddy.v1.Occurrence settles = 8;
+   */
+  settles?: Occurrence | undefined;
+
+  /**
+   * Set when it settles a scheduled dose more than 12 hours from its due time.
+   *
+   * @generated from field: glpbuddy.v1.LateQuestion late_question = 9;
+   */
+  lateQuestion?: LateQuestion | undefined;
+
+  /**
+   * Whether the person chose not to link it to a scheduled dose.
+   *
+   * @generated from field: bool unlinked = 10;
+   */
+  unlinked: boolean;
 };
 
 /**
@@ -849,6 +870,13 @@ export type DoseFields = Message<"glpbuddy.v1.DoseFields"> & {
    * @generated from field: string note = 5;
    */
   note: string;
+
+  /**
+   * "Don't link": the dose settles no scheduled dose.
+   *
+   * @generated from field: bool unlinked = 6;
+   */
+  unlinked: boolean;
 };
 
 /**
@@ -1175,6 +1203,14 @@ export type TimelineEntry = Message<"glpbuddy.v1.TimelineEntry"> & {
      */
     value: Dose;
     case: "dose";
+  } | {
+    /**
+     * A skipped scheduled dose, at its due time.
+     *
+     * @generated from field: glpbuddy.v1.Occurrence skipped = 2;
+     */
+    value: Occurrence;
+    case: "skipped";
   } | { case: undefined; value?: undefined };
 };
 
@@ -1298,6 +1334,20 @@ export type GetHomeResponse = Message<"glpbuddy.v1.GetHomeResponse"> & {
    * @generated from field: bool has_medication = 4;
    */
   hasMedication: boolean;
+
+  /**
+   * One per active medication: scheduled ones by their next due time, then paused ones, then unscheduled ones.
+   *
+   * @generated from field: repeated glpbuddy.v1.NextDose next_doses = 5;
+   */
+  nextDoses: NextDose[];
+
+  /**
+   * Doses whose late-or-early question waits for an answer.
+   *
+   * @generated from field: repeated glpbuddy.v1.Dose late_questions = 6;
+   */
+  lateQuestions: Dose[];
 };
 
 /**
@@ -1306,6 +1356,615 @@ export type GetHomeResponse = Message<"glpbuddy.v1.GetHomeResponse"> & {
  */
 export const GetHomeResponseSchema: GenMessage<GetHomeResponse> = /*@__PURE__*/
   messageDesc(file_glpbuddy_v1_glpbuddy, 53);
+
+/**
+ * What Home says about one active medication's next dose.
+ *
+ * @generated from message glpbuddy.v1.NextDose
+ */
+export type NextDose = Message<"glpbuddy.v1.NextDose"> & {
+  /**
+   * @generated from field: string medication_id = 1;
+   */
+  medicationId: string;
+
+  /**
+   * @generated from field: bool scheduled = 2;
+   */
+  scheduled: boolean;
+
+  /**
+   * @generated from field: bool paused = 3;
+   */
+  paused: boolean;
+
+  /**
+   * @generated from field: int32 interval_days = 4;
+   */
+  intervalDays: number;
+
+  /**
+   * The amount of the plan's current step, in the unit's minor unit.
+   *
+   * @generated from field: int64 amount_minor = 5;
+   */
+  amountMinor: bigint;
+
+  /**
+   * @generated from field: string unit = 6;
+   */
+  unit: string;
+
+  /**
+   * The earliest pending scheduled dose; unset when none.
+   *
+   * @generated from field: glpbuddy.v1.Occurrence next = 7;
+   */
+  next?: Occurrence | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.NextDose.
+ * Use `create(NextDoseSchema)` to create a new message.
+ */
+export const NextDoseSchema: GenMessage<NextDose> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 54);
+
+/**
+ * A scheduled dose.
+ *
+ * @generated from message glpbuddy.v1.Occurrence
+ */
+export type Occurrence = Message<"glpbuddy.v1.Occurrence"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string medication_id = 2;
+   */
+  medicationId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp due_at = 3;
+   */
+  dueAt?: Timestamp | undefined;
+
+  /**
+   * In the unit's minor unit.
+   *
+   * @generated from field: int64 planned_amount_minor = 4;
+   */
+  plannedAmountMinor: bigint;
+
+  /**
+   * @generated from field: string unit = 5;
+   */
+  unit: string;
+
+  /**
+   * @generated from field: glpbuddy.v1.OccurrenceState state = 6;
+   */
+  state: OccurrenceState;
+};
+
+/**
+ * Describes the message glpbuddy.v1.Occurrence.
+ * Use `create(OccurrenceSchema)` to create a new message.
+ */
+export const OccurrenceSchema: GenMessage<Occurrence> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 55);
+
+/**
+ * @generated from message glpbuddy.v1.LateQuestion
+ */
+export type LateQuestion = Message<"glpbuddy.v1.LateQuestion"> & {
+  /**
+   * @generated from field: glpbuddy.v1.LateState state = 1;
+   */
+  state: LateState;
+
+  /**
+   * While pending: the next dose if the usual day is kept, and if counted from this dose.
+   *
+   * @generated from field: google.protobuf.Timestamp keep_next_at = 2;
+   */
+  keepNextAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp count_next_at = 3;
+   */
+  countNextAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.LateQuestion.
+ * Use `create(LateQuestionSchema)` to create a new message.
+ */
+export const LateQuestionSchema: GenMessage<LateQuestion> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 56);
+
+/**
+ * One step of a dose plan.
+ *
+ * @generated from message glpbuddy.v1.ScheduleStep
+ */
+export type ScheduleStep = Message<"glpbuddy.v1.ScheduleStep"> & {
+  /**
+   * @generated from field: int64 amount_minor = 1;
+   */
+  amountMinor: bigint;
+
+  /**
+   * How many doses; 0 on the last step, which goes on from then on.
+   *
+   * @generated from field: int32 doses = 2;
+   */
+  doses: number;
+};
+
+/**
+ * Describes the message glpbuddy.v1.ScheduleStep.
+ * Use `create(ScheduleStepSchema)` to create a new message.
+ */
+export const ScheduleStepSchema: GenMessage<ScheduleStep> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 57);
+
+/**
+ * Where a dose plan stands: the step, from 1, and how many of its doses are taken.
+ *
+ * @generated from message glpbuddy.v1.SchedulePosition
+ */
+export type SchedulePosition = Message<"glpbuddy.v1.SchedulePosition"> & {
+  /**
+   * @generated from field: int32 step = 1;
+   */
+  step: number;
+
+  /**
+   * @generated from field: int32 taken = 2;
+   */
+  taken: number;
+};
+
+/**
+ * Describes the message glpbuddy.v1.SchedulePosition.
+ * Use `create(SchedulePositionSchema)` to create a new message.
+ */
+export const SchedulePositionSchema: GenMessage<SchedulePosition> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 58);
+
+/**
+ * @generated from message glpbuddy.v1.Schedule
+ */
+export type Schedule = Message<"glpbuddy.v1.Schedule"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string medication_id = 2;
+   */
+  medicationId: string;
+
+  /**
+   * @generated from field: int32 interval_days = 3;
+   */
+  intervalDays: number;
+
+  /**
+   * The usual day, "2006-01-02", in the caller's time zone.
+   *
+   * @generated from field: string anchor_date = 4;
+   */
+  anchorDate: string;
+
+  /**
+   * "15:04", in the caller's time zone.
+   *
+   * @generated from field: string clock_time = 5;
+   */
+  clockTime: string;
+
+  /**
+   * @generated from field: repeated glpbuddy.v1.ScheduleStep steps = 6;
+   */
+  steps: ScheduleStep[];
+
+  /**
+   * Where the plan stands now.
+   *
+   * @generated from field: glpbuddy.v1.SchedulePosition position = 7;
+   */
+  position?: SchedulePosition | undefined;
+
+  /**
+   * @generated from field: bool paused = 8;
+   */
+  paused: boolean;
+
+  /**
+   * @generated from field: bool remind = 9;
+   */
+  remind: boolean;
+
+  /**
+   * 0 when off.
+   *
+   * @generated from field: int32 second_reminder_hours = 10;
+   */
+  secondReminderHours: number;
+};
+
+/**
+ * Describes the message glpbuddy.v1.Schedule.
+ * Use `create(ScheduleSchema)` to create a new message.
+ */
+export const ScheduleSchema: GenMessage<Schedule> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 59);
+
+/**
+ * @generated from message glpbuddy.v1.GetScheduleRequest
+ */
+export type GetScheduleRequest = Message<"glpbuddy.v1.GetScheduleRequest"> & {
+  /**
+   * @generated from field: string medication_id = 1;
+   */
+  medicationId: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.GetScheduleRequest.
+ * Use `create(GetScheduleRequestSchema)` to create a new message.
+ */
+export const GetScheduleRequestSchema: GenMessage<GetScheduleRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 60);
+
+/**
+ * @generated from message glpbuddy.v1.GetScheduleResponse
+ */
+export type GetScheduleResponse = Message<"glpbuddy.v1.GetScheduleResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Schedule schedule = 1;
+   */
+  schedule?: Schedule | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.GetScheduleResponse.
+ * Use `create(GetScheduleResponseSchema)` to create a new message.
+ */
+export const GetScheduleResponseSchema: GenMessage<GetScheduleResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 61);
+
+/**
+ * @generated from message glpbuddy.v1.PutScheduleRequest
+ */
+export type PutScheduleRequest = Message<"glpbuddy.v1.PutScheduleRequest"> & {
+  /**
+   * @generated from field: string medication_id = 1;
+   */
+  medicationId: string;
+
+  /**
+   * @generated from field: int32 interval_days = 2;
+   */
+  intervalDays: number;
+
+  /**
+   * The usual day, "2006-01-02", from 2000 to 2100.
+   *
+   * @generated from field: string anchor_date = 3;
+   */
+  anchorDate: string;
+
+  /**
+   * "15:04".
+   *
+   * @generated from field: string clock_time = 4;
+   */
+  clockTime: string;
+
+  /**
+   * @generated from field: repeated glpbuddy.v1.ScheduleStep steps = 5;
+   */
+  steps: ScheduleStep[];
+
+  /**
+   * Unset: the start of the plan for a new schedule, where it stands now for an existing one.
+   *
+   * @generated from field: glpbuddy.v1.SchedulePosition position = 6;
+   */
+  position?: SchedulePosition | undefined;
+
+  /**
+   * @generated from field: bool remind = 7;
+   */
+  remind: boolean;
+
+  /**
+   * 0 for none; else less than the interval.
+   *
+   * @generated from field: int32 second_reminder_hours = 8;
+   */
+  secondReminderHours: number;
+};
+
+/**
+ * Describes the message glpbuddy.v1.PutScheduleRequest.
+ * Use `create(PutScheduleRequestSchema)` to create a new message.
+ */
+export const PutScheduleRequestSchema: GenMessage<PutScheduleRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 62);
+
+/**
+ * @generated from message glpbuddy.v1.PutScheduleResponse
+ */
+export type PutScheduleResponse = Message<"glpbuddy.v1.PutScheduleResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Schedule schedule = 1;
+   */
+  schedule?: Schedule | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.PutScheduleResponse.
+ * Use `create(PutScheduleResponseSchema)` to create a new message.
+ */
+export const PutScheduleResponseSchema: GenMessage<PutScheduleResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 63);
+
+/**
+ * @generated from message glpbuddy.v1.PauseScheduleRequest
+ */
+export type PauseScheduleRequest = Message<"glpbuddy.v1.PauseScheduleRequest"> & {
+  /**
+   * @generated from field: string medication_id = 1;
+   */
+  medicationId: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.PauseScheduleRequest.
+ * Use `create(PauseScheduleRequestSchema)` to create a new message.
+ */
+export const PauseScheduleRequestSchema: GenMessage<PauseScheduleRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 64);
+
+/**
+ * @generated from message glpbuddy.v1.PauseScheduleResponse
+ */
+export type PauseScheduleResponse = Message<"glpbuddy.v1.PauseScheduleResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.PauseScheduleResponse.
+ * Use `create(PauseScheduleResponseSchema)` to create a new message.
+ */
+export const PauseScheduleResponseSchema: GenMessage<PauseScheduleResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 65);
+
+/**
+ * @generated from message glpbuddy.v1.ResumeScheduleRequest
+ */
+export type ResumeScheduleRequest = Message<"glpbuddy.v1.ResumeScheduleRequest"> & {
+  /**
+   * @generated from field: string medication_id = 1;
+   */
+  medicationId: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.ResumeScheduleRequest.
+ * Use `create(ResumeScheduleRequestSchema)` to create a new message.
+ */
+export const ResumeScheduleRequestSchema: GenMessage<ResumeScheduleRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 66);
+
+/**
+ * @generated from message glpbuddy.v1.ResumeScheduleResponse
+ */
+export type ResumeScheduleResponse = Message<"glpbuddy.v1.ResumeScheduleResponse"> & {
+};
+
+/**
+ * Describes the message glpbuddy.v1.ResumeScheduleResponse.
+ * Use `create(ResumeScheduleResponseSchema)` to create a new message.
+ */
+export const ResumeScheduleResponseSchema: GenMessage<ResumeScheduleResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 67);
+
+/**
+ * @generated from message glpbuddy.v1.SkipOccurrenceRequest
+ */
+export type SkipOccurrenceRequest = Message<"glpbuddy.v1.SkipOccurrenceRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.SkipOccurrenceRequest.
+ * Use `create(SkipOccurrenceRequestSchema)` to create a new message.
+ */
+export const SkipOccurrenceRequestSchema: GenMessage<SkipOccurrenceRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 68);
+
+/**
+ * @generated from message glpbuddy.v1.SkipOccurrenceResponse
+ */
+export type SkipOccurrenceResponse = Message<"glpbuddy.v1.SkipOccurrenceResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Occurrence occurrence = 1;
+   */
+  occurrence?: Occurrence | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.SkipOccurrenceResponse.
+ * Use `create(SkipOccurrenceResponseSchema)` to create a new message.
+ */
+export const SkipOccurrenceResponseSchema: GenMessage<SkipOccurrenceResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 69);
+
+/**
+ * @generated from message glpbuddy.v1.ListUpcomingRequest
+ */
+export type ListUpcomingRequest = Message<"glpbuddy.v1.ListUpcomingRequest"> & {
+  /**
+   * One medication's; empty for every medication's.
+   *
+   * @generated from field: string medication_id = 1;
+   */
+  medicationId: string;
+
+  /**
+   * Inclusive; unset for no lower bound.
+   *
+   * @generated from field: google.protobuf.Timestamp from = 2;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * Exclusive; unset for no upper bound.
+   *
+   * @generated from field: google.protobuf.Timestamp to = 3;
+   */
+  to?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string page_token = 4;
+   */
+  pageToken: string;
+
+  /**
+   * 0 for the default.
+   *
+   * @generated from field: int32 page_size = 5;
+   */
+  pageSize: number;
+};
+
+/**
+ * Describes the message glpbuddy.v1.ListUpcomingRequest.
+ * Use `create(ListUpcomingRequestSchema)` to create a new message.
+ */
+export const ListUpcomingRequestSchema: GenMessage<ListUpcomingRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 70);
+
+/**
+ * @generated from message glpbuddy.v1.ListUpcomingResponse
+ */
+export type ListUpcomingResponse = Message<"glpbuddy.v1.ListUpcomingResponse"> & {
+  /**
+   * @generated from field: repeated glpbuddy.v1.Occurrence occurrences = 1;
+   */
+  occurrences: Occurrence[];
+
+  /**
+   * Empty on the last page.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.ListUpcomingResponse.
+ * Use `create(ListUpcomingResponseSchema)` to create a new message.
+ */
+export const ListUpcomingResponseSchema: GenMessage<ListUpcomingResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 71);
+
+/**
+ * @generated from message glpbuddy.v1.AnswerLateDoseRequest
+ */
+export type AnswerLateDoseRequest = Message<"glpbuddy.v1.AnswerLateDoseRequest"> & {
+  /**
+   * @generated from field: string dose_id = 1;
+   */
+  doseId: string;
+
+  /**
+   * @generated from field: glpbuddy.v1.LateState answer = 2;
+   */
+  answer: LateState;
+};
+
+/**
+ * Describes the message glpbuddy.v1.AnswerLateDoseRequest.
+ * Use `create(AnswerLateDoseRequestSchema)` to create a new message.
+ */
+export const AnswerLateDoseRequestSchema: GenMessage<AnswerLateDoseRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 72);
+
+/**
+ * @generated from message glpbuddy.v1.AnswerLateDoseResponse
+ */
+export type AnswerLateDoseResponse = Message<"glpbuddy.v1.AnswerLateDoseResponse"> & {
+  /**
+   * @generated from field: glpbuddy.v1.Dose dose = 1;
+   */
+  dose?: Dose | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.AnswerLateDoseResponse.
+ * Use `create(AnswerLateDoseResponseSchema)` to create a new message.
+ */
+export const AnswerLateDoseResponseSchema: GenMessage<AnswerLateDoseResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 73);
+
+/**
+ * @generated from message glpbuddy.v1.MatchDoseRequest
+ */
+export type MatchDoseRequest = Message<"glpbuddy.v1.MatchDoseRequest"> & {
+  /**
+   * @generated from field: string medication_id = 1;
+   */
+  medicationId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp taken_at = 2;
+   */
+  takenAt?: Timestamp | undefined;
+
+  /**
+   * The dose being edited, whose own link counts as free; empty for a new dose.
+   *
+   * @generated from field: string dose_id = 3;
+   */
+  doseId: string;
+};
+
+/**
+ * Describes the message glpbuddy.v1.MatchDoseRequest.
+ * Use `create(MatchDoseRequestSchema)` to create a new message.
+ */
+export const MatchDoseRequestSchema: GenMessage<MatchDoseRequest> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 74);
+
+/**
+ * @generated from message glpbuddy.v1.MatchDoseResponse
+ */
+export type MatchDoseResponse = Message<"glpbuddy.v1.MatchDoseResponse"> & {
+  /**
+   * Unset when the dose would settle none.
+   *
+   * @generated from field: glpbuddy.v1.Occurrence occurrence = 1;
+   */
+  occurrence?: Occurrence | undefined;
+};
+
+/**
+ * Describes the message glpbuddy.v1.MatchDoseResponse.
+ * Use `create(MatchDoseResponseSchema)` to create a new message.
+ */
+export const MatchDoseResponseSchema: GenMessage<MatchDoseResponse> = /*@__PURE__*/
+  messageDesc(file_glpbuddy_v1_glpbuddy, 75);
 
 /**
  * @generated from enum glpbuddy.v1.WeightUnit
@@ -1496,6 +2155,75 @@ export enum EntryType {
  */
 export const EntryTypeSchema: GenEnum<EntryType> = /*@__PURE__*/
   enumDesc(file_glpbuddy_v1_glpbuddy, 5);
+
+/**
+ * @generated from enum glpbuddy.v1.OccurrenceState
+ */
+export enum OccurrenceState {
+  /**
+   * @generated from enum value: OCCURRENCE_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: OCCURRENCE_STATE_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * @generated from enum value: OCCURRENCE_STATE_DONE = 2;
+   */
+  DONE = 2,
+
+  /**
+   * @generated from enum value: OCCURRENCE_STATE_SKIPPED = 3;
+   */
+  SKIPPED = 3,
+
+  /**
+   * @generated from enum value: OCCURRENCE_STATE_EXPIRED = 4;
+   */
+  EXPIRED = 4,
+}
+
+/**
+ * Describes the enum glpbuddy.v1.OccurrenceState.
+ */
+export const OccurrenceStateSchema: GenEnum<OccurrenceState> = /*@__PURE__*/
+  enumDesc(file_glpbuddy_v1_glpbuddy, 6);
+
+/**
+ * The late-or-early question's state; unspecified means none.
+ *
+ * @generated from enum glpbuddy.v1.LateState
+ */
+export enum LateState {
+  /**
+   * @generated from enum value: LATE_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: LATE_STATE_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * @generated from enum value: LATE_STATE_KEEP = 2;
+   */
+  KEEP = 2,
+
+  /**
+   * @generated from enum value: LATE_STATE_COUNT = 3;
+   */
+  COUNT = 3,
+}
+
+/**
+ * Describes the enum glpbuddy.v1.LateState.
+ */
+export const LateStateSchema: GenEnum<LateState> = /*@__PURE__*/
+  enumDesc(file_glpbuddy_v1_glpbuddy, 7);
 
 /**
  * GlpbuddyService is glpbuddy's API. A method on a record acts on the caller's own; no request names a person but
@@ -1723,6 +2451,86 @@ export const GlpbuddyService: GenService<{
     methodKind: "unary";
     input: typeof GetHomeRequestSchema;
     output: typeof GetHomeResponseSchema;
+  },
+  /**
+   * Returns the schedule of one of the caller's medications; not_found when it has none.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.GetSchedule
+   */
+  getSchedule: {
+    methodKind: "unary";
+    input: typeof GetScheduleRequestSchema;
+    output: typeof GetScheduleResponseSchema;
+  },
+  /**
+   * Creates or replaces a medication's schedule; future doses follow it and history stays.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.PutSchedule
+   */
+  putSchedule: {
+    methodKind: "unary";
+    input: typeof PutScheduleRequestSchema;
+    output: typeof PutScheduleResponseSchema;
+  },
+  /**
+   * Pauses a medication's schedule: its pending doses go, its history stays.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.PauseSchedule
+   */
+  pauseSchedule: {
+    methodKind: "unary";
+    input: typeof PauseScheduleRequestSchema;
+    output: typeof PauseScheduleResponseSchema;
+  },
+  /**
+   * Resumes a paused schedule from today.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.ResumeSchedule
+   */
+  resumeSchedule: {
+    methodKind: "unary";
+    input: typeof ResumeScheduleRequestSchema;
+    output: typeof ResumeScheduleResponseSchema;
+  },
+  /**
+   * Marks a pending scheduled dose skipped; the dose plan does not move on.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.SkipOccurrence
+   */
+  skipOccurrence: {
+    methodKind: "unary";
+    input: typeof SkipOccurrenceRequestSchema;
+    output: typeof SkipOccurrenceResponseSchema;
+  },
+  /**
+   * Lists the caller's pending scheduled doses in a range, soonest first, a page at a time.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.ListUpcoming
+   */
+  listUpcoming: {
+    methodKind: "unary";
+    input: typeof ListUpcomingRequestSchema;
+    output: typeof ListUpcomingResponseSchema;
+  },
+  /**
+   * Answers a dose's late-or-early question: keep the usual day, or count from this dose.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.AnswerLateDose
+   */
+  answerLateDose: {
+    methodKind: "unary";
+    input: typeof AnswerLateDoseRequestSchema;
+    output: typeof AnswerLateDoseResponseSchema;
+  },
+  /**
+   * Returns the scheduled dose that a dose of the medication taken then would settle.
+   *
+   * @generated from rpc glpbuddy.v1.GlpbuddyService.MatchDose
+   */
+  matchDose: {
+    methodKind: "unary";
+    input: typeof MatchDoseRequestSchema;
+    output: typeof MatchDoseResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_glpbuddy_v1_glpbuddy, 0);

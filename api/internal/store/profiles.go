@@ -47,18 +47,16 @@ func CreateProfile(ctx context.Context, db *kitstore.DB, userID string, p Profil
 	return nil
 }
 
-// UpdateProfile replaces userID's profile settings, or returns sql.ErrNoRows.
-func UpdateProfile(ctx context.Context, db *kitstore.DB, userID string, p Profile) error {
-	res, err := db.Writer().ExecContext(ctx, `UPDATE profiles SET display_name = ?, time_zone = ?, weight_unit = ?,
-		height_unit = ?, water_unit = ?, updated_at = ? WHERE user_id = ?`,
-		p.DisplayName, p.TimeZone, p.WeightUnit, p.HeightUnit, p.WaterUnit, time.Now().Unix(), userID)
-	if err != nil {
-		return fmt.Errorf("store: update profile: %w", err)
-	}
-	if n, err := res.RowsAffected(); err != nil {
-		return fmt.Errorf("store: update profile: %w", err)
-	} else if n == 0 {
-		return sql.ErrNoRows
-	}
-	return nil
+// UpdateProfile replaces userID's profile settings, or returns sql.ErrNoRows. Pending occurrences are derived again
+// in the same transaction, at the same clock time in a new time zone (design spec 6.1).
+func UpdateProfile(ctx context.Context, db *kitstore.DB, userID string, p Profile, now time.Time) error {
+	return inTx(ctx, db, "update profile", func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE profiles SET display_name = ?, time_zone = ?, weight_unit = ?,
+			height_unit = ?, water_unit = ?, updated_at = ? WHERE user_id = ?`,
+			p.DisplayName, p.TimeZone, p.WeightUnit, p.HeightUnit, p.WaterUnit, now.Unix(), userID)
+		if err := affectedOne(res, err, "update profile"); err != nil {
+			return err
+		}
+		return syncAll(ctx, tx, userID, now)
+	})
 }

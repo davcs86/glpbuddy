@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cmp"
 	"context"
 	"slices"
 
@@ -10,12 +11,42 @@ import (
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
 
-func entriesOf(doses []store.Dose) []*apiv1.TimelineEntry {
-	out := make([]*apiv1.TimelineEntry, 0, len(doses))
-	for _, d := range doses {
-		out = append(out, &apiv1.TimelineEntry{Entry: &apiv1.TimelineEntry_Dose{Dose: doseMsg(d)}})
+// listEntries reads one page of doses and skipped scheduled doses merged newest first, and the next page's token.
+func (s *Service) listEntries(ctx context.Context, p page) ([]*apiv1.TimelineEntry, string, error) {
+	doses, err := store.ListDoses(ctx, s.db, caller(ctx), p.r, p.limit+1)
+	if err != nil {
+		return nil, "", s.internal(ctx, "list entries", err)
 	}
-	return out
+	skipped, err := store.ListSkipped(ctx, s.db, caller(ctx), p.r, p.limit+1)
+	if err != nil {
+		return nil, "", s.internal(ctx, "list entries", err)
+	}
+	type item struct {
+		at    store.Cursor
+		entry *apiv1.TimelineEntry
+	}
+	var items []item
+	for _, d := range doses {
+		items = append(items, item{store.Cursor{TakenAt: d.TakenAt, ID: d.ID},
+			&apiv1.TimelineEntry{Entry: &apiv1.TimelineEntry_Dose{Dose: doseMsg(d, s.now())}}})
+	}
+	for _, o := range skipped {
+		items = append(items, item{store.Cursor{TakenAt: o.DueAt, ID: o.ID},
+			&apiv1.TimelineEntry{Entry: &apiv1.TimelineEntry_Skipped{Skipped: occurrenceMsg(o)}}})
+	}
+	slices.SortFunc(items, func(a, b item) int {
+		return cmp.Or(cmp.Compare(b.at.TakenAt, a.at.TakenAt), cmp.Compare(b.at.ID, a.at.ID))
+	})
+	next := ""
+	if len(items) > p.limit {
+		items = items[:p.limit]
+		next = encodeToken(items[len(items)-1].at)
+	}
+	out := make([]*apiv1.TimelineEntry, 0, len(items))
+	for _, it := range items {
+		out = append(out, it.entry)
+	}
+	return out, next, nil
 }
 
 func (s *Service) GetTimeline(ctx context.Context, req *connect.Request[apiv1.GetTimelineRequest]) (*connect.Response[apiv1.GetTimelineResponse], error) {
@@ -23,13 +54,13 @@ func (s *Service) GetTimeline(ctx context.Context, req *connect.Request[apiv1.Ge
 	if err != nil {
 		return nil, err
 	}
-	// Doses are the only kind so far; later kinds merge into the same newest-first order.
+	// Doses and skipped scheduled doses are the dose kind; later kinds merge into the same newest-first order.
 	if types := req.Msg.GetTypes(); len(types) > 0 && !slices.Contains(types, apiv1.EntryType_ENTRY_TYPE_DOSE) {
 		return connect.NewResponse(&apiv1.GetTimelineResponse{}), nil
 	}
-	doses, next, err := s.listDoses(ctx, p)
+	entries, next, err := s.listEntries(ctx, p)
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&apiv1.GetTimelineResponse{Entries: entriesOf(doses), NextPageToken: next}), nil
+	return connect.NewResponse(&apiv1.GetTimelineResponse{Entries: entries, NextPageToken: next}), nil
 }

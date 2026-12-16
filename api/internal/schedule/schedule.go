@@ -96,17 +96,19 @@ func (s Series) Expiry(due time.Time) time.Time {
 	return later
 }
 
-func isNear(t time.Time, near []time.Time, half time.Duration) bool {
+// afterNear is whether t is at least half an interval after every instant in near: a pending due time never comes
+// before, or soon after, a dose already taken or a due time already settled, skipped or expired.
+func afterNear(t time.Time, near []time.Time, half time.Duration) bool {
 	for _, n := range near {
-		if d := t.Sub(n); d <= half && d >= -half {
-			return true
+		if t.Before(n.Add(half)) {
+			return false
 		}
 	}
-	return false
+	return true
 }
 
-// Desired is the due times that should be pending at now: not yet expired, within the horizon, and not within
-// half an interval of any instant in near (a settled, skipped or expired due time, or a settled dose), ascending.
+// Desired is the due times that should be pending at now: not yet expired, within the horizon, and at least half
+// an interval after every instant in near (a settling dose's time, a skipped or expired due time), ascending.
 func Desired(s Series, now time.Time, horizon time.Duration, near []time.Time) []time.Time {
 	var out []time.Time
 	until := now.Add(horizon)
@@ -115,22 +117,21 @@ func Desired(s Series, now time.Time, horizon time.Duration, near []time.Time) [
 		if d.After(until) {
 			return out
 		}
-		if s.Expiry(d).After(now) && !isNear(d, near, s.Half()) {
+		if s.Expiry(d).After(now) && afterNear(d, near, s.Half()) {
 			out = append(out, d)
 		}
 	}
 }
 
-// FirstAfter is the first due time after t not within half an interval of near: the next dose a person sees.
+// FirstAfter is the first due time after t that Desired could hold given near: the next dose a person sees.
 func FirstAfter(s Series, t time.Time, near []time.Time) (time.Time, bool) {
-	d := t
-	for i := 0; i <= 2*len(near)+1; i++ {
-		d = s.Next(d)
-		if !isNear(d, near, s.Half()) {
-			return d, true
+	from := t
+	for _, n := range near {
+		if b := n.Add(s.Half()).Add(-time.Nanosecond); b.After(from) {
+			from = b
 		}
 	}
-	return time.Time{}, false
+	return s.Next(from), true
 }
 
 // Step is one step of a dose plan: an amount for a number of doses; 0 doses means from then on.

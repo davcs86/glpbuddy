@@ -35,6 +35,9 @@ type Service struct {
 // Option configures a Service beyond what the kit's main passes.
 type Option func(*Service)
 
+// WithClock replaces the clock that schedules read (tests set a fixed instant).
+func WithClock(now func() time.Time) Option { return func(s *Service) { s.now = now } }
+
 // WithAuthMode sets the sign-in mode (local, oidc or both); without it New reads AUTH_MODE, as the kit does.
 func WithAuthMode(mode string) Option { return func(s *Service) { s.authMode = mode } }
 
@@ -86,7 +89,7 @@ func (s *Service) UpdateProfile(ctx context.Context, req *connect.Request[apiv1.
 	if err != nil {
 		return nil, err
 	}
-	switch err := store.UpdateProfile(ctx, s.db, caller(ctx), p); {
+	switch err := store.UpdateProfile(ctx, s.db, caller(ctx), p, s.now()); {
 	case errors.Is(err, sql.ErrNoRows):
 		return nil, notFound()
 	case err != nil:

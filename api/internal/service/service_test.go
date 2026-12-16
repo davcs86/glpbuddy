@@ -37,6 +37,7 @@ import (
 const internalToken = "test-internal-token-0123456789abcdef"
 
 type env struct {
+	roles    acl.RoleSet
 	db       *kitstore.DB
 	sessions identityv1connect.SessionServiceClient
 	client   apiv1connect.GlpbuddyServiceClient
@@ -78,6 +79,12 @@ func newEnv(t *testing.T, opts ...service.Option) env {
 	if err := migrations.Run(ctx, db, roles); err != nil {
 		t.Fatal(err)
 	}
+	return serve(t, db, roles, opts...)
+}
+
+// serve runs the service over db, as a start of the API does; a second call over the same db is a restart.
+func serve(t *testing.T, db *kitstore.DB, roles acl.RoleSet, opts ...service.Option) env {
+	t.Helper()
 	internal, err := rpc.InternalTokenAuthenticator(internalToken)
 	if err != nil {
 		t.Fatal(err)
@@ -101,6 +108,7 @@ func newEnv(t *testing.T, opts ...service.Option) env {
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return env{
+		roles:    roles,
 		db:       db,
 		sessions: identityv1connect.NewSessionServiceClient(srv.Client(), srv.URL),
 		client:   apiv1connect.NewGlpbuddyServiceClient(srv.Client(), srv.URL),
@@ -293,6 +301,38 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 		},
 		"/glpbuddy.v1.GlpbuddyService/GetHome": func(ctx context.Context, tk string) error {
 			_, err := c.GetHome(ctx, as(tk, &apiv1.GetHomeRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/GetSchedule": func(ctx context.Context, tk string) error {
+			_, err := c.GetSchedule(ctx, as(tk, &apiv1.GetScheduleRequest{MedicationId: "no-such-medication"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/PutSchedule": func(ctx context.Context, tk string) error {
+			_, err := c.PutSchedule(ctx, as(tk, putReq("no-such-medication", 7, "2026-03-02", "09:00", step(250, 0))))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/PauseSchedule": func(ctx context.Context, tk string) error {
+			_, err := c.PauseSchedule(ctx, as(tk, &apiv1.PauseScheduleRequest{MedicationId: "no-such-medication"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ResumeSchedule": func(ctx context.Context, tk string) error {
+			_, err := c.ResumeSchedule(ctx, as(tk, &apiv1.ResumeScheduleRequest{MedicationId: "no-such-medication"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/SkipOccurrence": func(ctx context.Context, tk string) error {
+			_, err := c.SkipOccurrence(ctx, as(tk, &apiv1.SkipOccurrenceRequest{Id: "no-such-occurrence"}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ListUpcoming": func(ctx context.Context, tk string) error {
+			_, err := c.ListUpcoming(ctx, as(tk, &apiv1.ListUpcomingRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/AnswerLateDose": func(ctx context.Context, tk string) error {
+			_, err := c.AnswerLateDose(ctx, as(tk, &apiv1.AnswerLateDoseRequest{DoseId: "no-such-dose", Answer: apiv1.LateState_LATE_STATE_KEEP}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/MatchDose": func(ctx context.Context, tk string) error {
+			_, err := c.MatchDose(ctx, as(tk, &apiv1.MatchDoseRequest{MedicationId: "no-such-medication", TakenAt: timestamppb.Now()}))
 			return err
 		},
 	}
@@ -497,7 +537,13 @@ func populate(t *testing.T, e env, tk string) {
 		t.Fatal(err)
 	}
 	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
-	logDose(t, e, tk, doseAt(med.GetId(), time.Now(), 250, apiv1.Site_SITE_THIGH_LEFT))
+	// A weekly schedule from today: today's dose settled, next week's skipped.
+	put(t, e, tk, putReq(med.GetId(), 7, time.Now().UTC().Format(time.DateOnly), "00:00", step(250, 0)))
+	occs := upcoming(t, e, tk, med.GetId())
+	if _, err := e.client.SkipOccurrence(ctx, as(tk, &apiv1.SkipOccurrenceRequest{Id: occs[1].GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	logDose(t, e, tk, doseAt(med.GetId(), dueAt(occs[0]), 250, apiv1.Site_SITE_THIGH_LEFT))
 	if _, err := e.client.PutSiteSettings(ctx, as(tk, &apiv1.PutSiteSettingsRequest{Enabled: []apiv1.Site{apiv1.Site_SITE_THIGH_LEFT}})); err != nil {
 		t.Fatal(err)
 	}

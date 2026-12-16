@@ -89,14 +89,20 @@ func TestDesired(t *testing.T) {
 	}
 }
 
-func TestDesiredSkipsNear(t *testing.T) {
+func TestDesiredStartsHalfAnIntervalAfterNear(t *testing.T) {
 	s := Series{IntervalDays: 7, Anchor: date(t, "2026-03-02"), ClockMinutes: 9 * 60, Zone: time.UTC}
 	now := time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
 	three := s.Due(1).Add(-3 * 24 * time.Hour)
-	four := s.Due(2).Add(-4 * 24 * time.Hour)
-	got := Desired(s, now, 16*24*time.Hour, []time.Time{three, four})
-	if len(got) != 2 || !got[0].Equal(s.Due(0)) || !got[1].Equal(s.Due(2)) {
-		t.Fatalf("desired %v, want the first and the third", got)
+	if got := Desired(s, now, 16*24*time.Hour, []time.Time{three}); len(got) != 1 || !got[0].Equal(s.Due(2)) {
+		t.Fatalf("desired three days after a taken dose %v, want the third only", got)
+	}
+	four := s.Due(1).Add(-4 * 24 * time.Hour)
+	if got := Desired(s, now, 16*24*time.Hour, []time.Time{four}); len(got) != 2 || !got[0].Equal(s.Due(1)) {
+		t.Fatalf("desired four days after a taken dose %v, want the second and the third", got)
+	}
+	half := s.Due(1).Add(-s.Half())
+	if got := Desired(s, now, 9*24*time.Hour, []time.Time{half}); len(got) != 1 || !got[0].Equal(s.Due(1)) {
+		t.Fatalf("desired exactly half an interval after %v, want the second", got)
 	}
 	if next, ok := FirstAfter(s, s.Due(0), []time.Time{three}); !ok || !next.Equal(s.Due(2)) {
 		t.Fatalf("first after %v, %v; want the third", next, ok)
