@@ -699,6 +699,26 @@ func TestLevelsSideEffectThirds(t *testing.T) {
 	check("paused")
 }
 
+func TestLevelsNoThirdsBeyondTheAttributionWindow(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	req := customMed("Fortnightly", apiv1.Route_ROUTE_INJECTION, "mg")
+	req.GetCustom().HalfLifeHours, req.GetCustom().TimeToPeakHours = proto.Float64(120), proto.Float64(24)
+	med := addMed(t, e, tk, req)
+	T := now.Add(-10 * day)
+	put(t, e, tk, putReq(med.GetId(), 14, T.Format(time.DateOnly), "09:00", step(100, 0)))
+	logDose(t, e, tk, doseAt(med.GetId(), T, 100, apiv1.Site_SITE_THIGH_LEFT))
+	logEffects(t, e, tk, effectAt(T.Add(day), apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))
+	s := levelsWithEffects(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_MONTH).GetSideEffects()
+	key := "custom:" + med.GetId()
+	if th := thirdsOf(s, key); th != nil {
+		t.Errorf("a 14-day interval has thirds: %v", th)
+	}
+	if len(s.GetEntries()) != 1 || s.GetEntries()[0].GetCurveKey() != key {
+		t.Errorf("the entry is not marked on its curve: %v", s.GetEntries())
+	}
+}
+
 func TestLevelsSideEffectsKeepOwnNames(t *testing.T) {
 	now := utc("2026-12-16 12:00")
 	e, _, tk := weightEnv(t, now, "UTC")

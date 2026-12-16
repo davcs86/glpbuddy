@@ -179,15 +179,19 @@ func (s *Service) levelInterval(ctx context.Context, m store.Medication) (runnin
 }
 
 // thirdsInterval is the interval side effects are counted by thirds of: the schedule's, else a catalogue curve's
-// usual one, else 0.
+// usual one, else 0; 0 too when it is longer than the attribution window, which no entry can fill.
 func thirdsInterval(c levelCurve) int {
-	if c.scheduledDays > 0 {
-		return c.scheduledDays
+	n := 0
+	switch {
+	case c.scheduledDays > 0:
+		n = c.scheduledDays
+	case !c.custom:
+		n = c.usualIntervalDay
 	}
-	if !c.custom {
-		return c.usualIntervalDay
+	if days(n) > constants.SideEffectAttributionWindow {
+		return 0
 	}
-	return 0
+	return n
 }
 
 // third is 0, 1 or 2 for the early, middle or late third of an interval at elapsed; false past the interval or with

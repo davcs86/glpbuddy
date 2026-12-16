@@ -19,6 +19,8 @@
 		errors?: Record<string, string>;
 		actions: Snippet;
 	} = $props();
+	// The form's value for no severity; the server reads any value that is not a severity as none.
+	const NO_SEVERITY = 'none';
 	const summary = $derived(Object.values(errors).map((message) => ({ message })));
 </script>
 
@@ -61,10 +63,17 @@
 		{/snippet}
 	</Field>
 {/if}
-<RadioGroup.Root name="severity" legend="How strong?" value={values.severity}>
+<RadioGroup.Root
+	name="severity"
+	legend="How strong?"
+	value={values.severity || NO_SEVERITY}
+	aria-describedby="severity-hint"
+>
+	<p id="severity-hint" class="text-(length:--font-size-meta) text-muted-foreground">Optional</p>
 	{#each SEVERITIES as s (s.value)}
 		<RadioGroup.Item value={s.value}>{s.label}</RadioGroup.Item>
 	{/each}
+	<RadioGroup.Item value={NO_SEVERITY}>Not sure</RadioGroup.Item>
 </RadioGroup.Root>
 <fieldset class="grid min-w-0 gap-3.5">
 	<legend class="mb-2 text-(length:--font-size-secondary-sm) text-muted-foreground">When</legend>

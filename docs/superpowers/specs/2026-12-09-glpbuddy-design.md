@@ -775,7 +775,7 @@ its instant on the curve of the medication of its attributed dose, with the effe
 readout and in a list under the chart. A second table gives, per effect, how many entries fell in each third
 of the dosing interval (days after a dose) **(call)**: the
 schedule's interval, else the catalogue's usual interval; for a custom medication with no schedule the table
-is not shown. This is the reference's "side effects correlation
+is not shown, nor for an interval longer than the 7 days of attribution (10.2). This is the reference's "side effects correlation
 chart"; the app shows the two things together and computes no correlation coefficient.
 
 ## 11. Reminders, Web Push and ntfy
@@ -1143,6 +1143,8 @@ may still reverse any of them.
 11. **ntfy** (15): the app supports it as specified; the manifest renders none until the platform offers a
     tenant an ntfy user, so the deployment runs on Web Push alone.
 12. **The MCP tool list** (21): as written.
+13. **A side effect's severity can be cleared** (10.1): the form's last choice is "Not sure", preselected, saving none.
+14. **Thirds only within the attribution window** (10.3): a curve whose interval is longer than 7 days shows no table, since no entry after day 7 is attributed.
 
 Still with the platform's owner: the **(verify)** of 15 (the provider issuing the MCP scopes), in plan 2.
 

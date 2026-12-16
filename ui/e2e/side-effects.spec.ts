@@ -121,6 +121,31 @@ test('thirty own names disable Add with the reason', async ({ browser, page }) =
 	await expect(page.getByText('You can have up to 30 names of your own.')).toBeVisible();
 });
 
+test('severity is optional and can be cleared', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/side-effects/new');
+	await expect(page.getByRole('radio', { name: 'Not sure' })).toBeChecked();
+	await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/side-effects');
+	await expect(entries(page).getByRole('link', { name: / Nausea$/ })).toBeVisible();
+
+	await page.goto('/side-effects/new');
+	await page.getByRole('checkbox', { name: 'Fatigue', exact: true }).check();
+	await page.getByRole('radio', { name: 'Mild' }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(entries(page).getByRole('link', { name: / Fatigue · mild$/ })).toBeVisible();
+
+	await hydrated(page, '/side-effects');
+	await entries(page).getByRole('link', { name: / Fatigue · mild$/ }).click();
+	const edit = page.getByRole('dialog', { name: 'Edit side effect' });
+	await expect(edit.getByRole('radio', { name: 'Mild' })).toBeChecked();
+	await edit.getByRole('radio', { name: 'Not sure' }).check();
+	await edit.getByRole('button', { name: 'Save' }).click();
+	await expect(edit).toBeHidden();
+	await expect(entries(page).getByRole('link', { name: / Fatigue$/ })).toBeVisible();
+});
+
 test('edit and delete a side effect', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await logOwn(page, ['Nausea']);
