@@ -105,7 +105,7 @@ func (w *Worker) Tick(ctx context.Context) error {
 	if _, err := store.ExpireDeliveries(ctx, w.d.DB, now); err != nil {
 		t.fail("expire", err)
 	}
-	w.deliver(t, now)
+	w.deliver(t)
 	if t.ntfyRefused > 0 {
 		w.d.Log.WarnContext(ctx, "ntfy refused", slog.Int("status", t.ntfyStatus), slog.Int("count", t.ntfyRefused))
 	}
@@ -113,13 +113,14 @@ func (w *Worker) Tick(ctx context.Context) error {
 	return errors.Join(t.errs...)
 }
 
-// deliver runs ReminderSendConcurrency slots, each claiming one delivery at a time: a hanging target holds one slot.
-func (w *Worker) deliver(t *tick, now time.Time) {
+// deliver runs ReminderSendConcurrency slots, each claiming one delivery at a time at the clock's reading: a hanging
+// target holds one slot.
+func (w *Worker) deliver(t *tick) {
 	var wg sync.WaitGroup
 	for range constants.ReminderSendConcurrency {
 		wg.Go(func() {
 			for t.ctx.Err() == nil {
-				d, tg, ok, err := store.ClaimDelivery(t.ctx, w.d.DB, now, w.d.Push != nil, w.d.Ntfy != nil)
+				d, tg, ok, err := store.ClaimDelivery(t.ctx, w.d.DB, w.d.Now(), w.d.Push != nil, w.d.Ntfy != nil)
 				if err != nil {
 					t.fail("claim", err)
 					return
@@ -185,9 +186,16 @@ func (w *Worker) send(t *tick, d store.Delivery, tg store.Target) {
 			state, next = "pending", now.Add(max(retryAfter, constants.ReminderRetryDelays[d.Attempts-1])).Unix()
 		}
 	}
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(t.ctx), constants.ReminderSettleTimeout)
-	err := store.SettleDelivery(ctx, w.d.DB, d.ID, state, next, now)
-	cancel()
+	settle := func() error {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(t.ctx), constants.ReminderSettleTimeout)
+		defer cancel()
+		return store.SettleDelivery(ctx, w.d.DB, d.ID, state, next, now)
+	}
+	// Retried once outside shutdown: a row left sending is only freed, as unconfirmed, by the next start.
+	err := settle()
+	if err != nil && !errors.Is(err, sql.ErrNoRows) && t.ctx.Err() == nil {
+		err = settle()
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return
 	}

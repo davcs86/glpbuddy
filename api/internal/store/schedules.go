@@ -290,8 +290,8 @@ func SkipOccurrence(ctx context.Context, db *kitstore.DB, userID, id string, now
 	return o, err
 }
 
-// SyncAll brings every schedule of userID's up to now (spec 6.5): until a worker does it, reads that show
-// occurrences call this first.
+// SyncAll brings every schedule of userID's up to now (spec 6.5); the reminder worker calls it every tick, and reads
+// that show occurrences call it first.
 func SyncAll(ctx context.Context, db *kitstore.DB, userID string, now time.Time) error {
 	return inTx(ctx, db, "sync schedules", func(tx *sql.Tx) error { return syncAll(ctx, tx, userID, now) })
 }

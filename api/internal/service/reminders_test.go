@@ -6,6 +6,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"fmt"
 	"io"
 	"log/slog"
 	"net"
@@ -26,11 +27,12 @@ import (
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
 
-// reply is one answer of a fake server: a status with an optional Retry-After, or none until the request ends.
+// reply is one answer of a fake server: a status with an optional Retry-After, given once the gate opens when held,
+// or none until the request ends when hang.
 type reply struct {
 	status     int
 	retryAfter string
-	hang       bool
+	hang, held bool
 }
 
 var hang = reply{hang: true}
@@ -49,12 +51,13 @@ type fakeServer struct {
 	got      []request
 	arrived  chan string
 	release  chan struct{}
+	gate     chan struct{}
 }
 
 func newFakeServer(t *testing.T, tls bool, ok int) *fakeServer {
 	t.Helper()
 	f := &fakeServer{queue: map[string][]reply{}, fallback: reply{status: ok}, arrived: make(chan string, 64),
-		release: make(chan struct{})}
+		release: make(chan struct{}), gate: make(chan struct{})}
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		f.mu.Lock()
@@ -74,6 +77,13 @@ func newFakeServer(t *testing.T, tls bool, ok int) *fakeServer {
 			case <-f.release:
 			}
 			return
+		}
+		if a.held {
+			select {
+			case <-r.Context().Done():
+				return
+			case <-f.gate:
+			}
 		}
 		if a.retryAfter != "" {
 			w.Header().Set("Retry-After", a.retryAfter)
@@ -97,6 +107,9 @@ func (f *fakeServer) answer(path string, a ...reply) {
 	defer f.mu.Unlock()
 	f.queue[path] = append(f.queue[path], a...)
 }
+
+// open lets every held request answer.
+func (f *fakeServer) open() { close(f.gate) }
 
 func (f *fakeServer) setFallback(a reply) {
 	f.mu.Lock()
@@ -128,6 +141,19 @@ func (f *fakeServer) waitFor(t *testing.T, path string, within time.Duration) {
 			}
 		case <-deadline:
 			t.Fatalf("no request to %s within %s", path, within)
+		}
+	}
+}
+
+// waitAny waits for n requests to any path.
+func (f *fakeServer) waitAny(t *testing.T, n int, within time.Duration) {
+	t.Helper()
+	deadline := time.After(within)
+	for range n {
+		select {
+		case <-f.arrived:
+		case <-deadline:
+			t.Fatalf("fewer than %d requests within %s", n, within)
 		}
 	}
 }
@@ -645,5 +671,139 @@ func TestReminderLogsCarryNoSecrets(t *testing.T) {
 				t.Errorf("the %s log holds %q: %s", name, secret, logs)
 			}
 		}
+	}
+}
+
+func TestChangedSecondReminderWhileRetryingRemindsAtItsNewTime(t *testing.T) {
+	r := newReminderEnv(t, func(req *apiv1.PutScheduleRequest) { req.SecondReminderHours = 3 })
+	r.push.answer(r.devicePath, reply{status: http.StatusCreated}, reply{status: http.StatusServiceUnavailable})
+	w := r.worker(t, true, false)
+	r.remindTick(t, w, at16(9, 0, 0))
+	r.remindTick(t, w, at16(12, 0, 0))
+	r.c.set(at16(12, 0, 10))
+	four := putReq(r.med, 1, "2026-03-16", "09:00", step(3000, 0))
+	four.SecondReminderHours = 4
+	put(t, r.env, r.tk, four)
+	for _, at := range []time.Time{at16(12, 0, 30), at16(12, 59, 0), at16(13, 0, 0), at16(13, 0, 30)} {
+		r.remindTick(t, w, at)
+	}
+	if r.pushes() != 3 || r.states(t, "push") != "sent,sent" {
+		t.Fatalf("%d push requests, states %s; want 09:00's, 12:00's 503 and 13:00's, the last two one row sent at 13:00",
+			r.pushes(), r.states(t, "push"))
+	}
+}
+
+func TestUndoneDoseReopensTheReminder(t *testing.T) {
+	r := newReminderEnv(t, nil)
+	r.push.answer(r.devicePath, reply{status: http.StatusServiceUnavailable})
+	w := r.worker(t, true, false)
+	r.remindTick(t, w, at16(9, 0, 0))
+	r.c.set(at16(9, 0, 10))
+	dose := logDose(t, r.env, r.tk, doseAt(r.med, at16(9, 0, 10), 3000, apiv1.Site_SITE_UNSPECIFIED))
+	r.remindTick(t, w, at16(9, 0, 30))
+	if r.states(t, "push") != "cancelled" {
+		t.Fatalf("state %s after the dose, want cancelled", r.states(t, "push"))
+	}
+	r.c.set(at16(9, 1, 0))
+	if _, err := r.client.DeleteDose(context.Background(), as(r.tk, &apiv1.DeleteDoseRequest{Id: dose.GetId()})); err != nil {
+		t.Fatal(err)
+	}
+	r.remindTick(t, w, at16(9, 1, 30))
+	r.remindTick(t, w, at16(9, 3, 0))
+	if r.pushes() != 2 || r.states(t, "push") != "sent" {
+		t.Fatalf("%d push requests, state %s; want the 503 and one sent after the dose was deleted", r.pushes(), r.states(t, "push"))
+	}
+}
+
+func TestSentSecondReminderIsNotSentAgainAfterAChange(t *testing.T) {
+	r := newReminderEnv(t, func(req *apiv1.PutScheduleRequest) { req.SecondReminderHours = 3 })
+	w := r.worker(t, true, false)
+	r.remindTick(t, w, at16(9, 0, 0))
+	r.remindTick(t, w, at16(12, 0, 0))
+	r.c.set(at16(12, 30, 0))
+	four := putReq(r.med, 1, "2026-03-16", "09:00", step(3000, 0))
+	four.SecondReminderHours = 4
+	put(t, r.env, r.tk, four)
+	r.remindTick(t, w, at16(13, 0, 0))
+	r.remindTick(t, w, at16(13, 0, 30))
+	if r.pushes() != 2 || r.states(t, "push") != "sent,sent" {
+		t.Fatalf("%d pushes, states %s; want 09:00's and 12:00's only", r.pushes(), r.states(t, "push"))
+	}
+}
+
+func TestPauseAndResumeDoNotRemindTwice(t *testing.T) {
+	r := newReminderEnv(t, nil)
+	w := r.worker(t, true, false)
+	r.remindTick(t, w, at16(9, 0, 0))
+	ctx := context.Background()
+	r.c.set(at16(9, 5, 0))
+	if _, err := r.client.PauseSchedule(ctx, as(r.tk, &apiv1.PauseScheduleRequest{MedicationId: r.med})); err != nil {
+		t.Fatal(err)
+	}
+	r.c.set(at16(9, 10, 0))
+	if _, err := r.client.ResumeSchedule(ctx, as(r.tk, &apiv1.ResumeScheduleRequest{MedicationId: r.med})); err != nil {
+		t.Fatal(err)
+	}
+	if due := dueAt(upcoming(t, r.env, r.tk, r.med)[0]); !due.Equal(at16(9, 0, 0)) {
+		t.Fatalf("after resuming, the next dose is due at %s, want today's 09:00 again", due)
+	}
+	r.remindTick(t, w, at16(9, 10, 0))
+	r.remindTick(t, w, at16(9, 10, 30))
+	if r.pushes() != 1 || r.states(t, "push") != "sent" {
+		t.Fatalf("%d pushes, states %s; want 09:00's once, its row kept", r.pushes(), r.states(t, "push"))
+	}
+}
+
+func TestClaimReadsTheClock(t *testing.T) {
+	r := newReminderEnv(t, nil)
+	for n := 2; n <= constants.ReminderSendConcurrency+1; n++ {
+		registerDevice(t, r.env, r.tk, n)
+	}
+	r.push.setFallback(reply{status: http.StatusCreated, held: true})
+	w := r.worker(t, true, false)
+	r.c.set(at16(9, 0, 0))
+	done := make(chan error, 1)
+	go func() { done <- w.Tick(context.Background()) }()
+	r.push.waitAny(t, constants.ReminderSendConcurrency, constants.PushSendTimeout)
+	r.c.set(at16(9, 30, 0))
+	r.push.open()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	states := r.states(t, "push")
+	if n := len(r.push.requests(r.devicePath)); strings.Count(states, "sent") != constants.ReminderSendConcurrency ||
+		strings.Count(states, "expired") != 1 {
+		t.Fatalf("states %s (device 1 got %d), want the slots' sends sent and the one claimed at 09:30 expired", states, n)
+	}
+	var total int
+	for n := 1; n <= constants.ReminderSendConcurrency+1; n++ {
+		total += len(r.push.requests(fmt.Sprintf("/s/%d", n)))
+	}
+	if total != constants.ReminderSendConcurrency {
+		t.Fatalf("%d pushes, want %d: none once the window ended", total, constants.ReminderSendConcurrency)
+	}
+}
+
+func TestSettleIsRetriedOnce(t *testing.T) {
+	r := newReminderEnv(t, nil)
+	r.push.setFallback(reply{status: http.StatusCreated, held: true})
+	w := r.worker(t, true, false)
+	r.c.set(at16(9, 0, 0))
+	done := make(chan error, 1)
+	go func() { done <- w.Tick(context.Background()) }()
+	r.push.waitFor(t, r.devicePath, constants.PushSendTimeout)
+	// The writer's one connection, held past the first settle's timeout and released before the second's.
+	tx, err := r.db.Writer().BeginTx(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.push.open()
+	time.Sleep(constants.ReminderSettleTimeout + time.Second)
+	if err := tx.Rollback(); err != nil {
+		t.Fatal(err)
+	}
+	<-done
+	if got := r.states(t, "push"); got != "sent" {
+		t.Fatalf("state %s after one failed settle, want sent", got)
 	}
 }

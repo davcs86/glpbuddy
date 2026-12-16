@@ -32,14 +32,15 @@ var errDeliveryState = errors.New("store: unknown delivery state")
 
 var reminderWindow = int64(constants.ReminderWindow / time.Second)
 
-// dueSQL selects (occurrence_id, user_id, due_at, which, remind_at) of the reminders of the occurrences matching
-// filter, a condition on o whose arguments are given twice: pending, reminding, not paused, of an enabled person.
+// dueSQL selects (occurrence_id, schedule_id, user_id, due_at, which, remind_at) of the reminders of the occurrences
+// matching filter (on o, its arguments given twice): pending, reminding, not paused, of an enabled person.
 func dueSQL(filter string) string {
 	from := ` FROM occurrences o JOIN schedules s ON s.id = o.schedule_id AND s.user_id = o.user_id
 		JOIN users u ON u.id = o.user_id
 		WHERE o.state = 'pending' AND s.remind = 1 AND s.paused = 0 AND u.disabled = 0 AND ` + filter
-	return `SELECT o.id AS occurrence_id, o.user_id AS user_id, o.due_at AS due_at, 1 AS which, o.due_at AS remind_at` + from +
-		` UNION ALL SELECT o.id, o.user_id, o.due_at, 2, o.due_at + s.second_reminder_hours * 3600` + from +
+	return `SELECT o.id AS occurrence_id, o.schedule_id AS schedule_id, o.user_id AS user_id, o.due_at AS due_at,
+		1 AS which, o.due_at AS remind_at` + from + ` UNION ALL SELECT o.id, o.schedule_id, o.user_id, o.due_at, 2,
+		o.due_at + s.second_reminder_hours * 3600` + from +
 		` AND s.second_reminder_hours IS NOT NULL`
 }
 
@@ -66,18 +67,18 @@ func ScheduleOwners(ctx context.Context, db *kitstore.DB) ([]string, error) {
 }
 
 // OpenDue adds a pending delivery, due for an attempt at now, per reminder whose time is in (now - ReminderWindow,
-// now] and per current target of each channel on; one already opened is kept. It returns how many it added.
+// now] and per current target of each channel on; a cancelled one re-opens, any other is kept. It returns how many.
 func OpenDue(ctx context.Context, db *kitstore.DB, now time.Time, push, ntfy bool) (int, error) {
 	added := 0
 	err := inTx(ctx, db, "open due reminders", func(tx *sql.Tx) error {
 		added = 0
 		type reminder struct {
-			occurrence, user string
-			due, remindAt    int64
-			which            int
+			occurrence, schedule, user string
+			due, remindAt              int64
+			which                      int
 		}
 		ts := now.Unix()
-		rows, err := tx.QueryContext(ctx, `SELECT occurrence_id, user_id, due_at, which, remind_at FROM (`+
+		rows, err := tx.QueryContext(ctx, `SELECT occurrence_id, schedule_id, user_id, due_at, which, remind_at FROM (`+
 			dueSQL("o.due_at <= ?")+`) WHERE remind_at <= ? AND remind_at > ? ORDER BY remind_at, occurrence_id, which`,
 			ts, ts, ts, ts-reminderWindow)
 		if err != nil {
@@ -86,7 +87,7 @@ func OpenDue(ctx context.Context, db *kitstore.DB, now time.Time, push, ntfy boo
 		var due []reminder
 		for rows.Next() {
 			var r reminder
-			if err := rows.Scan(&r.occurrence, &r.user, &r.due, &r.which, &r.remindAt); err != nil {
+			if err := rows.Scan(&r.occurrence, &r.schedule, &r.user, &r.due, &r.which, &r.remindAt); err != nil {
 				rows.Close()
 				return err
 			}
@@ -118,11 +119,15 @@ func OpenDue(ctx context.Context, db *kitstore.DB, now time.Time, push, ntfy boo
 				}
 			}
 			for _, tg := range targets {
-				res, err := tx.ExecContext(ctx, `INSERT INTO reminder_deliveries (id, user_id, occurrence_id, due_at, which,
-					remind_at, channel, target_id, state, attempts, next_attempt_at, created_at, updated_at)
-					VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?)
-					ON CONFLICT (occurrence_id, due_at, which, channel, target_id) DO NOTHING`, newID(), r.user, r.occurrence,
-					r.due, r.which, r.remindAt, tg[0], tg[1], ts, ts, ts)
+				// A cancelled row never reached its target; any other is that reminder, sent or tried, for good.
+				res, err := tx.ExecContext(ctx, `INSERT INTO reminder_deliveries (id, user_id, schedule_id, occurrence_id,
+					due_at, which, remind_at, channel, target_id, state, attempts, next_attempt_at, created_at, updated_at)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?)
+					ON CONFLICT (schedule_id, due_at, which, channel, target_id) DO UPDATE SET state = 'pending',
+					remind_at = excluded.remind_at, attempts = 0, next_attempt_at = excluded.next_attempt_at, settled_at = NULL,
+					occurrence_id = excluded.occurrence_id, updated_at = excluded.updated_at
+					WHERE reminder_deliveries.state = 'cancelled'`, newID(), r.user, r.schedule, r.occurrence, r.due, r.which,
+					r.remindAt, tg[0], tg[1], ts, ts, ts)
 				if err != nil {
 					return err
 				}
@@ -196,8 +201,8 @@ func ClaimDelivery(ctx context.Context, db *kitstore.DB, now time.Time, push, nt
 		for {
 			d, tg, ok = Delivery{}, Target{}, false
 			var due int64
-			err := tx.QueryRowContext(ctx, `SELECT id, user_id, occurrence_id, due_at, which, remind_at, channel, target_id,
-				attempts FROM reminder_deliveries WHERE state = 'pending' AND next_attempt_at <= ?
+			err := tx.QueryRowContext(ctx, `SELECT id, user_id, coalesce(occurrence_id, ''), due_at, which, remind_at,
+				channel, target_id, attempts FROM reminder_deliveries WHERE state = 'pending' AND next_attempt_at <= ?
 				ORDER BY next_attempt_at, id LIMIT 1`, now.Unix()).Scan(&d.ID, &d.UserID, &d.OccurrenceID, &due, &d.Which,
 				&d.RemindAt, &d.Channel, &d.TargetID, &d.Attempts)
 			if errors.Is(err, sql.ErrNoRows) {
@@ -238,6 +243,9 @@ func claimable(ctx context.Context, tx *sql.Tx, d Delivery, due int64, now time.
 		return "expired", nil
 	}
 	if (d.Channel == ChannelPush && !push) || (d.Channel == ChannelNtfy && !ntfy) {
+		return "cancelled", nil
+	}
+	if d.OccurrenceID == "" {
 		return "cancelled", nil
 	}
 	var still bool
