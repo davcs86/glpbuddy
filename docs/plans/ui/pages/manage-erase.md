@@ -1,7 +1,8 @@
 # Erase a disabled person's record
 
 Route: `/manage/erase`. Spec 5.5. **Owner to confirm** (spec 19): the page exists only if the administrator
-may erase a disabled person's record. Needs `tenantkit_users:manage`; outside the kit's `admin/`.
+may erase a disabled person's record. Needs `record:erase_disabled`, which only `admin` holds; outside the kit's `admin/`. The list comes from the
+kit's `AdminService.ListUsers` (username and disabled flag only); erasing calls `EraseDisabledUserRecord`.
 
 ## Content, in order
 

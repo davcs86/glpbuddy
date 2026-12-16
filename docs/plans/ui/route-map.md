@@ -1,15 +1,15 @@
 # Route map
 
 Routes are the UI's (SvelteKit), all under `ui/src/routes/(app)/`. Plan numbers are the spec's section 16.
-Every page reads and writes through `RecordService` (spec 6.4) as the signed-in person, except `/manage/erase`
-(`AdminRecordService`). Every record page redirects to `/welcome` while the person has no profile.
+Every page reads and writes through `GlpbuddyService` (spec 6.4) as the signed-in person; `/manage/erase` is the
+administrator's (`EraseDisabledUserRecord`, and the kit's `AdminService.ListUsers`). Every record page redirects to `/welcome` while the person has no profile.
 
 | Page | Spec | Route(s) | Plan |
 |---|---|---|---|
 | Welcome | [pages/welcome.md](pages/welcome.md) | `/welcome` | 1 |
-| Profile | [pages/profile.md](pages/profile.md) | `/profile` | 1 (goal: 5, targets: 8, maintenance and accents: 12) |
+| Profile | [pages/profile.md](pages/profile.md) | `/profile` | 1 (goal: 5, targets: 8, maintenance: 12) |
 | Erase my record | [pages/erase.md](pages/erase.md) | `/profile/erase` | 1 |
-| Erase a disabled person's record | [pages/manage-erase.md](pages/manage-erase.md) | `/manage/erase` (needs `tenantkit_users:manage`; owner to confirm) | 1 |
+| Erase a disabled person's record | [pages/manage-erase.md](pages/manage-erase.md) | `/manage/erase` (needs `record:erase_disabled`; owner to confirm) | 1 |
 | Home | [pages/home.md](pages/home.md) | `/` | 3 (rows arrive with plans 4 to 8) |
 | Medications | [pages/medications.md](pages/medications.md) | `/medications`, `/medications/new`, `/medications/[medication]` | 3 |
 | Dose | [pages/dose.md](pages/dose.md) | `/doses/new[?medication=&occurrence=]`, `/doses/[dose]` | 3 (settling: 4) |
@@ -31,6 +31,6 @@ Also served, with no page: the kit's health routes, and from plan 3 the web app 
 service worker.
 
 Every query parameter is an id, a date, a range name or an enumerated type. No route carries a name, a value
-or a note (spec 13.3).
+or a note (spec 13.4).
 
 If the kit's shell needs a different route for the home page than `/`, plan 1 says so and this map follows.
