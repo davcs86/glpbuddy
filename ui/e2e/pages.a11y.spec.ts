@@ -278,6 +278,38 @@ for (const theme of ['light', 'dark'] as const) {
 			await checkPages(page, theme, ['/export', '/export?pdf=too_long', '/export?pdf=running', '/export?data=failed']);
 		});
 
+		test(`the recap page passes axe`, async ({ browser, context, page }) => {
+			test.setTimeout(90_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			const day = (days: number) =>
+				new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+			// Too little, then a dose and a weight, then with maintenance on.
+			await check(['/recap', '/recap?pdf=running']);
+			await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+			for (const days of [-14, -7, -2]) {
+				await page.goto('/doses/new');
+				await page.getByLabel('Amount').fill('0.25');
+				await page.getByLabel('Date').fill(day(days));
+				await page.getByLabel('Time').fill('09:00');
+				await page.getByRole('button', { name: 'Save' }).click();
+				await expect(page).toHaveURL('/timeline');
+			}
+			await page.goto('/weight/new');
+			await page.getByLabel('Weight (kg)').fill('80');
+			await page.getByLabel('Date').fill(day(-1));
+			await page.getByLabel('Time').fill('08:00');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/weight');
+			await check(['/recap']);
+			await page.goto('/profile/maintenance');
+			await page.getByLabel('Centre (kg)').fill('80');
+			await page.getByRole('button', { name: 'Turn on' }).click();
+			await expect(page).toHaveURL('/profile');
+			await check(['/recap']);
+		});
+
 		test(`the notifications page passes axe`, async ({ browser, context, page }) => {
 			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
