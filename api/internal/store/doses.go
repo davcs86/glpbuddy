@@ -27,7 +27,15 @@ type Dose struct {
 	LateUntil    int64
 	// Settles is the occurrence the dose settles, or nil.
 	Settles *Occurrence
+	// Source is SourceApp or SourceMCP; written at insert only.
+	Source string
 }
+
+// Where an entry was added.
+const (
+	SourceApp = "app"
+	SourceMCP = "mcp"
+)
 
 // Cursor is the last row of a page, newest first: the next page starts after it.
 type Cursor struct {
@@ -47,10 +55,10 @@ func LogDose(ctx context.Context, db *kitstore.DB, userID string, d Dose, now ti
 	id := newID()
 	err := inTx(ctx, db, "log dose", func(tx *sql.Tx) error {
 		res, err := tx.ExecContext(ctx, `INSERT INTO doses (id, user_id, medication_id, taken_at, amount_minor, site,
-			note, unlinked, created_at, updated_at)
-			SELECT ?, ?, m.id, ?, ?, ?, ?, ?, ?, ? FROM medications m WHERE m.user_id = ? AND m.id = ?`,
-			id, userID, d.TakenAt, d.AmountMinor, nullable(d.Site), nullable(d.Note), d.Unlinked, now.Unix(), now.Unix(),
-			userID, d.MedicationID)
+			note, unlinked, source, created_at, updated_at)
+			SELECT ?, ?, m.id, ?, ?, ?, ?, ?, ?, ?, ? FROM medications m WHERE m.user_id = ? AND m.id = ?`,
+			id, userID, d.TakenAt, d.AmountMinor, nullable(d.Site), nullable(d.Note), d.Unlinked, d.Source, now.Unix(),
+			now.Unix(), userID, d.MedicationID)
 		if err := affectedOne(res, err, "log dose"); err != nil {
 			return err
 		}
@@ -179,7 +187,7 @@ func LateQuestions(ctx context.Context, db *kitstore.DB, userID string, now int6
 
 const doseSelect = `SELECT d.id, d.medication_id, d.taken_at, d.amount_minor, m.unit, coalesce(d.site, ''),
 	coalesce(d.note, ''), d.unlinked, coalesce(d.late_question, ''), coalesce(d.late_until, 0), coalesce(o.id, ''),
-	coalesce(o.due_at, 0), coalesce(o.planned_amount_minor, 0), coalesce(o.state, '')
+	coalesce(o.due_at, 0), coalesce(o.planned_amount_minor, 0), coalesce(o.state, ''), d.source
 	FROM doses d JOIN medications m ON m.id = d.medication_id AND m.user_id = d.user_id
 	LEFT JOIN occurrences o ON o.dose_id = d.id AND o.user_id = d.user_id`
 
@@ -187,7 +195,7 @@ func scanDose(r scanner) (Dose, error) {
 	var d Dose
 	var o Occurrence
 	err := r.Scan(&d.ID, &d.MedicationID, &d.TakenAt, &d.AmountMinor, &d.Unit, &d.Site, &d.Note, &d.Unlinked,
-		&d.LateQuestion, &d.LateUntil, &o.ID, &o.DueAt, &o.PlannedAmountMinor, &o.State)
+		&d.LateQuestion, &d.LateUntil, &o.ID, &o.DueAt, &o.PlannedAmountMinor, &o.State, &d.Source)
 	if err == nil && o.ID != "" {
 		o.MedicationID, o.Unit, o.DoseID = d.MedicationID, d.Unit, d.ID
 		d.Settles = &o

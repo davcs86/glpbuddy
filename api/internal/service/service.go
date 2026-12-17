@@ -78,6 +78,25 @@ func New(db *kitstore.DB, log *slog.Logger, opts ...Option) *Service {
 // caller is the person the chain authenticated; every method on a record acts on this id only.
 func caller(ctx context.Context) string { return principal.FromContext(ctx).UserID }
 
+// sourceOf is where an entry the caller adds comes from: a user without a web session reached the method through
+// MCP (kit session/session.go sets Session for sessions only); pinned by the MCP tests of plan 11 Task 3.
+func sourceOf(ctx context.Context) string {
+	if p := principal.FromContext(ctx); p.Kind == principal.User && !p.Session {
+		return store.SourceMCP
+	}
+	return store.SourceApp
+}
+
+func sourceMsg(s string) apiv1.EntrySource {
+	switch s {
+	case store.SourceMCP:
+		return apiv1.EntrySource_ENTRY_SOURCE_MCP
+	case store.SourceApp:
+		return apiv1.EntrySource_ENTRY_SOURCE_APP
+	}
+	return apiv1.EntrySource_ENTRY_SOURCE_UNSPECIFIED
+}
+
 func (s *Service) GetStatus(context.Context, *connect.Request[apiv1.GetStatusRequest]) (*connect.Response[apiv1.GetStatusResponse], error) {
 	return connect.NewResponse(&apiv1.GetStatusResponse{Ok: true}), nil
 }

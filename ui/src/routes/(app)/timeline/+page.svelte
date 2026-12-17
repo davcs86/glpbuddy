@@ -94,7 +94,7 @@
 										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
 									>
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
+										<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}{d.mcp ? ' · added through MCP' : ''}</span>
 									</a>
 								{:else if d.kind === 'weight'}
 									<a
@@ -104,7 +104,7 @@
 										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
 									>
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>Weight · {d.value}</span>
+										<span>Weight · {d.value}{d.mcp ? ' · added through MCP' : ''}</span>
 									</a>
 								{:else if d.kind === 'side_effect'}
 									<a
@@ -114,7 +114,7 @@
 										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
 									>
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}</span>
+										<span>Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}{d.mcp ? ' · added through MCP' : ''}</span>
 									</a>
 								{:else if d.kind === 'intake'}
 									<a
@@ -124,7 +124,7 @@
 										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
 									>
 										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>{d.label} · {d.value}</span>
+										<span>{d.label} · {d.value}{d.mcp ? ' · added through MCP' : ''}</span>
 									</a>
 								{:else}
 									<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">

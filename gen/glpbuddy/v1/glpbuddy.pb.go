@@ -291,6 +291,56 @@ func (Site) EnumDescriptor() ([]byte, []int) {
 	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{4}
 }
 
+// Where an entry was added: in glpbuddy, or by an MCP client (design spec 21).
+type EntrySource int32
+
+const (
+	EntrySource_ENTRY_SOURCE_UNSPECIFIED EntrySource = 0
+	EntrySource_ENTRY_SOURCE_APP         EntrySource = 1
+	EntrySource_ENTRY_SOURCE_MCP         EntrySource = 2
+)
+
+// Enum value maps for EntrySource.
+var (
+	EntrySource_name = map[int32]string{
+		0: "ENTRY_SOURCE_UNSPECIFIED",
+		1: "ENTRY_SOURCE_APP",
+		2: "ENTRY_SOURCE_MCP",
+	}
+	EntrySource_value = map[string]int32{
+		"ENTRY_SOURCE_UNSPECIFIED": 0,
+		"ENTRY_SOURCE_APP":         1,
+		"ENTRY_SOURCE_MCP":         2,
+	}
+)
+
+func (x EntrySource) Enum() *EntrySource {
+	p := new(EntrySource)
+	*p = x
+	return p
+}
+
+func (x EntrySource) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EntrySource) Descriptor() protoreflect.EnumDescriptor {
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[5].Descriptor()
+}
+
+func (EntrySource) Type() protoreflect.EnumType {
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[5]
+}
+
+func (x EntrySource) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EntrySource.Descriptor instead.
+func (EntrySource) EnumDescriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{5}
+}
+
 // A kind of entry on the timeline.
 type EntryType int32
 
@@ -331,11 +381,11 @@ func (x EntryType) String() string {
 }
 
 func (EntryType) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[5].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[6].Descriptor()
 }
 
 func (EntryType) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[5]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[6]
 }
 
 func (x EntryType) Number() protoreflect.EnumNumber {
@@ -344,7 +394,7 @@ func (x EntryType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EntryType.Descriptor instead.
 func (EntryType) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{5}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{6}
 }
 
 type OccurrenceState int32
@@ -386,11 +436,11 @@ func (x OccurrenceState) String() string {
 }
 
 func (OccurrenceState) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[6].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[7].Descriptor()
 }
 
 func (OccurrenceState) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[6]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[7]
 }
 
 func (x OccurrenceState) Number() protoreflect.EnumNumber {
@@ -399,7 +449,7 @@ func (x OccurrenceState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use OccurrenceState.Descriptor instead.
 func (OccurrenceState) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{6}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{7}
 }
 
 // The late-or-early question's state; unspecified means none.
@@ -439,11 +489,11 @@ func (x LateState) String() string {
 }
 
 func (LateState) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[7].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[8].Descriptor()
 }
 
 func (LateState) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[7]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[8]
 }
 
 func (x LateState) Number() protoreflect.EnumNumber {
@@ -452,7 +502,7 @@ func (x LateState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LateState.Descriptor instead.
 func (LateState) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{7}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{8}
 }
 
 // The weight chart's ranges: days ending today, or since the start (design spec 9.1).
@@ -498,11 +548,11 @@ func (x WeightRange) String() string {
 }
 
 func (WeightRange) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[8].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[9].Descriptor()
 }
 
 func (WeightRange) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[8]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[9]
 }
 
 func (x WeightRange) Number() protoreflect.EnumNumber {
@@ -511,7 +561,7 @@ func (x WeightRange) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use WeightRange.Descriptor instead.
 func (WeightRange) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{8}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{9}
 }
 
 // The level chart's ranges, in days ending now, or the whole record (design spec 8.3).
@@ -557,11 +607,11 @@ func (x LevelRange) String() string {
 }
 
 func (LevelRange) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[9].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[10].Descriptor()
 }
 
 func (LevelRange) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[9]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[10]
 }
 
 func (x LevelRange) Number() protoreflect.EnumNumber {
@@ -570,7 +620,7 @@ func (x LevelRange) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LevelRange.Descriptor instead.
 func (LevelRange) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{9}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{10}
 }
 
 // An effect the person can name: one of the built-in ones.
@@ -643,11 +693,11 @@ func (x BuiltinEffect) String() string {
 }
 
 func (BuiltinEffect) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[10].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[11].Descriptor()
 }
 
 func (BuiltinEffect) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[10]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[11]
 }
 
 func (x BuiltinEffect) Number() protoreflect.EnumNumber {
@@ -656,7 +706,7 @@ func (x BuiltinEffect) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BuiltinEffect.Descriptor instead.
 func (BuiltinEffect) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{10}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{11}
 }
 
 type Severity int32
@@ -695,11 +745,11 @@ func (x Severity) String() string {
 }
 
 func (Severity) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[11].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[12].Descriptor()
 }
 
 func (Severity) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[11]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[12]
 }
 
 func (x Severity) Number() protoreflect.EnumNumber {
@@ -708,7 +758,7 @@ func (x Severity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Severity.Descriptor instead.
 func (Severity) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{11}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{12}
 }
 
 type InsightsRange int32
@@ -750,11 +800,11 @@ func (x InsightsRange) String() string {
 }
 
 func (InsightsRange) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[12].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[13].Descriptor()
 }
 
 func (InsightsRange) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[12]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[13]
 }
 
 func (x InsightsRange) Number() protoreflect.EnumNumber {
@@ -763,7 +813,7 @@ func (x InsightsRange) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use InsightsRange.Descriptor instead.
 func (InsightsRange) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{12}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{13}
 }
 
 type RecordFormat int32
@@ -799,11 +849,11 @@ func (x RecordFormat) String() string {
 }
 
 func (RecordFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[13].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[14].Descriptor()
 }
 
 func (RecordFormat) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[13]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[14]
 }
 
 func (x RecordFormat) Number() protoreflect.EnumNumber {
@@ -812,7 +862,7 @@ func (x RecordFormat) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RecordFormat.Descriptor instead.
 func (RecordFormat) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{13}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{14}
 }
 
 // A section of the clinician PDF; the PDF draws them in this order.
@@ -861,11 +911,11 @@ func (x PdfSection) String() string {
 }
 
 func (PdfSection) Descriptor() protoreflect.EnumDescriptor {
-	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[14].Descriptor()
+	return file_glpbuddy_v1_glpbuddy_proto_enumTypes[15].Descriptor()
 }
 
 func (PdfSection) Type() protoreflect.EnumType {
-	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[14]
+	return &file_glpbuddy_v1_glpbuddy_proto_enumTypes[15]
 }
 
 func (x PdfSection) Number() protoreflect.EnumNumber {
@@ -874,7 +924,7 @@ func (x PdfSection) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PdfSection.Descriptor instead.
 func (PdfSection) EnumDescriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{14}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{15}
 }
 
 type GetStatusRequest struct {
@@ -1309,10 +1359,12 @@ type isMassInput_Value interface {
 }
 
 type MassInput_Grams struct {
+	// Kilograms as grams (80.5 kg is 80500).
 	Grams int64 `protobuf:"varint,1,opt,name=grams,proto3,oneof"`
 }
 
 type MassInput_CentiPounds struct {
+	// Pounds as hundredths (177.5 lb is 17750); stones are typed as pounds.
 	CentiPounds int64 `protobuf:"varint,2,opt,name=centi_pounds,json=centiPounds,proto3,oneof"`
 }
 
@@ -2484,8 +2536,9 @@ func (x *CreateMedicationResponse) GetMedication() *Medication {
 }
 
 type ListMedicationsRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	IncludeArchived bool                   `protobuf:"varint,1,opt,name=include_archived,json=includeArchived,proto3" json:"include_archived,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Also list archived medications.
+	IncludeArchived bool `protobuf:"varint,1,opt,name=include_archived,json=includeArchived,proto3" json:"include_archived,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -2942,7 +2995,9 @@ type Dose struct {
 	// Set when it settles a scheduled dose more than 12 hours from its due time.
 	LateQuestion *LateQuestion `protobuf:"bytes,9,opt,name=late_question,json=lateQuestion,proto3" json:"late_question,omitempty"`
 	// Whether the person chose not to link it to a scheduled dose.
-	Unlinked      bool `protobuf:"varint,10,opt,name=unlinked,proto3" json:"unlinked,omitempty"`
+	Unlinked bool `protobuf:"varint,10,opt,name=unlinked,proto3" json:"unlinked,omitempty"`
+	// Where it was added; set when it is added, never changed.
+	Source        EntrySource `protobuf:"varint,11,opt,name=source,proto3,enum=glpbuddy.v1.EntrySource" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3047,15 +3102,25 @@ func (x *Dose) GetUnlinked() bool {
 	return false
 }
 
+func (x *Dose) GetSource() EntrySource {
+	if x != nil {
+		return x.Source
+	}
+	return EntrySource_ENTRY_SOURCE_UNSPECIFIED
+}
+
 // A dose as the person writes it.
 type DoseFields struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
-	MedicationId string                 `protobuf:"bytes,1,opt,name=medication_id,json=medicationId,proto3" json:"medication_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The id of one of the caller's medications.
+	MedicationId string `protobuf:"bytes,1,opt,name=medication_id,json=medicationId,proto3" json:"medication_id,omitempty"`
 	// From 2000-01-01, and at most a day ahead.
-	TakenAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=taken_at,json=takenAt,proto3" json:"taken_at,omitempty"`
-	AmountMinor int64                  `protobuf:"varint,3,opt,name=amount_minor,json=amountMinor,proto3" json:"amount_minor,omitempty"`
+	TakenAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=taken_at,json=takenAt,proto3" json:"taken_at,omitempty"`
+	// In the medication unit's minor unit: micrograms for mg and mcg (0.25 mg is 250), thousandths for units and ml.
+	AmountMinor int64 `protobuf:"varint,3,opt,name=amount_minor,json=amountMinor,proto3" json:"amount_minor,omitempty"`
 	// Injections only, and optional there.
-	Site Site   `protobuf:"varint,4,opt,name=site,proto3,enum=glpbuddy.v1.Site" json:"site,omitempty"`
+	Site Site `protobuf:"varint,4,opt,name=site,proto3,enum=glpbuddy.v1.Site" json:"site,omitempty"`
+	// Optional; at most 500 characters.
 	Note string `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
 	// "Don't link": the dose settles no scheduled dose.
 	Unlinked      bool `protobuf:"varint,6,opt,name=unlinked,proto3" json:"unlinked,omitempty"`
@@ -3136,8 +3201,9 @@ func (x *DoseFields) GetUnlinked() bool {
 }
 
 type LogDoseRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Dose          *DoseFields            `protobuf:"bytes,1,opt,name=dose,proto3" json:"dose,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The dose taken.
+	Dose          *DoseFields `protobuf:"bytes,1,opt,name=dose,proto3" json:"dose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3492,8 +3558,9 @@ type ListDosesRequest struct {
 	// Inclusive; unset for no lower bound.
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
-	To        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
+	// The nextPageToken of the previous page; empty for the first.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -5259,8 +5326,9 @@ func (*ResumeScheduleResponse) Descriptor() ([]byte, []int) {
 }
 
 type SkipOccurrenceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The id of a pending scheduled dose.
+	Id            string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5353,8 +5421,9 @@ type ListUpcomingRequest struct {
 	// Inclusive; unset for no lower bound.
 	From *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
-	To        *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=to,proto3" json:"to,omitempty"`
-	PageToken string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	To *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=to,proto3" json:"to,omitempty"`
+	// The nextPageToken of the previous page; empty for the first.
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -5688,7 +5757,9 @@ type Weight struct {
 	Weight     *Mass                  `protobuf:"bytes,3,opt,name=weight,proto3" json:"weight,omitempty"`
 	Note       string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
 	// The unit the weight was typed in: kilograms, or pounds (stones are typed as pounds); its column is exact.
-	TypedUnit     WeightUnit `protobuf:"varint,5,opt,name=typed_unit,json=typedUnit,proto3,enum=glpbuddy.v1.WeightUnit" json:"typed_unit,omitempty"`
+	TypedUnit WeightUnit `protobuf:"varint,5,opt,name=typed_unit,json=typedUnit,proto3,enum=glpbuddy.v1.WeightUnit" json:"typed_unit,omitempty"`
+	// Where it was added; set when it is added, never changed.
+	Source        EntrySource `protobuf:"varint,6,opt,name=source,proto3,enum=glpbuddy.v1.EntrySource" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5758,13 +5829,22 @@ func (x *Weight) GetTypedUnit() WeightUnit {
 	return WeightUnit_WEIGHT_UNIT_UNSPECIFIED
 }
 
+func (x *Weight) GetSource() EntrySource {
+	if x != nil {
+		return x.Source
+	}
+	return EntrySource_ENTRY_SOURCE_UNSPECIFIED
+}
+
 // A weight as the person writes it.
 type WeightFields struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// From 2000-01-01, and at most a day ahead.
-	MeasuredAt    *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=measured_at,json=measuredAt,proto3" json:"measured_at,omitempty"`
-	Weight        *MassInput             `protobuf:"bytes,2,opt,name=weight,proto3" json:"weight,omitempty"`
-	Note          string                 `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
+	MeasuredAt *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=measured_at,json=measuredAt,proto3" json:"measured_at,omitempty"`
+	// The value, in one of its two units.
+	Weight *MassInput `protobuf:"bytes,2,opt,name=weight,proto3" json:"weight,omitempty"`
+	// Optional; at most 500 characters.
+	Note          string `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5821,8 +5901,9 @@ func (x *WeightFields) GetNote() string {
 }
 
 type LogWeightRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Weight        *WeightFields          `protobuf:"bytes,1,opt,name=weight,proto3" json:"weight,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The weight measured.
+	Weight        *WeightFields `protobuf:"bytes,1,opt,name=weight,proto3" json:"weight,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6177,8 +6258,9 @@ type ListWeightsRequest struct {
 	// Inclusive; unset for no lower bound.
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
-	To        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
+	// The nextPageToken of the previous page; empty for the first.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -6298,7 +6380,8 @@ func (x *ListWeightsResponse) GetNextPageToken() string {
 
 type GetWeightSeriesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Range WeightRange            `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.WeightRange" json:"range,omitempty"`
+	// WEEK, MONTH, THREE_MONTHS and SIX_MONTHS end today; SINCE_START starts on the first dose, else the first weight.
+	Range WeightRange `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.WeightRange" json:"range,omitempty"`
 	// The medication whose dose colours the chart; empty for the active one with the earliest first dose.
 	MedicationId  string `protobuf:"bytes,2,opt,name=medication_id,json=medicationId,proto3" json:"medication_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -7193,8 +7276,9 @@ func (x *LevelSeries) GetMedicationIdsWithoutValues() []string {
 
 type GetLevelsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Range LevelRange             `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.LevelRange" json:"range,omitempty"`
-	// Also return the side effects in the range against the curves (design spec 10.3).
+	// TWO_WEEKS, MONTH, THREE_MONTHS and SIX_MONTHS end now; ALL covers the whole record.
+	Range LevelRange `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.LevelRange" json:"range,omitempty"`
+	// Also return the side effects in the range against the curves.
 	SideEffects   bool `protobuf:"varint,2,opt,name=side_effects,json=sideEffects,proto3" json:"side_effects,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -7707,7 +7791,9 @@ type SideEffect struct {
 	Severity Severity `protobuf:"varint,5,opt,name=severity,proto3,enum=glpbuddy.v1.Severity" json:"severity,omitempty"`
 	Note     string   `protobuf:"bytes,6,opt,name=note,proto3" json:"note,omitempty"`
 	// Unset when no dose was taken within 7 days before.
-	Attributed    *Attribution `protobuf:"bytes,7,opt,name=attributed,proto3" json:"attributed,omitempty"`
+	Attributed *Attribution `protobuf:"bytes,7,opt,name=attributed,proto3" json:"attributed,omitempty"`
+	// Where it was added; set when it is added, never changed.
+	Source        EntrySource `protobuf:"varint,8,opt,name=source,proto3,enum=glpbuddy.v1.EntrySource" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7791,6 +7877,13 @@ func (x *SideEffect) GetAttributed() *Attribution {
 	return nil
 }
 
+func (x *SideEffect) GetSource() EntrySource {
+	if x != nil {
+		return x.Source
+	}
+	return EntrySource_ENTRY_SOURCE_UNSPECIFIED
+}
+
 // A side effect as the person writes it.
 type SideEffectFields struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
@@ -7862,13 +7955,17 @@ func (x *SideEffectFields) GetNote() string {
 }
 
 type LogSideEffectsRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Builtin []BuiltinEffect        `protobuf:"varint,1,rep,packed,name=builtin,proto3,enum=glpbuddy.v1.BuiltinEffect" json:"builtin,omitempty"`
-	TypeIds []string               `protobuf:"bytes,2,rep,name=type_ids,json=typeIds,proto3" json:"type_ids,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Built-in effects felt.
+	Builtin []BuiltinEffect `protobuf:"varint,1,rep,packed,name=builtin,proto3,enum=glpbuddy.v1.BuiltinEffect" json:"builtin,omitempty"`
+	// Ids of the caller's own effect names.
+	TypeIds []string `protobuf:"bytes,2,rep,name=type_ids,json=typeIds,proto3" json:"type_ids,omitempty"`
 	// From 2000-01-01, and at most a day ahead.
-	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
-	Severity      Severity               `protobuf:"varint,4,opt,name=severity,proto3,enum=glpbuddy.v1.Severity" json:"severity,omitempty"`
-	Note          string                 `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	OccurredAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	// Optional; unspecified for none.
+	Severity Severity `protobuf:"varint,4,opt,name=severity,proto3,enum=glpbuddy.v1.Severity" json:"severity,omitempty"`
+	// Optional; at most 500 characters.
+	Note          string `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8252,8 +8349,9 @@ type ListSideEffectsRequest struct {
 	// Inclusive; unset for no lower bound.
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
-	To        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
+	// The nextPageToken of the previous page; empty for the first.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -8843,10 +8941,12 @@ type isVolumeInput_Value interface {
 }
 
 type VolumeInput_Millilitres struct {
+	// Millilitres.
 	Millilitres int64 `protobuf:"varint,1,opt,name=millilitres,proto3,oneof"`
 }
 
 type VolumeInput_CentiFluidOunces struct {
+	// US fluid ounces as hundredths (8 fl oz is 800).
 	CentiFluidOunces int64 `protobuf:"varint,2,opt,name=centi_fluid_ounces,json=centiFluidOunces,proto3,oneof"`
 }
 
@@ -8864,8 +8964,9 @@ type IntakeFields struct {
 	//	*IntakeFields_Water
 	Amount isIntakeFields_Amount `protobuf_oneof:"amount"`
 	// From 2000-01-01, and at most a day ahead.
-	At            *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=at,proto3" json:"at,omitempty"`
-	Note          string                 `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	At *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=at,proto3" json:"at,omitempty"`
+	// Optional; at most 500 characters.
+	Note          string `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8963,6 +9064,7 @@ type IntakeFields_CaloriesKcal struct {
 }
 
 type IntakeFields_Water struct {
+	// Water, in one of its two units.
 	Water *VolumeInput `protobuf:"bytes,3,opt,name=water,proto3,oneof"`
 }
 
@@ -8985,8 +9087,10 @@ type Intake struct {
 	// The unit the water was typed in; its column is exact. Unspecified unless water.
 	WaterTypedUnit WaterUnit `protobuf:"varint,6,opt,name=water_typed_unit,json=waterTypedUnit,proto3,enum=glpbuddy.v1.WaterUnit" json:"water_typed_unit,omitempty"`
 	Note           string    `protobuf:"bytes,7,opt,name=note,proto3" json:"note,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Where it was added; set when it is added, never changed.
+	Source        EntrySource `protobuf:"varint,8,opt,name=source,proto3,enum=glpbuddy.v1.EntrySource" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Intake) Reset() {
@@ -9081,6 +9185,13 @@ func (x *Intake) GetNote() string {
 	return ""
 }
 
+func (x *Intake) GetSource() EntrySource {
+	if x != nil {
+		return x.Source
+	}
+	return EntrySource_ENTRY_SOURCE_UNSPECIFIED
+}
+
 type isIntake_Amount interface {
 	isIntake_Amount()
 }
@@ -9104,8 +9215,9 @@ func (*Intake_CaloriesKcal) isIntake_Amount() {}
 func (*Intake_Water) isIntake_Amount() {}
 
 type LogIntakeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Intake        *IntakeFields          `protobuf:"bytes,1,opt,name=intake,proto3" json:"intake,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The intake.
+	Intake        *IntakeFields `protobuf:"bytes,1,opt,name=intake,proto3" json:"intake,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9782,7 +9894,7 @@ func (x *DailyIntake) GetWater() *Volume {
 
 type GetDailyIntakeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// "2006-01-02"; empty for to_date.
+	// "2006-01-02"; empty for toDate.
 	FromDate string `protobuf:"bytes,1,opt,name=from_date,json=fromDate,proto3" json:"from_date,omitempty"`
 	// "2006-01-02"; empty for today in the person's zone.
 	ToDate        string `protobuf:"bytes,2,opt,name=to_date,json=toDate,proto3" json:"to_date,omitempty"`
@@ -10497,7 +10609,8 @@ func (*DisableNtfyResponse) Descriptor() ([]byte, []int) {
 
 type GetInsightsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Range InsightsRange          `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.InsightsRange" json:"range,omitempty"`
+	// THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses fromDate and toDate.
+	Range InsightsRange `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.InsightsRange" json:"range,omitempty"`
 	// "2006-01-02"; used only with CUSTOM, which needs both.
 	FromDate string `protobuf:"bytes,2,opt,name=from_date,json=fromDate,proto3" json:"from_date,omitempty"`
 	// "2006-01-02"; used only with CUSTOM, which needs both.
@@ -11346,7 +11459,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x19RestoreMedicationResponse\"4\n" +
 	"\x17DeleteMedicationRequest\x12\x19\n" +
 	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x02id\"\x1a\n" +
-	"\x18DeleteMedicationResponse\"\xf3\x02\n" +
+	"\x18DeleteMedicationResponse\"\xa5\x03\n" +
 	"\x04Dose\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
 	"\rmedication_id\x18\x02 \x01(\tR\fmedicationId\x125\n" +
@@ -11358,7 +11471,8 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\asettles\x18\b \x01(\v2\x17.glpbuddy.v1.OccurrenceR\asettles\x12>\n" +
 	"\rlate_question\x18\t \x01(\v2\x19.glpbuddy.v1.LateQuestionR\flateQuestion\x12\x1a\n" +
 	"\bunlinked\x18\n" +
-	" \x01(\bR\bunlinked\"\x80\x03\n" +
+	" \x01(\bR\bunlinked\x120\n" +
+	"\x06source\x18\v \x01(\x0e2\x18.glpbuddy.v1.EntrySourceR\x06source\"\x80\x03\n" +
 	"\n" +
 	"DoseFields\x12.\n" +
 	"\rmedication_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\fmedicationId\x12\xa4\x01\n" +
@@ -11552,7 +11666,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x11MatchDoseResponse\x127\n" +
 	"\n" +
 	"occurrence\x18\x01 \x01(\v2\x17.glpbuddy.v1.OccurrenceR\n" +
-	"occurrence\"\xcc\x01\n" +
+	"occurrence\"\xfe\x01\n" +
 	"\x06Weight\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12;\n" +
 	"\vmeasured_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
@@ -11560,7 +11674,8 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x06weight\x18\x03 \x01(\v2\x11.glpbuddy.v1.MassR\x06weight\x12\x12\n" +
 	"\x04note\x18\x04 \x01(\tR\x04note\x126\n" +
 	"\n" +
-	"typed_unit\x18\x05 \x01(\x0e2\x17.glpbuddy.v1.WeightUnitR\ttypedUnit\"\x97\x02\n" +
+	"typed_unit\x18\x05 \x01(\x0e2\x17.glpbuddy.v1.WeightUnitR\ttypedUnit\x120\n" +
+	"\x06source\x18\x06 \x01(\x0e2\x18.glpbuddy.v1.EntrySourceR\x06source\"\x97\x02\n" +
 	"\fWeightFields\x12\xb0\x01\n" +
 	"\vmeasured_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampBs\xbaHp\xba\x01_\n" +
 	"\x15measured_at.not_ahead\x12$measured_at is more than a day ahead\x1a this <= now + duration('86400s')\xc8\x01\x01\xb2\x01\b2\x06\b\x80\x87\xb5\xc3\x03R\n" +
@@ -11706,7 +11821,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\vAttribution\x12\x17\n" +
 	"\adose_id\x18\x01 \x01(\tR\x06doseId\x12#\n" +
 	"\rmedication_id\x18\x02 \x01(\tR\fmedicationId\x125\n" +
-	"\btaken_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\atakenAt\"\x9e\x02\n" +
+	"\btaken_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\atakenAt\"\xd0\x02\n" +
 	"\n" +
 	"SideEffect\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12;\n" +
@@ -11718,7 +11833,8 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x04note\x18\x06 \x01(\tR\x04note\x128\n" +
 	"\n" +
 	"attributed\x18\a \x01(\v2\x18.glpbuddy.v1.AttributionR\n" +
-	"attributed\"\xd8\x02\n" +
+	"attributed\x120\n" +
+	"\x06source\x18\b \x01(\x0e2\x18.glpbuddy.v1.EntrySourceR\x06source\"\xd8\x02\n" +
 	"\x10SideEffectFields\x126\n" +
 	"\x06effect\x18\x01 \x01(\v2\x16.glpbuddy.v1.EffectRefB\x06\xbaH\x03\xc8\x01\x01R\x06effect\x12\xb0\x01\n" +
 	"\voccurred_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampBs\xbaHp\xba\x01_\n" +
@@ -11797,7 +11913,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x02at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampBa\xbaH^\xba\x01M\n" +
 	"\fat.not_ahead\x12\x1bat is more than a day ahead\x1a this <= now + duration('86400s')\xc8\x01\x01\xb2\x01\b2\x06\b\x80\x87\xb5\xc3\x03R\x02at\x12\x1c\n" +
 	"\x04note\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\xf4\x03R\x04noteB\x0f\n" +
-	"\x06amount\x12\x05\xbaH\x02\b\x01\"\x9f\x02\n" +
+	"\x06amount\x12\x05\xbaH\x02\b\x01\"\xd1\x02\n" +
 	"\x06Intake\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12*\n" +
 	"\x02at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x02at\x12%\n" +
@@ -11805,7 +11921,8 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\rcalories_kcal\x18\x04 \x01(\x03H\x00R\fcaloriesKcal\x12+\n" +
 	"\x05water\x18\x05 \x01(\v2\x13.glpbuddy.v1.VolumeH\x00R\x05water\x12@\n" +
 	"\x10water_typed_unit\x18\x06 \x01(\x0e2\x16.glpbuddy.v1.WaterUnitR\x0ewaterTypedUnit\x12\x12\n" +
-	"\x04note\x18\a \x01(\tR\x04noteB\b\n" +
+	"\x04note\x18\a \x01(\tR\x04note\x120\n" +
+	"\x06source\x18\b \x01(\x0e2\x18.glpbuddy.v1.EntrySourceR\x06sourceB\b\n" +
 	"\x06amount\"M\n" +
 	"\x10LogIntakeRequest\x129\n" +
 	"\x06intake\x18\x01 \x01(\v2\x19.glpbuddy.v1.IntakeFieldsB\x06\xbaH\x03\xc8\x01\x01R\x06intake\"@\n" +
@@ -11988,7 +12105,11 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x0fSITE_THIGH_LEFT\x10\x05\x12\x14\n" +
 	"\x10SITE_THIGH_RIGHT\x10\x06\x12\x16\n" +
 	"\x12SITE_ARM_LEFT_BACK\x10\a\x12\x17\n" +
-	"\x13SITE_ARM_RIGHT_BACK\x10\b*\x86\x01\n" +
+	"\x13SITE_ARM_RIGHT_BACK\x10\b*W\n" +
+	"\vEntrySource\x12\x1c\n" +
+	"\x18ENTRY_SOURCE_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10ENTRY_SOURCE_APP\x10\x01\x12\x14\n" +
+	"\x10ENTRY_SOURCE_MCP\x10\x02*\x86\x01\n" +
 	"\tEntryType\x12\x1a\n" +
 	"\x16ENTRY_TYPE_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fENTRY_TYPE_DOSE\x10\x01\x12\x15\n" +
@@ -12061,7 +12182,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x12PDF_SECTION_WEIGHT\x10\x03\x12\x1c\n" +
 	"\x18PDF_SECTION_SIDE_EFFECTS\x10\x04\x12\x16\n" +
 	"\x12PDF_SECTION_INTAKE\x10\x05\x12\x15\n" +
-	"\x11PDF_SECTION_LEVEL\x10\x062\xd32\n" +
+	"\x11PDF_SECTION_LEVEL\x10\x062\x96V\n" +
 	"\x0fGlpbuddyService\x12R\n" +
 	"\tGetStatus\x12\x1d.glpbuddy.v1.GetStatusRequest\x1a\x1e.glpbuddy.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12`\n" +
 	"\n" +
@@ -12079,9 +12200,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x17EraseDisabledUserRecord\x12+.glpbuddy.v1.EraseDisabledUserRecordRequest\x1a,.glpbuddy.v1.EraseDisabledUserRecordResponse\"\x1b\x8a\xb5\x18\x17\n" +
 	"\x15record:erase_disabled\x12s\n" +
 	"\x10CreateMedication\x12$.glpbuddy.v1.CreateMedicationRequest\x1a%.glpbuddy.v1.CreateMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12o\n" +
-	"\x0fListMedications\x12#.glpbuddy.v1.ListMedicationsRequest\x1a$.glpbuddy.v1.ListMedicationsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12s\n" +
+	"\frecord:write\x12\xc3\x02\n" +
+	"\x0fListMedications\x12#.glpbuddy.v1.ListMedicationsRequest\x1a$.glpbuddy.v1.ListMedicationsResponse\"\xe4\x01\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xce\x01\n" +
+	"\xcb\x01Lists the medications in the caller's own health record, active ones first and archived ones when asked. Each has its id, name, route, unit, catalogue entry, first and last dose time and number of doses.\x12s\n" +
 	"\x10UpdateMedication\x12$.glpbuddy.v1.UpdateMedicationRequest\x1a%.glpbuddy.v1.UpdateMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12v\n" +
 	"\x11ArchiveMedication\x12%.glpbuddy.v1.ArchiveMedicationRequest\x1a&.glpbuddy.v1.ArchiveMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12089,9 +12211,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x11RestoreMedication\x12%.glpbuddy.v1.RestoreMedicationRequest\x1a&.glpbuddy.v1.RestoreMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12s\n" +
 	"\x10DeleteMedication\x12$.glpbuddy.v1.DeleteMedicationRequest\x1a%.glpbuddy.v1.DeleteMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12X\n" +
-	"\aLogDose\x12\x1b.glpbuddy.v1.LogDoseRequest\x1a\x1c.glpbuddy.v1.LogDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12a\n" +
+	"\frecord:write\x12\xa7\x04\n" +
+	"\aLogDose\x12\x1b.glpbuddy.v1.LogDoseRequest\x1a\x1c.glpbuddy.v1.LogDoseResponse\"\xe0\x03\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xc9\x03\n" +
+	"\xc6\x03Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy.\x12a\n" +
 	"\n" +
 	"UpdateDose\x12\x1e.glpbuddy.v1.UpdateDoseRequest\x1a\x1f.glpbuddy.v1.UpdateDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12W\n" +
@@ -12099,17 +12222,20 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\vrecord:read\x12a\n" +
 	"\n" +
 	"DeleteDose\x12\x1e.glpbuddy.v1.DeleteDoseRequest\x1a\x1f.glpbuddy.v1.DeleteDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12]\n" +
-	"\tListDoses\x12\x1d.glpbuddy.v1.ListDosesRequest\x1a\x1e.glpbuddy.v1.ListDosesResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12Z\n" +
-	"\bGetSites\x12\x1c.glpbuddy.v1.GetSitesRequest\x1a\x1d.glpbuddy.v1.GetSitesResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12p\n" +
+	"\frecord:write\x12\xa4\x03\n" +
+	"\tListDoses\x12\x1d.glpbuddy.v1.ListDosesRequest\x1a\x1e.glpbuddy.v1.ListDosesResponse\"\xd7\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xc1\x02\n" +
+	"\xbe\x02Lists the doses in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has its medication id, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), the injection site, the note and the scheduled dose it settles.\x12\xdc\x02\n" +
+	"\bGetSites\x12\x1c.glpbuddy.v1.GetSitesRequest\x1a\x1d.glpbuddy.v1.GetSitesResponse\"\x92\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xfc\x01\n" +
+	"\xf9\x01Returns the injection sites of the caller's own health record: for each of the eight sites whether it is in use, when it was last used and how many times, and the in-use site whose last injection is oldest, which glpbuddy suggests next for rotation.\x12p\n" +
 	"\x0fPutSiteSettings\x12#.glpbuddy.v1.PutSiteSettingsRequest\x1a$.glpbuddy.v1.PutSiteSettingsResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12c\n" +
 	"\vGetTimeline\x12\x1f.glpbuddy.v1.GetTimelineRequest\x1a .glpbuddy.v1.GetTimelineResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12W\n" +
-	"\aGetHome\x12\x1b.glpbuddy.v1.GetHomeRequest\x1a\x1c.glpbuddy.v1.GetHomeResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12c\n" +
+	"\vrecord:read\x12\xa9\x04\n" +
+	"\aGetHome\x12\x1b.glpbuddy.v1.GetHomeRequest\x1a\x1c.glpbuddy.v1.GetHomeResponse\"\xe2\x03\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xcc\x03\n" +
+	"\xc9\x03Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days, today's protein, calories and water with the daily targets, and the newest entries.\x12c\n" +
 	"\vGetSchedule\x12\x1f.glpbuddy.v1.GetScheduleRequest\x1a .glpbuddy.v1.GetScheduleResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12d\n" +
 	"\vPutSchedule\x12\x1f.glpbuddy.v1.PutScheduleRequest\x1a .glpbuddy.v1.PutScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12117,45 +12243,54 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\rPauseSchedule\x12!.glpbuddy.v1.PauseScheduleRequest\x1a\".glpbuddy.v1.PauseScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12m\n" +
 	"\x0eResumeSchedule\x12\".glpbuddy.v1.ResumeScheduleRequest\x1a#.glpbuddy.v1.ResumeScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12m\n" +
-	"\x0eSkipOccurrence\x12\".glpbuddy.v1.SkipOccurrenceRequest\x1a#.glpbuddy.v1.SkipOccurrenceResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12f\n" +
-	"\fListUpcoming\x12 .glpbuddy.v1.ListUpcomingRequest\x1a!.glpbuddy.v1.ListUpcomingResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12m\n" +
+	"\frecord:write\x12\xd5\x02\n" +
+	"\x0eSkipOccurrence\x12\".glpbuddy.v1.SkipOccurrenceRequest\x1a#.glpbuddy.v1.SkipOccurrenceResponse\"\xf9\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xe2\x01\n" +
+	"\xdf\x01Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder. A skip cannot be undone.\x12\xec\x02\n" +
+	"\fListUpcoming\x12 .glpbuddy.v1.ListUpcomingRequest\x1a!.glpbuddy.v1.ListUpcomingResponse\"\x96\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\x80\x02\n" +
+	"\xfd\x01Lists the pending scheduled doses in the caller's own health record, soonest first, a page at a time, for one medication or every one, optionally between two instants. Each has its id, medication id, due time and planned amount in the unit's minor unit.\x12m\n" +
 	"\x0eAnswerLateDose\x12\".glpbuddy.v1.AnswerLateDoseRequest\x1a#.glpbuddy.v1.AnswerLateDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12]\n" +
 	"\tMatchDose\x12\x1d.glpbuddy.v1.MatchDoseRequest\x1a\x1e.glpbuddy.v1.MatchDoseResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12^\n" +
-	"\tLogWeight\x12\x1d.glpbuddy.v1.LogWeightRequest\x1a\x1e.glpbuddy.v1.LogWeightResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12]\n" +
+	"\vrecord:read\x12\x83\x02\n" +
+	"\tLogWeight\x12\x1d.glpbuddy.v1.LogWeightRequest\x1a\x1e.glpbuddy.v1.LogWeightResponse\"\xb6\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\x9f\x01\n" +
+	"\x9c\x01Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note.\x12]\n" +
 	"\tGetWeight\x12\x1d.glpbuddy.v1.GetWeightRequest\x1a\x1e.glpbuddy.v1.GetWeightResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12g\n" +
 	"\fUpdateWeight\x12 .glpbuddy.v1.UpdateWeightRequest\x1a!.glpbuddy.v1.UpdateWeightResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12g\n" +
 	"\fDeleteWeight\x12 .glpbuddy.v1.DeleteWeightRequest\x1a!.glpbuddy.v1.DeleteWeightResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12c\n" +
-	"\vListWeights\x12\x1f.glpbuddy.v1.ListWeightsRequest\x1a .glpbuddy.v1.ListWeightsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12o\n" +
-	"\x0fGetWeightSeries\x12#.glpbuddy.v1.GetWeightSeriesRequest\x1a$.glpbuddy.v1.GetWeightSeriesResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12]\n" +
-	"\tGetLevels\x12\x1d.glpbuddy.v1.GetLevelsRequest\x1a\x1e.glpbuddy.v1.GetLevelsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12m\n" +
-	"\x0eLogSideEffects\x12\".glpbuddy.v1.LogSideEffectsRequest\x1a#.glpbuddy.v1.LogSideEffectsResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12i\n" +
+	"\frecord:write\x12\xd5\x02\n" +
+	"\vListWeights\x12\x1f.glpbuddy.v1.ListWeightsRequest\x1a .glpbuddy.v1.ListWeightsResponse\"\x82\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xec\x01\n" +
+	"\xe9\x01Lists the weights in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the time measured, the value in grams and in hundredths of a pound, the unit it was typed in and the note.\x12\xab\x03\n" +
+	"\x0fGetWeightSeries\x12#.glpbuddy.v1.GetWeightSeriesRequest\x1a$.glpbuddy.v1.GetWeightSeriesResponse\"\xcc\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xb6\x02\n" +
+	"\xb3\x02Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, and BMI in tenths when a height is set.\x12\x9c\x04\n" +
+	"\tGetLevels\x12\x1d.glpbuddy.v1.GetLevelsRequest\x1a\x1e.glpbuddy.v1.GetLevelsResponse\"\xcf\x03\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xb9\x03\n" +
+	"\xb6\x03Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves.\x12\xc0\x02\n" +
+	"\x0eLogSideEffects\x12\".glpbuddy.v1.LogSideEffectsRequest\x1a#.glpbuddy.v1.LogSideEffectsResponse\"\xe4\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xcd\x01\n" +
+	"\xca\x01Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note.\x12i\n" +
 	"\rGetSideEffect\x12!.glpbuddy.v1.GetSideEffectRequest\x1a\".glpbuddy.v1.GetSideEffectResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12s\n" +
 	"\x10UpdateSideEffect\x12$.glpbuddy.v1.UpdateSideEffectRequest\x1a%.glpbuddy.v1.UpdateSideEffectResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12s\n" +
 	"\x10DeleteSideEffect\x12$.glpbuddy.v1.DeleteSideEffectRequest\x1a%.glpbuddy.v1.DeleteSideEffectResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12o\n" +
-	"\x0fListSideEffects\x12#.glpbuddy.v1.ListSideEffectsRequest\x1a$.glpbuddy.v1.ListSideEffectsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12{\n" +
+	"\frecord:write\x12\x8d\x03\n" +
+	"\x0fListSideEffects\x12#.glpbuddy.v1.ListSideEffectsRequest\x1a$.glpbuddy.v1.ListSideEffectsResponse\"\xae\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\x98\x02\n" +
+	"\x95\x02Lists the side effects in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the effect, the time, the severity, the note and the dose taken within 7 days before it; every page also counts each effect over the whole range.\x12{\n" +
 	"\x13ListSideEffectTypes\x12'.glpbuddy.v1.ListSideEffectTypesRequest\x1a(.glpbuddy.v1.ListSideEffectTypesResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12y\n" +
 	"\x12PutSideEffectTypes\x12&.glpbuddy.v1.PutSideEffectTypesRequest\x1a'.glpbuddy.v1.PutSideEffectTypesResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12^\n" +
-	"\tLogIntake\x12\x1d.glpbuddy.v1.LogIntakeRequest\x1a\x1e.glpbuddy.v1.LogIntakeResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12]\n" +
+	"\frecord:write\x12\xb3\x02\n" +
+	"\tLogIntake\x12\x1d.glpbuddy.v1.LogIntakeRequest\x1a\x1e.glpbuddy.v1.LogIntakeResponse\"\xe6\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xcf\x01\n" +
+	"\xcc\x01Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note.\x12]\n" +
 	"\tGetIntake\x12\x1d.glpbuddy.v1.GetIntakeRequest\x1a\x1e.glpbuddy.v1.GetIntakeResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12g\n" +
 	"\fUpdateIntake\x12 .glpbuddy.v1.UpdateIntakeRequest\x1a!.glpbuddy.v1.UpdateIntakeResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12163,9 +12298,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\fDeleteIntake\x12 .glpbuddy.v1.DeleteIntakeRequest\x1a!.glpbuddy.v1.DeleteIntakeResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12c\n" +
 	"\vListIntakes\x12\x1f.glpbuddy.v1.ListIntakesRequest\x1a .glpbuddy.v1.ListIntakesResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12l\n" +
-	"\x0eGetDailyIntake\x12\".glpbuddy.v1.GetDailyIntakeRequest\x1a#.glpbuddy.v1.GetDailyIntakeResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12\x87\x01\n" +
+	"\vrecord:read\x12\x97\x02\n" +
+	"\x0eGetDailyIntake\x12\".glpbuddy.v1.GetDailyIntakeRequest\x1a#.glpbuddy.v1.GetDailyIntakeResponse\"\xbb\x01\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xa5\x01\n" +
+	"\xa2\x01Returns each day's protein, calories and water totals from the caller's own health record over a range of dates in the caller's time zone, with the daily targets.\x12\x87\x01\n" +
 	"\x17GetNotificationSettings\x12+.glpbuddy.v1.GetNotificationSettingsRequest\x1a,.glpbuddy.v1.GetNotificationSettingsResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12y\n" +
 	"\x12RegisterPushDevice\x12&.glpbuddy.v1.RegisterPushDeviceRequest\x1a'.glpbuddy.v1.RegisterPushDeviceResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12178,9 +12314,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x13RegenerateNtfyTopic\x12'.glpbuddy.v1.RegenerateNtfyTopicRequest\x1a(.glpbuddy.v1.RegenerateNtfyTopicResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12d\n" +
 	"\vDisableNtfy\x12\x1f.glpbuddy.v1.DisableNtfyRequest\x1a .glpbuddy.v1.DisableNtfyResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12c\n" +
-	"\vGetInsights\x12\x1f.glpbuddy.v1.GetInsightsRequest\x1a .glpbuddy.v1.GetInsightsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12f\n" +
+	"\frecord:write\x12\xe7\x02\n" +
+	"\vGetInsights\x12\x1f.glpbuddy.v1.GetInsightsRequest\x1a .glpbuddy.v1.GetInsightsResponse\"\x94\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xfe\x01\n" +
+	"\xfb\x01Returns counts and differences from the caller's own health record over a range: the weight change while each dose amount of one medication was in effect, injections and side effects by injection site, side effects by month and weekly intake averages.\x12f\n" +
 	"\fExportRecord\x12 .glpbuddy.v1.ExportRecordRequest\x1a!.glpbuddy.v1.ExportRecordResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12]\n" +
 	"\tExportPdf\x12\x1d.glpbuddy.v1.ExportPdfRequest\x1a\x1e.glpbuddy.v1.ExportPdfResponse\"\x11\x8a\xb5\x18\r\n" +
@@ -12198,7 +12335,7 @@ func file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP() []byte {
 	return file_glpbuddy_v1_glpbuddy_proto_rawDescData
 }
 
-var file_glpbuddy_v1_glpbuddy_proto_enumTypes = make([]protoimpl.EnumInfo, 15)
+var file_glpbuddy_v1_glpbuddy_proto_enumTypes = make([]protoimpl.EnumInfo, 16)
 var file_glpbuddy_v1_glpbuddy_proto_msgTypes = make([]protoimpl.MessageInfo, 174)
 var file_glpbuddy_v1_glpbuddy_proto_goTypes = []any{
 	(WeightUnit)(0),                         // 0: glpbuddy.v1.WeightUnit
@@ -12206,517 +12343,522 @@ var file_glpbuddy_v1_glpbuddy_proto_goTypes = []any{
 	(WaterUnit)(0),                          // 2: glpbuddy.v1.WaterUnit
 	(Route)(0),                              // 3: glpbuddy.v1.Route
 	(Site)(0),                               // 4: glpbuddy.v1.Site
-	(EntryType)(0),                          // 5: glpbuddy.v1.EntryType
-	(OccurrenceState)(0),                    // 6: glpbuddy.v1.OccurrenceState
-	(LateState)(0),                          // 7: glpbuddy.v1.LateState
-	(WeightRange)(0),                        // 8: glpbuddy.v1.WeightRange
-	(LevelRange)(0),                         // 9: glpbuddy.v1.LevelRange
-	(BuiltinEffect)(0),                      // 10: glpbuddy.v1.BuiltinEffect
-	(Severity)(0),                           // 11: glpbuddy.v1.Severity
-	(InsightsRange)(0),                      // 12: glpbuddy.v1.InsightsRange
-	(RecordFormat)(0),                       // 13: glpbuddy.v1.RecordFormat
-	(PdfSection)(0),                         // 14: glpbuddy.v1.PdfSection
-	(*GetStatusRequest)(nil),                // 15: glpbuddy.v1.GetStatusRequest
-	(*GetStatusResponse)(nil),               // 16: glpbuddy.v1.GetStatusResponse
-	(*Profile)(nil),                         // 17: glpbuddy.v1.Profile
-	(*ProfileSettings)(nil),                 // 18: glpbuddy.v1.ProfileSettings
-	(*Mass)(nil),                            // 19: glpbuddy.v1.Mass
-	(*MassInput)(nil),                       // 20: glpbuddy.v1.MassInput
-	(*Length)(nil),                          // 21: glpbuddy.v1.Length
-	(*LengthInput)(nil),                     // 22: glpbuddy.v1.LengthInput
-	(*GetProfileRequest)(nil),               // 23: glpbuddy.v1.GetProfileRequest
-	(*GetProfileResponse)(nil),              // 24: glpbuddy.v1.GetProfileResponse
-	(*CreateProfileRequest)(nil),            // 25: glpbuddy.v1.CreateProfileRequest
-	(*CreateProfileResponse)(nil),           // 26: glpbuddy.v1.CreateProfileResponse
-	(*UpdateProfileRequest)(nil),            // 27: glpbuddy.v1.UpdateProfileRequest
-	(*UpdateProfileResponse)(nil),           // 28: glpbuddy.v1.UpdateProfileResponse
-	(*CatalogEntry)(nil),                    // 29: glpbuddy.v1.CatalogEntry
-	(*ListCatalogRequest)(nil),              // 30: glpbuddy.v1.ListCatalogRequest
-	(*ListCatalogResponse)(nil),             // 31: glpbuddy.v1.ListCatalogResponse
-	(*SsoProof)(nil),                        // 32: glpbuddy.v1.SsoProof
-	(*EraseMyRecordRequest)(nil),            // 33: glpbuddy.v1.EraseMyRecordRequest
-	(*EraseMyRecordResponse)(nil),           // 34: glpbuddy.v1.EraseMyRecordResponse
-	(*EraseDisabledUserRecordRequest)(nil),  // 35: glpbuddy.v1.EraseDisabledUserRecordRequest
-	(*EraseDisabledUserRecordResponse)(nil), // 36: glpbuddy.v1.EraseDisabledUserRecordResponse
-	(*CustomMedication)(nil),                // 37: glpbuddy.v1.CustomMedication
-	(*Medication)(nil),                      // 38: glpbuddy.v1.Medication
-	(*CreateMedicationRequest)(nil),         // 39: glpbuddy.v1.CreateMedicationRequest
-	(*CreateMedicationResponse)(nil),        // 40: glpbuddy.v1.CreateMedicationResponse
-	(*ListMedicationsRequest)(nil),          // 41: glpbuddy.v1.ListMedicationsRequest
-	(*ListMedicationsResponse)(nil),         // 42: glpbuddy.v1.ListMedicationsResponse
-	(*UpdateMedicationRequest)(nil),         // 43: glpbuddy.v1.UpdateMedicationRequest
-	(*UpdateMedicationResponse)(nil),        // 44: glpbuddy.v1.UpdateMedicationResponse
-	(*ArchiveMedicationRequest)(nil),        // 45: glpbuddy.v1.ArchiveMedicationRequest
-	(*ArchiveMedicationResponse)(nil),       // 46: glpbuddy.v1.ArchiveMedicationResponse
-	(*RestoreMedicationRequest)(nil),        // 47: glpbuddy.v1.RestoreMedicationRequest
-	(*RestoreMedicationResponse)(nil),       // 48: glpbuddy.v1.RestoreMedicationResponse
-	(*DeleteMedicationRequest)(nil),         // 49: glpbuddy.v1.DeleteMedicationRequest
-	(*DeleteMedicationResponse)(nil),        // 50: glpbuddy.v1.DeleteMedicationResponse
-	(*Dose)(nil),                            // 51: glpbuddy.v1.Dose
-	(*DoseFields)(nil),                      // 52: glpbuddy.v1.DoseFields
-	(*LogDoseRequest)(nil),                  // 53: glpbuddy.v1.LogDoseRequest
-	(*LogDoseResponse)(nil),                 // 54: glpbuddy.v1.LogDoseResponse
-	(*UpdateDoseRequest)(nil),               // 55: glpbuddy.v1.UpdateDoseRequest
-	(*UpdateDoseResponse)(nil),              // 56: glpbuddy.v1.UpdateDoseResponse
-	(*GetDoseRequest)(nil),                  // 57: glpbuddy.v1.GetDoseRequest
-	(*GetDoseResponse)(nil),                 // 58: glpbuddy.v1.GetDoseResponse
-	(*DeleteDoseRequest)(nil),               // 59: glpbuddy.v1.DeleteDoseRequest
-	(*DeleteDoseResponse)(nil),              // 60: glpbuddy.v1.DeleteDoseResponse
-	(*ListDosesRequest)(nil),                // 61: glpbuddy.v1.ListDosesRequest
-	(*ListDosesResponse)(nil),               // 62: glpbuddy.v1.ListDosesResponse
-	(*SiteState)(nil),                       // 63: glpbuddy.v1.SiteState
-	(*GetSitesRequest)(nil),                 // 64: glpbuddy.v1.GetSitesRequest
-	(*GetSitesResponse)(nil),                // 65: glpbuddy.v1.GetSitesResponse
-	(*PutSiteSettingsRequest)(nil),          // 66: glpbuddy.v1.PutSiteSettingsRequest
-	(*PutSiteSettingsResponse)(nil),         // 67: glpbuddy.v1.PutSiteSettingsResponse
-	(*TimelineEntry)(nil),                   // 68: glpbuddy.v1.TimelineEntry
-	(*GetTimelineRequest)(nil),              // 69: glpbuddy.v1.GetTimelineRequest
-	(*GetTimelineResponse)(nil),             // 70: glpbuddy.v1.GetTimelineResponse
-	(*GetHomeRequest)(nil),                  // 71: glpbuddy.v1.GetHomeRequest
-	(*GetHomeResponse)(nil),                 // 72: glpbuddy.v1.GetHomeResponse
-	(*HomeIntake)(nil),                      // 73: glpbuddy.v1.HomeIntake
-	(*HomeWeight)(nil),                      // 74: glpbuddy.v1.HomeWeight
-	(*NextDose)(nil),                        // 75: glpbuddy.v1.NextDose
-	(*Occurrence)(nil),                      // 76: glpbuddy.v1.Occurrence
-	(*LateQuestion)(nil),                    // 77: glpbuddy.v1.LateQuestion
-	(*ScheduleStep)(nil),                    // 78: glpbuddy.v1.ScheduleStep
-	(*SchedulePosition)(nil),                // 79: glpbuddy.v1.SchedulePosition
-	(*Schedule)(nil),                        // 80: glpbuddy.v1.Schedule
-	(*GetScheduleRequest)(nil),              // 81: glpbuddy.v1.GetScheduleRequest
-	(*GetScheduleResponse)(nil),             // 82: glpbuddy.v1.GetScheduleResponse
-	(*PutScheduleRequest)(nil),              // 83: glpbuddy.v1.PutScheduleRequest
-	(*PutScheduleResponse)(nil),             // 84: glpbuddy.v1.PutScheduleResponse
-	(*PauseScheduleRequest)(nil),            // 85: glpbuddy.v1.PauseScheduleRequest
-	(*PauseScheduleResponse)(nil),           // 86: glpbuddy.v1.PauseScheduleResponse
-	(*ResumeScheduleRequest)(nil),           // 87: glpbuddy.v1.ResumeScheduleRequest
-	(*ResumeScheduleResponse)(nil),          // 88: glpbuddy.v1.ResumeScheduleResponse
-	(*SkipOccurrenceRequest)(nil),           // 89: glpbuddy.v1.SkipOccurrenceRequest
-	(*SkipOccurrenceResponse)(nil),          // 90: glpbuddy.v1.SkipOccurrenceResponse
-	(*ListUpcomingRequest)(nil),             // 91: glpbuddy.v1.ListUpcomingRequest
-	(*ListUpcomingResponse)(nil),            // 92: glpbuddy.v1.ListUpcomingResponse
-	(*AnswerLateDoseRequest)(nil),           // 93: glpbuddy.v1.AnswerLateDoseRequest
-	(*AnswerLateDoseResponse)(nil),          // 94: glpbuddy.v1.AnswerLateDoseResponse
-	(*MatchDoseRequest)(nil),                // 95: glpbuddy.v1.MatchDoseRequest
-	(*MatchDoseResponse)(nil),               // 96: glpbuddy.v1.MatchDoseResponse
-	(*Weight)(nil),                          // 97: glpbuddy.v1.Weight
-	(*WeightFields)(nil),                    // 98: glpbuddy.v1.WeightFields
-	(*LogWeightRequest)(nil),                // 99: glpbuddy.v1.LogWeightRequest
-	(*LogWeightResponse)(nil),               // 100: glpbuddy.v1.LogWeightResponse
-	(*GetWeightRequest)(nil),                // 101: glpbuddy.v1.GetWeightRequest
-	(*GetWeightResponse)(nil),               // 102: glpbuddy.v1.GetWeightResponse
-	(*UpdateWeightRequest)(nil),             // 103: glpbuddy.v1.UpdateWeightRequest
-	(*UpdateWeightResponse)(nil),            // 104: glpbuddy.v1.UpdateWeightResponse
-	(*DeleteWeightRequest)(nil),             // 105: glpbuddy.v1.DeleteWeightRequest
-	(*DeleteWeightResponse)(nil),            // 106: glpbuddy.v1.DeleteWeightResponse
-	(*ListWeightsRequest)(nil),              // 107: glpbuddy.v1.ListWeightsRequest
-	(*ListWeightsResponse)(nil),             // 108: glpbuddy.v1.ListWeightsResponse
-	(*GetWeightSeriesRequest)(nil),          // 109: glpbuddy.v1.GetWeightSeriesRequest
-	(*WeightDay)(nil),                       // 110: glpbuddy.v1.WeightDay
-	(*DoseChange)(nil),                      // 111: glpbuddy.v1.DoseChange
-	(*GetWeightSeriesResponse)(nil),         // 112: glpbuddy.v1.GetWeightSeriesResponse
-	(*Citation)(nil),                        // 113: glpbuddy.v1.Citation
-	(*LevelSample)(nil),                     // 114: glpbuddy.v1.LevelSample
-	(*LevelDose)(nil),                       // 115: glpbuddy.v1.LevelDose
-	(*PlannedDose)(nil),                     // 116: glpbuddy.v1.PlannedDose
-	(*LevelExtreme)(nil),                    // 117: glpbuddy.v1.LevelExtreme
-	(*LevelCurve)(nil),                      // 118: glpbuddy.v1.LevelCurve
-	(*LevelSeries)(nil),                     // 119: glpbuddy.v1.LevelSeries
-	(*GetLevelsRequest)(nil),                // 120: glpbuddy.v1.GetLevelsRequest
-	(*GetLevelsResponse)(nil),               // 121: glpbuddy.v1.GetLevelsResponse
-	(*LevelSideEffects)(nil),                // 122: glpbuddy.v1.LevelSideEffects
-	(*LevelSideEffect)(nil),                 // 123: glpbuddy.v1.LevelSideEffect
-	(*IntervalThirds)(nil),                  // 124: glpbuddy.v1.IntervalThirds
-	(*EffectThirds)(nil),                    // 125: glpbuddy.v1.EffectThirds
-	(*EffectRef)(nil),                       // 126: glpbuddy.v1.EffectRef
-	(*Attribution)(nil),                     // 127: glpbuddy.v1.Attribution
-	(*SideEffect)(nil),                      // 128: glpbuddy.v1.SideEffect
-	(*SideEffectFields)(nil),                // 129: glpbuddy.v1.SideEffectFields
-	(*LogSideEffectsRequest)(nil),           // 130: glpbuddy.v1.LogSideEffectsRequest
-	(*LogSideEffectsResponse)(nil),          // 131: glpbuddy.v1.LogSideEffectsResponse
-	(*GetSideEffectRequest)(nil),            // 132: glpbuddy.v1.GetSideEffectRequest
-	(*GetSideEffectResponse)(nil),           // 133: glpbuddy.v1.GetSideEffectResponse
-	(*UpdateSideEffectRequest)(nil),         // 134: glpbuddy.v1.UpdateSideEffectRequest
-	(*UpdateSideEffectResponse)(nil),        // 135: glpbuddy.v1.UpdateSideEffectResponse
-	(*DeleteSideEffectRequest)(nil),         // 136: glpbuddy.v1.DeleteSideEffectRequest
-	(*DeleteSideEffectResponse)(nil),        // 137: glpbuddy.v1.DeleteSideEffectResponse
-	(*ListSideEffectsRequest)(nil),          // 138: glpbuddy.v1.ListSideEffectsRequest
-	(*EffectCount)(nil),                     // 139: glpbuddy.v1.EffectCount
-	(*ListSideEffectsResponse)(nil),         // 140: glpbuddy.v1.ListSideEffectsResponse
-	(*SideEffectType)(nil),                  // 141: glpbuddy.v1.SideEffectType
-	(*SideEffectTypeInput)(nil),             // 142: glpbuddy.v1.SideEffectTypeInput
-	(*ListSideEffectTypesRequest)(nil),      // 143: glpbuddy.v1.ListSideEffectTypesRequest
-	(*ListSideEffectTypesResponse)(nil),     // 144: glpbuddy.v1.ListSideEffectTypesResponse
-	(*PutSideEffectTypesRequest)(nil),       // 145: glpbuddy.v1.PutSideEffectTypesRequest
-	(*PutSideEffectTypesResponse)(nil),      // 146: glpbuddy.v1.PutSideEffectTypesResponse
-	(*Volume)(nil),                          // 147: glpbuddy.v1.Volume
-	(*VolumeInput)(nil),                     // 148: glpbuddy.v1.VolumeInput
-	(*IntakeFields)(nil),                    // 149: glpbuddy.v1.IntakeFields
-	(*Intake)(nil),                          // 150: glpbuddy.v1.Intake
-	(*LogIntakeRequest)(nil),                // 151: glpbuddy.v1.LogIntakeRequest
-	(*LogIntakeResponse)(nil),               // 152: glpbuddy.v1.LogIntakeResponse
-	(*GetIntakeRequest)(nil),                // 153: glpbuddy.v1.GetIntakeRequest
-	(*GetIntakeResponse)(nil),               // 154: glpbuddy.v1.GetIntakeResponse
-	(*UpdateIntakeRequest)(nil),             // 155: glpbuddy.v1.UpdateIntakeRequest
-	(*UpdateIntakeResponse)(nil),            // 156: glpbuddy.v1.UpdateIntakeResponse
-	(*DeleteIntakeRequest)(nil),             // 157: glpbuddy.v1.DeleteIntakeRequest
-	(*DeleteIntakeResponse)(nil),            // 158: glpbuddy.v1.DeleteIntakeResponse
-	(*ListIntakesRequest)(nil),              // 159: glpbuddy.v1.ListIntakesRequest
-	(*ListIntakesResponse)(nil),             // 160: glpbuddy.v1.ListIntakesResponse
-	(*IntakeTargets)(nil),                   // 161: glpbuddy.v1.IntakeTargets
-	(*IntakeTargetsInput)(nil),              // 162: glpbuddy.v1.IntakeTargetsInput
-	(*DailyIntake)(nil),                     // 163: glpbuddy.v1.DailyIntake
-	(*GetDailyIntakeRequest)(nil),           // 164: glpbuddy.v1.GetDailyIntakeRequest
-	(*GetDailyIntakeResponse)(nil),          // 165: glpbuddy.v1.GetDailyIntakeResponse
-	(*PushDevice)(nil),                      // 166: glpbuddy.v1.PushDevice
-	(*GetNotificationSettingsRequest)(nil),  // 167: glpbuddy.v1.GetNotificationSettingsRequest
-	(*GetNotificationSettingsResponse)(nil), // 168: glpbuddy.v1.GetNotificationSettingsResponse
-	(*RegisterPushDeviceRequest)(nil),       // 169: glpbuddy.v1.RegisterPushDeviceRequest
-	(*RegisterPushDeviceResponse)(nil),      // 170: glpbuddy.v1.RegisterPushDeviceResponse
-	(*RemovePushDeviceRequest)(nil),         // 171: glpbuddy.v1.RemovePushDeviceRequest
-	(*RemovePushDeviceResponse)(nil),        // 172: glpbuddy.v1.RemovePushDeviceResponse
-	(*EnableNtfyRequest)(nil),               // 173: glpbuddy.v1.EnableNtfyRequest
-	(*EnableNtfyResponse)(nil),              // 174: glpbuddy.v1.EnableNtfyResponse
-	(*RegenerateNtfyTopicRequest)(nil),      // 175: glpbuddy.v1.RegenerateNtfyTopicRequest
-	(*RegenerateNtfyTopicResponse)(nil),     // 176: glpbuddy.v1.RegenerateNtfyTopicResponse
-	(*DisableNtfyRequest)(nil),              // 177: glpbuddy.v1.DisableNtfyRequest
-	(*DisableNtfyResponse)(nil),             // 178: glpbuddy.v1.DisableNtfyResponse
-	(*GetInsightsRequest)(nil),              // 179: glpbuddy.v1.GetInsightsRequest
-	(*DosePeriod)(nil),                      // 180: glpbuddy.v1.DosePeriod
-	(*SiteProgress)(nil),                    // 181: glpbuddy.v1.SiteProgress
-	(*MonthEffects)(nil),                    // 182: glpbuddy.v1.MonthEffects
-	(*WeekIntake)(nil),                      // 183: glpbuddy.v1.WeekIntake
-	(*GetInsightsResponse)(nil),             // 184: glpbuddy.v1.GetInsightsResponse
-	(*ExportRecordRequest)(nil),             // 185: glpbuddy.v1.ExportRecordRequest
-	(*ExportRecordResponse)(nil),            // 186: glpbuddy.v1.ExportRecordResponse
-	(*ExportPdfRequest)(nil),                // 187: glpbuddy.v1.ExportPdfRequest
-	(*ExportPdfResponse)(nil),               // 188: glpbuddy.v1.ExportPdfResponse
-	(*timestamppb.Timestamp)(nil),           // 189: google.protobuf.Timestamp
+	(EntrySource)(0),                        // 5: glpbuddy.v1.EntrySource
+	(EntryType)(0),                          // 6: glpbuddy.v1.EntryType
+	(OccurrenceState)(0),                    // 7: glpbuddy.v1.OccurrenceState
+	(LateState)(0),                          // 8: glpbuddy.v1.LateState
+	(WeightRange)(0),                        // 9: glpbuddy.v1.WeightRange
+	(LevelRange)(0),                         // 10: glpbuddy.v1.LevelRange
+	(BuiltinEffect)(0),                      // 11: glpbuddy.v1.BuiltinEffect
+	(Severity)(0),                           // 12: glpbuddy.v1.Severity
+	(InsightsRange)(0),                      // 13: glpbuddy.v1.InsightsRange
+	(RecordFormat)(0),                       // 14: glpbuddy.v1.RecordFormat
+	(PdfSection)(0),                         // 15: glpbuddy.v1.PdfSection
+	(*GetStatusRequest)(nil),                // 16: glpbuddy.v1.GetStatusRequest
+	(*GetStatusResponse)(nil),               // 17: glpbuddy.v1.GetStatusResponse
+	(*Profile)(nil),                         // 18: glpbuddy.v1.Profile
+	(*ProfileSettings)(nil),                 // 19: glpbuddy.v1.ProfileSettings
+	(*Mass)(nil),                            // 20: glpbuddy.v1.Mass
+	(*MassInput)(nil),                       // 21: glpbuddy.v1.MassInput
+	(*Length)(nil),                          // 22: glpbuddy.v1.Length
+	(*LengthInput)(nil),                     // 23: glpbuddy.v1.LengthInput
+	(*GetProfileRequest)(nil),               // 24: glpbuddy.v1.GetProfileRequest
+	(*GetProfileResponse)(nil),              // 25: glpbuddy.v1.GetProfileResponse
+	(*CreateProfileRequest)(nil),            // 26: glpbuddy.v1.CreateProfileRequest
+	(*CreateProfileResponse)(nil),           // 27: glpbuddy.v1.CreateProfileResponse
+	(*UpdateProfileRequest)(nil),            // 28: glpbuddy.v1.UpdateProfileRequest
+	(*UpdateProfileResponse)(nil),           // 29: glpbuddy.v1.UpdateProfileResponse
+	(*CatalogEntry)(nil),                    // 30: glpbuddy.v1.CatalogEntry
+	(*ListCatalogRequest)(nil),              // 31: glpbuddy.v1.ListCatalogRequest
+	(*ListCatalogResponse)(nil),             // 32: glpbuddy.v1.ListCatalogResponse
+	(*SsoProof)(nil),                        // 33: glpbuddy.v1.SsoProof
+	(*EraseMyRecordRequest)(nil),            // 34: glpbuddy.v1.EraseMyRecordRequest
+	(*EraseMyRecordResponse)(nil),           // 35: glpbuddy.v1.EraseMyRecordResponse
+	(*EraseDisabledUserRecordRequest)(nil),  // 36: glpbuddy.v1.EraseDisabledUserRecordRequest
+	(*EraseDisabledUserRecordResponse)(nil), // 37: glpbuddy.v1.EraseDisabledUserRecordResponse
+	(*CustomMedication)(nil),                // 38: glpbuddy.v1.CustomMedication
+	(*Medication)(nil),                      // 39: glpbuddy.v1.Medication
+	(*CreateMedicationRequest)(nil),         // 40: glpbuddy.v1.CreateMedicationRequest
+	(*CreateMedicationResponse)(nil),        // 41: glpbuddy.v1.CreateMedicationResponse
+	(*ListMedicationsRequest)(nil),          // 42: glpbuddy.v1.ListMedicationsRequest
+	(*ListMedicationsResponse)(nil),         // 43: glpbuddy.v1.ListMedicationsResponse
+	(*UpdateMedicationRequest)(nil),         // 44: glpbuddy.v1.UpdateMedicationRequest
+	(*UpdateMedicationResponse)(nil),        // 45: glpbuddy.v1.UpdateMedicationResponse
+	(*ArchiveMedicationRequest)(nil),        // 46: glpbuddy.v1.ArchiveMedicationRequest
+	(*ArchiveMedicationResponse)(nil),       // 47: glpbuddy.v1.ArchiveMedicationResponse
+	(*RestoreMedicationRequest)(nil),        // 48: glpbuddy.v1.RestoreMedicationRequest
+	(*RestoreMedicationResponse)(nil),       // 49: glpbuddy.v1.RestoreMedicationResponse
+	(*DeleteMedicationRequest)(nil),         // 50: glpbuddy.v1.DeleteMedicationRequest
+	(*DeleteMedicationResponse)(nil),        // 51: glpbuddy.v1.DeleteMedicationResponse
+	(*Dose)(nil),                            // 52: glpbuddy.v1.Dose
+	(*DoseFields)(nil),                      // 53: glpbuddy.v1.DoseFields
+	(*LogDoseRequest)(nil),                  // 54: glpbuddy.v1.LogDoseRequest
+	(*LogDoseResponse)(nil),                 // 55: glpbuddy.v1.LogDoseResponse
+	(*UpdateDoseRequest)(nil),               // 56: glpbuddy.v1.UpdateDoseRequest
+	(*UpdateDoseResponse)(nil),              // 57: glpbuddy.v1.UpdateDoseResponse
+	(*GetDoseRequest)(nil),                  // 58: glpbuddy.v1.GetDoseRequest
+	(*GetDoseResponse)(nil),                 // 59: glpbuddy.v1.GetDoseResponse
+	(*DeleteDoseRequest)(nil),               // 60: glpbuddy.v1.DeleteDoseRequest
+	(*DeleteDoseResponse)(nil),              // 61: glpbuddy.v1.DeleteDoseResponse
+	(*ListDosesRequest)(nil),                // 62: glpbuddy.v1.ListDosesRequest
+	(*ListDosesResponse)(nil),               // 63: glpbuddy.v1.ListDosesResponse
+	(*SiteState)(nil),                       // 64: glpbuddy.v1.SiteState
+	(*GetSitesRequest)(nil),                 // 65: glpbuddy.v1.GetSitesRequest
+	(*GetSitesResponse)(nil),                // 66: glpbuddy.v1.GetSitesResponse
+	(*PutSiteSettingsRequest)(nil),          // 67: glpbuddy.v1.PutSiteSettingsRequest
+	(*PutSiteSettingsResponse)(nil),         // 68: glpbuddy.v1.PutSiteSettingsResponse
+	(*TimelineEntry)(nil),                   // 69: glpbuddy.v1.TimelineEntry
+	(*GetTimelineRequest)(nil),              // 70: glpbuddy.v1.GetTimelineRequest
+	(*GetTimelineResponse)(nil),             // 71: glpbuddy.v1.GetTimelineResponse
+	(*GetHomeRequest)(nil),                  // 72: glpbuddy.v1.GetHomeRequest
+	(*GetHomeResponse)(nil),                 // 73: glpbuddy.v1.GetHomeResponse
+	(*HomeIntake)(nil),                      // 74: glpbuddy.v1.HomeIntake
+	(*HomeWeight)(nil),                      // 75: glpbuddy.v1.HomeWeight
+	(*NextDose)(nil),                        // 76: glpbuddy.v1.NextDose
+	(*Occurrence)(nil),                      // 77: glpbuddy.v1.Occurrence
+	(*LateQuestion)(nil),                    // 78: glpbuddy.v1.LateQuestion
+	(*ScheduleStep)(nil),                    // 79: glpbuddy.v1.ScheduleStep
+	(*SchedulePosition)(nil),                // 80: glpbuddy.v1.SchedulePosition
+	(*Schedule)(nil),                        // 81: glpbuddy.v1.Schedule
+	(*GetScheduleRequest)(nil),              // 82: glpbuddy.v1.GetScheduleRequest
+	(*GetScheduleResponse)(nil),             // 83: glpbuddy.v1.GetScheduleResponse
+	(*PutScheduleRequest)(nil),              // 84: glpbuddy.v1.PutScheduleRequest
+	(*PutScheduleResponse)(nil),             // 85: glpbuddy.v1.PutScheduleResponse
+	(*PauseScheduleRequest)(nil),            // 86: glpbuddy.v1.PauseScheduleRequest
+	(*PauseScheduleResponse)(nil),           // 87: glpbuddy.v1.PauseScheduleResponse
+	(*ResumeScheduleRequest)(nil),           // 88: glpbuddy.v1.ResumeScheduleRequest
+	(*ResumeScheduleResponse)(nil),          // 89: glpbuddy.v1.ResumeScheduleResponse
+	(*SkipOccurrenceRequest)(nil),           // 90: glpbuddy.v1.SkipOccurrenceRequest
+	(*SkipOccurrenceResponse)(nil),          // 91: glpbuddy.v1.SkipOccurrenceResponse
+	(*ListUpcomingRequest)(nil),             // 92: glpbuddy.v1.ListUpcomingRequest
+	(*ListUpcomingResponse)(nil),            // 93: glpbuddy.v1.ListUpcomingResponse
+	(*AnswerLateDoseRequest)(nil),           // 94: glpbuddy.v1.AnswerLateDoseRequest
+	(*AnswerLateDoseResponse)(nil),          // 95: glpbuddy.v1.AnswerLateDoseResponse
+	(*MatchDoseRequest)(nil),                // 96: glpbuddy.v1.MatchDoseRequest
+	(*MatchDoseResponse)(nil),               // 97: glpbuddy.v1.MatchDoseResponse
+	(*Weight)(nil),                          // 98: glpbuddy.v1.Weight
+	(*WeightFields)(nil),                    // 99: glpbuddy.v1.WeightFields
+	(*LogWeightRequest)(nil),                // 100: glpbuddy.v1.LogWeightRequest
+	(*LogWeightResponse)(nil),               // 101: glpbuddy.v1.LogWeightResponse
+	(*GetWeightRequest)(nil),                // 102: glpbuddy.v1.GetWeightRequest
+	(*GetWeightResponse)(nil),               // 103: glpbuddy.v1.GetWeightResponse
+	(*UpdateWeightRequest)(nil),             // 104: glpbuddy.v1.UpdateWeightRequest
+	(*UpdateWeightResponse)(nil),            // 105: glpbuddy.v1.UpdateWeightResponse
+	(*DeleteWeightRequest)(nil),             // 106: glpbuddy.v1.DeleteWeightRequest
+	(*DeleteWeightResponse)(nil),            // 107: glpbuddy.v1.DeleteWeightResponse
+	(*ListWeightsRequest)(nil),              // 108: glpbuddy.v1.ListWeightsRequest
+	(*ListWeightsResponse)(nil),             // 109: glpbuddy.v1.ListWeightsResponse
+	(*GetWeightSeriesRequest)(nil),          // 110: glpbuddy.v1.GetWeightSeriesRequest
+	(*WeightDay)(nil),                       // 111: glpbuddy.v1.WeightDay
+	(*DoseChange)(nil),                      // 112: glpbuddy.v1.DoseChange
+	(*GetWeightSeriesResponse)(nil),         // 113: glpbuddy.v1.GetWeightSeriesResponse
+	(*Citation)(nil),                        // 114: glpbuddy.v1.Citation
+	(*LevelSample)(nil),                     // 115: glpbuddy.v1.LevelSample
+	(*LevelDose)(nil),                       // 116: glpbuddy.v1.LevelDose
+	(*PlannedDose)(nil),                     // 117: glpbuddy.v1.PlannedDose
+	(*LevelExtreme)(nil),                    // 118: glpbuddy.v1.LevelExtreme
+	(*LevelCurve)(nil),                      // 119: glpbuddy.v1.LevelCurve
+	(*LevelSeries)(nil),                     // 120: glpbuddy.v1.LevelSeries
+	(*GetLevelsRequest)(nil),                // 121: glpbuddy.v1.GetLevelsRequest
+	(*GetLevelsResponse)(nil),               // 122: glpbuddy.v1.GetLevelsResponse
+	(*LevelSideEffects)(nil),                // 123: glpbuddy.v1.LevelSideEffects
+	(*LevelSideEffect)(nil),                 // 124: glpbuddy.v1.LevelSideEffect
+	(*IntervalThirds)(nil),                  // 125: glpbuddy.v1.IntervalThirds
+	(*EffectThirds)(nil),                    // 126: glpbuddy.v1.EffectThirds
+	(*EffectRef)(nil),                       // 127: glpbuddy.v1.EffectRef
+	(*Attribution)(nil),                     // 128: glpbuddy.v1.Attribution
+	(*SideEffect)(nil),                      // 129: glpbuddy.v1.SideEffect
+	(*SideEffectFields)(nil),                // 130: glpbuddy.v1.SideEffectFields
+	(*LogSideEffectsRequest)(nil),           // 131: glpbuddy.v1.LogSideEffectsRequest
+	(*LogSideEffectsResponse)(nil),          // 132: glpbuddy.v1.LogSideEffectsResponse
+	(*GetSideEffectRequest)(nil),            // 133: glpbuddy.v1.GetSideEffectRequest
+	(*GetSideEffectResponse)(nil),           // 134: glpbuddy.v1.GetSideEffectResponse
+	(*UpdateSideEffectRequest)(nil),         // 135: glpbuddy.v1.UpdateSideEffectRequest
+	(*UpdateSideEffectResponse)(nil),        // 136: glpbuddy.v1.UpdateSideEffectResponse
+	(*DeleteSideEffectRequest)(nil),         // 137: glpbuddy.v1.DeleteSideEffectRequest
+	(*DeleteSideEffectResponse)(nil),        // 138: glpbuddy.v1.DeleteSideEffectResponse
+	(*ListSideEffectsRequest)(nil),          // 139: glpbuddy.v1.ListSideEffectsRequest
+	(*EffectCount)(nil),                     // 140: glpbuddy.v1.EffectCount
+	(*ListSideEffectsResponse)(nil),         // 141: glpbuddy.v1.ListSideEffectsResponse
+	(*SideEffectType)(nil),                  // 142: glpbuddy.v1.SideEffectType
+	(*SideEffectTypeInput)(nil),             // 143: glpbuddy.v1.SideEffectTypeInput
+	(*ListSideEffectTypesRequest)(nil),      // 144: glpbuddy.v1.ListSideEffectTypesRequest
+	(*ListSideEffectTypesResponse)(nil),     // 145: glpbuddy.v1.ListSideEffectTypesResponse
+	(*PutSideEffectTypesRequest)(nil),       // 146: glpbuddy.v1.PutSideEffectTypesRequest
+	(*PutSideEffectTypesResponse)(nil),      // 147: glpbuddy.v1.PutSideEffectTypesResponse
+	(*Volume)(nil),                          // 148: glpbuddy.v1.Volume
+	(*VolumeInput)(nil),                     // 149: glpbuddy.v1.VolumeInput
+	(*IntakeFields)(nil),                    // 150: glpbuddy.v1.IntakeFields
+	(*Intake)(nil),                          // 151: glpbuddy.v1.Intake
+	(*LogIntakeRequest)(nil),                // 152: glpbuddy.v1.LogIntakeRequest
+	(*LogIntakeResponse)(nil),               // 153: glpbuddy.v1.LogIntakeResponse
+	(*GetIntakeRequest)(nil),                // 154: glpbuddy.v1.GetIntakeRequest
+	(*GetIntakeResponse)(nil),               // 155: glpbuddy.v1.GetIntakeResponse
+	(*UpdateIntakeRequest)(nil),             // 156: glpbuddy.v1.UpdateIntakeRequest
+	(*UpdateIntakeResponse)(nil),            // 157: glpbuddy.v1.UpdateIntakeResponse
+	(*DeleteIntakeRequest)(nil),             // 158: glpbuddy.v1.DeleteIntakeRequest
+	(*DeleteIntakeResponse)(nil),            // 159: glpbuddy.v1.DeleteIntakeResponse
+	(*ListIntakesRequest)(nil),              // 160: glpbuddy.v1.ListIntakesRequest
+	(*ListIntakesResponse)(nil),             // 161: glpbuddy.v1.ListIntakesResponse
+	(*IntakeTargets)(nil),                   // 162: glpbuddy.v1.IntakeTargets
+	(*IntakeTargetsInput)(nil),              // 163: glpbuddy.v1.IntakeTargetsInput
+	(*DailyIntake)(nil),                     // 164: glpbuddy.v1.DailyIntake
+	(*GetDailyIntakeRequest)(nil),           // 165: glpbuddy.v1.GetDailyIntakeRequest
+	(*GetDailyIntakeResponse)(nil),          // 166: glpbuddy.v1.GetDailyIntakeResponse
+	(*PushDevice)(nil),                      // 167: glpbuddy.v1.PushDevice
+	(*GetNotificationSettingsRequest)(nil),  // 168: glpbuddy.v1.GetNotificationSettingsRequest
+	(*GetNotificationSettingsResponse)(nil), // 169: glpbuddy.v1.GetNotificationSettingsResponse
+	(*RegisterPushDeviceRequest)(nil),       // 170: glpbuddy.v1.RegisterPushDeviceRequest
+	(*RegisterPushDeviceResponse)(nil),      // 171: glpbuddy.v1.RegisterPushDeviceResponse
+	(*RemovePushDeviceRequest)(nil),         // 172: glpbuddy.v1.RemovePushDeviceRequest
+	(*RemovePushDeviceResponse)(nil),        // 173: glpbuddy.v1.RemovePushDeviceResponse
+	(*EnableNtfyRequest)(nil),               // 174: glpbuddy.v1.EnableNtfyRequest
+	(*EnableNtfyResponse)(nil),              // 175: glpbuddy.v1.EnableNtfyResponse
+	(*RegenerateNtfyTopicRequest)(nil),      // 176: glpbuddy.v1.RegenerateNtfyTopicRequest
+	(*RegenerateNtfyTopicResponse)(nil),     // 177: glpbuddy.v1.RegenerateNtfyTopicResponse
+	(*DisableNtfyRequest)(nil),              // 178: glpbuddy.v1.DisableNtfyRequest
+	(*DisableNtfyResponse)(nil),             // 179: glpbuddy.v1.DisableNtfyResponse
+	(*GetInsightsRequest)(nil),              // 180: glpbuddy.v1.GetInsightsRequest
+	(*DosePeriod)(nil),                      // 181: glpbuddy.v1.DosePeriod
+	(*SiteProgress)(nil),                    // 182: glpbuddy.v1.SiteProgress
+	(*MonthEffects)(nil),                    // 183: glpbuddy.v1.MonthEffects
+	(*WeekIntake)(nil),                      // 184: glpbuddy.v1.WeekIntake
+	(*GetInsightsResponse)(nil),             // 185: glpbuddy.v1.GetInsightsResponse
+	(*ExportRecordRequest)(nil),             // 186: glpbuddy.v1.ExportRecordRequest
+	(*ExportRecordResponse)(nil),            // 187: glpbuddy.v1.ExportRecordResponse
+	(*ExportPdfRequest)(nil),                // 188: glpbuddy.v1.ExportPdfRequest
+	(*ExportPdfResponse)(nil),               // 189: glpbuddy.v1.ExportPdfResponse
+	(*timestamppb.Timestamp)(nil),           // 190: google.protobuf.Timestamp
 }
 var file_glpbuddy_v1_glpbuddy_proto_depIdxs = []int32{
 	0,   // 0: glpbuddy.v1.Profile.weight_unit:type_name -> glpbuddy.v1.WeightUnit
 	1,   // 1: glpbuddy.v1.Profile.height_unit:type_name -> glpbuddy.v1.HeightUnit
 	2,   // 2: glpbuddy.v1.Profile.water_unit:type_name -> glpbuddy.v1.WaterUnit
-	21,  // 3: glpbuddy.v1.Profile.height:type_name -> glpbuddy.v1.Length
-	19,  // 4: glpbuddy.v1.Profile.goal_weight:type_name -> glpbuddy.v1.Mass
+	22,  // 3: glpbuddy.v1.Profile.height:type_name -> glpbuddy.v1.Length
+	20,  // 4: glpbuddy.v1.Profile.goal_weight:type_name -> glpbuddy.v1.Mass
 	1,   // 5: glpbuddy.v1.Profile.height_typed_unit:type_name -> glpbuddy.v1.HeightUnit
 	0,   // 6: glpbuddy.v1.Profile.goal_typed_unit:type_name -> glpbuddy.v1.WeightUnit
-	161, // 7: glpbuddy.v1.Profile.targets:type_name -> glpbuddy.v1.IntakeTargets
+	162, // 7: glpbuddy.v1.Profile.targets:type_name -> glpbuddy.v1.IntakeTargets
 	0,   // 8: glpbuddy.v1.ProfileSettings.weight_unit:type_name -> glpbuddy.v1.WeightUnit
 	1,   // 9: glpbuddy.v1.ProfileSettings.height_unit:type_name -> glpbuddy.v1.HeightUnit
 	2,   // 10: glpbuddy.v1.ProfileSettings.water_unit:type_name -> glpbuddy.v1.WaterUnit
-	22,  // 11: glpbuddy.v1.ProfileSettings.height:type_name -> glpbuddy.v1.LengthInput
-	20,  // 12: glpbuddy.v1.ProfileSettings.goal_weight:type_name -> glpbuddy.v1.MassInput
-	162, // 13: glpbuddy.v1.ProfileSettings.targets:type_name -> glpbuddy.v1.IntakeTargetsInput
-	17,  // 14: glpbuddy.v1.GetProfileResponse.profile:type_name -> glpbuddy.v1.Profile
-	18,  // 15: glpbuddy.v1.CreateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
-	17,  // 16: glpbuddy.v1.CreateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
-	18,  // 17: glpbuddy.v1.UpdateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
-	17,  // 18: glpbuddy.v1.UpdateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	23,  // 11: glpbuddy.v1.ProfileSettings.height:type_name -> glpbuddy.v1.LengthInput
+	21,  // 12: glpbuddy.v1.ProfileSettings.goal_weight:type_name -> glpbuddy.v1.MassInput
+	163, // 13: glpbuddy.v1.ProfileSettings.targets:type_name -> glpbuddy.v1.IntakeTargetsInput
+	18,  // 14: glpbuddy.v1.GetProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	19,  // 15: glpbuddy.v1.CreateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
+	18,  // 16: glpbuddy.v1.CreateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	19,  // 17: glpbuddy.v1.UpdateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
+	18,  // 18: glpbuddy.v1.UpdateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
 	3,   // 19: glpbuddy.v1.CatalogEntry.route:type_name -> glpbuddy.v1.Route
-	29,  // 20: glpbuddy.v1.ListCatalogResponse.entries:type_name -> glpbuddy.v1.CatalogEntry
-	189, // 21: glpbuddy.v1.SsoProof.auth_time:type_name -> google.protobuf.Timestamp
-	32,  // 22: glpbuddy.v1.EraseMyRecordRequest.sso_proof:type_name -> glpbuddy.v1.SsoProof
+	30,  // 20: glpbuddy.v1.ListCatalogResponse.entries:type_name -> glpbuddy.v1.CatalogEntry
+	190, // 21: glpbuddy.v1.SsoProof.auth_time:type_name -> google.protobuf.Timestamp
+	33,  // 22: glpbuddy.v1.EraseMyRecordRequest.sso_proof:type_name -> glpbuddy.v1.SsoProof
 	3,   // 23: glpbuddy.v1.CustomMedication.route:type_name -> glpbuddy.v1.Route
 	3,   // 24: glpbuddy.v1.Medication.route:type_name -> glpbuddy.v1.Route
-	189, // 25: glpbuddy.v1.Medication.first_dose_at:type_name -> google.protobuf.Timestamp
-	189, // 26: glpbuddy.v1.Medication.last_dose_at:type_name -> google.protobuf.Timestamp
-	37,  // 27: glpbuddy.v1.CreateMedicationRequest.custom:type_name -> glpbuddy.v1.CustomMedication
-	38,  // 28: glpbuddy.v1.CreateMedicationResponse.medication:type_name -> glpbuddy.v1.Medication
-	38,  // 29: glpbuddy.v1.ListMedicationsResponse.medications:type_name -> glpbuddy.v1.Medication
-	37,  // 30: glpbuddy.v1.UpdateMedicationRequest.custom:type_name -> glpbuddy.v1.CustomMedication
-	38,  // 31: glpbuddy.v1.UpdateMedicationResponse.medication:type_name -> glpbuddy.v1.Medication
-	189, // 32: glpbuddy.v1.Dose.taken_at:type_name -> google.protobuf.Timestamp
+	190, // 25: glpbuddy.v1.Medication.first_dose_at:type_name -> google.protobuf.Timestamp
+	190, // 26: glpbuddy.v1.Medication.last_dose_at:type_name -> google.protobuf.Timestamp
+	38,  // 27: glpbuddy.v1.CreateMedicationRequest.custom:type_name -> glpbuddy.v1.CustomMedication
+	39,  // 28: glpbuddy.v1.CreateMedicationResponse.medication:type_name -> glpbuddy.v1.Medication
+	39,  // 29: glpbuddy.v1.ListMedicationsResponse.medications:type_name -> glpbuddy.v1.Medication
+	38,  // 30: glpbuddy.v1.UpdateMedicationRequest.custom:type_name -> glpbuddy.v1.CustomMedication
+	39,  // 31: glpbuddy.v1.UpdateMedicationResponse.medication:type_name -> glpbuddy.v1.Medication
+	190, // 32: glpbuddy.v1.Dose.taken_at:type_name -> google.protobuf.Timestamp
 	4,   // 33: glpbuddy.v1.Dose.site:type_name -> glpbuddy.v1.Site
-	76,  // 34: glpbuddy.v1.Dose.settles:type_name -> glpbuddy.v1.Occurrence
-	77,  // 35: glpbuddy.v1.Dose.late_question:type_name -> glpbuddy.v1.LateQuestion
-	189, // 36: glpbuddy.v1.DoseFields.taken_at:type_name -> google.protobuf.Timestamp
-	4,   // 37: glpbuddy.v1.DoseFields.site:type_name -> glpbuddy.v1.Site
-	52,  // 38: glpbuddy.v1.LogDoseRequest.dose:type_name -> glpbuddy.v1.DoseFields
-	51,  // 39: glpbuddy.v1.LogDoseResponse.dose:type_name -> glpbuddy.v1.Dose
-	52,  // 40: glpbuddy.v1.UpdateDoseRequest.dose:type_name -> glpbuddy.v1.DoseFields
-	51,  // 41: glpbuddy.v1.UpdateDoseResponse.dose:type_name -> glpbuddy.v1.Dose
-	51,  // 42: glpbuddy.v1.GetDoseResponse.dose:type_name -> glpbuddy.v1.Dose
-	189, // 43: glpbuddy.v1.ListDosesRequest.from:type_name -> google.protobuf.Timestamp
-	189, // 44: glpbuddy.v1.ListDosesRequest.to:type_name -> google.protobuf.Timestamp
-	51,  // 45: glpbuddy.v1.ListDosesResponse.doses:type_name -> glpbuddy.v1.Dose
-	4,   // 46: glpbuddy.v1.SiteState.site:type_name -> glpbuddy.v1.Site
-	189, // 47: glpbuddy.v1.SiteState.last_used:type_name -> google.protobuf.Timestamp
-	63,  // 48: glpbuddy.v1.GetSitesResponse.sites:type_name -> glpbuddy.v1.SiteState
-	4,   // 49: glpbuddy.v1.GetSitesResponse.next:type_name -> glpbuddy.v1.Site
-	4,   // 50: glpbuddy.v1.PutSiteSettingsRequest.enabled:type_name -> glpbuddy.v1.Site
-	51,  // 51: glpbuddy.v1.TimelineEntry.dose:type_name -> glpbuddy.v1.Dose
-	76,  // 52: glpbuddy.v1.TimelineEntry.skipped:type_name -> glpbuddy.v1.Occurrence
-	97,  // 53: glpbuddy.v1.TimelineEntry.weight:type_name -> glpbuddy.v1.Weight
-	128, // 54: glpbuddy.v1.TimelineEntry.side_effect:type_name -> glpbuddy.v1.SideEffect
-	150, // 55: glpbuddy.v1.TimelineEntry.intake:type_name -> glpbuddy.v1.Intake
-	189, // 56: glpbuddy.v1.GetTimelineRequest.from:type_name -> google.protobuf.Timestamp
-	189, // 57: glpbuddy.v1.GetTimelineRequest.to:type_name -> google.protobuf.Timestamp
-	5,   // 58: glpbuddy.v1.GetTimelineRequest.types:type_name -> glpbuddy.v1.EntryType
-	68,  // 59: glpbuddy.v1.GetTimelineResponse.entries:type_name -> glpbuddy.v1.TimelineEntry
-	163, // 60: glpbuddy.v1.GetTimelineResponse.day_totals:type_name -> glpbuddy.v1.DailyIntake
-	4,   // 61: glpbuddy.v1.GetHomeResponse.suggested_site:type_name -> glpbuddy.v1.Site
-	189, // 62: glpbuddy.v1.GetHomeResponse.suggested_last_used:type_name -> google.protobuf.Timestamp
-	68,  // 63: glpbuddy.v1.GetHomeResponse.latest:type_name -> glpbuddy.v1.TimelineEntry
-	75,  // 64: glpbuddy.v1.GetHomeResponse.next_doses:type_name -> glpbuddy.v1.NextDose
-	51,  // 65: glpbuddy.v1.GetHomeResponse.late_questions:type_name -> glpbuddy.v1.Dose
-	74,  // 66: glpbuddy.v1.GetHomeResponse.weight:type_name -> glpbuddy.v1.HomeWeight
-	119, // 67: glpbuddy.v1.GetHomeResponse.level:type_name -> glpbuddy.v1.LevelSeries
-	73,  // 68: glpbuddy.v1.GetHomeResponse.intake:type_name -> glpbuddy.v1.HomeIntake
-	163, // 69: glpbuddy.v1.HomeIntake.today:type_name -> glpbuddy.v1.DailyIntake
-	161, // 70: glpbuddy.v1.HomeIntake.targets:type_name -> glpbuddy.v1.IntakeTargets
-	97,  // 71: glpbuddy.v1.HomeWeight.latest:type_name -> glpbuddy.v1.Weight
-	19,  // 72: glpbuddy.v1.HomeWeight.change_since_start:type_name -> glpbuddy.v1.Mass
-	19,  // 73: glpbuddy.v1.HomeWeight.change_last_30_days:type_name -> glpbuddy.v1.Mass
-	76,  // 74: glpbuddy.v1.NextDose.next:type_name -> glpbuddy.v1.Occurrence
-	189, // 75: glpbuddy.v1.Occurrence.due_at:type_name -> google.protobuf.Timestamp
-	6,   // 76: glpbuddy.v1.Occurrence.state:type_name -> glpbuddy.v1.OccurrenceState
-	7,   // 77: glpbuddy.v1.LateQuestion.state:type_name -> glpbuddy.v1.LateState
-	189, // 78: glpbuddy.v1.LateQuestion.keep_next_at:type_name -> google.protobuf.Timestamp
-	189, // 79: glpbuddy.v1.LateQuestion.count_next_at:type_name -> google.protobuf.Timestamp
-	78,  // 80: glpbuddy.v1.Schedule.steps:type_name -> glpbuddy.v1.ScheduleStep
-	79,  // 81: glpbuddy.v1.Schedule.position:type_name -> glpbuddy.v1.SchedulePosition
-	80,  // 82: glpbuddy.v1.GetScheduleResponse.schedule:type_name -> glpbuddy.v1.Schedule
-	78,  // 83: glpbuddy.v1.PutScheduleRequest.steps:type_name -> glpbuddy.v1.ScheduleStep
-	79,  // 84: glpbuddy.v1.PutScheduleRequest.position:type_name -> glpbuddy.v1.SchedulePosition
-	80,  // 85: glpbuddy.v1.PutScheduleResponse.schedule:type_name -> glpbuddy.v1.Schedule
-	76,  // 86: glpbuddy.v1.SkipOccurrenceResponse.occurrence:type_name -> glpbuddy.v1.Occurrence
-	189, // 87: glpbuddy.v1.ListUpcomingRequest.from:type_name -> google.protobuf.Timestamp
-	189, // 88: glpbuddy.v1.ListUpcomingRequest.to:type_name -> google.protobuf.Timestamp
-	76,  // 89: glpbuddy.v1.ListUpcomingResponse.occurrences:type_name -> glpbuddy.v1.Occurrence
-	7,   // 90: glpbuddy.v1.AnswerLateDoseRequest.answer:type_name -> glpbuddy.v1.LateState
-	51,  // 91: glpbuddy.v1.AnswerLateDoseResponse.dose:type_name -> glpbuddy.v1.Dose
-	189, // 92: glpbuddy.v1.MatchDoseRequest.taken_at:type_name -> google.protobuf.Timestamp
-	76,  // 93: glpbuddy.v1.MatchDoseResponse.occurrence:type_name -> glpbuddy.v1.Occurrence
-	189, // 94: glpbuddy.v1.Weight.measured_at:type_name -> google.protobuf.Timestamp
-	19,  // 95: glpbuddy.v1.Weight.weight:type_name -> glpbuddy.v1.Mass
-	0,   // 96: glpbuddy.v1.Weight.typed_unit:type_name -> glpbuddy.v1.WeightUnit
-	189, // 97: glpbuddy.v1.WeightFields.measured_at:type_name -> google.protobuf.Timestamp
-	20,  // 98: glpbuddy.v1.WeightFields.weight:type_name -> glpbuddy.v1.MassInput
-	98,  // 99: glpbuddy.v1.LogWeightRequest.weight:type_name -> glpbuddy.v1.WeightFields
-	97,  // 100: glpbuddy.v1.LogWeightResponse.weight:type_name -> glpbuddy.v1.Weight
-	97,  // 101: glpbuddy.v1.GetWeightResponse.weight:type_name -> glpbuddy.v1.Weight
-	98,  // 102: glpbuddy.v1.UpdateWeightRequest.weight:type_name -> glpbuddy.v1.WeightFields
-	97,  // 103: glpbuddy.v1.UpdateWeightResponse.weight:type_name -> glpbuddy.v1.Weight
-	189, // 104: glpbuddy.v1.ListWeightsRequest.from:type_name -> google.protobuf.Timestamp
-	189, // 105: glpbuddy.v1.ListWeightsRequest.to:type_name -> google.protobuf.Timestamp
-	97,  // 106: glpbuddy.v1.ListWeightsResponse.weights:type_name -> glpbuddy.v1.Weight
-	8,   // 107: glpbuddy.v1.GetWeightSeriesRequest.range:type_name -> glpbuddy.v1.WeightRange
-	19,  // 108: glpbuddy.v1.WeightDay.weight:type_name -> glpbuddy.v1.Mass
-	19,  // 109: glpbuddy.v1.WeightDay.trend:type_name -> glpbuddy.v1.Mass
-	110, // 110: glpbuddy.v1.GetWeightSeriesResponse.days:type_name -> glpbuddy.v1.WeightDay
-	111, // 111: glpbuddy.v1.GetWeightSeriesResponse.dose_changes:type_name -> glpbuddy.v1.DoseChange
-	19,  // 112: glpbuddy.v1.GetWeightSeriesResponse.change:type_name -> glpbuddy.v1.Mass
-	19,  // 113: glpbuddy.v1.GetWeightSeriesResponse.change_per_week:type_name -> glpbuddy.v1.Mass
-	19,  // 114: glpbuddy.v1.GetWeightSeriesResponse.goal:type_name -> glpbuddy.v1.Mass
-	19,  // 115: glpbuddy.v1.GetWeightSeriesResponse.goal_distance:type_name -> glpbuddy.v1.Mass
-	189, // 116: glpbuddy.v1.LevelSample.at:type_name -> google.protobuf.Timestamp
-	189, // 117: glpbuddy.v1.LevelDose.at:type_name -> google.protobuf.Timestamp
-	189, // 118: glpbuddy.v1.PlannedDose.at:type_name -> google.protobuf.Timestamp
-	189, // 119: glpbuddy.v1.LevelExtreme.at:type_name -> google.protobuf.Timestamp
-	113, // 120: glpbuddy.v1.LevelCurve.half_life_citation:type_name -> glpbuddy.v1.Citation
-	113, // 121: glpbuddy.v1.LevelCurve.time_to_peak_citation:type_name -> glpbuddy.v1.Citation
-	114, // 122: glpbuddy.v1.LevelCurve.samples:type_name -> glpbuddy.v1.LevelSample
-	117, // 123: glpbuddy.v1.LevelCurve.peak:type_name -> glpbuddy.v1.LevelExtreme
-	117, // 124: glpbuddy.v1.LevelCurve.trough:type_name -> glpbuddy.v1.LevelExtreme
-	115, // 125: glpbuddy.v1.LevelCurve.doses:type_name -> glpbuddy.v1.LevelDose
-	116, // 126: glpbuddy.v1.LevelCurve.planned:type_name -> glpbuddy.v1.PlannedDose
-	189, // 127: glpbuddy.v1.LevelSeries.from:type_name -> google.protobuf.Timestamp
-	189, // 128: glpbuddy.v1.LevelSeries.to:type_name -> google.protobuf.Timestamp
-	189, // 129: glpbuddy.v1.LevelSeries.now:type_name -> google.protobuf.Timestamp
-	118, // 130: glpbuddy.v1.LevelSeries.curves:type_name -> glpbuddy.v1.LevelCurve
-	9,   // 131: glpbuddy.v1.GetLevelsRequest.range:type_name -> glpbuddy.v1.LevelRange
-	119, // 132: glpbuddy.v1.GetLevelsResponse.level:type_name -> glpbuddy.v1.LevelSeries
-	122, // 133: glpbuddy.v1.GetLevelsResponse.side_effects:type_name -> glpbuddy.v1.LevelSideEffects
-	123, // 134: glpbuddy.v1.LevelSideEffects.entries:type_name -> glpbuddy.v1.LevelSideEffect
-	124, // 135: glpbuddy.v1.LevelSideEffects.thirds:type_name -> glpbuddy.v1.IntervalThirds
-	128, // 136: glpbuddy.v1.LevelSideEffect.side_effect:type_name -> glpbuddy.v1.SideEffect
-	125, // 137: glpbuddy.v1.IntervalThirds.effects:type_name -> glpbuddy.v1.EffectThirds
-	126, // 138: glpbuddy.v1.EffectThirds.effect:type_name -> glpbuddy.v1.EffectRef
-	10,  // 139: glpbuddy.v1.EffectRef.builtin:type_name -> glpbuddy.v1.BuiltinEffect
-	189, // 140: glpbuddy.v1.Attribution.taken_at:type_name -> google.protobuf.Timestamp
-	189, // 141: glpbuddy.v1.SideEffect.occurred_at:type_name -> google.protobuf.Timestamp
-	126, // 142: glpbuddy.v1.SideEffect.effect:type_name -> glpbuddy.v1.EffectRef
-	11,  // 143: glpbuddy.v1.SideEffect.severity:type_name -> glpbuddy.v1.Severity
-	127, // 144: glpbuddy.v1.SideEffect.attributed:type_name -> glpbuddy.v1.Attribution
-	126, // 145: glpbuddy.v1.SideEffectFields.effect:type_name -> glpbuddy.v1.EffectRef
-	189, // 146: glpbuddy.v1.SideEffectFields.occurred_at:type_name -> google.protobuf.Timestamp
-	11,  // 147: glpbuddy.v1.SideEffectFields.severity:type_name -> glpbuddy.v1.Severity
-	10,  // 148: glpbuddy.v1.LogSideEffectsRequest.builtin:type_name -> glpbuddy.v1.BuiltinEffect
-	189, // 149: glpbuddy.v1.LogSideEffectsRequest.occurred_at:type_name -> google.protobuf.Timestamp
-	11,  // 150: glpbuddy.v1.LogSideEffectsRequest.severity:type_name -> glpbuddy.v1.Severity
-	128, // 151: glpbuddy.v1.LogSideEffectsResponse.side_effects:type_name -> glpbuddy.v1.SideEffect
-	128, // 152: glpbuddy.v1.GetSideEffectResponse.side_effect:type_name -> glpbuddy.v1.SideEffect
-	129, // 153: glpbuddy.v1.UpdateSideEffectRequest.side_effect:type_name -> glpbuddy.v1.SideEffectFields
-	128, // 154: glpbuddy.v1.UpdateSideEffectResponse.side_effect:type_name -> glpbuddy.v1.SideEffect
-	189, // 155: glpbuddy.v1.ListSideEffectsRequest.from:type_name -> google.protobuf.Timestamp
-	189, // 156: glpbuddy.v1.ListSideEffectsRequest.to:type_name -> google.protobuf.Timestamp
-	126, // 157: glpbuddy.v1.EffectCount.effect:type_name -> glpbuddy.v1.EffectRef
-	128, // 158: glpbuddy.v1.ListSideEffectsResponse.side_effects:type_name -> glpbuddy.v1.SideEffect
-	139, // 159: glpbuddy.v1.ListSideEffectsResponse.counts:type_name -> glpbuddy.v1.EffectCount
-	141, // 160: glpbuddy.v1.ListSideEffectTypesResponse.types:type_name -> glpbuddy.v1.SideEffectType
-	142, // 161: glpbuddy.v1.PutSideEffectTypesRequest.types:type_name -> glpbuddy.v1.SideEffectTypeInput
-	141, // 162: glpbuddy.v1.PutSideEffectTypesResponse.types:type_name -> glpbuddy.v1.SideEffectType
-	148, // 163: glpbuddy.v1.IntakeFields.water:type_name -> glpbuddy.v1.VolumeInput
-	189, // 164: glpbuddy.v1.IntakeFields.at:type_name -> google.protobuf.Timestamp
-	189, // 165: glpbuddy.v1.Intake.at:type_name -> google.protobuf.Timestamp
-	147, // 166: glpbuddy.v1.Intake.water:type_name -> glpbuddy.v1.Volume
-	2,   // 167: glpbuddy.v1.Intake.water_typed_unit:type_name -> glpbuddy.v1.WaterUnit
-	149, // 168: glpbuddy.v1.LogIntakeRequest.intake:type_name -> glpbuddy.v1.IntakeFields
-	150, // 169: glpbuddy.v1.LogIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
-	150, // 170: glpbuddy.v1.GetIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
-	149, // 171: glpbuddy.v1.UpdateIntakeRequest.intake:type_name -> glpbuddy.v1.IntakeFields
-	150, // 172: glpbuddy.v1.UpdateIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
-	189, // 173: glpbuddy.v1.ListIntakesRequest.from:type_name -> google.protobuf.Timestamp
-	189, // 174: glpbuddy.v1.ListIntakesRequest.to:type_name -> google.protobuf.Timestamp
-	150, // 175: glpbuddy.v1.ListIntakesResponse.intakes:type_name -> glpbuddy.v1.Intake
-	147, // 176: glpbuddy.v1.IntakeTargets.water:type_name -> glpbuddy.v1.Volume
-	2,   // 177: glpbuddy.v1.IntakeTargets.water_typed_unit:type_name -> glpbuddy.v1.WaterUnit
-	148, // 178: glpbuddy.v1.IntakeTargetsInput.water:type_name -> glpbuddy.v1.VolumeInput
-	147, // 179: glpbuddy.v1.DailyIntake.water:type_name -> glpbuddy.v1.Volume
-	163, // 180: glpbuddy.v1.GetDailyIntakeResponse.days:type_name -> glpbuddy.v1.DailyIntake
-	161, // 181: glpbuddy.v1.GetDailyIntakeResponse.targets:type_name -> glpbuddy.v1.IntakeTargets
-	189, // 182: glpbuddy.v1.PushDevice.added_at:type_name -> google.protobuf.Timestamp
-	166, // 183: glpbuddy.v1.GetNotificationSettingsResponse.devices:type_name -> glpbuddy.v1.PushDevice
-	166, // 184: glpbuddy.v1.RegisterPushDeviceResponse.device:type_name -> glpbuddy.v1.PushDevice
-	12,  // 185: glpbuddy.v1.GetInsightsRequest.range:type_name -> glpbuddy.v1.InsightsRange
-	19,  // 186: glpbuddy.v1.DosePeriod.weight_start:type_name -> glpbuddy.v1.Mass
-	19,  // 187: glpbuddy.v1.DosePeriod.weight_end:type_name -> glpbuddy.v1.Mass
-	19,  // 188: glpbuddy.v1.DosePeriod.change:type_name -> glpbuddy.v1.Mass
-	19,  // 189: glpbuddy.v1.DosePeriod.change_per_week:type_name -> glpbuddy.v1.Mass
-	4,   // 190: glpbuddy.v1.SiteProgress.site:type_name -> glpbuddy.v1.Site
-	139, // 191: glpbuddy.v1.SiteProgress.side_effects:type_name -> glpbuddy.v1.EffectCount
-	139, // 192: glpbuddy.v1.MonthEffects.counts:type_name -> glpbuddy.v1.EffectCount
-	147, // 193: glpbuddy.v1.WeekIntake.water:type_name -> glpbuddy.v1.Volume
-	180, // 194: glpbuddy.v1.GetInsightsResponse.by_dose:type_name -> glpbuddy.v1.DosePeriod
-	181, // 195: glpbuddy.v1.GetInsightsResponse.by_site:type_name -> glpbuddy.v1.SiteProgress
-	182, // 196: glpbuddy.v1.GetInsightsResponse.side_effects_by_month:type_name -> glpbuddy.v1.MonthEffects
-	183, // 197: glpbuddy.v1.GetInsightsResponse.intake_by_week:type_name -> glpbuddy.v1.WeekIntake
-	161, // 198: glpbuddy.v1.GetInsightsResponse.targets:type_name -> glpbuddy.v1.IntakeTargets
-	13,  // 199: glpbuddy.v1.ExportRecordRequest.format:type_name -> glpbuddy.v1.RecordFormat
-	14,  // 200: glpbuddy.v1.ExportPdfRequest.sections:type_name -> glpbuddy.v1.PdfSection
-	15,  // 201: glpbuddy.v1.GlpbuddyService.GetStatus:input_type -> glpbuddy.v1.GetStatusRequest
-	23,  // 202: glpbuddy.v1.GlpbuddyService.GetProfile:input_type -> glpbuddy.v1.GetProfileRequest
-	25,  // 203: glpbuddy.v1.GlpbuddyService.CreateProfile:input_type -> glpbuddy.v1.CreateProfileRequest
-	27,  // 204: glpbuddy.v1.GlpbuddyService.UpdateProfile:input_type -> glpbuddy.v1.UpdateProfileRequest
-	30,  // 205: glpbuddy.v1.GlpbuddyService.ListCatalog:input_type -> glpbuddy.v1.ListCatalogRequest
-	33,  // 206: glpbuddy.v1.GlpbuddyService.EraseMyRecord:input_type -> glpbuddy.v1.EraseMyRecordRequest
-	35,  // 207: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:input_type -> glpbuddy.v1.EraseDisabledUserRecordRequest
-	39,  // 208: glpbuddy.v1.GlpbuddyService.CreateMedication:input_type -> glpbuddy.v1.CreateMedicationRequest
-	41,  // 209: glpbuddy.v1.GlpbuddyService.ListMedications:input_type -> glpbuddy.v1.ListMedicationsRequest
-	43,  // 210: glpbuddy.v1.GlpbuddyService.UpdateMedication:input_type -> glpbuddy.v1.UpdateMedicationRequest
-	45,  // 211: glpbuddy.v1.GlpbuddyService.ArchiveMedication:input_type -> glpbuddy.v1.ArchiveMedicationRequest
-	47,  // 212: glpbuddy.v1.GlpbuddyService.RestoreMedication:input_type -> glpbuddy.v1.RestoreMedicationRequest
-	49,  // 213: glpbuddy.v1.GlpbuddyService.DeleteMedication:input_type -> glpbuddy.v1.DeleteMedicationRequest
-	53,  // 214: glpbuddy.v1.GlpbuddyService.LogDose:input_type -> glpbuddy.v1.LogDoseRequest
-	55,  // 215: glpbuddy.v1.GlpbuddyService.UpdateDose:input_type -> glpbuddy.v1.UpdateDoseRequest
-	57,  // 216: glpbuddy.v1.GlpbuddyService.GetDose:input_type -> glpbuddy.v1.GetDoseRequest
-	59,  // 217: glpbuddy.v1.GlpbuddyService.DeleteDose:input_type -> glpbuddy.v1.DeleteDoseRequest
-	61,  // 218: glpbuddy.v1.GlpbuddyService.ListDoses:input_type -> glpbuddy.v1.ListDosesRequest
-	64,  // 219: glpbuddy.v1.GlpbuddyService.GetSites:input_type -> glpbuddy.v1.GetSitesRequest
-	66,  // 220: glpbuddy.v1.GlpbuddyService.PutSiteSettings:input_type -> glpbuddy.v1.PutSiteSettingsRequest
-	69,  // 221: glpbuddy.v1.GlpbuddyService.GetTimeline:input_type -> glpbuddy.v1.GetTimelineRequest
-	71,  // 222: glpbuddy.v1.GlpbuddyService.GetHome:input_type -> glpbuddy.v1.GetHomeRequest
-	81,  // 223: glpbuddy.v1.GlpbuddyService.GetSchedule:input_type -> glpbuddy.v1.GetScheduleRequest
-	83,  // 224: glpbuddy.v1.GlpbuddyService.PutSchedule:input_type -> glpbuddy.v1.PutScheduleRequest
-	85,  // 225: glpbuddy.v1.GlpbuddyService.PauseSchedule:input_type -> glpbuddy.v1.PauseScheduleRequest
-	87,  // 226: glpbuddy.v1.GlpbuddyService.ResumeSchedule:input_type -> glpbuddy.v1.ResumeScheduleRequest
-	89,  // 227: glpbuddy.v1.GlpbuddyService.SkipOccurrence:input_type -> glpbuddy.v1.SkipOccurrenceRequest
-	91,  // 228: glpbuddy.v1.GlpbuddyService.ListUpcoming:input_type -> glpbuddy.v1.ListUpcomingRequest
-	93,  // 229: glpbuddy.v1.GlpbuddyService.AnswerLateDose:input_type -> glpbuddy.v1.AnswerLateDoseRequest
-	95,  // 230: glpbuddy.v1.GlpbuddyService.MatchDose:input_type -> glpbuddy.v1.MatchDoseRequest
-	99,  // 231: glpbuddy.v1.GlpbuddyService.LogWeight:input_type -> glpbuddy.v1.LogWeightRequest
-	101, // 232: glpbuddy.v1.GlpbuddyService.GetWeight:input_type -> glpbuddy.v1.GetWeightRequest
-	103, // 233: glpbuddy.v1.GlpbuddyService.UpdateWeight:input_type -> glpbuddy.v1.UpdateWeightRequest
-	105, // 234: glpbuddy.v1.GlpbuddyService.DeleteWeight:input_type -> glpbuddy.v1.DeleteWeightRequest
-	107, // 235: glpbuddy.v1.GlpbuddyService.ListWeights:input_type -> glpbuddy.v1.ListWeightsRequest
-	109, // 236: glpbuddy.v1.GlpbuddyService.GetWeightSeries:input_type -> glpbuddy.v1.GetWeightSeriesRequest
-	120, // 237: glpbuddy.v1.GlpbuddyService.GetLevels:input_type -> glpbuddy.v1.GetLevelsRequest
-	130, // 238: glpbuddy.v1.GlpbuddyService.LogSideEffects:input_type -> glpbuddy.v1.LogSideEffectsRequest
-	132, // 239: glpbuddy.v1.GlpbuddyService.GetSideEffect:input_type -> glpbuddy.v1.GetSideEffectRequest
-	134, // 240: glpbuddy.v1.GlpbuddyService.UpdateSideEffect:input_type -> glpbuddy.v1.UpdateSideEffectRequest
-	136, // 241: glpbuddy.v1.GlpbuddyService.DeleteSideEffect:input_type -> glpbuddy.v1.DeleteSideEffectRequest
-	138, // 242: glpbuddy.v1.GlpbuddyService.ListSideEffects:input_type -> glpbuddy.v1.ListSideEffectsRequest
-	143, // 243: glpbuddy.v1.GlpbuddyService.ListSideEffectTypes:input_type -> glpbuddy.v1.ListSideEffectTypesRequest
-	145, // 244: glpbuddy.v1.GlpbuddyService.PutSideEffectTypes:input_type -> glpbuddy.v1.PutSideEffectTypesRequest
-	151, // 245: glpbuddy.v1.GlpbuddyService.LogIntake:input_type -> glpbuddy.v1.LogIntakeRequest
-	153, // 246: glpbuddy.v1.GlpbuddyService.GetIntake:input_type -> glpbuddy.v1.GetIntakeRequest
-	155, // 247: glpbuddy.v1.GlpbuddyService.UpdateIntake:input_type -> glpbuddy.v1.UpdateIntakeRequest
-	157, // 248: glpbuddy.v1.GlpbuddyService.DeleteIntake:input_type -> glpbuddy.v1.DeleteIntakeRequest
-	159, // 249: glpbuddy.v1.GlpbuddyService.ListIntakes:input_type -> glpbuddy.v1.ListIntakesRequest
-	164, // 250: glpbuddy.v1.GlpbuddyService.GetDailyIntake:input_type -> glpbuddy.v1.GetDailyIntakeRequest
-	167, // 251: glpbuddy.v1.GlpbuddyService.GetNotificationSettings:input_type -> glpbuddy.v1.GetNotificationSettingsRequest
-	169, // 252: glpbuddy.v1.GlpbuddyService.RegisterPushDevice:input_type -> glpbuddy.v1.RegisterPushDeviceRequest
-	171, // 253: glpbuddy.v1.GlpbuddyService.RemovePushDevice:input_type -> glpbuddy.v1.RemovePushDeviceRequest
-	173, // 254: glpbuddy.v1.GlpbuddyService.EnableNtfy:input_type -> glpbuddy.v1.EnableNtfyRequest
-	175, // 255: glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic:input_type -> glpbuddy.v1.RegenerateNtfyTopicRequest
-	177, // 256: glpbuddy.v1.GlpbuddyService.DisableNtfy:input_type -> glpbuddy.v1.DisableNtfyRequest
-	179, // 257: glpbuddy.v1.GlpbuddyService.GetInsights:input_type -> glpbuddy.v1.GetInsightsRequest
-	185, // 258: glpbuddy.v1.GlpbuddyService.ExportRecord:input_type -> glpbuddy.v1.ExportRecordRequest
-	187, // 259: glpbuddy.v1.GlpbuddyService.ExportPdf:input_type -> glpbuddy.v1.ExportPdfRequest
-	16,  // 260: glpbuddy.v1.GlpbuddyService.GetStatus:output_type -> glpbuddy.v1.GetStatusResponse
-	24,  // 261: glpbuddy.v1.GlpbuddyService.GetProfile:output_type -> glpbuddy.v1.GetProfileResponse
-	26,  // 262: glpbuddy.v1.GlpbuddyService.CreateProfile:output_type -> glpbuddy.v1.CreateProfileResponse
-	28,  // 263: glpbuddy.v1.GlpbuddyService.UpdateProfile:output_type -> glpbuddy.v1.UpdateProfileResponse
-	31,  // 264: glpbuddy.v1.GlpbuddyService.ListCatalog:output_type -> glpbuddy.v1.ListCatalogResponse
-	34,  // 265: glpbuddy.v1.GlpbuddyService.EraseMyRecord:output_type -> glpbuddy.v1.EraseMyRecordResponse
-	36,  // 266: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:output_type -> glpbuddy.v1.EraseDisabledUserRecordResponse
-	40,  // 267: glpbuddy.v1.GlpbuddyService.CreateMedication:output_type -> glpbuddy.v1.CreateMedicationResponse
-	42,  // 268: glpbuddy.v1.GlpbuddyService.ListMedications:output_type -> glpbuddy.v1.ListMedicationsResponse
-	44,  // 269: glpbuddy.v1.GlpbuddyService.UpdateMedication:output_type -> glpbuddy.v1.UpdateMedicationResponse
-	46,  // 270: glpbuddy.v1.GlpbuddyService.ArchiveMedication:output_type -> glpbuddy.v1.ArchiveMedicationResponse
-	48,  // 271: glpbuddy.v1.GlpbuddyService.RestoreMedication:output_type -> glpbuddy.v1.RestoreMedicationResponse
-	50,  // 272: glpbuddy.v1.GlpbuddyService.DeleteMedication:output_type -> glpbuddy.v1.DeleteMedicationResponse
-	54,  // 273: glpbuddy.v1.GlpbuddyService.LogDose:output_type -> glpbuddy.v1.LogDoseResponse
-	56,  // 274: glpbuddy.v1.GlpbuddyService.UpdateDose:output_type -> glpbuddy.v1.UpdateDoseResponse
-	58,  // 275: glpbuddy.v1.GlpbuddyService.GetDose:output_type -> glpbuddy.v1.GetDoseResponse
-	60,  // 276: glpbuddy.v1.GlpbuddyService.DeleteDose:output_type -> glpbuddy.v1.DeleteDoseResponse
-	62,  // 277: glpbuddy.v1.GlpbuddyService.ListDoses:output_type -> glpbuddy.v1.ListDosesResponse
-	65,  // 278: glpbuddy.v1.GlpbuddyService.GetSites:output_type -> glpbuddy.v1.GetSitesResponse
-	67,  // 279: glpbuddy.v1.GlpbuddyService.PutSiteSettings:output_type -> glpbuddy.v1.PutSiteSettingsResponse
-	70,  // 280: glpbuddy.v1.GlpbuddyService.GetTimeline:output_type -> glpbuddy.v1.GetTimelineResponse
-	72,  // 281: glpbuddy.v1.GlpbuddyService.GetHome:output_type -> glpbuddy.v1.GetHomeResponse
-	82,  // 282: glpbuddy.v1.GlpbuddyService.GetSchedule:output_type -> glpbuddy.v1.GetScheduleResponse
-	84,  // 283: glpbuddy.v1.GlpbuddyService.PutSchedule:output_type -> glpbuddy.v1.PutScheduleResponse
-	86,  // 284: glpbuddy.v1.GlpbuddyService.PauseSchedule:output_type -> glpbuddy.v1.PauseScheduleResponse
-	88,  // 285: glpbuddy.v1.GlpbuddyService.ResumeSchedule:output_type -> glpbuddy.v1.ResumeScheduleResponse
-	90,  // 286: glpbuddy.v1.GlpbuddyService.SkipOccurrence:output_type -> glpbuddy.v1.SkipOccurrenceResponse
-	92,  // 287: glpbuddy.v1.GlpbuddyService.ListUpcoming:output_type -> glpbuddy.v1.ListUpcomingResponse
-	94,  // 288: glpbuddy.v1.GlpbuddyService.AnswerLateDose:output_type -> glpbuddy.v1.AnswerLateDoseResponse
-	96,  // 289: glpbuddy.v1.GlpbuddyService.MatchDose:output_type -> glpbuddy.v1.MatchDoseResponse
-	100, // 290: glpbuddy.v1.GlpbuddyService.LogWeight:output_type -> glpbuddy.v1.LogWeightResponse
-	102, // 291: glpbuddy.v1.GlpbuddyService.GetWeight:output_type -> glpbuddy.v1.GetWeightResponse
-	104, // 292: glpbuddy.v1.GlpbuddyService.UpdateWeight:output_type -> glpbuddy.v1.UpdateWeightResponse
-	106, // 293: glpbuddy.v1.GlpbuddyService.DeleteWeight:output_type -> glpbuddy.v1.DeleteWeightResponse
-	108, // 294: glpbuddy.v1.GlpbuddyService.ListWeights:output_type -> glpbuddy.v1.ListWeightsResponse
-	112, // 295: glpbuddy.v1.GlpbuddyService.GetWeightSeries:output_type -> glpbuddy.v1.GetWeightSeriesResponse
-	121, // 296: glpbuddy.v1.GlpbuddyService.GetLevels:output_type -> glpbuddy.v1.GetLevelsResponse
-	131, // 297: glpbuddy.v1.GlpbuddyService.LogSideEffects:output_type -> glpbuddy.v1.LogSideEffectsResponse
-	133, // 298: glpbuddy.v1.GlpbuddyService.GetSideEffect:output_type -> glpbuddy.v1.GetSideEffectResponse
-	135, // 299: glpbuddy.v1.GlpbuddyService.UpdateSideEffect:output_type -> glpbuddy.v1.UpdateSideEffectResponse
-	137, // 300: glpbuddy.v1.GlpbuddyService.DeleteSideEffect:output_type -> glpbuddy.v1.DeleteSideEffectResponse
-	140, // 301: glpbuddy.v1.GlpbuddyService.ListSideEffects:output_type -> glpbuddy.v1.ListSideEffectsResponse
-	144, // 302: glpbuddy.v1.GlpbuddyService.ListSideEffectTypes:output_type -> glpbuddy.v1.ListSideEffectTypesResponse
-	146, // 303: glpbuddy.v1.GlpbuddyService.PutSideEffectTypes:output_type -> glpbuddy.v1.PutSideEffectTypesResponse
-	152, // 304: glpbuddy.v1.GlpbuddyService.LogIntake:output_type -> glpbuddy.v1.LogIntakeResponse
-	154, // 305: glpbuddy.v1.GlpbuddyService.GetIntake:output_type -> glpbuddy.v1.GetIntakeResponse
-	156, // 306: glpbuddy.v1.GlpbuddyService.UpdateIntake:output_type -> glpbuddy.v1.UpdateIntakeResponse
-	158, // 307: glpbuddy.v1.GlpbuddyService.DeleteIntake:output_type -> glpbuddy.v1.DeleteIntakeResponse
-	160, // 308: glpbuddy.v1.GlpbuddyService.ListIntakes:output_type -> glpbuddy.v1.ListIntakesResponse
-	165, // 309: glpbuddy.v1.GlpbuddyService.GetDailyIntake:output_type -> glpbuddy.v1.GetDailyIntakeResponse
-	168, // 310: glpbuddy.v1.GlpbuddyService.GetNotificationSettings:output_type -> glpbuddy.v1.GetNotificationSettingsResponse
-	170, // 311: glpbuddy.v1.GlpbuddyService.RegisterPushDevice:output_type -> glpbuddy.v1.RegisterPushDeviceResponse
-	172, // 312: glpbuddy.v1.GlpbuddyService.RemovePushDevice:output_type -> glpbuddy.v1.RemovePushDeviceResponse
-	174, // 313: glpbuddy.v1.GlpbuddyService.EnableNtfy:output_type -> glpbuddy.v1.EnableNtfyResponse
-	176, // 314: glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic:output_type -> glpbuddy.v1.RegenerateNtfyTopicResponse
-	178, // 315: glpbuddy.v1.GlpbuddyService.DisableNtfy:output_type -> glpbuddy.v1.DisableNtfyResponse
-	184, // 316: glpbuddy.v1.GlpbuddyService.GetInsights:output_type -> glpbuddy.v1.GetInsightsResponse
-	186, // 317: glpbuddy.v1.GlpbuddyService.ExportRecord:output_type -> glpbuddy.v1.ExportRecordResponse
-	188, // 318: glpbuddy.v1.GlpbuddyService.ExportPdf:output_type -> glpbuddy.v1.ExportPdfResponse
-	260, // [260:319] is the sub-list for method output_type
-	201, // [201:260] is the sub-list for method input_type
-	201, // [201:201] is the sub-list for extension type_name
-	201, // [201:201] is the sub-list for extension extendee
-	0,   // [0:201] is the sub-list for field type_name
+	77,  // 34: glpbuddy.v1.Dose.settles:type_name -> glpbuddy.v1.Occurrence
+	78,  // 35: glpbuddy.v1.Dose.late_question:type_name -> glpbuddy.v1.LateQuestion
+	5,   // 36: glpbuddy.v1.Dose.source:type_name -> glpbuddy.v1.EntrySource
+	190, // 37: glpbuddy.v1.DoseFields.taken_at:type_name -> google.protobuf.Timestamp
+	4,   // 38: glpbuddy.v1.DoseFields.site:type_name -> glpbuddy.v1.Site
+	53,  // 39: glpbuddy.v1.LogDoseRequest.dose:type_name -> glpbuddy.v1.DoseFields
+	52,  // 40: glpbuddy.v1.LogDoseResponse.dose:type_name -> glpbuddy.v1.Dose
+	53,  // 41: glpbuddy.v1.UpdateDoseRequest.dose:type_name -> glpbuddy.v1.DoseFields
+	52,  // 42: glpbuddy.v1.UpdateDoseResponse.dose:type_name -> glpbuddy.v1.Dose
+	52,  // 43: glpbuddy.v1.GetDoseResponse.dose:type_name -> glpbuddy.v1.Dose
+	190, // 44: glpbuddy.v1.ListDosesRequest.from:type_name -> google.protobuf.Timestamp
+	190, // 45: glpbuddy.v1.ListDosesRequest.to:type_name -> google.protobuf.Timestamp
+	52,  // 46: glpbuddy.v1.ListDosesResponse.doses:type_name -> glpbuddy.v1.Dose
+	4,   // 47: glpbuddy.v1.SiteState.site:type_name -> glpbuddy.v1.Site
+	190, // 48: glpbuddy.v1.SiteState.last_used:type_name -> google.protobuf.Timestamp
+	64,  // 49: glpbuddy.v1.GetSitesResponse.sites:type_name -> glpbuddy.v1.SiteState
+	4,   // 50: glpbuddy.v1.GetSitesResponse.next:type_name -> glpbuddy.v1.Site
+	4,   // 51: glpbuddy.v1.PutSiteSettingsRequest.enabled:type_name -> glpbuddy.v1.Site
+	52,  // 52: glpbuddy.v1.TimelineEntry.dose:type_name -> glpbuddy.v1.Dose
+	77,  // 53: glpbuddy.v1.TimelineEntry.skipped:type_name -> glpbuddy.v1.Occurrence
+	98,  // 54: glpbuddy.v1.TimelineEntry.weight:type_name -> glpbuddy.v1.Weight
+	129, // 55: glpbuddy.v1.TimelineEntry.side_effect:type_name -> glpbuddy.v1.SideEffect
+	151, // 56: glpbuddy.v1.TimelineEntry.intake:type_name -> glpbuddy.v1.Intake
+	190, // 57: glpbuddy.v1.GetTimelineRequest.from:type_name -> google.protobuf.Timestamp
+	190, // 58: glpbuddy.v1.GetTimelineRequest.to:type_name -> google.protobuf.Timestamp
+	6,   // 59: glpbuddy.v1.GetTimelineRequest.types:type_name -> glpbuddy.v1.EntryType
+	69,  // 60: glpbuddy.v1.GetTimelineResponse.entries:type_name -> glpbuddy.v1.TimelineEntry
+	164, // 61: glpbuddy.v1.GetTimelineResponse.day_totals:type_name -> glpbuddy.v1.DailyIntake
+	4,   // 62: glpbuddy.v1.GetHomeResponse.suggested_site:type_name -> glpbuddy.v1.Site
+	190, // 63: glpbuddy.v1.GetHomeResponse.suggested_last_used:type_name -> google.protobuf.Timestamp
+	69,  // 64: glpbuddy.v1.GetHomeResponse.latest:type_name -> glpbuddy.v1.TimelineEntry
+	76,  // 65: glpbuddy.v1.GetHomeResponse.next_doses:type_name -> glpbuddy.v1.NextDose
+	52,  // 66: glpbuddy.v1.GetHomeResponse.late_questions:type_name -> glpbuddy.v1.Dose
+	75,  // 67: glpbuddy.v1.GetHomeResponse.weight:type_name -> glpbuddy.v1.HomeWeight
+	120, // 68: glpbuddy.v1.GetHomeResponse.level:type_name -> glpbuddy.v1.LevelSeries
+	74,  // 69: glpbuddy.v1.GetHomeResponse.intake:type_name -> glpbuddy.v1.HomeIntake
+	164, // 70: glpbuddy.v1.HomeIntake.today:type_name -> glpbuddy.v1.DailyIntake
+	162, // 71: glpbuddy.v1.HomeIntake.targets:type_name -> glpbuddy.v1.IntakeTargets
+	98,  // 72: glpbuddy.v1.HomeWeight.latest:type_name -> glpbuddy.v1.Weight
+	20,  // 73: glpbuddy.v1.HomeWeight.change_since_start:type_name -> glpbuddy.v1.Mass
+	20,  // 74: glpbuddy.v1.HomeWeight.change_last_30_days:type_name -> glpbuddy.v1.Mass
+	77,  // 75: glpbuddy.v1.NextDose.next:type_name -> glpbuddy.v1.Occurrence
+	190, // 76: glpbuddy.v1.Occurrence.due_at:type_name -> google.protobuf.Timestamp
+	7,   // 77: glpbuddy.v1.Occurrence.state:type_name -> glpbuddy.v1.OccurrenceState
+	8,   // 78: glpbuddy.v1.LateQuestion.state:type_name -> glpbuddy.v1.LateState
+	190, // 79: glpbuddy.v1.LateQuestion.keep_next_at:type_name -> google.protobuf.Timestamp
+	190, // 80: glpbuddy.v1.LateQuestion.count_next_at:type_name -> google.protobuf.Timestamp
+	79,  // 81: glpbuddy.v1.Schedule.steps:type_name -> glpbuddy.v1.ScheduleStep
+	80,  // 82: glpbuddy.v1.Schedule.position:type_name -> glpbuddy.v1.SchedulePosition
+	81,  // 83: glpbuddy.v1.GetScheduleResponse.schedule:type_name -> glpbuddy.v1.Schedule
+	79,  // 84: glpbuddy.v1.PutScheduleRequest.steps:type_name -> glpbuddy.v1.ScheduleStep
+	80,  // 85: glpbuddy.v1.PutScheduleRequest.position:type_name -> glpbuddy.v1.SchedulePosition
+	81,  // 86: glpbuddy.v1.PutScheduleResponse.schedule:type_name -> glpbuddy.v1.Schedule
+	77,  // 87: glpbuddy.v1.SkipOccurrenceResponse.occurrence:type_name -> glpbuddy.v1.Occurrence
+	190, // 88: glpbuddy.v1.ListUpcomingRequest.from:type_name -> google.protobuf.Timestamp
+	190, // 89: glpbuddy.v1.ListUpcomingRequest.to:type_name -> google.protobuf.Timestamp
+	77,  // 90: glpbuddy.v1.ListUpcomingResponse.occurrences:type_name -> glpbuddy.v1.Occurrence
+	8,   // 91: glpbuddy.v1.AnswerLateDoseRequest.answer:type_name -> glpbuddy.v1.LateState
+	52,  // 92: glpbuddy.v1.AnswerLateDoseResponse.dose:type_name -> glpbuddy.v1.Dose
+	190, // 93: glpbuddy.v1.MatchDoseRequest.taken_at:type_name -> google.protobuf.Timestamp
+	77,  // 94: glpbuddy.v1.MatchDoseResponse.occurrence:type_name -> glpbuddy.v1.Occurrence
+	190, // 95: glpbuddy.v1.Weight.measured_at:type_name -> google.protobuf.Timestamp
+	20,  // 96: glpbuddy.v1.Weight.weight:type_name -> glpbuddy.v1.Mass
+	0,   // 97: glpbuddy.v1.Weight.typed_unit:type_name -> glpbuddy.v1.WeightUnit
+	5,   // 98: glpbuddy.v1.Weight.source:type_name -> glpbuddy.v1.EntrySource
+	190, // 99: glpbuddy.v1.WeightFields.measured_at:type_name -> google.protobuf.Timestamp
+	21,  // 100: glpbuddy.v1.WeightFields.weight:type_name -> glpbuddy.v1.MassInput
+	99,  // 101: glpbuddy.v1.LogWeightRequest.weight:type_name -> glpbuddy.v1.WeightFields
+	98,  // 102: glpbuddy.v1.LogWeightResponse.weight:type_name -> glpbuddy.v1.Weight
+	98,  // 103: glpbuddy.v1.GetWeightResponse.weight:type_name -> glpbuddy.v1.Weight
+	99,  // 104: glpbuddy.v1.UpdateWeightRequest.weight:type_name -> glpbuddy.v1.WeightFields
+	98,  // 105: glpbuddy.v1.UpdateWeightResponse.weight:type_name -> glpbuddy.v1.Weight
+	190, // 106: glpbuddy.v1.ListWeightsRequest.from:type_name -> google.protobuf.Timestamp
+	190, // 107: glpbuddy.v1.ListWeightsRequest.to:type_name -> google.protobuf.Timestamp
+	98,  // 108: glpbuddy.v1.ListWeightsResponse.weights:type_name -> glpbuddy.v1.Weight
+	9,   // 109: glpbuddy.v1.GetWeightSeriesRequest.range:type_name -> glpbuddy.v1.WeightRange
+	20,  // 110: glpbuddy.v1.WeightDay.weight:type_name -> glpbuddy.v1.Mass
+	20,  // 111: glpbuddy.v1.WeightDay.trend:type_name -> glpbuddy.v1.Mass
+	111, // 112: glpbuddy.v1.GetWeightSeriesResponse.days:type_name -> glpbuddy.v1.WeightDay
+	112, // 113: glpbuddy.v1.GetWeightSeriesResponse.dose_changes:type_name -> glpbuddy.v1.DoseChange
+	20,  // 114: glpbuddy.v1.GetWeightSeriesResponse.change:type_name -> glpbuddy.v1.Mass
+	20,  // 115: glpbuddy.v1.GetWeightSeriesResponse.change_per_week:type_name -> glpbuddy.v1.Mass
+	20,  // 116: glpbuddy.v1.GetWeightSeriesResponse.goal:type_name -> glpbuddy.v1.Mass
+	20,  // 117: glpbuddy.v1.GetWeightSeriesResponse.goal_distance:type_name -> glpbuddy.v1.Mass
+	190, // 118: glpbuddy.v1.LevelSample.at:type_name -> google.protobuf.Timestamp
+	190, // 119: glpbuddy.v1.LevelDose.at:type_name -> google.protobuf.Timestamp
+	190, // 120: glpbuddy.v1.PlannedDose.at:type_name -> google.protobuf.Timestamp
+	190, // 121: glpbuddy.v1.LevelExtreme.at:type_name -> google.protobuf.Timestamp
+	114, // 122: glpbuddy.v1.LevelCurve.half_life_citation:type_name -> glpbuddy.v1.Citation
+	114, // 123: glpbuddy.v1.LevelCurve.time_to_peak_citation:type_name -> glpbuddy.v1.Citation
+	115, // 124: glpbuddy.v1.LevelCurve.samples:type_name -> glpbuddy.v1.LevelSample
+	118, // 125: glpbuddy.v1.LevelCurve.peak:type_name -> glpbuddy.v1.LevelExtreme
+	118, // 126: glpbuddy.v1.LevelCurve.trough:type_name -> glpbuddy.v1.LevelExtreme
+	116, // 127: glpbuddy.v1.LevelCurve.doses:type_name -> glpbuddy.v1.LevelDose
+	117, // 128: glpbuddy.v1.LevelCurve.planned:type_name -> glpbuddy.v1.PlannedDose
+	190, // 129: glpbuddy.v1.LevelSeries.from:type_name -> google.protobuf.Timestamp
+	190, // 130: glpbuddy.v1.LevelSeries.to:type_name -> google.protobuf.Timestamp
+	190, // 131: glpbuddy.v1.LevelSeries.now:type_name -> google.protobuf.Timestamp
+	119, // 132: glpbuddy.v1.LevelSeries.curves:type_name -> glpbuddy.v1.LevelCurve
+	10,  // 133: glpbuddy.v1.GetLevelsRequest.range:type_name -> glpbuddy.v1.LevelRange
+	120, // 134: glpbuddy.v1.GetLevelsResponse.level:type_name -> glpbuddy.v1.LevelSeries
+	123, // 135: glpbuddy.v1.GetLevelsResponse.side_effects:type_name -> glpbuddy.v1.LevelSideEffects
+	124, // 136: glpbuddy.v1.LevelSideEffects.entries:type_name -> glpbuddy.v1.LevelSideEffect
+	125, // 137: glpbuddy.v1.LevelSideEffects.thirds:type_name -> glpbuddy.v1.IntervalThirds
+	129, // 138: glpbuddy.v1.LevelSideEffect.side_effect:type_name -> glpbuddy.v1.SideEffect
+	126, // 139: glpbuddy.v1.IntervalThirds.effects:type_name -> glpbuddy.v1.EffectThirds
+	127, // 140: glpbuddy.v1.EffectThirds.effect:type_name -> glpbuddy.v1.EffectRef
+	11,  // 141: glpbuddy.v1.EffectRef.builtin:type_name -> glpbuddy.v1.BuiltinEffect
+	190, // 142: glpbuddy.v1.Attribution.taken_at:type_name -> google.protobuf.Timestamp
+	190, // 143: glpbuddy.v1.SideEffect.occurred_at:type_name -> google.protobuf.Timestamp
+	127, // 144: glpbuddy.v1.SideEffect.effect:type_name -> glpbuddy.v1.EffectRef
+	12,  // 145: glpbuddy.v1.SideEffect.severity:type_name -> glpbuddy.v1.Severity
+	128, // 146: glpbuddy.v1.SideEffect.attributed:type_name -> glpbuddy.v1.Attribution
+	5,   // 147: glpbuddy.v1.SideEffect.source:type_name -> glpbuddy.v1.EntrySource
+	127, // 148: glpbuddy.v1.SideEffectFields.effect:type_name -> glpbuddy.v1.EffectRef
+	190, // 149: glpbuddy.v1.SideEffectFields.occurred_at:type_name -> google.protobuf.Timestamp
+	12,  // 150: glpbuddy.v1.SideEffectFields.severity:type_name -> glpbuddy.v1.Severity
+	11,  // 151: glpbuddy.v1.LogSideEffectsRequest.builtin:type_name -> glpbuddy.v1.BuiltinEffect
+	190, // 152: glpbuddy.v1.LogSideEffectsRequest.occurred_at:type_name -> google.protobuf.Timestamp
+	12,  // 153: glpbuddy.v1.LogSideEffectsRequest.severity:type_name -> glpbuddy.v1.Severity
+	129, // 154: glpbuddy.v1.LogSideEffectsResponse.side_effects:type_name -> glpbuddy.v1.SideEffect
+	129, // 155: glpbuddy.v1.GetSideEffectResponse.side_effect:type_name -> glpbuddy.v1.SideEffect
+	130, // 156: glpbuddy.v1.UpdateSideEffectRequest.side_effect:type_name -> glpbuddy.v1.SideEffectFields
+	129, // 157: glpbuddy.v1.UpdateSideEffectResponse.side_effect:type_name -> glpbuddy.v1.SideEffect
+	190, // 158: glpbuddy.v1.ListSideEffectsRequest.from:type_name -> google.protobuf.Timestamp
+	190, // 159: glpbuddy.v1.ListSideEffectsRequest.to:type_name -> google.protobuf.Timestamp
+	127, // 160: glpbuddy.v1.EffectCount.effect:type_name -> glpbuddy.v1.EffectRef
+	129, // 161: glpbuddy.v1.ListSideEffectsResponse.side_effects:type_name -> glpbuddy.v1.SideEffect
+	140, // 162: glpbuddy.v1.ListSideEffectsResponse.counts:type_name -> glpbuddy.v1.EffectCount
+	142, // 163: glpbuddy.v1.ListSideEffectTypesResponse.types:type_name -> glpbuddy.v1.SideEffectType
+	143, // 164: glpbuddy.v1.PutSideEffectTypesRequest.types:type_name -> glpbuddy.v1.SideEffectTypeInput
+	142, // 165: glpbuddy.v1.PutSideEffectTypesResponse.types:type_name -> glpbuddy.v1.SideEffectType
+	149, // 166: glpbuddy.v1.IntakeFields.water:type_name -> glpbuddy.v1.VolumeInput
+	190, // 167: glpbuddy.v1.IntakeFields.at:type_name -> google.protobuf.Timestamp
+	190, // 168: glpbuddy.v1.Intake.at:type_name -> google.protobuf.Timestamp
+	148, // 169: glpbuddy.v1.Intake.water:type_name -> glpbuddy.v1.Volume
+	2,   // 170: glpbuddy.v1.Intake.water_typed_unit:type_name -> glpbuddy.v1.WaterUnit
+	5,   // 171: glpbuddy.v1.Intake.source:type_name -> glpbuddy.v1.EntrySource
+	150, // 172: glpbuddy.v1.LogIntakeRequest.intake:type_name -> glpbuddy.v1.IntakeFields
+	151, // 173: glpbuddy.v1.LogIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
+	151, // 174: glpbuddy.v1.GetIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
+	150, // 175: glpbuddy.v1.UpdateIntakeRequest.intake:type_name -> glpbuddy.v1.IntakeFields
+	151, // 176: glpbuddy.v1.UpdateIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
+	190, // 177: glpbuddy.v1.ListIntakesRequest.from:type_name -> google.protobuf.Timestamp
+	190, // 178: glpbuddy.v1.ListIntakesRequest.to:type_name -> google.protobuf.Timestamp
+	151, // 179: glpbuddy.v1.ListIntakesResponse.intakes:type_name -> glpbuddy.v1.Intake
+	148, // 180: glpbuddy.v1.IntakeTargets.water:type_name -> glpbuddy.v1.Volume
+	2,   // 181: glpbuddy.v1.IntakeTargets.water_typed_unit:type_name -> glpbuddy.v1.WaterUnit
+	149, // 182: glpbuddy.v1.IntakeTargetsInput.water:type_name -> glpbuddy.v1.VolumeInput
+	148, // 183: glpbuddy.v1.DailyIntake.water:type_name -> glpbuddy.v1.Volume
+	164, // 184: glpbuddy.v1.GetDailyIntakeResponse.days:type_name -> glpbuddy.v1.DailyIntake
+	162, // 185: glpbuddy.v1.GetDailyIntakeResponse.targets:type_name -> glpbuddy.v1.IntakeTargets
+	190, // 186: glpbuddy.v1.PushDevice.added_at:type_name -> google.protobuf.Timestamp
+	167, // 187: glpbuddy.v1.GetNotificationSettingsResponse.devices:type_name -> glpbuddy.v1.PushDevice
+	167, // 188: glpbuddy.v1.RegisterPushDeviceResponse.device:type_name -> glpbuddy.v1.PushDevice
+	13,  // 189: glpbuddy.v1.GetInsightsRequest.range:type_name -> glpbuddy.v1.InsightsRange
+	20,  // 190: glpbuddy.v1.DosePeriod.weight_start:type_name -> glpbuddy.v1.Mass
+	20,  // 191: glpbuddy.v1.DosePeriod.weight_end:type_name -> glpbuddy.v1.Mass
+	20,  // 192: glpbuddy.v1.DosePeriod.change:type_name -> glpbuddy.v1.Mass
+	20,  // 193: glpbuddy.v1.DosePeriod.change_per_week:type_name -> glpbuddy.v1.Mass
+	4,   // 194: glpbuddy.v1.SiteProgress.site:type_name -> glpbuddy.v1.Site
+	140, // 195: glpbuddy.v1.SiteProgress.side_effects:type_name -> glpbuddy.v1.EffectCount
+	140, // 196: glpbuddy.v1.MonthEffects.counts:type_name -> glpbuddy.v1.EffectCount
+	148, // 197: glpbuddy.v1.WeekIntake.water:type_name -> glpbuddy.v1.Volume
+	181, // 198: glpbuddy.v1.GetInsightsResponse.by_dose:type_name -> glpbuddy.v1.DosePeriod
+	182, // 199: glpbuddy.v1.GetInsightsResponse.by_site:type_name -> glpbuddy.v1.SiteProgress
+	183, // 200: glpbuddy.v1.GetInsightsResponse.side_effects_by_month:type_name -> glpbuddy.v1.MonthEffects
+	184, // 201: glpbuddy.v1.GetInsightsResponse.intake_by_week:type_name -> glpbuddy.v1.WeekIntake
+	162, // 202: glpbuddy.v1.GetInsightsResponse.targets:type_name -> glpbuddy.v1.IntakeTargets
+	14,  // 203: glpbuddy.v1.ExportRecordRequest.format:type_name -> glpbuddy.v1.RecordFormat
+	15,  // 204: glpbuddy.v1.ExportPdfRequest.sections:type_name -> glpbuddy.v1.PdfSection
+	16,  // 205: glpbuddy.v1.GlpbuddyService.GetStatus:input_type -> glpbuddy.v1.GetStatusRequest
+	24,  // 206: glpbuddy.v1.GlpbuddyService.GetProfile:input_type -> glpbuddy.v1.GetProfileRequest
+	26,  // 207: glpbuddy.v1.GlpbuddyService.CreateProfile:input_type -> glpbuddy.v1.CreateProfileRequest
+	28,  // 208: glpbuddy.v1.GlpbuddyService.UpdateProfile:input_type -> glpbuddy.v1.UpdateProfileRequest
+	31,  // 209: glpbuddy.v1.GlpbuddyService.ListCatalog:input_type -> glpbuddy.v1.ListCatalogRequest
+	34,  // 210: glpbuddy.v1.GlpbuddyService.EraseMyRecord:input_type -> glpbuddy.v1.EraseMyRecordRequest
+	36,  // 211: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:input_type -> glpbuddy.v1.EraseDisabledUserRecordRequest
+	40,  // 212: glpbuddy.v1.GlpbuddyService.CreateMedication:input_type -> glpbuddy.v1.CreateMedicationRequest
+	42,  // 213: glpbuddy.v1.GlpbuddyService.ListMedications:input_type -> glpbuddy.v1.ListMedicationsRequest
+	44,  // 214: glpbuddy.v1.GlpbuddyService.UpdateMedication:input_type -> glpbuddy.v1.UpdateMedicationRequest
+	46,  // 215: glpbuddy.v1.GlpbuddyService.ArchiveMedication:input_type -> glpbuddy.v1.ArchiveMedicationRequest
+	48,  // 216: glpbuddy.v1.GlpbuddyService.RestoreMedication:input_type -> glpbuddy.v1.RestoreMedicationRequest
+	50,  // 217: glpbuddy.v1.GlpbuddyService.DeleteMedication:input_type -> glpbuddy.v1.DeleteMedicationRequest
+	54,  // 218: glpbuddy.v1.GlpbuddyService.LogDose:input_type -> glpbuddy.v1.LogDoseRequest
+	56,  // 219: glpbuddy.v1.GlpbuddyService.UpdateDose:input_type -> glpbuddy.v1.UpdateDoseRequest
+	58,  // 220: glpbuddy.v1.GlpbuddyService.GetDose:input_type -> glpbuddy.v1.GetDoseRequest
+	60,  // 221: glpbuddy.v1.GlpbuddyService.DeleteDose:input_type -> glpbuddy.v1.DeleteDoseRequest
+	62,  // 222: glpbuddy.v1.GlpbuddyService.ListDoses:input_type -> glpbuddy.v1.ListDosesRequest
+	65,  // 223: glpbuddy.v1.GlpbuddyService.GetSites:input_type -> glpbuddy.v1.GetSitesRequest
+	67,  // 224: glpbuddy.v1.GlpbuddyService.PutSiteSettings:input_type -> glpbuddy.v1.PutSiteSettingsRequest
+	70,  // 225: glpbuddy.v1.GlpbuddyService.GetTimeline:input_type -> glpbuddy.v1.GetTimelineRequest
+	72,  // 226: glpbuddy.v1.GlpbuddyService.GetHome:input_type -> glpbuddy.v1.GetHomeRequest
+	82,  // 227: glpbuddy.v1.GlpbuddyService.GetSchedule:input_type -> glpbuddy.v1.GetScheduleRequest
+	84,  // 228: glpbuddy.v1.GlpbuddyService.PutSchedule:input_type -> glpbuddy.v1.PutScheduleRequest
+	86,  // 229: glpbuddy.v1.GlpbuddyService.PauseSchedule:input_type -> glpbuddy.v1.PauseScheduleRequest
+	88,  // 230: glpbuddy.v1.GlpbuddyService.ResumeSchedule:input_type -> glpbuddy.v1.ResumeScheduleRequest
+	90,  // 231: glpbuddy.v1.GlpbuddyService.SkipOccurrence:input_type -> glpbuddy.v1.SkipOccurrenceRequest
+	92,  // 232: glpbuddy.v1.GlpbuddyService.ListUpcoming:input_type -> glpbuddy.v1.ListUpcomingRequest
+	94,  // 233: glpbuddy.v1.GlpbuddyService.AnswerLateDose:input_type -> glpbuddy.v1.AnswerLateDoseRequest
+	96,  // 234: glpbuddy.v1.GlpbuddyService.MatchDose:input_type -> glpbuddy.v1.MatchDoseRequest
+	100, // 235: glpbuddy.v1.GlpbuddyService.LogWeight:input_type -> glpbuddy.v1.LogWeightRequest
+	102, // 236: glpbuddy.v1.GlpbuddyService.GetWeight:input_type -> glpbuddy.v1.GetWeightRequest
+	104, // 237: glpbuddy.v1.GlpbuddyService.UpdateWeight:input_type -> glpbuddy.v1.UpdateWeightRequest
+	106, // 238: glpbuddy.v1.GlpbuddyService.DeleteWeight:input_type -> glpbuddy.v1.DeleteWeightRequest
+	108, // 239: glpbuddy.v1.GlpbuddyService.ListWeights:input_type -> glpbuddy.v1.ListWeightsRequest
+	110, // 240: glpbuddy.v1.GlpbuddyService.GetWeightSeries:input_type -> glpbuddy.v1.GetWeightSeriesRequest
+	121, // 241: glpbuddy.v1.GlpbuddyService.GetLevels:input_type -> glpbuddy.v1.GetLevelsRequest
+	131, // 242: glpbuddy.v1.GlpbuddyService.LogSideEffects:input_type -> glpbuddy.v1.LogSideEffectsRequest
+	133, // 243: glpbuddy.v1.GlpbuddyService.GetSideEffect:input_type -> glpbuddy.v1.GetSideEffectRequest
+	135, // 244: glpbuddy.v1.GlpbuddyService.UpdateSideEffect:input_type -> glpbuddy.v1.UpdateSideEffectRequest
+	137, // 245: glpbuddy.v1.GlpbuddyService.DeleteSideEffect:input_type -> glpbuddy.v1.DeleteSideEffectRequest
+	139, // 246: glpbuddy.v1.GlpbuddyService.ListSideEffects:input_type -> glpbuddy.v1.ListSideEffectsRequest
+	144, // 247: glpbuddy.v1.GlpbuddyService.ListSideEffectTypes:input_type -> glpbuddy.v1.ListSideEffectTypesRequest
+	146, // 248: glpbuddy.v1.GlpbuddyService.PutSideEffectTypes:input_type -> glpbuddy.v1.PutSideEffectTypesRequest
+	152, // 249: glpbuddy.v1.GlpbuddyService.LogIntake:input_type -> glpbuddy.v1.LogIntakeRequest
+	154, // 250: glpbuddy.v1.GlpbuddyService.GetIntake:input_type -> glpbuddy.v1.GetIntakeRequest
+	156, // 251: glpbuddy.v1.GlpbuddyService.UpdateIntake:input_type -> glpbuddy.v1.UpdateIntakeRequest
+	158, // 252: glpbuddy.v1.GlpbuddyService.DeleteIntake:input_type -> glpbuddy.v1.DeleteIntakeRequest
+	160, // 253: glpbuddy.v1.GlpbuddyService.ListIntakes:input_type -> glpbuddy.v1.ListIntakesRequest
+	165, // 254: glpbuddy.v1.GlpbuddyService.GetDailyIntake:input_type -> glpbuddy.v1.GetDailyIntakeRequest
+	168, // 255: glpbuddy.v1.GlpbuddyService.GetNotificationSettings:input_type -> glpbuddy.v1.GetNotificationSettingsRequest
+	170, // 256: glpbuddy.v1.GlpbuddyService.RegisterPushDevice:input_type -> glpbuddy.v1.RegisterPushDeviceRequest
+	172, // 257: glpbuddy.v1.GlpbuddyService.RemovePushDevice:input_type -> glpbuddy.v1.RemovePushDeviceRequest
+	174, // 258: glpbuddy.v1.GlpbuddyService.EnableNtfy:input_type -> glpbuddy.v1.EnableNtfyRequest
+	176, // 259: glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic:input_type -> glpbuddy.v1.RegenerateNtfyTopicRequest
+	178, // 260: glpbuddy.v1.GlpbuddyService.DisableNtfy:input_type -> glpbuddy.v1.DisableNtfyRequest
+	180, // 261: glpbuddy.v1.GlpbuddyService.GetInsights:input_type -> glpbuddy.v1.GetInsightsRequest
+	186, // 262: glpbuddy.v1.GlpbuddyService.ExportRecord:input_type -> glpbuddy.v1.ExportRecordRequest
+	188, // 263: glpbuddy.v1.GlpbuddyService.ExportPdf:input_type -> glpbuddy.v1.ExportPdfRequest
+	17,  // 264: glpbuddy.v1.GlpbuddyService.GetStatus:output_type -> glpbuddy.v1.GetStatusResponse
+	25,  // 265: glpbuddy.v1.GlpbuddyService.GetProfile:output_type -> glpbuddy.v1.GetProfileResponse
+	27,  // 266: glpbuddy.v1.GlpbuddyService.CreateProfile:output_type -> glpbuddy.v1.CreateProfileResponse
+	29,  // 267: glpbuddy.v1.GlpbuddyService.UpdateProfile:output_type -> glpbuddy.v1.UpdateProfileResponse
+	32,  // 268: glpbuddy.v1.GlpbuddyService.ListCatalog:output_type -> glpbuddy.v1.ListCatalogResponse
+	35,  // 269: glpbuddy.v1.GlpbuddyService.EraseMyRecord:output_type -> glpbuddy.v1.EraseMyRecordResponse
+	37,  // 270: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:output_type -> glpbuddy.v1.EraseDisabledUserRecordResponse
+	41,  // 271: glpbuddy.v1.GlpbuddyService.CreateMedication:output_type -> glpbuddy.v1.CreateMedicationResponse
+	43,  // 272: glpbuddy.v1.GlpbuddyService.ListMedications:output_type -> glpbuddy.v1.ListMedicationsResponse
+	45,  // 273: glpbuddy.v1.GlpbuddyService.UpdateMedication:output_type -> glpbuddy.v1.UpdateMedicationResponse
+	47,  // 274: glpbuddy.v1.GlpbuddyService.ArchiveMedication:output_type -> glpbuddy.v1.ArchiveMedicationResponse
+	49,  // 275: glpbuddy.v1.GlpbuddyService.RestoreMedication:output_type -> glpbuddy.v1.RestoreMedicationResponse
+	51,  // 276: glpbuddy.v1.GlpbuddyService.DeleteMedication:output_type -> glpbuddy.v1.DeleteMedicationResponse
+	55,  // 277: glpbuddy.v1.GlpbuddyService.LogDose:output_type -> glpbuddy.v1.LogDoseResponse
+	57,  // 278: glpbuddy.v1.GlpbuddyService.UpdateDose:output_type -> glpbuddy.v1.UpdateDoseResponse
+	59,  // 279: glpbuddy.v1.GlpbuddyService.GetDose:output_type -> glpbuddy.v1.GetDoseResponse
+	61,  // 280: glpbuddy.v1.GlpbuddyService.DeleteDose:output_type -> glpbuddy.v1.DeleteDoseResponse
+	63,  // 281: glpbuddy.v1.GlpbuddyService.ListDoses:output_type -> glpbuddy.v1.ListDosesResponse
+	66,  // 282: glpbuddy.v1.GlpbuddyService.GetSites:output_type -> glpbuddy.v1.GetSitesResponse
+	68,  // 283: glpbuddy.v1.GlpbuddyService.PutSiteSettings:output_type -> glpbuddy.v1.PutSiteSettingsResponse
+	71,  // 284: glpbuddy.v1.GlpbuddyService.GetTimeline:output_type -> glpbuddy.v1.GetTimelineResponse
+	73,  // 285: glpbuddy.v1.GlpbuddyService.GetHome:output_type -> glpbuddy.v1.GetHomeResponse
+	83,  // 286: glpbuddy.v1.GlpbuddyService.GetSchedule:output_type -> glpbuddy.v1.GetScheduleResponse
+	85,  // 287: glpbuddy.v1.GlpbuddyService.PutSchedule:output_type -> glpbuddy.v1.PutScheduleResponse
+	87,  // 288: glpbuddy.v1.GlpbuddyService.PauseSchedule:output_type -> glpbuddy.v1.PauseScheduleResponse
+	89,  // 289: glpbuddy.v1.GlpbuddyService.ResumeSchedule:output_type -> glpbuddy.v1.ResumeScheduleResponse
+	91,  // 290: glpbuddy.v1.GlpbuddyService.SkipOccurrence:output_type -> glpbuddy.v1.SkipOccurrenceResponse
+	93,  // 291: glpbuddy.v1.GlpbuddyService.ListUpcoming:output_type -> glpbuddy.v1.ListUpcomingResponse
+	95,  // 292: glpbuddy.v1.GlpbuddyService.AnswerLateDose:output_type -> glpbuddy.v1.AnswerLateDoseResponse
+	97,  // 293: glpbuddy.v1.GlpbuddyService.MatchDose:output_type -> glpbuddy.v1.MatchDoseResponse
+	101, // 294: glpbuddy.v1.GlpbuddyService.LogWeight:output_type -> glpbuddy.v1.LogWeightResponse
+	103, // 295: glpbuddy.v1.GlpbuddyService.GetWeight:output_type -> glpbuddy.v1.GetWeightResponse
+	105, // 296: glpbuddy.v1.GlpbuddyService.UpdateWeight:output_type -> glpbuddy.v1.UpdateWeightResponse
+	107, // 297: glpbuddy.v1.GlpbuddyService.DeleteWeight:output_type -> glpbuddy.v1.DeleteWeightResponse
+	109, // 298: glpbuddy.v1.GlpbuddyService.ListWeights:output_type -> glpbuddy.v1.ListWeightsResponse
+	113, // 299: glpbuddy.v1.GlpbuddyService.GetWeightSeries:output_type -> glpbuddy.v1.GetWeightSeriesResponse
+	122, // 300: glpbuddy.v1.GlpbuddyService.GetLevels:output_type -> glpbuddy.v1.GetLevelsResponse
+	132, // 301: glpbuddy.v1.GlpbuddyService.LogSideEffects:output_type -> glpbuddy.v1.LogSideEffectsResponse
+	134, // 302: glpbuddy.v1.GlpbuddyService.GetSideEffect:output_type -> glpbuddy.v1.GetSideEffectResponse
+	136, // 303: glpbuddy.v1.GlpbuddyService.UpdateSideEffect:output_type -> glpbuddy.v1.UpdateSideEffectResponse
+	138, // 304: glpbuddy.v1.GlpbuddyService.DeleteSideEffect:output_type -> glpbuddy.v1.DeleteSideEffectResponse
+	141, // 305: glpbuddy.v1.GlpbuddyService.ListSideEffects:output_type -> glpbuddy.v1.ListSideEffectsResponse
+	145, // 306: glpbuddy.v1.GlpbuddyService.ListSideEffectTypes:output_type -> glpbuddy.v1.ListSideEffectTypesResponse
+	147, // 307: glpbuddy.v1.GlpbuddyService.PutSideEffectTypes:output_type -> glpbuddy.v1.PutSideEffectTypesResponse
+	153, // 308: glpbuddy.v1.GlpbuddyService.LogIntake:output_type -> glpbuddy.v1.LogIntakeResponse
+	155, // 309: glpbuddy.v1.GlpbuddyService.GetIntake:output_type -> glpbuddy.v1.GetIntakeResponse
+	157, // 310: glpbuddy.v1.GlpbuddyService.UpdateIntake:output_type -> glpbuddy.v1.UpdateIntakeResponse
+	159, // 311: glpbuddy.v1.GlpbuddyService.DeleteIntake:output_type -> glpbuddy.v1.DeleteIntakeResponse
+	161, // 312: glpbuddy.v1.GlpbuddyService.ListIntakes:output_type -> glpbuddy.v1.ListIntakesResponse
+	166, // 313: glpbuddy.v1.GlpbuddyService.GetDailyIntake:output_type -> glpbuddy.v1.GetDailyIntakeResponse
+	169, // 314: glpbuddy.v1.GlpbuddyService.GetNotificationSettings:output_type -> glpbuddy.v1.GetNotificationSettingsResponse
+	171, // 315: glpbuddy.v1.GlpbuddyService.RegisterPushDevice:output_type -> glpbuddy.v1.RegisterPushDeviceResponse
+	173, // 316: glpbuddy.v1.GlpbuddyService.RemovePushDevice:output_type -> glpbuddy.v1.RemovePushDeviceResponse
+	175, // 317: glpbuddy.v1.GlpbuddyService.EnableNtfy:output_type -> glpbuddy.v1.EnableNtfyResponse
+	177, // 318: glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic:output_type -> glpbuddy.v1.RegenerateNtfyTopicResponse
+	179, // 319: glpbuddy.v1.GlpbuddyService.DisableNtfy:output_type -> glpbuddy.v1.DisableNtfyResponse
+	185, // 320: glpbuddy.v1.GlpbuddyService.GetInsights:output_type -> glpbuddy.v1.GetInsightsResponse
+	187, // 321: glpbuddy.v1.GlpbuddyService.ExportRecord:output_type -> glpbuddy.v1.ExportRecordResponse
+	189, // 322: glpbuddy.v1.GlpbuddyService.ExportPdf:output_type -> glpbuddy.v1.ExportPdfResponse
+	264, // [264:323] is the sub-list for method output_type
+	205, // [205:264] is the sub-list for method input_type
+	205, // [205:205] is the sub-list for extension type_name
+	205, // [205:205] is the sub-list for extension extendee
+	0,   // [0:205] is the sub-list for field type_name
 }
 
 func init() { file_glpbuddy_v1_glpbuddy_proto_init() }
@@ -12769,7 +12911,7 @@ func file_glpbuddy_v1_glpbuddy_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_glpbuddy_v1_glpbuddy_proto_rawDesc), len(file_glpbuddy_v1_glpbuddy_proto_rawDesc)),
-			NumEnums:      15,
+			NumEnums:      16,
 			NumMessages:   174,
 			NumExtensions: 0,
 			NumServices:   1,

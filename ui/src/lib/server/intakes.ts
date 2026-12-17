@@ -2,6 +2,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail } from '@sveltejs/kit';
 import {
+	EntrySource,
 	WaterUnit,
 	type DailyIntake,
 	type Intake,
@@ -87,7 +88,8 @@ export function intakeView(i: Intake, water: WaterUnitName, zone: string) {
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`
+		when: `${formatDate(ms, zone)} ${local.time}`,
+		mcp: i.source === EntrySource.MCP
 	};
 }
 

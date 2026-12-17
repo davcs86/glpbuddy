@@ -18,6 +18,8 @@ type Weight struct {
 	CentiPounds int64
 	TypedUnit   string
 	Note        string
+	// Source is SourceApp or SourceMCP; written at insert only.
+	Source string
 }
 
 // DoseAmount is a dose's time and amount.
@@ -26,11 +28,11 @@ type DoseAmount struct {
 	AmountMinor int64
 }
 
-const weightSelect = `SELECT id, measured_at, grams, centi_pounds, typed_unit, coalesce(note, '') FROM weights`
+const weightSelect = `SELECT id, measured_at, grams, centi_pounds, typed_unit, coalesce(note, ''), source FROM weights`
 
 func scanWeight(r scanner) (Weight, error) {
 	var w Weight
-	err := r.Scan(&w.ID, &w.MeasuredAt, &w.Grams, &w.CentiPounds, &w.TypedUnit, &w.Note)
+	err := r.Scan(&w.ID, &w.MeasuredAt, &w.Grams, &w.CentiPounds, &w.TypedUnit, &w.Note, &w.Source)
 	return w, err
 }
 
@@ -54,8 +56,8 @@ func scanWeights(rows *sql.Rows, err error) ([]Weight, error) {
 func LogWeight(ctx context.Context, db *kitstore.DB, userID string, w Weight, now time.Time) (string, error) {
 	id := newID()
 	_, err := db.Writer().ExecContext(ctx, `INSERT INTO weights (id, user_id, measured_at, grams, centi_pounds,
-		typed_unit, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, w.MeasuredAt, w.Grams,
-		w.CentiPounds, w.TypedUnit, nullable(w.Note), now.Unix(), now.Unix())
+		typed_unit, note, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, w.MeasuredAt,
+		w.Grams, w.CentiPounds, w.TypedUnit, nullable(w.Note), w.Source, now.Unix(), now.Unix())
 	if err != nil {
 		return "", fmt.Errorf("store: log weight: %w", err)
 	}

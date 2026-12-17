@@ -53,7 +53,7 @@ func intakeFrom(f *apiv1.IntakeFields) store.Intake {
 }
 
 func intakeMsg(in store.Intake) *apiv1.Intake {
-	msg := &apiv1.Intake{Id: in.ID, At: instant(in.At), Note: in.Note}
+	msg := &apiv1.Intake{Id: in.ID, At: instant(in.At), Note: in.Note, Source: sourceMsg(in.Source)}
 	switch in.Kind {
 	case kindProtein:
 		msg.Amount = &apiv1.Intake_ProteinGrams{ProteinGrams: in.Amount}
@@ -96,7 +96,9 @@ func (s *Service) intakeResponse(ctx context.Context, id string) (*apiv1.Intake,
 }
 
 func (s *Service) LogIntake(ctx context.Context, req *connect.Request[apiv1.LogIntakeRequest]) (*connect.Response[apiv1.LogIntakeResponse], error) {
-	id, err := store.LogIntake(ctx, s.db, caller(ctx), intakeFrom(req.Msg.GetIntake()), s.now())
+	in := intakeFrom(req.Msg.GetIntake())
+	in.Source = sourceOf(ctx)
+	id, err := store.LogIntake(ctx, s.db, caller(ctx), in, s.now())
 	if err != nil {
 		return nil, s.internal(ctx, "log intake", err)
 	}

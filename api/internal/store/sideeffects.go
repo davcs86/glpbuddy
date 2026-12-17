@@ -34,6 +34,8 @@ type SideEffect struct {
 	Severity   string
 	Note       string
 	Dose       *AttributedDose
+	// Source is SourceApp or SourceMCP; written at insert only.
+	Source string
 }
 
 // AttributedDose is the most recent dose taken strictly before a side effect, within the attribution window.
@@ -64,7 +66,7 @@ func nameKey(name string) string { return strings.ToLower(strings.TrimSpace(name
 
 // sideEffectSelect's first parameter is the attribution window in seconds.
 const sideEffectSelect = `SELECT e.id, e.occurred_at, coalesce(e.effect, ''), coalesce(e.type_id, ''), coalesce(t.name, ''),
-	coalesce(e.severity, ''), coalesce(e.note, ''), d.id, d.medication_id, d.taken_at, coalesce(d.site, '')
+	coalesce(e.severity, ''), coalesce(e.note, ''), e.source, d.id, d.medication_id, d.taken_at, coalesce(d.site, '')
 	FROM side_effects e
 	LEFT JOIN side_effect_types t ON t.id = e.type_id AND t.user_id = e.user_id
 	LEFT JOIN doses d ON d.id = (SELECT p.id FROM doses p WHERE p.user_id = e.user_id AND p.taken_at < e.occurred_at
@@ -77,7 +79,7 @@ func scanSideEffect(r scanner) (SideEffect, error) {
 	var doseID, medicationID sql.NullString
 	var takenAt sql.NullInt64
 	var site string
-	err := r.Scan(&e.ID, &e.OccurredAt, &e.Effect, &e.TypeID, &e.TypeName, &e.Severity, &e.Note, &doseID, &medicationID, &takenAt, &site)
+	err := r.Scan(&e.ID, &e.OccurredAt, &e.Effect, &e.TypeID, &e.TypeName, &e.Severity, &e.Note, &e.Source, &doseID, &medicationID, &takenAt, &site)
 	if err == nil && doseID.Valid {
 		e.Dose = &AttributedDose{ID: doseID.String, MedicationID: medicationID.String, TakenAt: takenAt.Int64, Site: site}
 	}
@@ -95,13 +97,13 @@ func LogSideEffects(ctx context.Context, db *kitstore.DB, userID string, entries
 			var err error
 			if e.TypeID != "" {
 				res, err = tx.ExecContext(ctx, `INSERT INTO side_effects (id, user_id, occurred_at, effect, type_id, severity,
-					note, created_at, updated_at) SELECT ?, ?, ?, NULL, t.id, ?, ?, ?, ? FROM side_effect_types t
+					note, source, created_at, updated_at) SELECT ?, ?, ?, NULL, t.id, ?, ?, ?, ?, ? FROM side_effect_types t
 					WHERE t.user_id = ? AND t.id = ?`, id, userID, e.OccurredAt, nullable(e.Severity), nullable(e.Note),
-					now.Unix(), now.Unix(), userID, e.TypeID)
+					e.Source, now.Unix(), now.Unix(), userID, e.TypeID)
 			} else {
 				res, err = tx.ExecContext(ctx, `INSERT INTO side_effects (id, user_id, occurred_at, effect, type_id, severity,
-					note, created_at, updated_at) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?)`, id, userID, e.OccurredAt, e.Effect,
-					nullable(e.Severity), nullable(e.Note), now.Unix(), now.Unix())
+					note, source, created_at, updated_at) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`, id, userID, e.OccurredAt, e.Effect,
+					nullable(e.Severity), nullable(e.Note), e.Source, now.Unix(), now.Unix())
 			}
 			if err := affectedOne(res, err, "log side effects"); err != nil {
 				return err

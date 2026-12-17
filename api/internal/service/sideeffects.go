@@ -44,7 +44,7 @@ func effectRefMsg(effect, typeID string) *apiv1.EffectRef {
 
 func sideEffectMsg(e store.SideEffect) *apiv1.SideEffect {
 	msg := &apiv1.SideEffect{Id: e.ID, OccurredAt: instant(e.OccurredAt), Effect: effectRefMsg(e.Effect, e.TypeID),
-		Name: e.TypeName, Severity: reverse(severityNames, e.Severity), Note: e.Note}
+		Name: e.TypeName, Severity: reverse(severityNames, e.Severity), Note: e.Note, Source: sourceMsg(e.Source)}
 	if e.Dose != nil {
 		msg.Attributed = &apiv1.Attribution{DoseId: e.Dose.ID, MedicationId: e.Dose.MedicationID, TakenAt: instant(e.Dose.TakenAt)}
 	}
@@ -74,7 +74,7 @@ func (s *Service) sideEffectResponse(ctx context.Context, id string) (*apiv1.Sid
 
 func (s *Service) LogSideEffects(ctx context.Context, req *connect.Request[apiv1.LogSideEffectsRequest]) (*connect.Response[apiv1.LogSideEffectsResponse], error) {
 	base := store.SideEffect{OccurredAt: req.Msg.GetOccurredAt().AsTime().Unix(), Severity: severityNames[req.Msg.GetSeverity()],
-		Note: req.Msg.GetNote()}
+		Note: req.Msg.GetNote(), Source: sourceOf(ctx)}
 	builtins := slices.Clone(req.Msg.GetBuiltin())
 	slices.Sort(builtins)
 	var entries []store.SideEffect

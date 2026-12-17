@@ -19,7 +19,7 @@ import (
 )
 
 func weightMsg(w store.Weight) *apiv1.Weight {
-	return &apiv1.Weight{Id: w.ID, MeasuredAt: instant(w.MeasuredAt), Note: w.Note, TypedUnit: typedWeightUnit(w.TypedUnit),
+	return &apiv1.Weight{Id: w.ID, MeasuredAt: instant(w.MeasuredAt), Note: w.Note, TypedUnit: typedWeightUnit(w.TypedUnit), Source: sourceMsg(w.Source),
 		Weight: massMsg(units.Mass{Grams: w.Grams, CentiPounds: w.CentiPounds})}
 }
 
@@ -41,7 +41,9 @@ func (s *Service) weightResponse(ctx context.Context, id string) (*apiv1.Weight,
 }
 
 func (s *Service) LogWeight(ctx context.Context, req *connect.Request[apiv1.LogWeightRequest]) (*connect.Response[apiv1.LogWeightResponse], error) {
-	id, err := store.LogWeight(ctx, s.db, caller(ctx), weightFrom(req.Msg.GetWeight()), s.now())
+	w := weightFrom(req.Msg.GetWeight())
+	w.Source = sourceOf(ctx)
+	id, err := store.LogWeight(ctx, s.db, caller(ctx), w, s.now())
 	if err != nil {
 		return nil, s.internal(ctx, "log weight", err)
 	}

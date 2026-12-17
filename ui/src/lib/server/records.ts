@@ -2,6 +2,7 @@ import { timestampDate, type Timestamp } from '@bufbuild/protobuf/wkt';
 import type { RequestEvent } from '@sveltejs/kit';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import {
+	EntrySource,
 	Route,
 	Site,
 	type Dose,
@@ -139,6 +140,8 @@ export type DoseView = {
 	dayLabel: string;
 	/** "15 Dec 2026 08:10". */
 	when: string;
+	/** Added through MCP. */
+	mcp: boolean;
 };
 
 export function doseView(d: Dose, names: Map<string, string>, zone: string): DoseView {
@@ -158,7 +161,8 @@ export function doseView(d: Dose, names: Map<string, string>, zone: string): Dos
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`
+		when: `${formatDate(ms, zone)} ${local.time}`,
+		mcp: d.source === EntrySource.MCP
 	};
 }
 

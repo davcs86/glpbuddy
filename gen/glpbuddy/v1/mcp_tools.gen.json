@@ -8,5 +8,666 @@
       "properties": {},
       "type": "object"
     }
+  },
+  {
+    "name": "list_medications",
+    "description": "Lists the medications in the caller's own health record, active ones first and archived ones when asked. Each has its id, name, route, unit, catalogue entry, first and last dose time and number of doses.",
+    "method": "/glpbuddy.v1.GlpbuddyService/ListMedications",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "includeArchived": {
+          "description": "Also list archived medications.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "log_dose",
+    "description": "Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy.",
+    "method": "/glpbuddy.v1.GlpbuddyService/LogDose",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "dose": {
+          "additionalProperties": false,
+          "description": "The dose taken.",
+          "properties": {
+            "amountMinor": {
+              "description": "In the medication unit's minor unit: micrograms for mg and mcg (0.25 mg is 250), thousandths for units and ml.",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000,
+              "minimum": -9223372036854775808,
+              "type": "integer"
+            },
+            "medicationId": {
+              "description": "The id of one of the caller's medications.",
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "note": {
+              "description": "Optional; at most 500 characters.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "site": {
+              "description": "Injections only, and optional there.",
+              "enum": [
+                "SITE_UNSPECIFIED",
+                "SITE_ABDOMEN_UPPER_LEFT",
+                "SITE_ABDOMEN_UPPER_RIGHT",
+                "SITE_ABDOMEN_LOWER_LEFT",
+                "SITE_ABDOMEN_LOWER_RIGHT",
+                "SITE_THIGH_LEFT",
+                "SITE_THIGH_RIGHT",
+                "SITE_ARM_LEFT_BACK",
+                "SITE_ARM_RIGHT_BACK"
+              ],
+              "type": "string"
+            },
+            "takenAt": {
+              "description": "From 2000-01-01, and at most a day ahead.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "unlinked": {
+              "description": "\"Don't link\": the dose settles no scheduled dose.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "medicationId",
+            "takenAt",
+            "amountMinor"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "dose"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_doses",
+    "description": "Lists the doses in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has its medication id, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), the injection site, the note and the scheduled dose it settles.",
+    "method": "/glpbuddy.v1.GlpbuddyService/ListDoses",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "Inclusive; unset for no lower bound.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "pageSize": {
+          "description": "0 for the default.",
+          "maximum": 200,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pageToken": {
+          "description": "The nextPageToken of the previous page; empty for the first.",
+          "maxLength": 128,
+          "type": "string"
+        },
+        "to": {
+          "description": "Exclusive; unset for no upper bound.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_sites",
+    "description": "Returns the injection sites of the caller's own health record: for each of the eight sites whether it is in use, when it was last used and how many times, and the in-use site whose last injection is oldest, which glpbuddy suggests next for rotation.",
+    "method": "/glpbuddy.v1.GlpbuddyService/GetSites",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_home",
+    "description": "Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days, today's protein, calories and water with the daily targets, and the newest entries.",
+    "method": "/glpbuddy.v1.GlpbuddyService/GetHome",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    }
+  },
+  {
+    "name": "skip_occurrence",
+    "description": "Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder. A skip cannot be undone.",
+    "method": "/glpbuddy.v1.GlpbuddyService/SkipOccurrence",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The id of a pending scheduled dose.",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_upcoming",
+    "description": "Lists the pending scheduled doses in the caller's own health record, soonest first, a page at a time, for one medication or every one, optionally between two instants. Each has its id, medication id, due time and planned amount in the unit's minor unit.",
+    "method": "/glpbuddy.v1.GlpbuddyService/ListUpcoming",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "Inclusive; unset for no lower bound.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "medicationId": {
+          "description": "One medication's; empty for every medication's.",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "pageSize": {
+          "description": "0 for the default.",
+          "maximum": 200,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pageToken": {
+          "description": "The nextPageToken of the previous page; empty for the first.",
+          "maxLength": 128,
+          "type": "string"
+        },
+        "to": {
+          "description": "Exclusive; unset for no upper bound.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "log_weight",
+    "description": "Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note.",
+    "method": "/glpbuddy.v1.GlpbuddyService/LogWeight",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "weight": {
+          "additionalProperties": false,
+          "description": "The weight measured.",
+          "properties": {
+            "measuredAt": {
+              "description": "From 2000-01-01, and at most a day ahead.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "note": {
+              "description": "Optional; at most 500 characters.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "weight": {
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "grams",
+                          "centiPounds"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "grams"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "centiPounds"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "description": "The value, in one of its two units.",
+              "properties": {
+                "centiPounds": {
+                  "description": "Pounds as hundredths (177.5 lb is 17750); stones are typed as pounds.",
+                  "maximum": 110231,
+                  "minimum": 4410,
+                  "type": "integer"
+                },
+                "grams": {
+                  "description": "Kilograms as grams (80.5 kg is 80500).",
+                  "maximum": 500000,
+                  "minimum": 20000,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "measuredAt",
+            "weight"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "weight"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_weights",
+    "description": "Lists the weights in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the time measured, the value in grams and in hundredths of a pound, the unit it was typed in and the note.",
+    "method": "/glpbuddy.v1.GlpbuddyService/ListWeights",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "Inclusive; unset for no lower bound.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "pageSize": {
+          "description": "0 for the default.",
+          "maximum": 200,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pageToken": {
+          "description": "The nextPageToken of the previous page; empty for the first.",
+          "maxLength": 128,
+          "type": "string"
+        },
+        "to": {
+          "description": "Exclusive; unset for no upper bound.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_weight_series",
+    "description": "Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, and BMI in tenths when a height is set.",
+    "method": "/glpbuddy.v1.GlpbuddyService/GetWeightSeries",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "medicationId": {
+          "description": "The medication whose dose colours the chart; empty for the active one with the earliest first dose.",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "range": {
+          "description": "WEEK, MONTH, THREE_MONTHS and SIX_MONTHS end today; SINCE_START starts on the first dose, else the first weight.",
+          "enum": [
+            "WEIGHT_RANGE_WEEK",
+            "WEIGHT_RANGE_MONTH",
+            "WEIGHT_RANGE_THREE_MONTHS",
+            "WEIGHT_RANGE_SIX_MONTHS",
+            "WEIGHT_RANGE_SINCE_START"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "range"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_levels",
+    "description": "Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves.",
+    "method": "/glpbuddy.v1.GlpbuddyService/GetLevels",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "range": {
+          "description": "TWO_WEEKS, MONTH, THREE_MONTHS and SIX_MONTHS end now; ALL covers the whole record.",
+          "enum": [
+            "LEVEL_RANGE_TWO_WEEKS",
+            "LEVEL_RANGE_MONTH",
+            "LEVEL_RANGE_THREE_MONTHS",
+            "LEVEL_RANGE_SIX_MONTHS",
+            "LEVEL_RANGE_ALL"
+          ],
+          "type": "string"
+        },
+        "sideEffects": {
+          "description": "Also return the side effects in the range against the curves.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "range"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "log_side_effects",
+    "description": "Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note.",
+    "method": "/glpbuddy.v1.GlpbuddyService/LogSideEffects",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "builtin": {
+          "description": "Built-in effects felt.",
+          "items": {
+            "enum": [
+              "BUILTIN_EFFECT_NAUSEA",
+              "BUILTIN_EFFECT_VOMITING",
+              "BUILTIN_EFFECT_DIARRHOEA",
+              "BUILTIN_EFFECT_CONSTIPATION",
+              "BUILTIN_EFFECT_HEARTBURN_OR_REFLUX",
+              "BUILTIN_EFFECT_STOMACH_PAIN",
+              "BUILTIN_EFFECT_BLOATING",
+              "BUILTIN_EFFECT_BURPING",
+              "BUILTIN_EFFECT_REDUCED_APPETITE",
+              "BUILTIN_EFFECT_FATIGUE",
+              "BUILTIN_EFFECT_HEADACHE",
+              "BUILTIN_EFFECT_DIZZINESS",
+              "BUILTIN_EFFECT_INJECTION_SITE_REACTION",
+              "BUILTIN_EFFECT_HAIR_THINNING"
+            ],
+            "type": "string"
+          },
+          "maxItems": 14,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "note": {
+          "description": "Optional; at most 500 characters.",
+          "maxLength": 500,
+          "type": "string"
+        },
+        "occurredAt": {
+          "description": "From 2000-01-01, and at most a day ahead.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "severity": {
+          "description": "Optional; unspecified for none.",
+          "enum": [
+            "SEVERITY_UNSPECIFIED",
+            "SEVERITY_MILD",
+            "SEVERITY_MODERATE",
+            "SEVERITY_SEVERE"
+          ],
+          "type": "string"
+        },
+        "typeIds": {
+          "description": "Ids of the caller's own effect names.",
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "occurredAt"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_side_effects",
+    "description": "Lists the side effects in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the effect, the time, the severity, the note and the dose taken within 7 days before it; every page also counts each effect over the whole range.",
+    "method": "/glpbuddy.v1.GlpbuddyService/ListSideEffects",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "Inclusive; unset for no lower bound.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "pageSize": {
+          "description": "0 for the default.",
+          "maximum": 200,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pageToken": {
+          "description": "The nextPageToken of the previous page; empty for the first.",
+          "maxLength": 128,
+          "type": "string"
+        },
+        "to": {
+          "description": "Exclusive; unset for no upper bound.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "log_intake",
+    "description": "Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note.",
+    "method": "/glpbuddy.v1.GlpbuddyService/LogIntake",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "intake": {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "proteinGrams",
+                      "caloriesKcal"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "proteinGrams",
+                      "water"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "caloriesKcal",
+                      "water"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "anyOf": [
+                {
+                  "required": [
+                    "proteinGrams"
+                  ]
+                },
+                {
+                  "required": [
+                    "caloriesKcal"
+                  ]
+                },
+                {
+                  "required": [
+                    "water"
+                  ]
+                }
+              ]
+            }
+          ],
+          "description": "The intake.",
+          "properties": {
+            "at": {
+              "description": "From 2000-01-01, and at most a day ahead.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "caloriesKcal": {
+              "description": "Whole kilocalories.",
+              "maximum": 20000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "note": {
+              "description": "Optional; at most 500 characters.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "proteinGrams": {
+              "description": "Whole grams.",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "water": {
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "millilitres",
+                          "centiFluidOunces"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "millilitres"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "centiFluidOunces"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "description": "Water, in one of its two units.",
+              "properties": {
+                "centiFluidOunces": {
+                  "description": "US fluid ounces as hundredths (8 fl oz is 800).",
+                  "maximum": 33814,
+                  "minimum": 4,
+                  "type": "integer"
+                },
+                "millilitres": {
+                  "description": "Millilitres.",
+                  "maximum": 10000,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "at"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "intake"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_daily_intake",
+    "description": "Returns each day's protein, calories and water totals from the caller's own health record over a range of dates in the caller's time zone, with the daily targets.",
+    "method": "/glpbuddy.v1.GlpbuddyService/GetDailyIntake",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "fromDate": {
+          "description": "\"2006-01-02\"; empty for toDate.",
+          "type": "string"
+        },
+        "toDate": {
+          "description": "\"2006-01-02\"; empty for today in the person's zone.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_insights",
+    "description": "Returns counts and differences from the caller's own health record over a range: the weight change while each dose amount of one medication was in effect, injections and side effects by injection site, side effects by month and weekly intake averages.",
+    "method": "/glpbuddy.v1.GlpbuddyService/GetInsights",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "fromDate": {
+          "description": "\"2006-01-02\"; used only with CUSTOM, which needs both.",
+          "type": "string"
+        },
+        "medicationId": {
+          "description": "The medication whose dose periods are shown; empty for the active one with the earliest first dose.",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "range": {
+          "description": "THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses fromDate and toDate.",
+          "enum": [
+            "INSIGHTS_RANGE_THREE_MONTHS",
+            "INSIGHTS_RANGE_SIX_MONTHS",
+            "INSIGHTS_RANGE_SINCE_START",
+            "INSIGHTS_RANGE_CUSTOM"
+          ],
+          "type": "string"
+        },
+        "toDate": {
+          "description": "\"2006-01-02\"; used only with CUSTOM, which needs both.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "range"
+      ],
+      "type": "object"
+    }
   }
 ]

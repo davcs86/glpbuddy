@@ -156,6 +156,13 @@ func TestExportRecordJSONHasEveryTable(t *testing.T) {
 			t.Errorf("%s is exported", name)
 		}
 	}
+	for _, name := range []string{"doses", "weights", "side_effects", "intakes"} {
+		for _, row := range doc.Tables[name] {
+			if row["source"] != "app" {
+				t.Errorf("%s.source = %v, want app", name, row["source"])
+			}
+		}
+	}
 	w := doc.Tables["weights"][0]
 	for _, c := range []string{"grams", "centi_pounds", "typed_unit"} {
 		if w[c] == nil {

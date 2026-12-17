@@ -55,6 +55,7 @@ service GlpbuddyService {
   // Lists the caller's medications, active first; archived ones only when asked.
   rpc ListMedications(ListMedicationsRequest) returns (ListMedicationsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the medications in the caller's own health record, active ones first and archived ones when asked. Each has its id, name, route, unit, catalogue entry, first and last dose time and number of doses."};
   }
 
   // Changes a medication's brand, or a custom medication's name and values; route and unit never change.
@@ -80,6 +81,7 @@ service GlpbuddyService {
   // Records a dose taken.
   rpc LogDose(LogDoseRequest) returns (LogDoseResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy."};
   }
 
   // Replaces a dose's fields.
@@ -100,11 +102,13 @@ service GlpbuddyService {
   // Lists the caller's doses in a range, newest first, a page at a time.
   rpc ListDoses(ListDosesRequest) returns (ListDosesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the doses in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has its medication id, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), the injection site, the note and the scheduled dose it settles."};
   }
 
   // Returns each injection site's last use and whether it is on, and the site to use next.
   rpc GetSites(GetSitesRequest) returns (GetSitesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the injection sites of the caller's own health record: for each of the eight sites whether it is in use, when it was last used and how many times, and the in-use site whose last injection is oldest, which glpbuddy suggests next for rotation."};
   }
 
   // Sets which sites the caller uses; at least one.
@@ -120,6 +124,7 @@ service GlpbuddyService {
   // Returns what Home shows: the suggested site and the latest entries.
   rpc GetHome(GetHomeRequest) returns (GetHomeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days, today's protein, calories and water with the daily targets, and the newest entries."};
   }
   // Returns the schedule of one of the caller's medications; not_found when it has none.
   rpc GetSchedule(GetScheduleRequest) returns (GetScheduleResponse) {
@@ -144,11 +149,13 @@ service GlpbuddyService {
   // Marks a pending scheduled dose skipped; the dose plan does not move on.
   rpc SkipOccurrence(SkipOccurrenceRequest) returns (SkipOccurrenceResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder. A skip cannot be undone."};
   }
 
   // Lists the caller's pending scheduled doses in a range, soonest first, a page at a time.
   rpc ListUpcoming(ListUpcomingRequest) returns (ListUpcomingResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the pending scheduled doses in the caller's own health record, soonest first, a page at a time, for one medication or every one, optionally between two instants. Each has its id, medication id, due time and planned amount in the unit's minor unit."};
   }
 
   // Answers a dose's late-or-early question: keep the usual day, or count from this dose.
@@ -164,6 +171,7 @@ service GlpbuddyService {
   // Records a weight.
   rpc LogWeight(LogWeightRequest) returns (LogWeightResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note."};
   }
 
   // Returns one of the caller's weights.
@@ -184,23 +192,27 @@ service GlpbuddyService {
   // Lists the caller's weights in a range, newest first, a page at a time.
   rpc ListWeights(ListWeightsRequest) returns (ListWeightsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the weights in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the time measured, the value in grams and in hundredths of a pound, the unit it was typed in and the note."};
   }
 
   // Returns the weight chart of a range: each day's value, the 7-day trend, the dose in effect, the change, the goal
   // and BMI, computed now.
   rpc GetWeightSeries(GetWeightSeriesRequest) returns (GetWeightSeriesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, and BMI in tenths when a height is set."};
   }
 
   // Returns the estimated level of each medication over a range, computed now from the doses logged and the
   // published averages of the catalogue or the person's own values.
   rpc GetLevels(GetLevelsRequest) returns (GetLevelsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves."};
   }
 
   // Records side effects: one entry per effect picked, all at one moment, with one severity and note.
   rpc LogSideEffects(LogSideEffectsRequest) returns (LogSideEffectsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note."};
   }
 
   // Returns one of the caller's side effects, with the dose it came after when that dose was within 7 days.
@@ -222,6 +234,7 @@ service GlpbuddyService {
   // the whole range.
   rpc ListSideEffects(ListSideEffectsRequest) returns (ListSideEffectsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the side effects in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the effect, the time, the severity, the note and the dose taken within 7 days before it; every page also counts each effect over the whole range."};
   }
 
   // Lists the caller's own side-effect names, by name.
@@ -237,6 +250,7 @@ service GlpbuddyService {
   // Records an intake: protein, calories or water.
   rpc LogIntake(LogIntakeRequest) returns (LogIntakeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note."};
   }
 
   // Returns one of the caller's intakes.
@@ -262,6 +276,7 @@ service GlpbuddyService {
   // Returns each day's intake totals over a range, and the daily targets; computed now, never stored.
   rpc GetDailyIntake(GetDailyIntakeRequest) returns (GetDailyIntakeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns each day's protein, calories and water totals from the caller's own health record over a range of dates in the caller's time zone, with the daily targets."};
   }
 
   // Returns the caller's push devices and ntfy topic, and whether this server offers each.
@@ -297,6 +312,7 @@ service GlpbuddyService {
   // never stored.
   rpc GetInsights(GetInsightsRequest) returns (GetInsightsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns counts and differences from the caller's own health record over a range: the weight change while each dose amount of one medication was in effect, injections and side effects by injection site, side effects by month and weekly intake averages."};
   }
   // Returns the caller's whole record as one JSON document or a ZIP of one CSV per table; made now, never stored;
   // resource_exhausted export_running while another export of the caller's is being made.
@@ -395,10 +411,12 @@ message Mass {
 message MassInput {
   oneof value {
     option (buf.validate.oneof).required = true;
+    // Kilograms as grams (80.5 kg is 80500).
     int64 grams = 1 [(buf.validate.field).int64 = {
       gte: 20000
       lte: 500000
     }];
+    // Pounds as hundredths (177.5 lb is 17750); stones are typed as pounds.
     int64 centi_pounds = 2 [(buf.validate.field).int64 = {
       gte: 4410
       lte: 110231
@@ -589,6 +607,7 @@ message CreateMedicationResponse {
 }
 
 message ListMedicationsRequest {
+  // Also list archived medications.
   bool include_archived = 1;
 }
 
@@ -656,10 +675,13 @@ message Dose {
   LateQuestion late_question = 9;
   // Whether the person chose not to link it to a scheduled dose.
   bool unlinked = 10;
+  // Where it was added; set when it is added, never changed.
+  EntrySource source = 11;
 }
 
 // A dose as the person writes it.
 message DoseFields {
+  // The id of one of the caller's medications.
   string medication_id = 1 [(buf.validate.field).string = {
     min_len: 1
     max_len: 64
@@ -674,18 +696,21 @@ message DoseFields {
       expression: "this <= now + duration('86400s')"
     }
   ];
+  // In the medication unit's minor unit: micrograms for mg and mcg (0.25 mg is 250), thousandths for units and ml.
   int64 amount_minor = 3 [(buf.validate.field).int64 = {
     gt: 0
     lte: 1000000000
   }];
   // Injections only, and optional there.
   Site site = 4 [(buf.validate.field).enum.defined_only = true];
+  // Optional; at most 500 characters.
   string note = 5 [(buf.validate.field).string.max_len = 500];
   // "Don't link": the dose settles no scheduled dose.
   bool unlinked = 6;
 }
 
 message LogDoseRequest {
+  // The dose taken.
   DoseFields dose = 1 [(buf.validate.field).required = true];
 }
 
@@ -730,6 +755,7 @@ message ListDosesRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
+  // The nextPageToken of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -777,6 +803,13 @@ message PutSiteSettingsRequest {
 }
 
 message PutSiteSettingsResponse {}
+
+// Where an entry was added: in glpbuddy, or by an MCP client (design spec 21).
+enum EntrySource {
+  ENTRY_SOURCE_UNSPECIFIED = 0;
+  ENTRY_SOURCE_APP = 1;
+  ENTRY_SOURCE_MCP = 2;
+}
 
 // A kind of entry on the timeline.
 enum EntryType {
@@ -1035,6 +1068,7 @@ message ResumeScheduleRequest {
 message ResumeScheduleResponse {}
 
 message SkipOccurrenceRequest {
+  // The id of a pending scheduled dose.
   string id = 1 [(buf.validate.field).string = {
     min_len: 1
     max_len: 64
@@ -1052,6 +1086,7 @@ message ListUpcomingRequest {
   google.protobuf.Timestamp from = 2;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 3;
+  // The nextPageToken of the previous page; empty for the first.
   string page_token = 4 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 5 [(buf.validate.field).int32 = {
@@ -1113,6 +1148,8 @@ message Weight {
   string note = 4;
   // The unit the weight was typed in: kilograms, or pounds (stones are typed as pounds); its column is exact.
   WeightUnit typed_unit = 5;
+  // Where it was added; set when it is added, never changed.
+  EntrySource source = 6;
 }
 
 // A weight as the person writes it.
@@ -1127,11 +1164,14 @@ message WeightFields {
       expression: "this <= now + duration('86400s')"
     }
   ];
+  // The value, in one of its two units.
   MassInput weight = 2 [(buf.validate.field).required = true];
+  // Optional; at most 500 characters.
   string note = 3 [(buf.validate.field).string.max_len = 500];
 }
 
 message LogWeightRequest {
+  // The weight measured.
   WeightFields weight = 1 [(buf.validate.field).required = true];
 }
 
@@ -1176,6 +1216,7 @@ message ListWeightsRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
+  // The nextPageToken of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -1201,6 +1242,7 @@ enum WeightRange {
 }
 
 message GetWeightSeriesRequest {
+  // WEEK, MONTH, THREE_MONTHS and SIX_MONTHS end today; SINCE_START starts on the first dose, else the first weight.
   WeightRange range = 1 [(buf.validate.field).enum = {
     defined_only: true
     not_in: [0]
@@ -1340,11 +1382,12 @@ message LevelSeries {
 }
 
 message GetLevelsRequest {
+  // TWO_WEEKS, MONTH, THREE_MONTHS and SIX_MONTHS end now; ALL covers the whole record.
   LevelRange range = 1 [(buf.validate.field).enum = {
     defined_only: true
     not_in: [0]
   }];
-  // Also return the side effects in the range against the curves (design spec 10.3).
+  // Also return the side effects in the range against the curves.
   bool side_effects = 2;
 }
 
@@ -1445,6 +1488,8 @@ message SideEffect {
   string note = 6;
   // Unset when no dose was taken within 7 days before.
   Attribution attributed = 7;
+  // Where it was added; set when it is added, never changed.
+  EntrySource source = 8;
 }
 
 // A side effect as the person writes it.
@@ -1470,6 +1515,7 @@ message LogSideEffectsRequest {
     message: "pick at least one effect"
     expression: "size(this.builtin) + size(this.type_ids) > 0"
   };
+  // Built-in effects felt.
   repeated BuiltinEffect builtin = 1 [(buf.validate.field).repeated = {
     max_items: 14
     unique: true
@@ -1480,6 +1526,7 @@ message LogSideEffectsRequest {
       }
     }
   }];
+  // Ids of the caller's own effect names.
   repeated string type_ids = 2 [(buf.validate.field).repeated = {
     max_items: 30
     unique: true
@@ -1500,7 +1547,9 @@ message LogSideEffectsRequest {
       expression: "this <= now + duration('86400s')"
     }
   ];
+  // Optional; unspecified for none.
   Severity severity = 4 [(buf.validate.field).enum.defined_only = true];
+  // Optional; at most 500 characters.
   string note = 5 [(buf.validate.field).string.max_len = 500];
 }
 
@@ -1546,6 +1595,7 @@ message ListSideEffectsRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
+  // The nextPageToken of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -1612,10 +1662,12 @@ message Volume {
 message VolumeInput {
   oneof value {
     option (buf.validate.oneof).required = true;
+    // Millilitres.
     int64 millilitres = 1 [(buf.validate.field).int64 = {
       gte: 1
       lte: 10000
     }];
+    // US fluid ounces as hundredths (8 fl oz is 800).
     int64 centi_fluid_ounces = 2 [(buf.validate.field).int64 = {
       gte: 4
       lte: 33814
@@ -1637,6 +1689,7 @@ message IntakeFields {
       gte: 1
       lte: 20000
     }];
+    // Water, in one of its two units.
     VolumeInput water = 3;
   }
   // From 2000-01-01, and at most a day ahead.
@@ -1649,6 +1702,7 @@ message IntakeFields {
       expression: "this <= now + duration('86400s')"
     }
   ];
+  // Optional; at most 500 characters.
   string note = 5 [(buf.validate.field).string.max_len = 500];
 }
 
@@ -1663,9 +1717,12 @@ message Intake {
   // The unit the water was typed in; its column is exact. Unspecified unless water.
   WaterUnit water_typed_unit = 6;
   string note = 7;
+  // Where it was added; set when it is added, never changed.
+  EntrySource source = 8;
 }
 
 message LogIntakeRequest {
+  // The intake.
   IntakeFields intake = 1 [(buf.validate.field).required = true];
 }
 
@@ -1756,7 +1813,7 @@ message DailyIntake {
 }
 
 message GetDailyIntakeRequest {
-  // "2006-01-02"; empty for to_date.
+  // "2006-01-02"; empty for toDate.
   string from_date = 1 [
     (buf.validate.field).string.pattern = "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
     (buf.validate.field).cel = {
@@ -1861,6 +1918,7 @@ enum InsightsRange {
 }
 
 message GetInsightsRequest {
+  // THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses fromDate and toDate.
   InsightsRange range = 1 [(buf.validate.field).enum = {
     defined_only: true
     not_in: [0]

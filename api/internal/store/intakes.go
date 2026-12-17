@@ -20,13 +20,15 @@ type Intake struct {
 	CentiFloz int64
 	TypedUnit string
 	Note      string
+	// Source is SourceApp or SourceMCP; written at insert only.
+	Source string
 }
 
-const intakeSelect = `SELECT id, at, kind, amount, coalesce(centi_floz, 0), coalesce(typed_unit, ''), coalesce(note, '') FROM intakes`
+const intakeSelect = `SELECT id, at, kind, amount, coalesce(centi_floz, 0), coalesce(typed_unit, ''), coalesce(note, ''), source FROM intakes`
 
 func scanIntake(r scanner) (Intake, error) {
 	var in Intake
-	err := r.Scan(&in.ID, &in.At, &in.Kind, &in.Amount, &in.CentiFloz, &in.TypedUnit, &in.Note)
+	err := r.Scan(&in.ID, &in.At, &in.Kind, &in.Amount, &in.CentiFloz, &in.TypedUnit, &in.Note, &in.Source)
 	return in, err
 }
 
@@ -34,8 +36,8 @@ func scanIntake(r scanner) (Intake, error) {
 func LogIntake(ctx context.Context, db *kitstore.DB, userID string, in Intake, now time.Time) (string, error) {
 	id := newID()
 	_, err := db.Writer().ExecContext(ctx, `INSERT INTO intakes (id, user_id, at, kind, amount, centi_floz, typed_unit,
-		note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, in.At, in.Kind, in.Amount,
-		positive(in.CentiFloz), nullable(in.TypedUnit), nullable(in.Note), now.Unix(), now.Unix())
+		note, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, in.At, in.Kind, in.Amount,
+		positive(in.CentiFloz), nullable(in.TypedUnit), nullable(in.Note), in.Source, now.Unix(), now.Unix())
 	if err != nil {
 		return "", fmt.Errorf("store: log intake: %w", err)
 	}
