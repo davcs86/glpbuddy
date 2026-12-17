@@ -60,6 +60,12 @@ const (
 // ExportSchemaVersion is the schema_version of the data export.
 const ExportSchemaVersion = 1
 
+// MaxPdfRangeDays is the longest range of the clinician PDF, both ends included (design spec 12.2).
+const MaxPdfRangeDays = 366
+
+// MaxPdfRowsPerSection caps the rows of one PDF table; a section holding more refuses the PDF, never cuts it short.
+const MaxPdfRowsPerSection = 3000
+
 // HomeWeightChangeDays is the window of Home's second weight change (design spec 7.4, row 4).
 const HomeWeightChangeDays = 30
 

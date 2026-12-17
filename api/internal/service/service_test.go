@@ -310,6 +310,12 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.GetDailyIntake(ctx, as(tk, &apiv1.GetDailyIntakeRequest{}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/ExportPdf": func(ctx context.Context, tk string) error {
+			today := time.Now().UTC().Format(time.DateOnly)
+			_, err := c.ExportPdf(ctx, as(tk, &apiv1.ExportPdfRequest{FromDate: today, ToDate: today,
+				Sections: []apiv1.PdfSection{apiv1.PdfSection_PDF_SECTION_DOSES}}))
+			return err
+		},
 		"/glpbuddy.v1.GlpbuddyService/GetInsights": func(ctx context.Context, tk string) error {
 			_, err := c.GetInsights(ctx, as(tk, &apiv1.GetInsightsRequest{Range: apiv1.InsightsRange_INSIGHTS_RANGE_THREE_MONTHS}))
 			return err
