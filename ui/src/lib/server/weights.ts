@@ -56,10 +56,10 @@ export function standing(
 	if (b.position === BandPosition.INSIDE)
 		return { position: 'inside', text: `Inside the band ${formatBand(low, high, unit)}` };
 	if (!distance) return null;
-	if (b.position === BandPosition.ABOVE)
-		return { position: 'above', text: `Above the band by ${formatMass(distance, unit)}` };
-	if (b.position === BandPosition.BELOW)
-		return { position: 'below', text: `Below the band by ${formatMass(distance, unit)}` };
+	// Outside is never "by 0": grams round up to the hundredth of a kg shown; centi-pounds are shown exactly.
+	const by = formatMass({ grams: Math.ceil(distance.grams / 10) * 10, centiPounds: distance.centiPounds }, unit);
+	if (b.position === BandPosition.ABOVE) return { position: 'above', text: `Above the band by ${by}` };
+	if (b.position === BandPosition.BELOW) return { position: 'below', text: `Below the band by ${by}` };
 	return null;
 }
 

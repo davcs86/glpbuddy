@@ -330,7 +330,8 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
   `goal` and `goal_distance` keep their meaning.
 - `maintenance`: `type Position int` with `Inside Position = 1`, `Above`, `Below`; `(b Band) Where(w units.Mass)
   (Position, units.Mass)` — compared in hundredths of a pound when `Pounds`, else grams; both edges inside; the
-  distance column by column (zero inside).
+  distance is taken in the compared column and the other column derived from it (`units.FromCentiPounds` /
+  `FromGrams`), each at least 1, so outside it is never 0 in either column (zero inside).
 - Service: `bandStatus(p store.Profile, latest *store.Weight) *apiv1.BandStatus`; `(*Service)
   maintenancePerWeek(ctx context.Context, loc *time.Location, since, today schedule.Date) (*apiv1.Mass, error)`
   (weights from six days before `since`, clipped to `MaxWeightSeriesDays` before today, through `weight.Series` and
@@ -342,7 +343,9 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
   where the latest weight stands against it and the change per week since maintenance began,".
 - UI: `ui/src/lib/server/weights.ts`: `standing(b: BandStatus, unit: WeightUnitName): { position: 'inside' |
   'above' | 'below'; text: string } | null` (`text` "Inside the band {low} to {high}", "Above the band by {n}",
-  "Below the band by {n}"; `formatMass(…, false)` for a distance). `WeightChart` gains `band: { low: number; high:
+  "Below the band by {n}"; the distance shown exactly with `formatMass(…)`, its grams rounded away from zero to the
+  hundredth of a kg shown, so a distance converted to a coarser shown step never reads 0; centi-pounds, for lb and
+  st_lb, are shown exactly). `WeightChart` gains `band: { low: number; high:
   number; label: string } | null`: a filled rectangle between low and high across the plot in `--muted` with dashed
   `--muted-foreground` edges, named in the legend "Band {low} to {high}"; the Y domain includes both edges; with a
   band no goal line; the `aria-label` gains ", with the band {low} to {high}". Weight page in maintenance: the
@@ -351,7 +354,8 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
 
 - [ ] **Step 1: write the failing tests.**
   - `maintenance_test.go` (pure): `TestWhere` — band 80000 ± 2000 g: 78000 and 82000 inside, 82500 above by 500 g,
-    77000 below by 1000 g.
+    77000 below by 1000 g. `TestWhereOutsideIsNeverZero` — outside a kg band by 1 g, a lb band by 1 centi-pound, and
+    a lb-centred band with a kg half-width against a kg-typed weight 1 centi-pound above: both columns more than 0.
   - `api/internal/service/maintenance_test.go`:
     - `TestWeightSeriesBand`: band 80000 ± 2000 on, goal 75000; latest 81000 → `band` low/high, `INSIDE`, no
       `distance`; `goal_distance` still 6000; latest 82500 → `ABOVE` {500, …}; 77000 → `BELOW` {1000, …}; no weight →
@@ -367,7 +371,11 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
     - `the weight page in maintenance`: goal 80 kg, weights 81, 80.5, 81 kg on three days, band on → `/weight`: the
       chart's legend has "Band 78 kg to 82 kg" and no "Goal 80 kg"; the row "Maintenance" reads "Inside the band 78
       kg to 82 kg"; no text "to your goal of"; "In this range" reads the change alone (no two weights since the
-      maintenance date; `TestMaintenancePerWeek` pins the per week); a weight of 83 kg → "Above the band by 1 kg".
+      maintenance date; `TestMaintenancePerWeek` pins the per week); a weight of 83 kg → "Above the band by 1 kg";
+      82.01 kg → "Above the band by 0.01 kg".
+    - `a weight just below a band in pounds`: 150 ± 5 lb, a weight of 144.99 lb → "Below the band by 0.01 lb".
+    - `a distance of a few grams shown in kg is never 0`: a weight typed 179.99 lb (81642 g), then a kg profile and a
+      band 80 ± 1.64 kg (2 g above) → "Above the band by 0.01 kg".
     - `Home in maintenance`: the Weight block reads "{latest} · inside the band 78 kg to 82 kg" and not "since you
       started"; turned off → the changes line again.
     - `pages.a11y.spec.ts` gains `/weight` and `/` in maintenance.

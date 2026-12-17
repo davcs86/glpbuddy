@@ -192,6 +192,27 @@ test('a weight just below a band in pounds', async ({ browser, page }) => {
 	await expect(page.locator('#weight-summary').getByText('Below the band by 0.01 lb')).toBeVisible();
 });
 
+test('a distance of a few grams shown in kg is never 0', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await save(page);
+	// 179.99 lb is 81642 g: 2 g above a band of 80 ± 1.64 kg.
+	await weigh(page, '179.99', -1, '08:00', 'lb');
+	await page.goto('/profile');
+	await page.getByRole('radio', { name: 'kg', exact: true }).check();
+	await save(page);
+	await hydrated(page, '/profile');
+	await group(page).getByRole('link', { name: 'Turn on…' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Turn on maintenance' });
+	await sheet.getByLabel('Centre (kg)').fill('80');
+	await sheet.getByLabel('Half-width (kg)').fill('1.64');
+	await sheet.getByRole('button', { name: 'Turn on' }).click();
+	await expect(sheet).toBeHidden();
+	await page.goto('/weight');
+	await expect(page.locator('#weight-summary').getByText('Above the band by 0.01 kg')).toBeVisible();
+});
+
 test('Home in maintenance', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await inMaintenance(page);
