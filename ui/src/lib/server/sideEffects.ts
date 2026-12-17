@@ -1,7 +1,7 @@
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
-import type { BuiltinEffect, EffectRef, Severity, SideEffect } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { EntrySource, type BuiltinEffect, type EffectRef, type Severity, type SideEffect } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { MAX_NOTE } from '../glp.js';
 import { daysAfter, EFFECTS, effectLabel, SEVERITIES } from '../sideEffects.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
@@ -38,7 +38,8 @@ export function sideEffectView(s: SideEffect, names: Map<string, string>, zone: 
 		when: `${formatDate(ms, zone)} ${local.time}`,
 		effect,
 		severity,
-		text: [effect, severity, after].filter(Boolean).join(' · ')
+		text: [effect, severity, after].filter(Boolean).join(' · '),
+		mcp: s.source === EntrySource.MCP
 	};
 }
 

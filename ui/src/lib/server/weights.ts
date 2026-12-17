@@ -1,6 +1,6 @@
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail } from '@sveltejs/kit';
-import { HeightUnit, WeightUnit, type Length, type Mass, type Weight } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { EntrySource, HeightUnit, WeightUnit, type Length, type Mass, type Weight } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import {
 	MAX_HEIGHT_CENTI_INCHES,
 	MAX_HEIGHT_MM,
@@ -75,7 +75,8 @@ export function weightView(w: Weight, unit: WeightUnitName, zone: string) {
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`
+		when: `${formatDate(ms, zone)} ${local.time}`,
+		mcp: w.source === EntrySource.MCP
 	};
 }
 
