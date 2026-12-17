@@ -35,7 +35,9 @@ routes:
 oidc:
   - {client: web, route: ui, redirect_path: /auth/callback, groups: true}
   # A token carries glpbuddy, groups and at least one scope of api/acl/roles.yaml, which narrows its roles.
-  - {client: mcp, name: mcp, route: mcp, scopes: [glpbuddy, record.read, record.write, catalog.read], groups: true}
+  # offline_access gives Claude.ai its refresh token; the lifespans are webhooks-mcp's.
+  - {client: mcp, name: mcp, route: mcp, scopes: [glpbuddy, record.read, record.write, catalog.read, offline_access, openid, profile],
+     groups: true, access_token: 5m, refresh_token: 720h}
 services:
   api:
     image: api

@@ -1008,8 +1008,9 @@ glpbuddy's additions, merged by hand in the plan that needs each and listed in
 - ntfy: how the platform gives a tenant an ntfy user, a token and a network path is not in its schema's tenant
   view (19, item 11, delegated); until it is settled the app runs on Web Push alone.
 
-Whether the platform's provider issues `record.read`, `record.write` and `catalog.read` to an MCP client that
-asks for them once the manifest lists them is **(verify)** with the platform's owner in plan 2.
+The platform's provider issues the scopes the manifest lists (it renders them as the client's, as for
+webhooks-mcp's); onboarding added `offline_access`, `openid`, `profile` and webhooks-mcp's token lifespans
+(`docs/platform/manifest-additions.md`).
 
 The platform's owner decides the host names and the zone; this design asks for the public zone
 (`exposure: public`) and suggests `glpbuddy.public.<domain>` **(call)**. The owner also registers the tenant,
@@ -1146,7 +1147,7 @@ may still reverse any of them.
 13. **A side effect's severity can be cleared** (10.1): the form's last choice is "Not sure", preselected, saving none.
 14. **Thirds only within the attribution window** (10.3): a curve whose interval is longer than 7 days shows no table, since no entry after day 7 is attributed.
 
-Still with the platform's owner: the **(verify)** of 15 (the provider issuing the MCP scopes), in plan 2.
+The **(verify)** of 15 (the provider issuing the MCP scopes) was settled at onboarding: it issues the manifest's scopes.
 
 ## 20. Left to the builder
 
