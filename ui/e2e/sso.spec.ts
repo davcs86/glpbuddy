@@ -115,11 +115,11 @@ test('a cross-origin POST starts no sign-in and no link, even with the session',
 	expect(same.status()).toBe(303);
 	expect(same.headers().location ?? '').toMatch(new RegExp(`^(${issuer}/authorize\\?|/account)`));
 });
-test('a first sign-in under a local username creates nothing and is refused', async ({ page }) => {
+test('a first sign-in under a local username creates nothing and asks to link', async ({ page }) => {
 	await atProvider({ ...ssoPerson(memberGroup()), username: member.username.toUpperCase() });
 	await startAtLogin(page);
-	await expect(page).toHaveURL('/login?sso=no_access');
-	await expect(page.getByText('This account may not sign in here')).toBeVisible();
+	await expect(page).toHaveURL('/login?sso=link_required');
+	await expect(page.getByText('An account with this username already exists.')).toBeVisible();
 	expect(await session(page)).toBeUndefined();
 });
 

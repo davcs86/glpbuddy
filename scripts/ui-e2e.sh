@@ -126,11 +126,6 @@ for who in "${local_accounts[@]}"; do
   printf '%s\n' "${who#*:}" | "$WORK/api" admin create "${who%%:*}" --role "$E2E_PERSON_ROLE" >/dev/null
   "$WORK/api" admin revoke "${who%%:*}" "$E2E_PERSON_ROLE" >/dev/null
 done
-# The one SSO person tests sign in as, made beforehand: external_accounts existing admits no one else.
-E2E_SSO_USERNAME="e2e-$(random 4)"
-E2E_SSO_SUBJECT="sub-$(random 6)"
-export E2E_SSO_USERNAME E2E_SSO_SUBJECT
-"$WORK/api" admin create-external "$E2E_SSO_USERNAME" --issuer "$E2E_OIDC_ISSUER" --subject "$E2E_SSO_SUBJECT" >/dev/null
 # People linked to the provider beforehand, holding no role: the users screen's single sign-on actions are reached on
 # the first (e2e/views.ts), and admin.spec.ts changes and unlinks the other two. linked prints the subject it gave $1.
 linked() {

@@ -78,12 +78,8 @@ export const ssoPerson = (...groups: string[]): SsoPerson => ({
 	groups
 });
 
-/** Someone who signs in, in the groups given: external_accounts existing admits only the one made beforehand. */
-export const ssoSigner = (...groups: string[]): SsoPerson => ({
-	subject: required('E2E_SSO_SUBJECT'),
-	username: required('E2E_SSO_USERNAME'),
-	groups
-});
+/** Someone who signs in, in the groups given. */
+export const ssoSigner = ssoPerson;
 
 /** The provider's next sign-in proves who. */
 export async function atProvider(who: SsoPerson) {

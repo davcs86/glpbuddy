@@ -28,14 +28,14 @@ async function axeClean(page: Page) {
 async function populated(browser: Parameters<typeof freshMember>[0], page: Page) {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
-	await page.goto('/weight/new');
+	await hydrated(page, '/weight/new');
 	await page.getByLabel('Weight (kg)').fill('80');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/weight');
-	await page.goto('/side-effects/new');
+	await hydrated(page, '/side-effects/new');
 	await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/side-effects');

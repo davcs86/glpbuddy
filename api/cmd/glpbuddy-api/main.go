@@ -91,7 +91,7 @@ type settings struct {
 	// ImportFile is the legacy file's name; the guard refuses a file by that name in DATA_DIR.
 	ImportFile string `env:"IMPORT_FILE"`
 	// ExternalAccounts is tenantkit.yaml's external_accounts: provision or existing.
-	ExternalAccounts string `env:"EXTERNAL_ACCOUNTS" default:"existing"`
+	ExternalAccounts string `env:"EXTERNAL_ACCOUNTS" default:"provision"`
 	// OIDCIssuer is the provider whose sign-ins the UI server proves; needed unless AUTH_MODE is local.
 	OIDCIssuer string `env:"OIDC_ISSUER"`
 }

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { origin } from './env';
 import { fakePush, setPermission } from './fake-push';
-import { addMedication, freshMember, hydrated } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 import { viewport, WIDTHS } from './views';
 
 /** The controls under 44 × 44 px and the text under 12 px on the page, as the kit's targets.spec.ts measures them. */
@@ -86,7 +86,7 @@ for (const theme of ['light', 'dark'] as const) {
 			const check = (paths: string[]) => checkPages(page, theme, paths);
 			await check(empty);
 			await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
-			await page.goto('/doses/new');
+			await hydrated(page, '/doses/new');
 			await page.getByRole('button', { name: 'Save' }).click();
 			await expect(page).toHaveURL('/timeline');
 			const dose = await page.getByRole('link', { name: /Dose · Ozempic/ }).getAttribute('href');
@@ -98,7 +98,7 @@ for (const theme of ['light', 'dark'] as const) {
 			await check([schedule]);
 			await page.goto(schedule);
 			const twoDaysAgo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(
-				Date.now() - 2 * 86_400_000
+				madridDay(-2)
 			);
 			await page.getByLabel('Starting').fill(twoDaysAgo);
 			await page.getByLabel('At', { exact: true }).fill('09:00');
@@ -116,11 +116,11 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/weight', '/weight/new']);
 			// One entry (a sentence, no chart), then three on three days with a goal and a height.
 			const weigh = async (kg: string, days: number) => {
-				await page.goto('/weight/new');
+				await hydrated(page, '/weight/new');
 				await page.getByLabel('Weight (kg)').fill(kg);
 				await page
 					.getByLabel('Date')
-					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000));
+					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days)));
 				await page.getByLabel('Time').fill('08:00');
 				await page.getByRole('button', { name: 'Save' }).click();
 				await expect(page).toHaveURL('/weight');
@@ -152,11 +152,11 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/profile', '/profile/maintenance', '/profile/maintenance/off']);
 			// Weights and a goal, then the weight page and Home in maintenance.
 			for (const [kg, day] of [['81', -3], ['80.5', -2], ['83', -1]] as const) {
-				await page.goto('/weight/new');
+				await hydrated(page, '/weight/new');
 				await page.getByLabel('Weight (kg)').fill(kg);
 				await page
 					.getByLabel('Date')
-					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + day * 86_400_000));
+					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(day)));
 				await page.getByLabel('Time').fill('08:00');
 				await page.getByRole('button', { name: 'Save' }).click();
 				await expect(page).toHaveURL('/weight');
@@ -168,11 +168,11 @@ for (const theme of ['light', 'dark'] as const) {
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
 			await freshMember(browser, page);
 			for (const [kg, day] of [['82', -31], ['79', -1]] as const) {
-				await page.goto('/weight/new');
+				await hydrated(page, '/weight/new');
 				await page.getByLabel('Weight (kg)').fill(kg);
 				await page
 					.getByLabel('Date')
-					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + day * 86_400_000));
+					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(day)));
 				await page.getByLabel('Time').fill('08:00');
 				await page.getByRole('button', { name: 'Save' }).click();
 				await expect(page).toHaveURL('/weight');
@@ -198,7 +198,7 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.getByRole('button', { name: 'Add', exact: true }).click();
 			await expect(page.getByRole('textbox', { name: 'Name: Brain fog' })).toBeVisible();
 			await check(['/side-effects/names']);
-			await page.goto('/side-effects/new');
+			await hydrated(page, '/side-effects/new');
 			await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
 			await page.getByRole('checkbox', { name: 'Brain fog', exact: true }).check();
 			await page.getByRole('radio', { name: 'Mild' }).check();
@@ -241,9 +241,9 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/insights']);
 			await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
 			const day = (days: number) =>
-				new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+				new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 			for (const [amount, days] of [['0.25', -20], ['0.25', -13], ['0.5', -6]] as const) {
-				await page.goto('/doses/new');
+				await hydrated(page, '/doses/new');
 				await page.getByLabel('Amount').fill(amount);
 				await page.getByLabel('Date').fill(day(days));
 				await page.getByLabel('Time').fill('09:00');
@@ -251,14 +251,14 @@ for (const theme of ['light', 'dark'] as const) {
 				await expect(page).toHaveURL('/timeline');
 			}
 			for (const [kg, days] of [['82', -19], ['81', -5]] as const) {
-				await page.goto('/weight/new');
+				await hydrated(page, '/weight/new');
 				await page.getByLabel('Weight (kg)').fill(kg);
 				await page.getByLabel('Date').fill(day(days));
 				await page.getByLabel('Time').fill('08:00');
 				await page.getByRole('button', { name: 'Save' }).click();
 				await expect(page).toHaveURL('/weight');
 			}
-			await page.goto('/side-effects/new');
+			await hydrated(page, '/side-effects/new');
 			await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
 			await page.getByLabel('Date').fill(day(-10));
 			await page.getByRole('button', { name: 'Save' }).click();
@@ -284,19 +284,19 @@ for (const theme of ['light', 'dark'] as const) {
 			await freshMember(browser, page);
 			const check = (paths: string[]) => checkPages(page, theme, paths);
 			const day = (days: number) =>
-				new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+				new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 			// Too little, then a dose and a weight, then with maintenance on.
 			await check(['/recap', '/recap?pdf=running']);
 			await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
 			for (const days of [-14, -7, -2]) {
-				await page.goto('/doses/new');
+				await hydrated(page, '/doses/new');
 				await page.getByLabel('Amount').fill('0.25');
 				await page.getByLabel('Date').fill(day(days));
 				await page.getByLabel('Time').fill('09:00');
 				await page.getByRole('button', { name: 'Save' }).click();
 				await expect(page).toHaveURL('/timeline');
 			}
-			await page.goto('/weight/new');
+			await hydrated(page, '/weight/new');
 			await page.getByLabel('Weight (kg)').fill('80');
 			await page.getByLabel('Date').fill(day(-1));
 			await page.getByLabel('Time').fill('08:00');
@@ -338,12 +338,12 @@ for (const theme of ['light', 'dark'] as const) {
 			// No medication, then one curve, then two medications in different units (the percentage axis).
 			await check(['/level']);
 			const dose = async (amount: string, days: number, medication?: string) => {
-				await page.goto('/doses/new');
+				await hydrated(page, '/doses/new');
 				if (medication) await page.getByRole('radio', { name: medication }).check();
 				await page.getByLabel('Amount').fill(amount);
 				await page
 					.getByLabel('Date')
-					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000));
+					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days)));
 				await page.getByLabel('Time').fill('09:00');
 				await page.getByRole('button', { name: 'Save' }).click();
 				await expect(page).toHaveURL('/timeline');
@@ -363,11 +363,11 @@ for (const theme of ['light', 'dark'] as const) {
 			await dose('20', -1, 'My pen');
 			await check(['/level', '/']);
 			// Side effects on: a marker on the Ozempic curve, the list and the thirds table.
-			await page.goto('/side-effects/new');
+			await hydrated(page, '/side-effects/new');
 			await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
 			await page
 				.getByLabel('Date')
-				.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() - 4 * 86_400_000));
+				.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(-4)));
 			await page.getByLabel('Time').fill('10:00');
 			await page.getByRole('button', { name: 'Save' }).click();
 			await expect(page).toHaveURL('/side-effects');

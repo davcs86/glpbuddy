@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
-	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 }
 
 /** Logs a dose of the only (or the named) medication on its own page, days from today at 09:00. */
 async function doseOn(page: Page, amount: string, days: number, medication?: string) {
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	if (medication) await page.getByRole('radio', { name: medication }).check();
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
@@ -182,7 +182,7 @@ test('two medications of one name draw without a key clash, and the axis never g
 
 /** Logs one built-in effect on its own page, days from today at the time given. */
 async function effectOn(page: Page, name: string, days: number, time: string) {
-	await page.goto('/side-effects/new');
+	await hydrated(page, '/side-effects/new');
 	await page.getByRole('checkbox', { name, exact: true }).check();
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill(time);

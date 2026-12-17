@@ -9,7 +9,7 @@ identity: [local, sso]
 acl: {resource_grants: false}
 service_auth: token
 exposure: public
-external_accounts: existing
+external_accounts: provision
 sessions: {ttl: 720h, sliding: true, touch_interval: 1h, roles: {admin: {ttl: 12h, sliding: false}}}
 audit: {usernames: hashed}
 store_options: {secure_delete: true}

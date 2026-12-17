@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshMember, hydrated } from './glp-setup';
+import { freshMember, hydrated, madridDay } from './glp-setup';
 
 /** Today's date as Profile writes it in Madrid, the zone freshMember's welcome picks. */
 const madridToday = () =>
@@ -24,11 +24,11 @@ async function setGoal(page: Page, unit: 'kg' | 'lb' | 'st and lb', label: strin
 
 /** The date days from today in Madrid, as a date field holds it. */
 const madridDate = (days: number) =>
-	new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+	new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 
 /** Logs a weight in unit on its own page, days from today (at most -1, so it is never in the future) at time. */
 async function weigh(page: Page, value: string, days: number, time = '08:00', unit: 'kg' | 'lb' = 'kg') {
-	await page.goto('/weight/new');
+	await hydrated(page, '/weight/new');
 	await page.getByLabel(`Weight (${unit})`).fill(value);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill(time);

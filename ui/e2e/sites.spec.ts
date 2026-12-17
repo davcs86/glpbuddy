@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember } from './glp-setup';
+import { addMedication, freshMember, hydrated } from './glp-setup';
 
 async function axeClean(page: Page) {
 	for (const width of [390, 1280]) {
@@ -41,7 +41,7 @@ test('sites are switched off, the next one follows, and the last one stays on', 
 	await expect(page.getByText('Next: Left thigh')).toBeVisible();
 
 	// The dose form offers the sites that are on.
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await expect(page.getByRole('radio', { name: 'Left thigh, not used yet, Next' })).toBeChecked();
 	await expect(page.getByRole('radio', { name: /Abdomen/ })).toHaveCount(0);
 });
