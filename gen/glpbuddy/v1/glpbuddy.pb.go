@@ -2484,8 +2484,9 @@ func (x *CreateMedicationResponse) GetMedication() *Medication {
 }
 
 type ListMedicationsRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	IncludeArchived bool                   `protobuf:"varint,1,opt,name=include_archived,json=includeArchived,proto3" json:"include_archived,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Also list archived medications.
+	IncludeArchived bool `protobuf:"varint,1,opt,name=include_archived,json=includeArchived,proto3" json:"include_archived,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -3492,8 +3493,9 @@ type ListDosesRequest struct {
 	// Inclusive; unset for no lower bound.
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
-	To        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
+	// The next_page_token of the previous page; empty for the first.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -5353,8 +5355,9 @@ type ListUpcomingRequest struct {
 	// Inclusive; unset for no lower bound.
 	From *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
-	To        *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=to,proto3" json:"to,omitempty"`
-	PageToken string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	To *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=to,proto3" json:"to,omitempty"`
+	// The next_page_token of the previous page; empty for the first.
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -6177,8 +6180,9 @@ type ListWeightsRequest struct {
 	// Inclusive; unset for no lower bound.
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
-	To        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
+	// The next_page_token of the previous page; empty for the first.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -6298,7 +6302,8 @@ func (x *ListWeightsResponse) GetNextPageToken() string {
 
 type GetWeightSeriesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Range WeightRange            `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.WeightRange" json:"range,omitempty"`
+	// WEEK, MONTH, THREE_MONTHS and SIX_MONTHS end today; SINCE_START starts on the first dose, else the first weight.
+	Range WeightRange `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.WeightRange" json:"range,omitempty"`
 	// The medication whose dose colours the chart; empty for the active one with the earliest first dose.
 	MedicationId  string `protobuf:"bytes,2,opt,name=medication_id,json=medicationId,proto3" json:"medication_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -7193,7 +7198,8 @@ func (x *LevelSeries) GetMedicationIdsWithoutValues() []string {
 
 type GetLevelsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Range LevelRange             `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.LevelRange" json:"range,omitempty"`
+	// TWO_WEEKS, MONTH, THREE_MONTHS and SIX_MONTHS end now; ALL covers the whole record.
+	Range LevelRange `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.LevelRange" json:"range,omitempty"`
 	// Also return the side effects in the range against the curves (design spec 10.3).
 	SideEffects   bool `protobuf:"varint,2,opt,name=side_effects,json=sideEffects,proto3" json:"side_effects,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -8252,8 +8258,9 @@ type ListSideEffectsRequest struct {
 	// Inclusive; unset for no lower bound.
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
-	To        *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
+	// The next_page_token of the previous page; empty for the first.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -10497,7 +10504,8 @@ func (*DisableNtfyResponse) Descriptor() ([]byte, []int) {
 
 type GetInsightsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Range InsightsRange          `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.InsightsRange" json:"range,omitempty"`
+	// THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses from_date and to_date.
+	Range InsightsRange `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.InsightsRange" json:"range,omitempty"`
 	// "2006-01-02"; used only with CUSTOM, which needs both.
 	FromDate string `protobuf:"bytes,2,opt,name=from_date,json=fromDate,proto3" json:"from_date,omitempty"`
 	// "2006-01-02"; used only with CUSTOM, which needs both.
@@ -12061,7 +12069,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x12PDF_SECTION_WEIGHT\x10\x03\x12\x1c\n" +
 	"\x18PDF_SECTION_SIDE_EFFECTS\x10\x04\x12\x16\n" +
 	"\x12PDF_SECTION_INTAKE\x10\x05\x12\x15\n" +
-	"\x11PDF_SECTION_LEVEL\x10\x062\xd32\n" +
+	"\x11PDF_SECTION_LEVEL\x10\x062\x8dL\n" +
 	"\x0fGlpbuddyService\x12R\n" +
 	"\tGetStatus\x12\x1d.glpbuddy.v1.GetStatusRequest\x1a\x1e.glpbuddy.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12`\n" +
 	"\n" +
@@ -12079,9 +12087,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x17EraseDisabledUserRecord\x12+.glpbuddy.v1.EraseDisabledUserRecordRequest\x1a,.glpbuddy.v1.EraseDisabledUserRecordResponse\"\x1b\x8a\xb5\x18\x17\n" +
 	"\x15record:erase_disabled\x12s\n" +
 	"\x10CreateMedication\x12$.glpbuddy.v1.CreateMedicationRequest\x1a%.glpbuddy.v1.CreateMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12o\n" +
-	"\x0fListMedications\x12#.glpbuddy.v1.ListMedicationsRequest\x1a$.glpbuddy.v1.ListMedicationsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12s\n" +
+	"\frecord:write\x12\xc3\x02\n" +
+	"\x0fListMedications\x12#.glpbuddy.v1.ListMedicationsRequest\x1a$.glpbuddy.v1.ListMedicationsResponse\"\xe4\x01\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xce\x01\n" +
+	"\xcb\x01Lists the medications in the caller's own health record, active ones first and archived ones when asked. Each has its id, name, route, unit, catalogue entry, first and last dose time and number of doses.\x12s\n" +
 	"\x10UpdateMedication\x12$.glpbuddy.v1.UpdateMedicationRequest\x1a%.glpbuddy.v1.UpdateMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12v\n" +
 	"\x11ArchiveMedication\x12%.glpbuddy.v1.ArchiveMedicationRequest\x1a&.glpbuddy.v1.ArchiveMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12099,17 +12108,20 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\vrecord:read\x12a\n" +
 	"\n" +
 	"DeleteDose\x12\x1e.glpbuddy.v1.DeleteDoseRequest\x1a\x1f.glpbuddy.v1.DeleteDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12]\n" +
-	"\tListDoses\x12\x1d.glpbuddy.v1.ListDosesRequest\x1a\x1e.glpbuddy.v1.ListDosesResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12Z\n" +
-	"\bGetSites\x12\x1c.glpbuddy.v1.GetSitesRequest\x1a\x1d.glpbuddy.v1.GetSitesResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12p\n" +
+	"\frecord:write\x12\xa4\x03\n" +
+	"\tListDoses\x12\x1d.glpbuddy.v1.ListDosesRequest\x1a\x1e.glpbuddy.v1.ListDosesResponse\"\xd7\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xc1\x02\n" +
+	"\xbe\x02Lists the doses in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has its medication id, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), the injection site, the note and the scheduled dose it settles.\x12\xdc\x02\n" +
+	"\bGetSites\x12\x1c.glpbuddy.v1.GetSitesRequest\x1a\x1d.glpbuddy.v1.GetSitesResponse\"\x92\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xfc\x01\n" +
+	"\xf9\x01Returns the injection sites of the caller's own health record: for each of the eight sites whether it is in use, when it was last used and how many times, and the in-use site whose last injection is oldest, which glpbuddy suggests next for rotation.\x12p\n" +
 	"\x0fPutSiteSettings\x12#.glpbuddy.v1.PutSiteSettingsRequest\x1a$.glpbuddy.v1.PutSiteSettingsResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12c\n" +
 	"\vGetTimeline\x12\x1f.glpbuddy.v1.GetTimelineRequest\x1a .glpbuddy.v1.GetTimelineResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12W\n" +
-	"\aGetHome\x12\x1b.glpbuddy.v1.GetHomeRequest\x1a\x1c.glpbuddy.v1.GetHomeResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12c\n" +
+	"\vrecord:read\x12\xa9\x04\n" +
+	"\aGetHome\x12\x1b.glpbuddy.v1.GetHomeRequest\x1a\x1c.glpbuddy.v1.GetHomeResponse\"\xe2\x03\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xcc\x03\n" +
+	"\xc9\x03Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days, today's protein, calories and water with the daily targets, and the newest entries.\x12c\n" +
 	"\vGetSchedule\x12\x1f.glpbuddy.v1.GetScheduleRequest\x1a .glpbuddy.v1.GetScheduleResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12d\n" +
 	"\vPutSchedule\x12\x1f.glpbuddy.v1.PutScheduleRequest\x1a .glpbuddy.v1.PutScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12119,9 +12131,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x0eResumeSchedule\x12\".glpbuddy.v1.ResumeScheduleRequest\x1a#.glpbuddy.v1.ResumeScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12m\n" +
 	"\x0eSkipOccurrence\x12\".glpbuddy.v1.SkipOccurrenceRequest\x1a#.glpbuddy.v1.SkipOccurrenceResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12f\n" +
-	"\fListUpcoming\x12 .glpbuddy.v1.ListUpcomingRequest\x1a!.glpbuddy.v1.ListUpcomingResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12m\n" +
+	"\frecord:write\x12\xec\x02\n" +
+	"\fListUpcoming\x12 .glpbuddy.v1.ListUpcomingRequest\x1a!.glpbuddy.v1.ListUpcomingResponse\"\x96\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\x80\x02\n" +
+	"\xfd\x01Lists the pending scheduled doses in the caller's own health record, soonest first, a page at a time, for one medication or every one, optionally between two instants. Each has its id, medication id, due time and planned amount in the unit's minor unit.\x12m\n" +
 	"\x0eAnswerLateDose\x12\".glpbuddy.v1.AnswerLateDoseRequest\x1a#.glpbuddy.v1.AnswerLateDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12]\n" +
 	"\tMatchDose\x12\x1d.glpbuddy.v1.MatchDoseRequest\x1a\x1e.glpbuddy.v1.MatchDoseResponse\"\x11\x8a\xb5\x18\r\n" +
@@ -12133,13 +12146,16 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\fUpdateWeight\x12 .glpbuddy.v1.UpdateWeightRequest\x1a!.glpbuddy.v1.UpdateWeightResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12g\n" +
 	"\fDeleteWeight\x12 .glpbuddy.v1.DeleteWeightRequest\x1a!.glpbuddy.v1.DeleteWeightResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12c\n" +
-	"\vListWeights\x12\x1f.glpbuddy.v1.ListWeightsRequest\x1a .glpbuddy.v1.ListWeightsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12o\n" +
-	"\x0fGetWeightSeries\x12#.glpbuddy.v1.GetWeightSeriesRequest\x1a$.glpbuddy.v1.GetWeightSeriesResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12]\n" +
-	"\tGetLevels\x12\x1d.glpbuddy.v1.GetLevelsRequest\x1a\x1e.glpbuddy.v1.GetLevelsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12m\n" +
+	"\frecord:write\x12\xd5\x02\n" +
+	"\vListWeights\x12\x1f.glpbuddy.v1.ListWeightsRequest\x1a .glpbuddy.v1.ListWeightsResponse\"\x82\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xec\x01\n" +
+	"\xe9\x01Lists the weights in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the time measured, the value in grams and in hundredths of a pound, the unit it was typed in and the note.\x12\xab\x03\n" +
+	"\x0fGetWeightSeries\x12#.glpbuddy.v1.GetWeightSeriesRequest\x1a$.glpbuddy.v1.GetWeightSeriesResponse\"\xcc\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xb6\x02\n" +
+	"\xb3\x02Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, and BMI in tenths when a height is set.\x12\x9c\x04\n" +
+	"\tGetLevels\x12\x1d.glpbuddy.v1.GetLevelsRequest\x1a\x1e.glpbuddy.v1.GetLevelsResponse\"\xcf\x03\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xb9\x03\n" +
+	"\xb6\x03Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves.\x12m\n" +
 	"\x0eLogSideEffects\x12\".glpbuddy.v1.LogSideEffectsRequest\x1a#.glpbuddy.v1.LogSideEffectsResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12i\n" +
 	"\rGetSideEffect\x12!.glpbuddy.v1.GetSideEffectRequest\x1a\".glpbuddy.v1.GetSideEffectResponse\"\x11\x8a\xb5\x18\r\n" +
@@ -12147,9 +12163,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x10UpdateSideEffect\x12$.glpbuddy.v1.UpdateSideEffectRequest\x1a%.glpbuddy.v1.UpdateSideEffectResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12s\n" +
 	"\x10DeleteSideEffect\x12$.glpbuddy.v1.DeleteSideEffectRequest\x1a%.glpbuddy.v1.DeleteSideEffectResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12o\n" +
-	"\x0fListSideEffects\x12#.glpbuddy.v1.ListSideEffectsRequest\x1a$.glpbuddy.v1.ListSideEffectsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12{\n" +
+	"\frecord:write\x12\x8d\x03\n" +
+	"\x0fListSideEffects\x12#.glpbuddy.v1.ListSideEffectsRequest\x1a$.glpbuddy.v1.ListSideEffectsResponse\"\xae\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\x98\x02\n" +
+	"\x95\x02Lists the side effects in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the effect, the time, the severity, the note and the dose taken within 7 days before it; every page also counts each effect over the whole range.\x12{\n" +
 	"\x13ListSideEffectTypes\x12'.glpbuddy.v1.ListSideEffectTypesRequest\x1a(.glpbuddy.v1.ListSideEffectTypesResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12y\n" +
 	"\x12PutSideEffectTypes\x12&.glpbuddy.v1.PutSideEffectTypesRequest\x1a'.glpbuddy.v1.PutSideEffectTypesResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12163,9 +12180,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\fDeleteIntake\x12 .glpbuddy.v1.DeleteIntakeRequest\x1a!.glpbuddy.v1.DeleteIntakeResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12c\n" +
 	"\vListIntakes\x12\x1f.glpbuddy.v1.ListIntakesRequest\x1a .glpbuddy.v1.ListIntakesResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12l\n" +
-	"\x0eGetDailyIntake\x12\".glpbuddy.v1.GetDailyIntakeRequest\x1a#.glpbuddy.v1.GetDailyIntakeResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12\x87\x01\n" +
+	"\vrecord:read\x12\x97\x02\n" +
+	"\x0eGetDailyIntake\x12\".glpbuddy.v1.GetDailyIntakeRequest\x1a#.glpbuddy.v1.GetDailyIntakeResponse\"\xbb\x01\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xa5\x01\n" +
+	"\xa2\x01Returns each day's protein, calories and water totals from the caller's own health record over a range of dates in the caller's time zone, with the daily targets.\x12\x87\x01\n" +
 	"\x17GetNotificationSettings\x12+.glpbuddy.v1.GetNotificationSettingsRequest\x1a,.glpbuddy.v1.GetNotificationSettingsResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12y\n" +
 	"\x12RegisterPushDevice\x12&.glpbuddy.v1.RegisterPushDeviceRequest\x1a'.glpbuddy.v1.RegisterPushDeviceResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12178,9 +12196,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x13RegenerateNtfyTopic\x12'.glpbuddy.v1.RegenerateNtfyTopicRequest\x1a(.glpbuddy.v1.RegenerateNtfyTopicResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12d\n" +
 	"\vDisableNtfy\x12\x1f.glpbuddy.v1.DisableNtfyRequest\x1a .glpbuddy.v1.DisableNtfyResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12c\n" +
-	"\vGetInsights\x12\x1f.glpbuddy.v1.GetInsightsRequest\x1a .glpbuddy.v1.GetInsightsResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12f\n" +
+	"\frecord:write\x12\xe7\x02\n" +
+	"\vGetInsights\x12\x1f.glpbuddy.v1.GetInsightsRequest\x1a .glpbuddy.v1.GetInsightsResponse\"\x94\x02\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xfe\x01\n" +
+	"\xfb\x01Returns counts and differences from the caller's own health record over a range: the weight change while each dose amount of one medication was in effect, injections and side effects by injection site, side effects by month and weekly intake averages.\x12f\n" +
 	"\fExportRecord\x12 .glpbuddy.v1.ExportRecordRequest\x1a!.glpbuddy.v1.ExportRecordResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12]\n" +
 	"\tExportPdf\x12\x1d.glpbuddy.v1.ExportPdfRequest\x1a\x1e.glpbuddy.v1.ExportPdfResponse\"\x11\x8a\xb5\x18\r\n" +

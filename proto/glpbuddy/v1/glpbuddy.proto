@@ -55,6 +55,7 @@ service GlpbuddyService {
   // Lists the caller's medications, active first; archived ones only when asked.
   rpc ListMedications(ListMedicationsRequest) returns (ListMedicationsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the medications in the caller's own health record, active ones first and archived ones when asked. Each has its id, name, route, unit, catalogue entry, first and last dose time and number of doses."};
   }
 
   // Changes a medication's brand, or a custom medication's name and values; route and unit never change.
@@ -100,11 +101,13 @@ service GlpbuddyService {
   // Lists the caller's doses in a range, newest first, a page at a time.
   rpc ListDoses(ListDosesRequest) returns (ListDosesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the doses in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has its medication id, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), the injection site, the note and the scheduled dose it settles."};
   }
 
   // Returns each injection site's last use and whether it is on, and the site to use next.
   rpc GetSites(GetSitesRequest) returns (GetSitesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the injection sites of the caller's own health record: for each of the eight sites whether it is in use, when it was last used and how many times, and the in-use site whose last injection is oldest, which glpbuddy suggests next for rotation."};
   }
 
   // Sets which sites the caller uses; at least one.
@@ -120,6 +123,7 @@ service GlpbuddyService {
   // Returns what Home shows: the suggested site and the latest entries.
   rpc GetHome(GetHomeRequest) returns (GetHomeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days, today's protein, calories and water with the daily targets, and the newest entries."};
   }
   // Returns the schedule of one of the caller's medications; not_found when it has none.
   rpc GetSchedule(GetScheduleRequest) returns (GetScheduleResponse) {
@@ -149,6 +153,7 @@ service GlpbuddyService {
   // Lists the caller's pending scheduled doses in a range, soonest first, a page at a time.
   rpc ListUpcoming(ListUpcomingRequest) returns (ListUpcomingResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the pending scheduled doses in the caller's own health record, soonest first, a page at a time, for one medication or every one, optionally between two instants. Each has its id, medication id, due time and planned amount in the unit's minor unit."};
   }
 
   // Answers a dose's late-or-early question: keep the usual day, or count from this dose.
@@ -184,18 +189,21 @@ service GlpbuddyService {
   // Lists the caller's weights in a range, newest first, a page at a time.
   rpc ListWeights(ListWeightsRequest) returns (ListWeightsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the weights in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the time measured, the value in grams and in hundredths of a pound, the unit it was typed in and the note."};
   }
 
   // Returns the weight chart of a range: each day's value, the 7-day trend, the dose in effect, the change, the goal
   // and BMI, computed now.
   rpc GetWeightSeries(GetWeightSeriesRequest) returns (GetWeightSeriesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, and BMI in tenths when a height is set."};
   }
 
   // Returns the estimated level of each medication over a range, computed now from the doses logged and the
   // published averages of the catalogue or the person's own values.
   rpc GetLevels(GetLevelsRequest) returns (GetLevelsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves."};
   }
 
   // Records side effects: one entry per effect picked, all at one moment, with one severity and note.
@@ -222,6 +230,7 @@ service GlpbuddyService {
   // the whole range.
   rpc ListSideEffects(ListSideEffectsRequest) returns (ListSideEffectsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Lists the side effects in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the effect, the time, the severity, the note and the dose taken within 7 days before it; every page also counts each effect over the whole range."};
   }
 
   // Lists the caller's own side-effect names, by name.
@@ -262,6 +271,7 @@ service GlpbuddyService {
   // Returns each day's intake totals over a range, and the daily targets; computed now, never stored.
   rpc GetDailyIntake(GetDailyIntakeRequest) returns (GetDailyIntakeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns each day's protein, calories and water totals from the caller's own health record over a range of dates in the caller's time zone, with the daily targets."};
   }
 
   // Returns the caller's push devices and ntfy topic, and whether this server offers each.
@@ -297,6 +307,7 @@ service GlpbuddyService {
   // never stored.
   rpc GetInsights(GetInsightsRequest) returns (GetInsightsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns counts and differences from the caller's own health record over a range: the weight change while each dose amount of one medication was in effect, injections and side effects by injection site, side effects by month and weekly intake averages."};
   }
   // Returns the caller's whole record as one JSON document or a ZIP of one CSV per table; made now, never stored;
   // resource_exhausted export_running while another export of the caller's is being made.
@@ -589,6 +600,7 @@ message CreateMedicationResponse {
 }
 
 message ListMedicationsRequest {
+  // Also list archived medications.
   bool include_archived = 1;
 }
 
@@ -730,6 +742,7 @@ message ListDosesRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
+  // The next_page_token of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -1052,6 +1065,7 @@ message ListUpcomingRequest {
   google.protobuf.Timestamp from = 2;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 3;
+  // The next_page_token of the previous page; empty for the first.
   string page_token = 4 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 5 [(buf.validate.field).int32 = {
@@ -1176,6 +1190,7 @@ message ListWeightsRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
+  // The next_page_token of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -1201,6 +1216,7 @@ enum WeightRange {
 }
 
 message GetWeightSeriesRequest {
+  // WEEK, MONTH, THREE_MONTHS and SIX_MONTHS end today; SINCE_START starts on the first dose, else the first weight.
   WeightRange range = 1 [(buf.validate.field).enum = {
     defined_only: true
     not_in: [0]
@@ -1340,6 +1356,7 @@ message LevelSeries {
 }
 
 message GetLevelsRequest {
+  // TWO_WEEKS, MONTH, THREE_MONTHS and SIX_MONTHS end now; ALL covers the whole record.
   LevelRange range = 1 [(buf.validate.field).enum = {
     defined_only: true
     not_in: [0]
@@ -1546,6 +1563,7 @@ message ListSideEffectsRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
+  // The next_page_token of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -1861,6 +1879,7 @@ enum InsightsRange {
 }
 
 message GetInsightsRequest {
+  // THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses from_date and to_date.
   InsightsRange range = 1 [(buf.validate.field).enum = {
     defined_only: true
     not_in: [0]
