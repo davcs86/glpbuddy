@@ -414,6 +414,10 @@ func TestOtherPersonsIdsAreNotFound(t *testing.T) {
 			_, err := e.client.GetWeightSeries(ctx, as(ben, &apiv1.GetWeightSeriesRequest{Range: apiv1.WeightRange_WEIGHT_RANGE_WEEK, MedicationId: m}))
 			return err
 		},
+		"GetInsights": func(m, _ string) error {
+			_, err := e.client.GetInsights(ctx, as(ben, &apiv1.GetInsightsRequest{Range: apiv1.InsightsRange_INSIGHTS_RANGE_THREE_MONTHS, MedicationId: m}))
+			return err
+		},
 	}
 	for name, call := range weightCalls {
 		theirs := call(med.GetId(), weight.GetId())

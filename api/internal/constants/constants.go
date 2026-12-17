@@ -37,6 +37,35 @@ const (
 // MaxWeightSeriesDays caps the weight range "since the start"; a longer one shows its last days.
 const MaxWeightSeriesDays = 3660
 
+// The insights page's ranges, in days ending today (design spec 9.3).
+const (
+	InsightsThreeMonthsDays = 91
+	InsightsSixMonthsDays   = 182
+)
+
+// MaxInsightsDays caps an insights range, "since the start" and a custom one.
+const MaxInsightsDays = 3660
+
+// MaxInsightsEntries caps the doses, side effects and intakes of one kind an insights call reads; a range holding
+// more is refused, never cut short.
+const MaxInsightsEntries = 100_000
+
+// MaxExportBytes caps any one export file; MaxExportRows the rows the data export reads. A record over either is
+// refused, never cut short.
+const (
+	MaxExportBytes = 8 << 20
+	MaxExportRows  = 100_000
+)
+
+// ExportSchemaVersion is the schema_version of the data export.
+const ExportSchemaVersion = 1
+
+// MaxPdfRangeDays is the longest range of the clinician PDF, both ends included (design spec 12.2).
+const MaxPdfRangeDays = 366
+
+// MaxPdfRowsPerSection caps the rows of one PDF table; a section holding more refuses the PDF, never cuts it short.
+const MaxPdfRowsPerSection = 3000
+
 // HomeWeightChangeDays is the window of Home's second weight change (design spec 7.4, row 4).
 const HomeWeightChangeDays = 30
 

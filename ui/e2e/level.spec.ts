@@ -27,7 +27,7 @@ test('the level page draws a curve, its numbers and how it is worked out', async
 	await expect(page.getByText('No doses yet, so there is nothing to estimate.')).toBeVisible();
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
 	await doseOn(page, '0.25', -7);
-	await doseOn(page, '0.5', 0);
+	await doseOn(page, '0.5', -1);
 	await page.goto('/level');
 	await expect(page.getByText(DISCLAIMER)).toBeVisible();
 	await expect(page.getByRole('img', { name: /^Estimated level from \d+ \w+ \d{4} to \d+ \w+ \d{4}/ })).toBeVisible();

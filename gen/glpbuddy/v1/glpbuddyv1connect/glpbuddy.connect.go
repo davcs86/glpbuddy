@@ -198,6 +198,15 @@ const (
 	// GlpbuddyServiceDisableNtfyProcedure is the fully-qualified name of the GlpbuddyService's
 	// DisableNtfy RPC.
 	GlpbuddyServiceDisableNtfyProcedure = "/glpbuddy.v1.GlpbuddyService/DisableNtfy"
+	// GlpbuddyServiceGetInsightsProcedure is the fully-qualified name of the GlpbuddyService's
+	// GetInsights RPC.
+	GlpbuddyServiceGetInsightsProcedure = "/glpbuddy.v1.GlpbuddyService/GetInsights"
+	// GlpbuddyServiceExportRecordProcedure is the fully-qualified name of the GlpbuddyService's
+	// ExportRecord RPC.
+	GlpbuddyServiceExportRecordProcedure = "/glpbuddy.v1.GlpbuddyService/ExportRecord"
+	// GlpbuddyServiceExportPdfProcedure is the fully-qualified name of the GlpbuddyService's ExportPdf
+	// RPC.
+	GlpbuddyServiceExportPdfProcedure = "/glpbuddy.v1.GlpbuddyService/ExportPdf"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -317,6 +326,15 @@ type GlpbuddyServiceClient interface {
 	RegenerateNtfyTopic(context.Context, *connect.Request[v1.RegenerateNtfyTopicRequest]) (*connect.Response[v1.RegenerateNtfyTopicResponse], error)
 	// Turns ntfy off for the caller, deleting the topic.
 	DisableNtfy(context.Context, *connect.Request[v1.DisableNtfyRequest]) (*connect.Response[v1.DisableNtfyResponse], error)
+	// Returns progress by dose and by site, side effects by month and weekly intake averages over a range; computed now,
+	// never stored.
+	GetInsights(context.Context, *connect.Request[v1.GetInsightsRequest]) (*connect.Response[v1.GetInsightsResponse], error)
+	// Returns the caller's whole record as one JSON document or a ZIP of one CSV per table; made now, never stored;
+	// resource_exhausted export_running while another export of the caller's is being made.
+	ExportRecord(context.Context, *connect.Request[v1.ExportRecordRequest]) (*connect.Response[v1.ExportRecordResponse], error)
+	// Makes the clinician PDF of a range of the caller's record; made now, never stored; resource_exhausted
+	// export_running while another export of the caller's is being made.
+	ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -666,6 +684,24 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("DisableNtfy")),
 			connect.WithClientOptions(opts...),
 		),
+		getInsights: connect.NewClient[v1.GetInsightsRequest, v1.GetInsightsResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetInsightsProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetInsights")),
+			connect.WithClientOptions(opts...),
+		),
+		exportRecord: connect.NewClient[v1.ExportRecordRequest, v1.ExportRecordResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceExportRecordProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ExportRecord")),
+			connect.WithClientOptions(opts...),
+		),
+		exportPdf: connect.NewClient[v1.ExportPdfRequest, v1.ExportPdfResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceExportPdfProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ExportPdf")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -727,6 +763,9 @@ type glpbuddyServiceClient struct {
 	enableNtfy              *connect.Client[v1.EnableNtfyRequest, v1.EnableNtfyResponse]
 	regenerateNtfyTopic     *connect.Client[v1.RegenerateNtfyTopicRequest, v1.RegenerateNtfyTopicResponse]
 	disableNtfy             *connect.Client[v1.DisableNtfyRequest, v1.DisableNtfyResponse]
+	getInsights             *connect.Client[v1.GetInsightsRequest, v1.GetInsightsResponse]
+	exportRecord            *connect.Client[v1.ExportRecordRequest, v1.ExportRecordResponse]
+	exportPdf               *connect.Client[v1.ExportPdfRequest, v1.ExportPdfResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -1009,6 +1048,21 @@ func (c *glpbuddyServiceClient) DisableNtfy(ctx context.Context, req *connect.Re
 	return c.disableNtfy.CallUnary(ctx, req)
 }
 
+// GetInsights calls glpbuddy.v1.GlpbuddyService.GetInsights.
+func (c *glpbuddyServiceClient) GetInsights(ctx context.Context, req *connect.Request[v1.GetInsightsRequest]) (*connect.Response[v1.GetInsightsResponse], error) {
+	return c.getInsights.CallUnary(ctx, req)
+}
+
+// ExportRecord calls glpbuddy.v1.GlpbuddyService.ExportRecord.
+func (c *glpbuddyServiceClient) ExportRecord(ctx context.Context, req *connect.Request[v1.ExportRecordRequest]) (*connect.Response[v1.ExportRecordResponse], error) {
+	return c.exportRecord.CallUnary(ctx, req)
+}
+
+// ExportPdf calls glpbuddy.v1.GlpbuddyService.ExportPdf.
+func (c *glpbuddyServiceClient) ExportPdf(ctx context.Context, req *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error) {
+	return c.exportPdf.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -1126,6 +1180,15 @@ type GlpbuddyServiceHandler interface {
 	RegenerateNtfyTopic(context.Context, *connect.Request[v1.RegenerateNtfyTopicRequest]) (*connect.Response[v1.RegenerateNtfyTopicResponse], error)
 	// Turns ntfy off for the caller, deleting the topic.
 	DisableNtfy(context.Context, *connect.Request[v1.DisableNtfyRequest]) (*connect.Response[v1.DisableNtfyResponse], error)
+	// Returns progress by dose and by site, side effects by month and weekly intake averages over a range; computed now,
+	// never stored.
+	GetInsights(context.Context, *connect.Request[v1.GetInsightsRequest]) (*connect.Response[v1.GetInsightsResponse], error)
+	// Returns the caller's whole record as one JSON document or a ZIP of one CSV per table; made now, never stored;
+	// resource_exhausted export_running while another export of the caller's is being made.
+	ExportRecord(context.Context, *connect.Request[v1.ExportRecordRequest]) (*connect.Response[v1.ExportRecordResponse], error)
+	// Makes the clinician PDF of a range of the caller's record; made now, never stored; resource_exhausted
+	// export_running while another export of the caller's is being made.
+	ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -1471,6 +1534,24 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("DisableNtfy")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceGetInsightsHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetInsightsProcedure,
+		svc.GetInsights,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetInsights")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceExportRecordHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceExportRecordProcedure,
+		svc.ExportRecord,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ExportRecord")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceExportPdfHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceExportPdfProcedure,
+		svc.ExportPdf,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ExportPdf")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -1585,6 +1666,12 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceRegenerateNtfyTopicHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceDisableNtfyProcedure:
 			glpbuddyServiceDisableNtfyHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetInsightsProcedure:
+			glpbuddyServiceGetInsightsHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceExportRecordProcedure:
+			glpbuddyServiceExportRecordHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceExportPdfProcedure:
+			glpbuddyServiceExportPdfHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1816,4 +1903,16 @@ func (UnimplementedGlpbuddyServiceHandler) RegenerateNtfyTopic(context.Context, 
 
 func (UnimplementedGlpbuddyServiceHandler) DisableNtfy(context.Context, *connect.Request[v1.DisableNtfyRequest]) (*connect.Response[v1.DisableNtfyResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.DisableNtfy is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetInsights(context.Context, *connect.Request[v1.GetInsightsRequest]) (*connect.Response[v1.GetInsightsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetInsights is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ExportRecord(context.Context, *connect.Request[v1.ExportRecordRequest]) (*connect.Response[v1.ExportRecordResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ExportRecord is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ExportPdf is not implemented"))
 }

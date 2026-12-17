@@ -185,6 +185,52 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/intake', entry ?? '', '/profile', '/', '/timeline']);
 		});
 
+		test(`the insights page passes axe`, async ({ browser, context, page }) => {
+			test.setTimeout(90_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			// Empty, then with an amount change, a weight, a side effect and an intake, then each range.
+			await check(['/insights']);
+			await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+			const day = (days: number) =>
+				new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+			for (const [amount, days] of [['0.25', -20], ['0.25', -13], ['0.5', -6]] as const) {
+				await page.goto('/doses/new');
+				await page.getByLabel('Amount').fill(amount);
+				await page.getByLabel('Date').fill(day(days));
+				await page.getByLabel('Time').fill('09:00');
+				await page.getByRole('button', { name: 'Save' }).click();
+				await expect(page).toHaveURL('/timeline');
+			}
+			for (const [kg, days] of [['82', -19], ['81', -5]] as const) {
+				await page.goto('/weight/new');
+				await page.getByLabel('Weight (kg)').fill(kg);
+				await page.getByLabel('Date').fill(day(days));
+				await page.getByLabel('Time').fill('08:00');
+				await page.getByRole('button', { name: 'Save' }).click();
+				await expect(page).toHaveURL('/weight');
+			}
+			await page.goto('/side-effects/new');
+			await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
+			await page.getByLabel('Date').fill(day(-10));
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/side-effects');
+			await page.goto('/intake/new?kind=protein');
+			await page.getByLabel('Amount (g)').fill('30');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page).toHaveURL('/intake');
+			const custom = `/insights?range=custom&from=${day(-30)}&to=${day(-1)}`;
+			await check(['/insights', '/insights?range=start', custom, '/insights?range=custom&from=2026-02-01&to=2026-01-01']);
+		});
+
+		test(`the export page passes axe`, async ({ browser, context, page }) => {
+			test.setTimeout(60_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			await checkPages(page, theme, ['/export', '/export?pdf=too_long', '/export?pdf=running', '/export?data=failed']);
+		});
+
 		test(`the notifications page passes axe`, async ({ browser, context, page }) => {
 			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);

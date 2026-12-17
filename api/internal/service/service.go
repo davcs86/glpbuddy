@@ -16,6 +16,7 @@ import (
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
 
 	"github.com/davcs86/glpbuddy/api/internal/catalog"
+	"github.com/davcs86/glpbuddy/api/internal/constants"
 	"github.com/davcs86/glpbuddy/api/internal/store"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 	apiv1connect "github.com/davcs86/glpbuddy/gen/glpbuddy/v1/glpbuddyv1connect"
@@ -30,8 +31,15 @@ type Service struct {
 	log      *slog.Logger
 	now      func() time.Time
 	authMode string
+	// insightsMax is how many entries of one kind an insights call reads before it refuses.
+	insightsMax int
 
 	notifications Notifications
+
+	exports        exportGuard
+	exportMaxBytes int
+	exportMaxRows  int
+	exportHook     func(ctx context.Context)
 }
 
 // Option configures a Service beyond what the kit's main passes.
@@ -43,11 +51,24 @@ func WithClock(now func() time.Time) Option { return func(s *Service) { s.now = 
 // WithAuthMode sets the sign-in mode (local, oidc or both); without it New reads AUTH_MODE, as the kit does.
 func WithAuthMode(mode string) Option { return func(s *Service) { s.authMode = mode } }
 
+// WithInsightsMaxEntries replaces the entry cap of an insights call (tests set a small one).
+func WithInsightsMaxEntries(n int) Option { return func(s *Service) { s.insightsMax = n } }
+
+// WithExportMaxBytes replaces the size cap of an export file (tests set a small one).
+func WithExportMaxBytes(n int) Option { return func(s *Service) { s.exportMaxBytes = n } }
+
+// WithExportMaxRows replaces the row cap of the data export (tests set a small one).
+func WithExportMaxRows(n int) Option { return func(s *Service) { s.exportMaxRows = n } }
+
+// WithExportHook runs f while an export holds its guard, before any read (tests hold an export open).
+func WithExportHook(f func(ctx context.Context)) Option { return func(s *Service) { s.exportHook = f } }
+
 var _ apiv1connect.GlpbuddyServiceHandler = (*Service)(nil)
 
 // New returns the service over db; log receives the causes of internal errors.
 func New(db *kitstore.DB, log *slog.Logger, opts ...Option) *Service {
-	s := &Service{db: db, log: log, now: time.Now, authMode: cmp.Or(os.Getenv("AUTH_MODE"), "both")}
+	s := &Service{db: db, log: log, now: time.Now, insightsMax: constants.MaxInsightsEntries,
+		exportMaxBytes: constants.MaxExportBytes, exportMaxRows: constants.MaxExportRows, authMode: cmp.Or(os.Getenv("AUTH_MODE"), "both")}
 	for _, o := range opts {
 		o(s)
 	}

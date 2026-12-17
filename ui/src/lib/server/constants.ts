@@ -16,3 +16,9 @@ export const INTAKE_LAST_DAYS = 7;
 /** The cookie that names the device a browser turned reminders on for, and how long it lives (the browsers' cap). */
 export const PUSH_DEVICE_COOKIE = 'glpbuddy_push_device';
 export const PUSH_DEVICE_COOKIE_DAYS = 400;
+
+/** How long an export call may take; the kit's 5 s default is too short for a PDF. */
+export const EXPORT_TIMEOUT_MS = 30_000;
+
+/** The days a PDF covers by default, ending today. */
+export const PDF_DEFAULT_DAYS = 90;

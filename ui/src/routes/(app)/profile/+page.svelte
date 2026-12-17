@@ -57,6 +57,7 @@
 	<Card.Root>
 		<Card.Header><Card.Title>Your data</Card.Title></Card.Header>
 		<Card.Content class="flex flex-col gap-2">
+			<Button href="/export" variant="outline" class="text-center">Export</Button>
 			<Button href="/profile/erase" variant="secondary" class="text-center whitespace-normal">
 				Erase everything I recorded…
 			</Button>

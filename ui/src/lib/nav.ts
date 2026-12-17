@@ -4,12 +4,14 @@ import type { NavEntry } from '@hom3lab/tenant-kit-ui';
 export const nav: NavEntry[] = [
 	{ href: '/', label: 'Home', primary: true },
 	{ href: '/timeline', label: 'Timeline', primary: true },
+	{ href: '/insights', label: 'Insights', primary: true },
 	{ href: '/medications', label: 'Medications' },
 	{ href: '/weight', label: 'Weight' },
 	{ href: '/level', label: 'Level' },
 	{ href: '/side-effects', label: 'Side effects' },
 	{ href: '/intake', label: 'Intake' },
 	{ href: '/sites', label: 'Sites' },
+	{ href: '/export', label: 'Export' },
 	{ href: '/notifications', label: 'Notifications' },
 	{ href: '/profile', label: 'Profile' }
 ];

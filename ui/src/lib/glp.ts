@@ -28,6 +28,10 @@ export const MAX_MEDICATION_NAME = 60;
 export const MIN_HOURS = 0.1;
 export const MAX_HOURS = 2000;
 
+/** The first and last date the API accepts (its contract's date.range rule). */
+export const MIN_DATE = '2000-01-01';
+export const MAX_DATE = '2100-12-31';
+
 /** The schedule form's bounds, the API contract's rules: interval days, steps, doses per step, a second reminder. */
 export const MAX_INTERVAL_DAYS = 60;
 export const MAX_SCHEDULE_STEPS = 20;
@@ -58,3 +62,6 @@ export const MIN_WATER_ML = 1;
 export const MAX_WATER_ML = 10_000;
 export const MIN_WATER_CENTI_FLOZ = 4;
 export const MAX_WATER_CENTI_FLOZ = 33_814;
+
+/** The longest range a PDF covers, both ends included (the API's MaxPdfRangeDays). */
+export const MAX_PDF_RANGE_DAYS = 366;
