@@ -116,12 +116,17 @@ var rangeDays = map[apiv1.WeightRange]int{apiv1.WeightRange_WEIGHT_RANGE_WEEK: c
 
 // start is "the start" of design spec 9.1, and the person's earliest weight; ok is false with neither.
 func (s *Service) start(ctx context.Context, loc *time.Location) (schedule.Date, store.Weight, bool, error) {
-	earliest, err := store.EarliestWeight(ctx, s.db, caller(ctx))
+	return s.startIn(ctx, store.Live(s.db), loc)
+}
+
+// startIn is start read through r.
+func (s *Service) startIn(ctx context.Context, r store.Reads, loc *time.Location) (schedule.Date, store.Weight, bool, error) {
+	earliest, err := r.EarliestWeight(ctx, caller(ctx))
 	hasWeight := err == nil
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return schedule.Date{}, store.Weight{}, false, err
 	}
-	dose, hasDose, err := store.FirstDoseAt(ctx, s.db, caller(ctx))
+	dose, hasDose, err := r.FirstDoseAt(ctx, caller(ctx))
 	if err != nil {
 		return schedule.Date{}, store.Weight{}, false, err
 	}
@@ -141,11 +146,16 @@ func (s *Service) start(ctx context.Context, loc *time.Location) (schedule.Date,
 // startingWeight is the starting weight of design spec 6.3: the last weight on or before the start's day, else the
 // earliest; ok is false without a start or a weight.
 func (s *Service) startingWeight(ctx context.Context, loc *time.Location) (store.Weight, bool, error) {
-	day, earliest, ok, err := s.start(ctx, loc)
+	return s.startingWeightIn(ctx, store.Live(s.db), loc)
+}
+
+// startingWeightIn is startingWeight read through r.
+func (s *Service) startingWeightIn(ctx context.Context, r store.Reads, loc *time.Location) (store.Weight, bool, error) {
+	day, earliest, ok, err := s.startIn(ctx, r, loc)
 	if err != nil || !ok {
 		return store.Weight{}, false, err
 	}
-	w, err := store.LastWeightBefore(ctx, s.db, caller(ctx), weight.Midnight(day.AddDays(1), loc).Unix())
+	w, err := r.LastWeightBefore(ctx, caller(ctx), weight.Midnight(day.AddDays(1), loc).Unix())
 	if errors.Is(err, sql.ErrNoRows) {
 		w, err = earliest, nil
 	}

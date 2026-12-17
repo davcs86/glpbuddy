@@ -41,8 +41,13 @@ type Profile struct {
 
 // GetProfile returns userID's profile, or sql.ErrNoRows.
 func GetProfile(ctx context.Context, db *kitstore.DB, userID string) (Profile, error) {
+	return Live(db).GetProfile(ctx, userID)
+}
+
+// GetProfile returns userID's profile, or sql.ErrNoRows.
+func (rs Reads) GetProfile(ctx context.Context, userID string) (Profile, error) {
 	var p Profile
-	err := db.Reader().QueryRowContext(ctx, `SELECT display_name, time_zone, weight_unit, height_unit, water_unit,
+	err := rs.q.QueryRowContext(ctx, `SELECT display_name, time_zone, weight_unit, height_unit, water_unit,
 		coalesce(height_mm, 0), coalesce(height_centi_inches, 0), coalesce(height_typed, ''), coalesce(goal_grams, 0),
 		coalesce(goal_centi_pounds, 0), coalesce(goal_typed, ''), coalesce(protein_target_g, 0),
 		coalesce(calories_target_kcal, 0), coalesce(water_target_ml, 0), coalesce(water_target_centi_floz, 0),

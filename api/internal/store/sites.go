@@ -17,7 +17,12 @@ type SiteUse struct {
 
 // SiteUses returns, per site name, userID's injections there; a site never used is absent.
 func SiteUses(ctx context.Context, db *kitstore.DB, userID string) (map[string]SiteUse, error) {
-	rows, err := db.Reader().QueryContext(ctx, `SELECT site, max(taken_at), count(*) FROM doses
+	return Live(db).SiteUses(ctx, userID)
+}
+
+// SiteUses returns, per site name, userID's injections there; a site never used is absent.
+func (rs Reads) SiteUses(ctx context.Context, userID string) (map[string]SiteUse, error) {
+	rows, err := rs.q.QueryContext(ctx, `SELECT site, max(taken_at), count(*) FROM doses
 		WHERE user_id = ? AND site IS NOT NULL GROUP BY site`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("store: site uses: %w", err)
@@ -40,7 +45,12 @@ func SiteUses(ctx context.Context, db *kitstore.DB, userID string) (map[string]S
 
 // DisabledSites returns the site names userID switched off; a site without a row is on.
 func DisabledSites(ctx context.Context, db *kitstore.DB, userID string) (map[string]bool, error) {
-	rows, err := db.Reader().QueryContext(ctx, `SELECT site FROM site_settings WHERE user_id = ? AND enabled = 0`, userID)
+	return Live(db).DisabledSites(ctx, userID)
+}
+
+// DisabledSites returns the site names userID switched off; a site without a row is on.
+func (rs Reads) DisabledSites(ctx context.Context, userID string) (map[string]bool, error) {
+	rows, err := rs.q.QueryContext(ctx, `SELECT site FROM site_settings WHERE user_id = ? AND enabled = 0`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("store: site settings: %w", err)
 	}

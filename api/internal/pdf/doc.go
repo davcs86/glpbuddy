@@ -42,10 +42,13 @@ const (
 	// The fonts have no "→": it is stroked in the space of an en dash, at mid x-height (Noto Sans: 0.536 em).
 	arrow      = "→"
 	enDash     = "–"
+	ellipsis   = "…"
 	arrowRise  = 0.268
 	arrowHead  = 0.16
 	arrowHalf  = 0.12
 	arrowWidth = 0.06
+	// fitSlackMM keeps a fitted line clear of SplitText's rounding.
+	fitSlackMM = 0.05
 )
 
 // Doc is one PDF; a call after a failure does nothing and Bytes returns the failure.
@@ -234,6 +237,53 @@ func (d *Doc) arrow(x, y, w, size float64) {
 	d.f.DrawPath("D")
 	d.f.SetDrawColor(r, g, b)
 	d.f.SetLineWidth(lw)
+}
+
+// measure is how wide text draws in the current font, as wrap measures it.
+func (d *Doc) measure(text string) float64 {
+	parts := strings.Split(text, arrow)
+	for i, p := range parts {
+		parts[i] = d.enc(p)
+	}
+	return d.f.GetStringWidth(strings.Join(parts, enDash))
+}
+
+// shorten is text, or its longest start then "…", no wider than width in the given font.
+func (d *Doc) shorten(text string, width float64, style string, size float64) string {
+	if !d.ok() {
+		return text
+	}
+	d.setFont(style, size)
+	if d.measure(text) <= width {
+		return text
+	}
+	runes := []rune(text)
+	for n := len(runes) - 1; n > 0; n-- {
+		if s := strings.TrimRightFunc(string(runes[:n]), unicode.IsSpace) + ellipsis; d.measure(s) <= width {
+			return s
+		}
+	}
+	return ellipsis
+}
+
+// Width is how wide text draws in a Paragraph, in millimetres.
+func (d *Doc) Width(text string) float64 {
+	if !d.ok() {
+		return 0
+	}
+	d.setFont("", sizeBody)
+	return d.measure(text)
+}
+
+// LineWidth is the widest text a Paragraph draws on one line.
+func (d *Doc) LineWidth() float64 { return contentWidthMM - 2*mm(sizeBody)*padFactor - fitSlackMM }
+
+// Shorten is text, or its longest start then "…", no wider than width in a Paragraph.
+func (d *Doc) Shorten(text string, width float64) string { return d.shorten(text, width, "", sizeBody) }
+
+// ShortenTitle is text, or its longest start then "…", that takes one line as the Header's first line.
+func (d *Doc) ShortenTitle(text string) string {
+	return d.shorten(text, contentWidthMM-2*mm(sizeHeader)*padFactor-fitSlackMM, "B", sizeHeader)
 }
 
 // ensure starts a new page unless h millimetres fit below the current position.

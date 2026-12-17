@@ -79,7 +79,12 @@ func GetMedication(ctx context.Context, db *kitstore.DB, userID, id string) (Med
 
 // ListMedications returns userID's medications, active first, each group oldest first.
 func ListMedications(ctx context.Context, db *kitstore.DB, userID string, includeArchived bool) ([]Medication, error) {
-	rows, err := db.Reader().QueryContext(ctx, `SELECT `+medicationColumns+` FROM medications m
+	return Live(db).ListMedications(ctx, userID, includeArchived)
+}
+
+// ListMedications returns userID's medications, active first, each group oldest first.
+func (rs Reads) ListMedications(ctx context.Context, userID string, includeArchived bool) ([]Medication, error) {
+	rows, err := rs.q.QueryContext(ctx, `SELECT `+medicationColumns+` FROM medications m
 		WHERE m.user_id = ? AND (? OR m.archived_at IS NULL)
 		ORDER BY m.archived_at IS NOT NULL, m.created_at, m.id`, userID, includeArchived)
 	if err != nil {

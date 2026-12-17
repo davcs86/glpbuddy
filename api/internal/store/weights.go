@@ -78,8 +78,8 @@ func DeleteWeight(ctx context.Context, db *kitstore.DB, userID, id string) error
 	return affectedOne(res, err, "delete weight")
 }
 
-func oneWeight(ctx context.Context, db *kitstore.DB, op, q string, args ...any) (Weight, error) {
-	w, err := scanWeight(db.Reader().QueryRowContext(ctx, weightSelect+q, args...))
+func oneWeight(ctx context.Context, src querier, op, q string, args ...any) (Weight, error) {
+	w, err := scanWeight(src.QueryRowContext(ctx, weightSelect+q, args...))
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return Weight{}, fmt.Errorf("store: %s: %w", op, err)
 	}
@@ -88,29 +88,44 @@ func oneWeight(ctx context.Context, db *kitstore.DB, op, q string, args ...any) 
 
 // GetWeight returns userID's weight id, or sql.ErrNoRows.
 func GetWeight(ctx context.Context, db *kitstore.DB, userID, id string) (Weight, error) {
-	return oneWeight(ctx, db, "get weight", ` WHERE user_id = ? AND id = ?`, userID, id)
+	return oneWeight(ctx, db.Reader(), "get weight", ` WHERE user_id = ? AND id = ?`, userID, id)
 }
 
 // LatestWeight returns userID's newest weight, or sql.ErrNoRows.
 func LatestWeight(ctx context.Context, db *kitstore.DB, userID string) (Weight, error) {
-	return oneWeight(ctx, db, "latest weight", ` WHERE user_id = ? ORDER BY measured_at DESC, id DESC LIMIT 1`, userID)
+	return Live(db).LatestWeight(ctx, userID)
+}
+
+// LatestWeight returns userID's newest weight, or sql.ErrNoRows.
+func (rs Reads) LatestWeight(ctx context.Context, userID string) (Weight, error) {
+	return oneWeight(ctx, rs.q, "latest weight", ` WHERE user_id = ? ORDER BY measured_at DESC, id DESC LIMIT 1`, userID)
 }
 
 // EarliestWeight returns userID's oldest weight, or sql.ErrNoRows.
 func EarliestWeight(ctx context.Context, db *kitstore.DB, userID string) (Weight, error) {
-	return oneWeight(ctx, db, "earliest weight", ` WHERE user_id = ? ORDER BY measured_at, id LIMIT 1`, userID)
+	return Live(db).EarliestWeight(ctx, userID)
+}
+
+// EarliestWeight returns userID's oldest weight, or sql.ErrNoRows.
+func (rs Reads) EarliestWeight(ctx context.Context, userID string) (Weight, error) {
+	return oneWeight(ctx, rs.q, "earliest weight", ` WHERE user_id = ? ORDER BY measured_at, id LIMIT 1`, userID)
 }
 
 // LastWeightBefore returns userID's newest weight measured before the instant before, or sql.ErrNoRows.
 func LastWeightBefore(ctx context.Context, db *kitstore.DB, userID string, before int64) (Weight, error) {
-	return oneWeight(ctx, db, "weight before", ` WHERE user_id = ? AND measured_at < ?
+	return Live(db).LastWeightBefore(ctx, userID, before)
+}
+
+// LastWeightBefore returns userID's newest weight measured before the instant before, or sql.ErrNoRows.
+func (rs Reads) LastWeightBefore(ctx context.Context, userID string, before int64) (Weight, error) {
+	return oneWeight(ctx, rs.q, "weight before", ` WHERE user_id = ? AND measured_at < ?
 		ORDER BY measured_at DESC, id DESC LIMIT 1`, userID, before)
 }
 
 // LowestWeightFrom returns userID's weight with the least grams measured at or after from, the earliest of a tie, or
 // sql.ErrNoRows.
-func LowestWeightFrom(ctx context.Context, db *kitstore.DB, userID string, from int64) (Weight, error) {
-	return oneWeight(ctx, db, "lowest weight", ` WHERE user_id = ? AND measured_at >= ?
+func (rs Reads) LowestWeightFrom(ctx context.Context, userID string, from int64) (Weight, error) {
+	return oneWeight(ctx, rs.q, "lowest weight", ` WHERE user_id = ? AND measured_at >= ?
 		ORDER BY grams, measured_at, id LIMIT 1`, userID, from)
 }
 
@@ -127,7 +142,12 @@ func ListWeights(ctx context.Context, db *kitstore.DB, userID string, r Range, l
 
 // WeightsBetween returns userID's weights measured in [from, to), oldest first.
 func WeightsBetween(ctx context.Context, db *kitstore.DB, userID string, from, to int64) ([]Weight, error) {
-	out, err := scanWeights(db.Reader().QueryContext(ctx, weightSelect+` WHERE user_id = ? AND measured_at >= ?
+	return Live(db).WeightsBetween(ctx, userID, from, to)
+}
+
+// WeightsBetween returns userID's weights measured in [from, to), oldest first.
+func (rs Reads) WeightsBetween(ctx context.Context, userID string, from, to int64) ([]Weight, error) {
+	out, err := scanWeights(rs.q.QueryContext(ctx, weightSelect+` WHERE user_id = ? AND measured_at >= ?
 		AND measured_at < ? ORDER BY measured_at, id`, userID, from, to))
 	if err != nil {
 		return nil, fmt.Errorf("store: weights between: %w", err)
@@ -137,8 +157,13 @@ func WeightsBetween(ctx context.Context, db *kitstore.DB, userID string, from, t
 
 // FirstDoseAt returns when userID's first dose of any medication was taken; ok is false with no dose.
 func FirstDoseAt(ctx context.Context, db *kitstore.DB, userID string) (at int64, ok bool, err error) {
+	return Live(db).FirstDoseAt(ctx, userID)
+}
+
+// FirstDoseAt returns when userID's first dose of any medication was taken; ok is false with no dose.
+func (rs Reads) FirstDoseAt(ctx context.Context, userID string) (at int64, ok bool, err error) {
 	var first sql.NullInt64
-	if err := db.Reader().QueryRowContext(ctx, `SELECT min(taken_at) FROM doses WHERE user_id = ?`, userID).Scan(&first); err != nil {
+	if err := rs.q.QueryRowContext(ctx, `SELECT min(taken_at) FROM doses WHERE user_id = ?`, userID).Scan(&first); err != nil {
 		return 0, false, fmt.Errorf("store: first dose: %w", err)
 	}
 	return first.Int64, first.Valid, nil
@@ -146,7 +171,12 @@ func FirstDoseAt(ctx context.Context, db *kitstore.DB, userID string) (at int64,
 
 // DoseAmounts returns userID's doses of medicationID taken before the instant before, oldest first.
 func DoseAmounts(ctx context.Context, db *kitstore.DB, userID, medicationID string, before int64) ([]DoseAmount, error) {
-	rows, err := db.Reader().QueryContext(ctx, `SELECT taken_at, amount_minor FROM doses WHERE user_id = ?
+	return Live(db).DoseAmounts(ctx, userID, medicationID, before)
+}
+
+// DoseAmounts returns userID's doses of medicationID taken before the instant before, oldest first.
+func (rs Reads) DoseAmounts(ctx context.Context, userID, medicationID string, before int64) ([]DoseAmount, error) {
+	rows, err := rs.q.QueryContext(ctx, `SELECT taken_at, amount_minor FROM doses WHERE user_id = ?
 		AND medication_id = ? AND taken_at < ? ORDER BY taken_at, id`, userID, medicationID, before)
 	if err != nil {
 		return nil, fmt.Errorf("store: dose amounts: %w", err)
@@ -165,7 +195,12 @@ func DoseAmounts(ctx context.Context, db *kitstore.DB, userID, medicationID stri
 
 // ZoneOf is userID's time zone, UTC while they have no profile.
 func ZoneOf(ctx context.Context, db *kitstore.DB, userID string) (*time.Location, error) {
-	loc, err := zoneOf(ctx, db.Reader(), userID)
+	return Live(db).ZoneOf(ctx, userID)
+}
+
+// ZoneOf is userID's time zone, UTC while they have no profile.
+func (rs Reads) ZoneOf(ctx context.Context, userID string) (*time.Location, error) {
+	loc, err := zoneOf(ctx, rs.q, userID)
 	if err != nil {
 		return nil, fmt.Errorf("store: zone: %w", err)
 	}

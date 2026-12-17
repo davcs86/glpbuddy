@@ -192,11 +192,16 @@ func SideEffectsBetween(ctx context.Context, db *kitstore.DB, userID string, fro
 
 // CountSideEffects returns how many of userID's side effects in r each effect has, ignoring r.After.
 func CountSideEffects(ctx context.Context, db *kitstore.DB, userID string, r Range) ([]EffectCount, error) {
+	return Live(db).CountSideEffects(ctx, userID, r)
+}
+
+// CountSideEffects returns how many of userID's side effects in r each effect has, ignoring r.After.
+func (rs Reads) CountSideEffects(ctx context.Context, userID string, r Range) ([]EffectCount, error) {
 	r.After = nil
 	q, args := ranged(`SELECT coalesce(e.effect, ''), coalesce(e.type_id, ''), coalesce(t.name, ''), count(*)
 		FROM side_effects e LEFT JOIN side_effect_types t ON t.id = e.type_id AND t.user_id = e.user_id
 		WHERE e.user_id = ?`, []any{userID}, r, "e.occurred_at", "e.id", "<")
-	rows, err := db.Reader().QueryContext(ctx, q+` GROUP BY e.effect, e.type_id`, args...)
+	rows, err := rs.q.QueryContext(ctx, q+` GROUP BY e.effect, e.type_id`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: count side effects: %w", err)
 	}

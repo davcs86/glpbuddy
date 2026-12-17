@@ -99,7 +99,8 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
 7. **One page** (12.3: "a one-page PDF"). **Recommended:** at most `MaxRecapMedications = 3` medications (beyond
    that, those whose last dose is most recent, in first-dose order, and "and {n} more") and `MaxRecapSteps = 12`
    steps per medication (the last twelve, after "… →"); a test pins one page at those caps with 60-character names
-   and the widest valid amounts. 3 is what guarantees one page for any valid record (measured in Task 4). (Tasks 4, 5.)
+   and the widest valid amounts. 3 is what guarantees one page for any valid record (measured in Task 4). The PDF
+   alone shortens a person-typed name with "…" where its line would wrap; the page shows it whole. (Tasks 4, 5.)
 8. **Where the recap is reached.** Spec 17's navigation lists no Recap entry. **Recommended:** a non-primary entry
    "Recap" after "Export". `/recap?pdf=<reason>` carries a refused download back (plan 10's pattern); no other
    parameter. (Task 5.)
@@ -172,8 +173,9 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
   the band by 0 lb", though its grams are rounded. Test `TestBandEdgeInTypedUnit` in Task 2.
 - **A person gaining towards their goal** (starting 60 kg, goal 65 kg) is not offered maintenance on day one and is
   offered it once the trend reaches 65 kg. Test `TestOfferFollowsTheDirection` in Task 3.
-- **A long record still prints on one page**: 14 medications with 60-character names, 14 dose steps each, five
-  40-character side-effect names and maintenance on give one page. Test `TestRecapPdfIsOnePage` in Task 4.
+- **A long record still prints on one page**: five medications (three shown) with 60-character names of wide glyphs,
+  1095 doses each over 156 weeks at the widest amounts (twelve steps shown), five 40-character side-effect names and
+  maintenance on give one page. Test `TestRecapPdfIsOnePage` in Task 4.
 - **Turning maintenance on just after local midnight** in `Pacific/Auckland` (still the day before in UTC) stores
   the local date, and the recap's maintenance days are local days. Tests `TestMaintenanceSinceIsTheLocalDay` in
   Task 1 and `TestRecapMaintenanceDays` in Task 4.
@@ -461,8 +463,9 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
 - `recap` (pure): `Steps(amounts []int64, max int) (steps []int64, earlier bool)`; `Weeks(from, to schedule.Date)
   int`; `Percent(part, whole int) int` (half away from zero).
 - `maintenance.Share(days []units.Mass, b Band) int` — how many are inside.
-- Store: `LowestWeightFrom(ctx context.Context, db *kitstore.DB, userID string, from int64) (Weight, error)` — least
-  grams measured at or after `from`, ties the earliest; `sql.ErrNoRows` for none.
+- Store: `(Reads) LowestWeightFrom(ctx context.Context, userID string, from int64) (Weight, error)` — least grams
+  measured at or after `from`, ties the earliest; `sql.ErrNoRows` for none. `store.BeginRead` gives the recap one read
+  transaction; the reads it uses are `Reads` methods (`Live(db)` reads as before).
 - Constants: `MaxRecapMedications`, `MaxRecapSteps`, `RecapTopEffects`.
 - Service: `(*Service) recapFacts(ctx context.Context) (*apiv1.GetRecapResponse, store.Profile, error)` (open
   question 6; maintenance days from `WeightsBetween` over the local days from the date to today, each day's last
@@ -500,13 +503,15 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
     - `TestRecapPdf` (`pdftest.PageTexts`): one page; texts in order "Sam Lee", "Recap", "Made 2 Nov 2026", "Since 3
       Sep 2026 · 8 weeks", "Weight", "Started at 85 kg · now 82 kg · lowest 81.5 kg · change −3 kg", "Medications",
       "Ozempic: first dose 3 Sep 2026 · 9 doses · now 1 mg", "Rybelsus: first dose 1 Oct 2026 · 1 dose · archived",
-      "Dose steps", "Ozempic: 0.25 mg → 0.5 mg → 1 mg", "Rybelsus: 3 mg", "Sites", "2 of your 8 sites used", "Side
+      "Dose steps", "Ozempic: 0.25 mg", "0.5 mg", "1 mg" (the two "→" drawn as arrows, `pdftest.Arrows` 2),
+      "Rybelsus: 3 mg", "Sites", "2 of your 8 sites used", "Side
       effects", a line starting "Most logged: Nausea 3 · Fatigue 2 · "; the last text "Recorded by the person named
       above in glpbuddy. Not a medical record. · Page 1 of 1"; no text contains "great", "congrat", "journey" or
       "well done" (any case).
-    - `TestRecapPdfIsOnePage` (Review Focus): fourteen custom medications with 60-character names (eight added and
-      archived, six active), each with fourteen doses alternating two amounts; five own side effects with
-      40-character names logged twice each; maintenance on → one page; the recap has twelve medications,
+    - `TestRecapPdfIsOnePage` (Review Focus), once per glyph ("Mw", "Щ", "Ǆ", "—", "W"): a 60-character display name,
+      a `st_lb` profile, maintenance on since the first dose; five custom injections with 60-character names (two
+      archived), each with 1095 doses from 156 weeks ago alternating "999999.999 units" and "999999.998 units"; five
+      own side effects with 40-character names logged 1000 times each → one page; the recap has three medications,
       `more_medications` 2, each with twelve steps and `earlier_steps`.
     - `TestRecapPdfRefusals`: no profile → `no_profile`; a profile and no dose → `no_recap`.
     - `TestRecapPdfSharesTheExportGuard`: `WithExportHook` holds an `ExportRecord`; `ExportRecapPdf` →

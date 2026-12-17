@@ -24,7 +24,7 @@ import (
 func (s *Service) GetRecap(ctx context.Context, _ *connect.Request[apiv1.GetRecapRequest]) (*connect.Response[apiv1.GetRecapResponse], error) {
 	res, _, err := s.recapFacts(ctx)
 	switch {
-	case errors.Is(err, sql.ErrNoRows):
+	case errors.Is(err, errNoProfile):
 		return connect.NewResponse(&apiv1.GetRecapResponse{}), nil
 	case err != nil:
 		return nil, s.internal(ctx, "get recap", err)
@@ -36,55 +36,69 @@ func weightMass(w store.Weight) units.Mass {
 	return units.Mass{Grams: w.Grams, CentiPounds: w.CentiPounds}
 }
 
-// recapFacts is the caller's recap of design spec 12.3, computed now, and their profile; sql.ErrNoRows without a
-// profile, and nothing but enough false without a dose.
+// errNoProfile: the caller has no profile to recap.
+var errNoProfile = errors.New("service: no profile")
+
+// recapFacts is the caller's recap of design spec 12.3, computed now in one read transaction, and their profile;
+// errNoProfile without a profile, and nothing but enough false without a dose.
 func (s *Service) recapFacts(ctx context.Context) (*apiv1.GetRecapResponse, store.Profile, error) {
-	userID := caller(ctx)
-	p, err := store.GetProfile(ctx, s.db, userID)
+	r, end, err := store.BeginRead(ctx, s.db)
 	if err != nil {
 		return nil, store.Profile{}, err
 	}
-	first, dosed, err := store.FirstDoseAt(ctx, s.db, userID)
+	defer end()
+	userID := caller(ctx)
+	p, err := r.GetProfile(ctx, userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, store.Profile{}, errNoProfile
+	}
+	if err != nil {
+		return nil, store.Profile{}, err
+	}
+	first, dosed, err := r.FirstDoseAt(ctx, userID)
 	if err != nil || !dosed {
 		return &apiv1.GetRecapResponse{}, p, err
 	}
-	loc, err := store.ZoneOf(ctx, s.db, userID)
+	loc, err := r.ZoneOf(ctx, userID)
 	if err != nil {
 		return nil, p, err
 	}
 	today := schedule.DateOf(s.now(), loc)
 	start := schedule.DateOf(timeUnix(first), loc)
 	res := &apiv1.GetRecapResponse{Enough: true, StartDate: start.String(), Weeks: int32(recap.Weeks(start, today))}
-	if res.Weight, err = s.recapWeight(ctx, loc); err != nil {
+	if res.Weight, err = s.recapWeight(ctx, r, loc); err != nil {
 		return nil, p, err
 	}
-	if err := s.recapMedications(ctx, loc, res); err != nil {
+	if err := s.recapMedications(ctx, r, loc, res); err != nil {
 		return nil, p, err
 	}
-	if err := s.recapEffects(ctx, res); err != nil {
+	if err := s.recapEffects(ctx, r, res); err != nil {
 		return nil, p, err
 	}
-	if res.Maintenance, err = s.recapMaintenance(ctx, p, loc, today); err != nil {
+	if res.Maintenance, err = s.recapMaintenance(ctx, r, p, loc, today); err != nil {
 		return nil, p, err
 	}
 	return res, p, nil
 }
 
 // recapWeight is the starting, latest and lowest weight since the starting one, from raw entries; nil without one.
-func (s *Service) recapWeight(ctx context.Context, loc *time.Location) (*apiv1.RecapWeight, error) {
+func (s *Service) recapWeight(ctx context.Context, r store.Reads, loc *time.Location) (*apiv1.RecapWeight, error) {
 	userID := caller(ctx)
-	current, err := store.LatestWeight(ctx, s.db, userID)
+	current, err := r.LatestWeight(ctx, userID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	starting, ok, err := s.startingWeight(ctx, loc)
+	starting, ok, err := s.startingWeightIn(ctx, r, loc)
 	if err != nil || !ok {
 		return nil, err
 	}
-	lowest, err := store.LowestWeightFrom(ctx, s.db, userID, starting.MeasuredAt)
+	lowest, err := r.LowestWeightFrom(ctx, userID, starting.MeasuredAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		lowest, err = starting, nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -95,9 +109,9 @@ func (s *Service) recapWeight(ctx context.Context, loc *time.Location) (*apiv1.R
 
 // recapMedications sets every medication with a dose, archived included, in first-dose order (beyond the cap, those
 // whose last dose is most recent), and the sites when any medication is an injection.
-func (s *Service) recapMedications(ctx context.Context, loc *time.Location, res *apiv1.GetRecapResponse) error {
+func (s *Service) recapMedications(ctx context.Context, r store.Reads, loc *time.Location, res *apiv1.GetRecapResponse) error {
 	userID := caller(ctx)
-	meds, err := store.ListMedications(ctx, s.db, userID, true)
+	meds, err := r.ListMedications(ctx, userID, true)
 	if err != nil {
 		return err
 	}
@@ -118,27 +132,22 @@ func (s *Service) recapMedications(ctx context.Context, loc *time.Location, res 
 		res.MoreMedications = int32(extra)
 	}
 	for _, m := range dosed {
-		doses, err := store.DoseAmounts(ctx, s.db, userID, m.ID, math.MaxInt64)
+		doses, err := r.DoseAmounts(ctx, userID, m.ID, math.MaxInt64)
 		if err != nil {
 			return err
 		}
-		amounts := make([]int64, 0, len(doses))
-		for _, d := range doses {
-			amounts = append(amounts, d.AmountMinor)
+		if msg := recapMedication(m, doses, loc); msg != nil {
+			res.Medications = append(res.Medications, msg)
 		}
-		steps, earlier := recap.Steps(amounts, constants.MaxRecapSteps)
-		res.Medications = append(res.Medications, &apiv1.RecapMedication{MedicationId: m.ID, Name: medicationMsg(m).GetName(),
-			Unit: m.Unit, Archived: m.Archived, FirstDoseDate: schedule.DateOf(timeUnix(*m.FirstDoseAt), loc).String(),
-			Doses: m.DoseCount, CurrentAmountMinor: amounts[len(amounts)-1], StepsMinor: steps, EarlierSteps: earlier})
 	}
 	if !res.HasInjections {
 		return nil
 	}
-	uses, err := store.SiteUses(ctx, s.db, userID)
+	uses, err := r.SiteUses(ctx, userID)
 	if err != nil {
 		return err
 	}
-	off, err := store.DisabledSites(ctx, s.db, userID)
+	off, err := r.DisabledSites(ctx, userID)
 	if err != nil {
 		return err
 	}
@@ -156,9 +165,24 @@ func (s *Service) recapMedications(ctx context.Context, loc *time.Location, res 
 	return nil
 }
 
+// recapMedication is a medication's line of the recap from its doses, oldest first; nil without a dose.
+func recapMedication(m store.Medication, doses []store.DoseAmount, loc *time.Location) *apiv1.RecapMedication {
+	if len(doses) == 0 || m.FirstDoseAt == nil {
+		return nil
+	}
+	amounts := make([]int64, 0, len(doses))
+	for _, d := range doses {
+		amounts = append(amounts, d.AmountMinor)
+	}
+	steps, earlier := recap.Steps(amounts, constants.MaxRecapSteps)
+	return &apiv1.RecapMedication{MedicationId: m.ID, Name: medicationMsg(m).GetName(), Unit: m.Unit, Archived: m.Archived,
+		FirstDoseDate: schedule.DateOf(timeUnix(*m.FirstDoseAt), loc).String(), Doses: m.DoseCount,
+		CurrentAmountMinor: amounts[len(amounts)-1], StepsMinor: steps, EarlierSteps: earlier}
+}
+
 // recapEffects sets the side effects with the most entries, ties as compareEffects.
-func (s *Service) recapEffects(ctx context.Context, res *apiv1.GetRecapResponse) error {
-	counts, err := store.CountSideEffects(ctx, s.db, caller(ctx), store.Range{})
+func (s *Service) recapEffects(ctx context.Context, r store.Reads, res *apiv1.GetRecapResponse) error {
+	counts, err := r.CountSideEffects(ctx, caller(ctx), store.Range{})
 	if err != nil {
 		return err
 	}
@@ -177,13 +201,14 @@ func (s *Service) recapEffects(ctx context.Context, res *apiv1.GetRecapResponse)
 
 // recapMaintenance is the weeks since the maintenance date and the share of local days from it to today whose last
 // weight is inside the band; nil while maintenance mode is off.
-func (s *Service) recapMaintenance(ctx context.Context, p store.Profile, loc *time.Location, today schedule.Date) (*apiv1.RecapMaintenance, error) {
+func (s *Service) recapMaintenance(ctx context.Context, r store.Reads, p store.Profile, loc *time.Location,
+	today schedule.Date) (*apiv1.RecapMaintenance, error) {
 	b, on := bandOf(p)
 	since, ok := schedule.ParseDate(p.MaintenanceSince)
 	if !on || !ok {
 		return nil, nil
 	}
-	stored, err := store.WeightsBetween(ctx, s.db, caller(ctx), weight.Midnight(since, loc).Unix(),
+	stored, err := r.WeightsBetween(ctx, caller(ctx), weight.Midnight(since, loc).Unix(),
 		weight.Midnight(today.AddDays(1), loc).Unix())
 	if err != nil {
 		return nil, err

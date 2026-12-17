@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
@@ -44,9 +43,12 @@ func massOf(m *apiv1.Mass) units.Mass {
 	return units.Mass{Grams: m.GetGrams(), CentiPounds: m.GetCentiPounds()}
 }
 
-// recapLines is the recap's facts in the page's fixed order and words, unit being the person's weight unit; the one
-// source of the PDF's text.
-func recapLines(r *apiv1.GetRecapResponse, unit string) []recapLine {
+// fitNames is names, shortened if need be so that they and rest take one line.
+type fitNames func(names []string, rest string) []string
+
+// recapLines is the recap's facts in the page's fixed order and words, unit being the person's weight unit and fit
+// shortening the names a line holds; the one source of the PDF's text.
+func recapLines(r *apiv1.GetRecapResponse, unit string, fit fitNames) []recapLine {
 	weightLine := "No weight yet"
 	if w := r.GetWeight(); w != nil {
 		weightLine = fmt.Sprintf("Started at %s · now %s · lowest %s · change %s", words.Mass(massOf(w.GetStarting()), unit, true),
@@ -61,8 +63,9 @@ func recapLines(r *apiv1.GetRecapResponse, unit string) []recapLine {
 		if m.GetArchived() {
 			now = "archived"
 		}
-		meds.Lines = append(meds.Lines, fmt.Sprintf("%s: first dose %s · %s · %s", flat(m.GetName()),
-			dateWords(m.GetFirstDoseDate()), plural(m.GetDoses(), "dose"), now))
+		rest := fmt.Sprintf(": first dose %s · %s · %s", dateWords(m.GetFirstDoseDate()), plural(m.GetDoses(), "dose"), now)
+		name := fit([]string{flat(m.GetName())}, rest)[0]
+		meds.Lines = append(meds.Lines, name+rest)
 		amounts := make([]string, 0, len(m.GetStepsMinor()))
 		for _, a := range m.GetStepsMinor() {
 			amounts = append(amounts, words.Amount(a, m.GetUnit()))
@@ -72,7 +75,7 @@ func recapLines(r *apiv1.GetRecapResponse, unit string) []recapLine {
 			line = "… → " + line
 		}
 		if len(r.GetMedications()) > 1 {
-			line = flat(m.GetName()) + ": " + line
+			line = name + ": " + line
 		}
 		steps.Lines = append(steps.Lines, line)
 	}
@@ -85,15 +88,29 @@ func recapLines(r *apiv1.GetRecapResponse, unit string) []recapLine {
 	}
 	effects := "None logged"
 	if len(r.GetTopEffects()) > 0 {
-		parts := make([]string, 0, len(r.GetTopEffects()))
-		for _, c := range r.GetTopEffects() {
-			label := flat(c.GetName())
+		labels := make([]string, len(r.GetTopEffects()))
+		var own []string
+		var at []int
+		for i, c := range r.GetTopEffects() {
 			if b := c.GetEffect().GetBuiltin(); b != apiv1.BuiltinEffect_BUILTIN_EFFECT_UNSPECIFIED {
-				label = words.Effect(builtinIDs[b])
+				labels[i] = words.Effect(builtinIDs[b])
+				continue
 			}
-			parts = append(parts, fmt.Sprintf("%s %d", label, c.GetCount()))
+			own, at = append(own, flat(c.GetName())), append(at, i)
 		}
-		effects = "Most logged: " + strings.Join(parts, " · ")
+		line := func() string {
+			parts := make([]string, 0, len(labels))
+			for i, c := range r.GetTopEffects() {
+				parts = append(parts, fmt.Sprintf("%s %d", labels[i], c.GetCount()))
+			}
+			return "Most logged: " + strings.Join(parts, " · ")
+		}
+		if len(own) > 0 {
+			for j, name := range fit(own, line()) {
+				labels[at[j]] = name
+			}
+		}
+		effects = line()
 	}
 	out = append(out, recapLine{"Side effects", []string{effects}})
 	if m := r.GetMaintenance(); m != nil {
@@ -106,16 +123,33 @@ func recapLines(r *apiv1.GetRecapResponse, unit string) []recapLine {
 	return out
 }
 
-// recapPdf draws the recap on one page: the header, the start, then each fact's label over its lines.
+// recapPdf draws the recap on one page: the header, the start, then each fact's label over its lines; a name is
+// shortened with "…" where its line would wrap.
 func recapPdf(r *apiv1.GetRecapResponse, p store.Profile, made time.Time) *pdf.Doc {
 	loc, err := time.LoadLocation(p.TimeZone)
 	if err != nil {
 		loc = time.UTC
 	}
 	d := pdf.New(made, recapTitle, pdfFooter)
-	d.Header(flat(p.DisplayName), "Recap", "Made "+words.Date(schedule.DateOf(made, loc)))
+	d.Header(d.ShortenTitle(flat(p.DisplayName)), "Recap", "Made "+words.Date(schedule.DateOf(made, loc)))
 	d.Paragraph("Since " + dateWords(r.GetStartDate()) + " · " + plural(r.GetWeeks(), "week"))
-	for _, l := range recapLines(r, p.WeightUnit) {
+	// Names share what the rest of their line leaves, so no line of a name wraps; the page keeps them whole.
+	fit := func(names []string, rest string) []string {
+		total := d.Width(rest)
+		for _, n := range names {
+			total += d.Width(n)
+		}
+		if total <= d.LineWidth() {
+			return names
+		}
+		room := (d.LineWidth() - d.Width(rest)) / float64(len(names))
+		out := make([]string, len(names))
+		for i, n := range names {
+			out[i] = d.Shorten(n, room)
+		}
+		return out
+	}
+	for _, l := range recapLines(r, p.WeightUnit, fit) {
 		d.Heading(l.Label)
 		for _, line := range l.Lines {
 			d.Paragraph(line)
@@ -137,7 +171,7 @@ func (s *Service) ExportRecapPdf(ctx context.Context, _ *connect.Request[apiv1.E
 	}
 	r, p, err := s.recapFacts(ctx)
 	switch {
-	case errors.Is(err, sql.ErrNoRows):
+	case errors.Is(err, errNoProfile):
 		return nil, rpc.Refuse(connect.CodeFailedPrecondition, "no_profile")
 	case err != nil:
 		s.exportDone(ctx, "recap", "failed", 0, start)

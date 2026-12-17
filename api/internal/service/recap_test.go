@@ -285,52 +285,87 @@ func TestRecapPdfWordsInMaintenance(t *testing.T) {
 	}
 }
 
+// runesOf is n runes of glyph after prefix.
+func runesOf(prefix, glyph string, n int) string {
+	return string([]rune(prefix + strings.Repeat(glyph, n))[:n])
+}
+
+// bulkDoses writes n doses of medID straight to the database, 12 hours apart from at, alternating the widest amounts.
+func bulkDoses(t *testing.T, e env, userID, medID string, at time.Time, n int) {
+	t.Helper()
+	if _, err := e.db.Writer().Exec(`WITH RECURSIVE k(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM k WHERE n < ? - 1)
+		INSERT INTO doses (id, user_id, medication_id, taken_at, amount_minor, site, created_at, updated_at)
+		SELECT ? || '-' || n, ?, ?, ? + n * 43200, 999999999 - n % 2, 'thigh_left', ?, ? FROM k`,
+		n, medID, userID, medID, at.Unix(), at.Unix(), at.Unix()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// bulkEffects writes n entries of an own side effect straight to the database, an hour apart from at.
+func bulkEffects(t *testing.T, e env, userID, typeID string, at time.Time, n int) {
+	t.Helper()
+	if _, err := e.db.Writer().Exec(`WITH RECURSIVE k(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM k WHERE n < ? - 1)
+		INSERT INTO side_effects (id, user_id, occurred_at, type_id, created_at, updated_at)
+		SELECT ? || '-' || n, ?, ? + n * 3600, ?, ?, ? FROM k`, n, typeID, userID, at.Unix(), typeID, at.Unix(), at.Unix()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestRecapPdfIsOnePage draws the longest recap a valid record makes: 60-character names of wide glyphs, the widest
+// amounts, 1095 doses over 156 weeks, five 40-character effects logged 1000 times, a st_lb profile and maintenance.
 func TestRecapPdfIsOnePage(t *testing.T) {
-	e, _, tk := recapEnv(t)
-	s := withBand(settings("Europe/Madrid"), grams(80000), halfGrams(2000))
-	s.DisplayName, s.WeightUnit = strings.Repeat("Wm", 30), apiv1.WeightUnit_WEIGHT_UNIT_ST_LB
-	mustUpdate(t, e, tk, s)
-	total := constants.MaxRecapMedications + 2
-	start := utc("2026-08-01 07:00")
-	for i := range total {
-		name := fmt.Sprintf("%02d %s", i, strings.Repeat("Mw", 30))[:60]
-		med := addMed(t, e, tk, customMed(name, apiv1.Route_ROUTE_INJECTION, "units"))
-		for j := range constants.MaxRecapSteps + 2 {
-			// The widest amounts the contract allows: "999999.999 units" and "999999.998 units".
-			amount := int64(999_999_999 - j%2)
-			logDose(t, e, tk, doseAt(med.GetId(), start.Add(time.Duration(i*(constants.MaxRecapSteps+2)+j)*12*time.Hour),
-				amount, apiv1.Site_SITE_THIGH_LEFT))
-		}
-		if i < 2 {
-			archive(t, e, tk, med.GetId())
-		}
-	}
-	var names []string
-	for i := range constants.RecapTopEffects {
-		names = append(names, fmt.Sprintf("%d %s", i, strings.Repeat("Wm", 20))[:40])
-	}
-	types := putTypes(t, e, tk, names...)
-	for _, ty := range types {
-		logEffects(t, e, tk, ownAt(utc("2026-09-01 08:00"), ty.GetId()))
-		logEffects(t, e, tk, ownAt(utc("2026-09-02 08:00"), ty.GetId()))
-	}
-	logWeight(t, e, tk, weighed(utc("2026-08-01 06:00"), centiPounds(99999)))
-	logWeight(t, e, tk, weighed(utc("2026-11-01 06:00"), centiPounds(88888)))
-	r := recapOf(t, e, tk)
-	if len(r.GetMedications()) != constants.MaxRecapMedications || r.GetMoreMedications() != 2 {
-		t.Fatalf("%d medications and %d more, want %d and 2", len(r.GetMedications()), r.GetMoreMedications(), constants.MaxRecapMedications)
-	}
-	for _, m := range r.GetMedications() {
-		if len(m.GetStepsMinor()) != constants.MaxRecapSteps || !m.GetEarlierSteps() || m.GetArchived() {
-			t.Fatalf("medication %v, want the last %d steps and earlier ones, the most recent ones active", m, constants.MaxRecapSteps)
-		}
-	}
-	pages := pdftest.PageTexts(t, recapPdfOf(t, e, tk))
-	if len(pages) != 1 {
-		t.Fatalf("%d pages, want 1: %q", len(pages), pages)
-	}
-	if !slices.Contains(pages[0], "and 2 more") {
-		t.Errorf("no \"and 2 more\" in %q", pages[0])
+	for _, glyph := range []string{"Mw", "Щ", "Ǆ", "—", "W"} {
+		t.Run(glyph, func(t *testing.T) {
+			e, c, tk := recapEnv(t)
+			userID := userNamed(t, e, "sam")
+			first := utc("2023-11-06 07:00")
+			c.set(first)
+			s := withBand(settings("Europe/Madrid"), grams(80000), halfGrams(2000))
+			s.DisplayName, s.WeightUnit = runesOf("", glyph, 60), apiv1.WeightUnit_WEIGHT_UNIT_ST_LB
+			mustUpdate(t, e, tk, s)
+			c.set(utc("2026-11-02 10:00"))
+			for i := range constants.MaxRecapMedications + 2 {
+				med := addMed(t, e, tk, customMed(runesOf(fmt.Sprint(i), glyph, 60), apiv1.Route_ROUTE_INJECTION, "units"))
+				bulkDoses(t, e, userID, med.GetId(), first.Add(time.Duration(i)*time.Minute), 1095)
+				if i < 2 {
+					archive(t, e, tk, med.GetId())
+				}
+			}
+			var names []string
+			for i := range constants.RecapTopEffects {
+				names = append(names, runesOf(fmt.Sprint(i), glyph, 40))
+			}
+			for _, ty := range putTypes(t, e, tk, names...) {
+				bulkEffects(t, e, userID, ty.GetId(), utc("2024-01-01 08:00"), 1000)
+			}
+			logWeight(t, e, tk, weighed(utc("2023-11-01 06:00"), centiPounds(99999)))
+			logWeight(t, e, tk, weighed(utc("2026-11-01 06:00"), centiPounds(88888)))
+			r := recapOf(t, e, tk)
+			if r.GetWeeks() != 156 || len(r.GetMedications()) != constants.MaxRecapMedications || r.GetMoreMedications() != 2 {
+				t.Fatalf("%d weeks, %d medications and %d more; want 156, %d and 2", r.GetWeeks(), len(r.GetMedications()),
+					r.GetMoreMedications(), constants.MaxRecapMedications)
+			}
+			for _, m := range r.GetMedications() {
+				if len(m.GetStepsMinor()) != constants.MaxRecapSteps || !m.GetEarlierSteps() || m.GetArchived() || m.GetDoses() != 1095 {
+					t.Fatalf("medication %v, want 1095 doses, the last %d steps, and only the most recent (active) ones", m,
+						constants.MaxRecapSteps)
+				}
+			}
+			if r.GetMaintenance().GetWeeks() != 156 || r.GetMaintenance().GetWeighedDays() == 0 {
+				t.Fatalf("maintenance %v, want 156 weeks with a weighed day", r.GetMaintenance())
+			}
+			pages := pdftest.PageTexts(t, recapPdfOf(t, e, tk))
+			if len(pages) != 1 {
+				t.Fatalf("%d pages, want 1: %q", len(pages), pages)
+			}
+			all := strings.Join(pages[0], " ")
+			for _, want := range []string{"and 2 more", "1095 doses", "Since 6 Nov 2023 · 156 weeks",
+				"156 weeks · inside the band on 0% of days", "999999.999 units"} {
+				if !strings.Contains(all, want) {
+					t.Errorf("no %q in %q", want, pages[0])
+				}
+			}
+		})
 	}
 }
 
