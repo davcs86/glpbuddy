@@ -37,8 +37,10 @@ probes:
 ```
 
 - The `mcp` client's scopes: a token must carry `glpbuddy`, `groups` and at least one scope of `roles.yaml`, which
-  narrows the caller's roles (kit). Whether the platform's provider then issues those scopes to a client that asks
-  for them is to verify with the platform's owner in plan 2.
+  narrows the caller's roles (kit). The platform renders the manifest's scopes as the Authelia client's (adding
+  `groups` for `groups: true`), as it does for webhooks-mcp's own scope. Onboarding (2026-12-17) added
+  `offline_access`, `openid` and `profile` and webhooks-mcp's lifespans (`access_token: 5m`, `refresh_token: 720h`),
+  so Claude.ai keeps a refresh token instead of authorising again when the access token expires.
 - The rate limits and probes copy HBT's manifest. `/healthz/api` passes the API's `/healthz` through, which from
   plan 9 includes the reminder checks, so no separate reminder probe exists.
 - What the platform's owner does that no manifest does: put people in the groups `glpbuddy`, `glpbuddy-member` and
