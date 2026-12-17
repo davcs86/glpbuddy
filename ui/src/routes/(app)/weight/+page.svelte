@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button, Card, cn, Collapsible, Field, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
+	import { enhance } from '$app/forms';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
 	import WeightChart from '../../../lib/components/WeightChart.svelte';
 	import { inSheet } from '../../../lib/sheet.js';
@@ -28,6 +29,25 @@
 	{:else}
 		<div class="grid max-w-180 grid-cols-1 gap-4.5 xl:max-w-none xl:grid-cols-2 xl:gap-x-6">
 			<div class="flex min-w-0 flex-col gap-3.5">
+				{#if data.offer}
+					<Card.Root>
+						<Card.Content class="flex flex-col gap-3">
+							<p>Your trend has reached your goal weight. You can switch the chart to a maintenance band.</p>
+							<div class="flex flex-wrap gap-2">
+								<Button
+									href="/profile/maintenance"
+									variant="outline"
+									class="h-auto min-h-11 max-w-full py-2 whitespace-normal"
+									data-drawer="Turn on maintenance"
+									onclick={inSheet}>Set up maintenance</Button
+								>
+								<form method="POST" action="?/dismiss" use:enhance>
+									<Button type="submit" variant="ghost">Not now</Button>
+								</form>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{/if}
 				<nav aria-label="Range" class="flex flex-wrap gap-1 rounded-(--radius-control) bg-muted p-1">
 					{#each data.ranges as r (r.value)}
 						<a

@@ -192,6 +192,64 @@ test('Home in maintenance', async ({ browser, page }) => {
 	await expect(row.getByText('inside the band')).toHaveCount(0);
 });
 
+const OFFER = 'Your trend has reached your goal weight. You can switch the chart to a maintenance band.';
+
+/** Goal 80 kg and one weight a fortnight apart (each its own 7-day trend); the last is the day before today. */
+async function offered(page: Page) {
+	await setGoal(page, 'kg', 'Goal weight (kg)', '80');
+	await weigh(page, '82', -31);
+	await weigh(page, '80.5', -21);
+	await weigh(page, '79.5', -11);
+	await weigh(page, '79', -1);
+}
+
+test('the offer appears once the trend reaches the goal', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await offered(page);
+	await hydrated(page, '/weight');
+	await expect(page.getByText(OFFER, { exact: true })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Set up maintenance' })).toBeVisible();
+	await page.getByRole('button', { name: 'Not now' }).click();
+	await expect(page.getByText(OFFER)).toBeHidden();
+	await page.reload();
+	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
+	await expect(page.getByText(OFFER)).toHaveCount(0);
+	await page.goto('/profile');
+	await expect(group(page).getByText('Off', { exact: true })).toBeVisible();
+});
+
+test('setting up from the offer', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await offered(page);
+	await hydrated(page, '/weight');
+	await page.getByRole('link', { name: 'Set up maintenance' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Turn on maintenance' });
+	await expect(sheet.getByLabel('Centre (kg)')).toHaveValue('80');
+	await sheet.getByRole('button', { name: 'Turn on' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page).toHaveURL('/weight');
+	await expect(page.getByRole('list', { name: 'Legend' }).getByText('Band 78 kg to 82 kg')).toBeVisible();
+	await expect(page.getByText(OFFER)).toHaveCount(0);
+});
+
+test('no offer before the trend reaches the goal', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await setGoal(page, 'kg', 'Goal weight (kg)', '80');
+	await weigh(page, '82', -2);
+	await weigh(page, '81', -1);
+	await page.goto('/weight');
+	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
+	await expect(page.getByText(OFFER)).toHaveCount(0);
+});
+
+test('no offer without a goal', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await weigh(page, '79', -1);
+	await page.goto('/weight');
+	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
+	await expect(page.getByText(OFFER)).toHaveCount(0);
+});
+
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
@@ -213,6 +271,23 @@ test.describe('without JavaScript', () => {
 		await expect(page).toHaveURL('/profile/maintenance/off');
 		await page.getByRole('button', { name: 'Turn off' }).click();
 		await expect(page).toHaveURL('/profile');
+		await expect(group(page).getByText('Off', { exact: true })).toBeVisible();
+	});
+
+	test('Not now works as a plain form', async ({ browser, page }) => {
+		await freshMember(browser, page);
+		await page.goto('/profile');
+		await page.getByLabel('Height (cm)').fill('175');
+		await save(page);
+		await offered(page);
+		await page.goto('/weight');
+		await page.getByRole('button', { name: 'Not now' }).click();
+		await expect(page).toHaveURL('/weight');
+		await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
+		await expect(page.getByText(OFFER)).toHaveCount(0);
+		await page.goto('/profile');
+		await expect(page.getByLabel('Height (cm)')).toHaveValue('175');
+		await expect(page.getByLabel('Goal weight (kg)')).toHaveValue('80');
 		await expect(group(page).getByText('Off', { exact: true })).toBeVisible();
 	});
 });

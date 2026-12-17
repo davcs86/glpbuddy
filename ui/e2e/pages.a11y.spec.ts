@@ -164,6 +164,28 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/weight', '/']);
 		});
 
+		test(`the weight page with the maintenance offer passes axe`, async ({ browser, context, page }) => {
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			for (const [kg, day] of [['82', -31], ['79', -1]] as const) {
+				await page.goto('/weight/new');
+				await page.getByLabel('Weight (kg)').fill(kg);
+				await page
+					.getByLabel('Date')
+					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + day * 86_400_000));
+				await page.getByLabel('Time').fill('08:00');
+				await page.getByRole('button', { name: 'Save' }).click();
+				await expect(page).toHaveURL('/weight');
+			}
+			await page.goto('/profile');
+			await page.getByLabel('Goal weight (kg)').fill('80');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page.getByText('Saved')).toBeVisible();
+			await page.goto('/weight');
+			await expect(page.getByRole('button', { name: 'Not now' })).toBeVisible();
+			await checkPages(page, theme, ['/weight']);
+		});
+
 		test(`the side-effect pages pass axe`, async ({ browser, context, page }) => {
 			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);

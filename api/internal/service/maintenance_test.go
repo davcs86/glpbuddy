@@ -288,3 +288,65 @@ func TestHomeWeightBand(t *testing.T) {
 		t.Fatal("off: band set")
 	}
 }
+
+var allRanges = []apiv1.WeightRange{apiv1.WeightRange_WEIGHT_RANGE_WEEK, apiv1.WeightRange_WEIGHT_RANGE_MONTH,
+	apiv1.WeightRange_WEIGHT_RANGE_THREE_MONTHS, apiv1.WeightRange_WEIGHT_RANGE_SIX_MONTHS, apiv1.WeightRange_WEIGHT_RANGE_SINCE_START}
+
+// wantOffer checks the offer on every range.
+func wantOffer(t *testing.T, e env, tk string, want bool, what string) {
+	t.Helper()
+	for _, r := range allRanges {
+		if got := series(t, e, tk, r, "").GetMaintenanceOffer(); got != want {
+			t.Fatalf("%s: range %v offer %v, want %v", what, r, got, want)
+		}
+	}
+}
+
+// offerEnv has a goal, a dose on 1 Sep (the start) and a weight on 31 Aug.
+func offerEnv(t *testing.T, startGrams, goalGrams int64) (env, *clock, string, *apiv1.ProfileSettings) {
+	t.Helper()
+	e, c, tk := weightEnv(t, utc("2026-09-22 12:00"), "UTC")
+	s := settings("UTC")
+	s.GoalWeight = grams(goalGrams)
+	mustUpdate(t, e, tk, s)
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	logDose(t, e, tk, doseAt(med.GetId(), utc("2026-09-01 09:00"), 250, 0))
+	logWeight(t, e, tk, weighed(utc("2026-08-31 08:00"), grams(startGrams)))
+	return e, c, tk, s
+}
+
+func TestMaintenanceOffer(t *testing.T) {
+	e, _, tk, s := offerEnv(t, 85000, 80000)
+	logWeight(t, e, tk, weighed(utc("2026-09-10 08:00"), grams(80200)))
+	wantOffer(t, e, tk, false, "trend 80200")
+	logWeight(t, e, tk, weighed(utc("2026-09-20 08:00"), grams(79900)))
+	wantOffer(t, e, tk, true, "trend 79900")
+	logWeight(t, e, tk, weighed(utc("2026-09-21 08:00"), grams(82000)))
+	wantOffer(t, e, tk, true, "weights back up")
+
+	dismissed := settings("UTC")
+	dismissed.GoalWeight, dismissed.MaintenanceOfferDismissed = s.GoalWeight, true
+	mustUpdate(t, e, tk, dismissed)
+	wantOffer(t, e, tk, false, "dismissed")
+
+	on := settings("UTC")
+	on.GoalWeight = s.GoalWeight
+	mustUpdate(t, e, tk, on)
+	wantOffer(t, e, tk, true, "dismissal cleared")
+	mustUpdate(t, e, tk, withBand(on, grams(80000), halfGrams(2000)))
+	wantOffer(t, e, tk, false, "maintenance on")
+
+	mustUpdate(t, e, tk, settings("UTC"))
+	wantOffer(t, e, tk, false, "no goal")
+}
+
+func TestOfferFollowsTheDirection(t *testing.T) {
+	e, c, tk, _ := offerEnv(t, 60000, 65000)
+	wantOffer(t, e, tk, false, "day one")
+	logWeight(t, e, tk, weighed(utc("2026-09-10 08:00"), grams(61000)))
+	logWeight(t, e, tk, weighed(utc("2026-09-20 08:00"), grams(64900)))
+	wantOffer(t, e, tk, false, "trend 64900")
+	c.set(utc("2026-10-10 12:00"))
+	logWeight(t, e, tk, weighed(utc("2026-10-05 08:00"), grams(65000)))
+	wantOffer(t, e, tk, true, "trend 65000")
+}

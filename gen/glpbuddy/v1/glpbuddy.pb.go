@@ -6979,8 +6979,11 @@ type GetWeightSeriesResponse struct {
 	// While maintenance mode is on, the trend's change per week from the first day with a weight on or after the
 	// maintenance date to the latest; unset with fewer than two such days.
 	MaintenanceChangePerWeek *Mass `protobuf:"bytes,13,opt,name=maintenance_change_per_week,json=maintenanceChangePerWeek,proto3" json:"maintenance_change_per_week,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// Whether to offer maintenance mode: a goal is set, maintenance mode is off, the offer was never dismissed, and the
+	// 7-day trend has reached the goal on some day since the start (design spec 9.4).
+	MaintenanceOffer bool `protobuf:"varint,14,opt,name=maintenance_offer,json=maintenanceOffer,proto3" json:"maintenance_offer,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetWeightSeriesResponse) Reset() {
@@ -7102,6 +7105,13 @@ func (x *GetWeightSeriesResponse) GetMaintenanceChangePerWeek() *Mass {
 		return x.MaintenanceChangePerWeek
 	}
 	return nil
+}
+
+func (x *GetWeightSeriesResponse) GetMaintenanceOffer() bool {
+	if x != nil {
+		return x.MaintenanceOffer
+	}
+	return false
 }
 
 // Where a published value was read. No value ships without one (design spec 7.1).
@@ -12165,7 +12175,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\n" +
 	"DoseChange\x12\x12\n" +
 	"\x04date\x18\x01 \x01(\tR\x04date\x12!\n" +
-	"\famount_minor\x18\x02 \x01(\x03R\vamountMinor\"\xd3\x04\n" +
+	"\famount_minor\x18\x02 \x01(\x03R\vamountMinor\"\x80\x05\n" +
 	"\x17GetWeightSeriesResponse\x12\x1b\n" +
 	"\tfrom_date\x18\x01 \x01(\tR\bfromDate\x12\x17\n" +
 	"\ato_date\x18\x02 \x01(\tR\x06toDate\x12*\n" +
@@ -12181,7 +12191,8 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\n" +
 	"bmi_tenths\x18\v \x01(\x05R\tbmiTenths\x12+\n" +
 	"\x04band\x18\f \x01(\v2\x17.glpbuddy.v1.BandStatusR\x04band\x12P\n" +
-	"\x1bmaintenance_change_per_week\x18\r \x01(\v2\x11.glpbuddy.v1.MassR\x18maintenanceChangePerWeek\"l\n" +
+	"\x1bmaintenance_change_per_week\x18\r \x01(\v2\x11.glpbuddy.v1.MassR\x18maintenanceChangePerWeek\x12+\n" +
+	"\x11maintenance_offer\x18\x0e \x01(\bR\x10maintenanceOffer\"l\n" +
 	"\bCitation\x12\x1a\n" +
 	"\bdocument\x18\x01 \x01(\tR\bdocument\x12\x18\n" +
 	"\asection\x18\x02 \x01(\tR\asection\x12\x18\n" +
@@ -12634,7 +12645,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x12PDF_SECTION_WEIGHT\x10\x03\x12\x1c\n" +
 	"\x18PDF_SECTION_SIDE_EFFECTS\x10\x04\x12\x16\n" +
 	"\x12PDF_SECTION_INTAKE\x10\x05\x12\x15\n" +
-	"\x11PDF_SECTION_LEVEL\x10\x062\xe8W\n" +
+	"\x11PDF_SECTION_LEVEL\x10\x062\x8bX\n" +
 	"\x0fGlpbuddyService\x12R\n" +
 	"\tGetStatus\x12\x1d.glpbuddy.v1.GetStatusRequest\x1a\x1e.glpbuddy.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12`\n" +
 	"\n" +
@@ -12717,10 +12728,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\frecord:write\x12\xd5\x02\n" +
 	"\vListWeights\x12\x1f.glpbuddy.v1.ListWeightsRequest\x1a .glpbuddy.v1.ListWeightsResponse\"\x82\x02\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x92\xb5\x18\xec\x01\n" +
-	"\xe9\x01Lists the weights in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the time measured, the value in grams and in hundredths of a pound, the unit it was typed in and the note.\x12\xad\x04\n" +
-	"\x0fGetWeightSeries\x12#.glpbuddy.v1.GetWeightSeriesRequest\x1a$.glpbuddy.v1.GetWeightSeriesResponse\"\xce\x03\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x92\xb5\x18\xb8\x03\n" +
-	"\xb5\x03Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, while maintenance mode is on the band, where the latest weight stands against it and the change per week since maintenance began, and BMI in tenths when a height is set.\x12\x9c\x04\n" +
+	"\xe9\x01Lists the weights in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the time measured, the value in grams and in hundredths of a pound, the unit it was typed in and the note.\x12\xd0\x04\n" +
+	"\x0fGetWeightSeries\x12#.glpbuddy.v1.GetWeightSeriesRequest\x1a$.glpbuddy.v1.GetWeightSeriesResponse\"\xf1\x03\x8a\xb5\x18\r\n" +
+	"\vrecord:read\x92\xb5\x18\xdb\x03\n" +
+	"\xd8\x03Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, while maintenance mode is on the band, where the latest weight stands against it and the change per week since maintenance began, whether to offer maintenance mode, and BMI in tenths when a height is set.\x12\x9c\x04\n" +
 	"\tGetLevels\x12\x1d.glpbuddy.v1.GetLevelsRequest\x1a\x1e.glpbuddy.v1.GetLevelsResponse\"\xcf\x03\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x92\xb5\x18\xb9\x03\n" +
 	"\xb6\x03Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves.\x12\xc0\x02\n" +

@@ -35,3 +35,24 @@ func TestWhere(t *testing.T) {
 		t.Errorf("14499 centi-pounds: %v by %d, want below by 1", pos, d.CentiPounds)
 	}
 }
+
+func TestReached(t *testing.T) {
+	for _, c := range []struct {
+		name        string
+		trend       []int64
+		start, goal int64
+		want        bool
+	}{
+		{"falling, not yet", []int64{84000, 80500}, 85000, 80000, false},
+		{"falling, on the goal", []int64{84000, 80000}, 85000, 80000, true},
+		{"falling, past the goal", []int64{79000, 81000}, 85000, 80000, true},
+		{"rising, not yet", []int64{60500, 64900}, 60000, 65000, false},
+		{"rising, on the goal", []int64{62000, 65000}, 60000, 65000, true},
+		{"start on the goal", []int64{70000}, 70000, 70000, true},
+		{"no trend", nil, 85000, 80000, false},
+	} {
+		if got := maintenance.Reached(c.trend, c.start, c.goal); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+}

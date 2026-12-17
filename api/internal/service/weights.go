@@ -138,6 +138,23 @@ func (s *Service) start(ctx context.Context, loc *time.Location) (schedule.Date,
 	return d, earliest, ok, nil
 }
 
+// startingWeight is the starting weight of design spec 6.3: the last weight on or before the start's day, else the
+// earliest; ok is false without a start or a weight.
+func (s *Service) startingWeight(ctx context.Context, loc *time.Location) (store.Weight, bool, error) {
+	day, earliest, ok, err := s.start(ctx, loc)
+	if err != nil || !ok {
+		return store.Weight{}, false, err
+	}
+	w, err := store.LastWeightBefore(ctx, s.db, caller(ctx), weight.Midnight(day.AddDays(1), loc).Unix())
+	if errors.Is(err, sql.ErrNoRows) {
+		w, err = earliest, nil
+	}
+	if err != nil {
+		return store.Weight{}, false, err
+	}
+	return w, w.ID != "", nil
+}
+
 // before reports whether a is an earlier date than b.
 func before(a, b schedule.Date) bool { return a.String() < b.String() }
 
@@ -254,6 +271,9 @@ func (s *Service) weightSeries(ctx context.Context, r apiv1.WeightRange, med sto
 	if hasLatest {
 		lw = &latest
 	}
+	if res.MaintenanceOffer, err = s.offerMaintenance(ctx, p, loc); err != nil {
+		return nil, err
+	}
 	if res.Band = bandStatus(p, lw); res.Band != nil {
 		since, _ := schedule.ParseDate(p.MaintenanceSince)
 		if res.MaintenanceChangePerWeek, err = s.maintenancePerWeek(ctx, loc, since, to); err != nil {
@@ -305,6 +325,41 @@ func (s *Service) maintenancePerWeek(ctx context.Context, loc *time.Location, si
 		return massMsg(units.FromGrams(perWeek)), nil
 	}
 	return nil, nil
+}
+
+// offerMaintenance is whether to offer maintenance mode (design spec 9.4): a goal is set, maintenance mode is off, the
+// offer was never dismissed, and the 7-day trend has reached the goal on some day from the start to today.
+func (s *Service) offerMaintenance(ctx context.Context, p store.Profile, loc *time.Location) (bool, error) {
+	if _, on := bandOf(p); on || p.GoalTyped == "" || p.OfferDismissedAt != 0 {
+		return false, nil
+	}
+	starting, ok, err := s.startingWeight(ctx, loc)
+	if err != nil || !ok {
+		return false, err
+	}
+	day, _, _, err := s.start(ctx, loc)
+	if err != nil {
+		return false, err
+	}
+	today := schedule.DateOf(s.now(), loc)
+	from := day
+	if oldest := today.AddDays(1 - constants.MaxWeightSeriesDays); before(from, oldest) {
+		from = oldest
+	}
+	stored, err := store.WeightsBetween(ctx, s.db, caller(ctx), weight.Midnight(from.AddDays(1-constants.WeightTrendDays), loc).Unix(),
+		weight.Midnight(today.AddDays(1), loc).Unix())
+	if err != nil {
+		return false, err
+	}
+	entries := make([]weight.Entry, 0, len(stored))
+	for _, w := range stored {
+		entries = append(entries, weight.Entry{ID: w.ID, At: timeUnix(w.MeasuredAt), Grams: w.Grams})
+	}
+	var trend []int64
+	for _, d := range weight.Series(entries, nil, loc, from, today) {
+		trend = append(trend, d.TrendGrams)
+	}
+	return maintenance.Reached(trend, starting.Grams, p.GoalGrams), nil
 }
 
 func abs(n int64) int64 {

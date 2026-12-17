@@ -3,10 +3,11 @@ import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { WeightRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatAmount } from '../../../lib/dose.js';
 import { formatBand, formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
-import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
+import { freshProfile, glp, profileOrRedirect, settingsOf } from '../../../lib/server/glp.js';
 import { formatDate, msOf, zonedToMs } from '../../../lib/server/records.js';
 import { massView, standing, weightView } from '../../../lib/server/weights.js';
-import type { PageServerLoad } from './$types';
+import { redirect } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
 
 const RANGES = [
 	{ value: 'week', label: '1 week', range: WeightRange.WEEK },
@@ -22,7 +23,7 @@ const addDays = (date: string, days: number) => {
 };
 const dateLabel = (date: string) => formatDate(Date.parse(`${date}T12:00:00Z`), 'UTC');
 
-// The weight page (the weight page spec, minus the maintenance offer): the chart of a range, its numbers as text and a
+// The weight page (the weight page spec): the chart of a range, its numbers as text and a
 // table, and the range's entries. The URL holds the range, the medication colouring it and the page token only.
 export const load: PageServerLoad = async (event) => {
 	const profile = await profileOrRedirect(event);
@@ -115,6 +116,7 @@ export const load: PageServerLoad = async (event) => {
 				: change && perWeek
 					? `${formatChange(change, unit)} · ${formatChange(perWeek, unit)} per week`
 					: '',
+			offer: s.maintenanceOffer,
 			maintenance: where?.text ?? '',
 			goal: !band && goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
 			bmi: s.bmiTenths > 0 ? (s.bmiTenths / 10).toFixed(1) : '',
@@ -124,5 +126,18 @@ export const load: PageServerLoad = async (event) => {
 		};
 	} catch (err) {
 		throw toHttpError(err);
+	}
+};
+
+export const actions: Actions = {
+	// "Not now": the offer is dismissed for good; every other setting is sent again from a read made now.
+	dismiss: async (event) => {
+		const fresh = settingsOf(await freshProfile(event));
+		try {
+			await glp(event).updateProfile({ settings: { ...fresh, maintenanceOfferDismissed: true } });
+		} catch (err) {
+			throw toHttpError(err);
+		}
+		redirect(303, '/weight');
 	}
 };

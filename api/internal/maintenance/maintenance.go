@@ -45,3 +45,15 @@ func (b Band) Where(w units.Mass) (Position, units.Mass) {
 	}
 	return Inside, units.Mass{}
 }
+
+// Reached reports whether any trend value is on the goal's side of the starting weight: at or below the goal when the
+// start is above it, at or above when below, any value when they are equal.
+func Reached(trendGrams []int64, startingGrams, goalGrams int64) bool {
+	for _, t := range trendGrams {
+		switch {
+		case startingGrams > goalGrams && t <= goalGrams, startingGrams < goalGrams && t >= goalGrams, startingGrams == goalGrams:
+			return true
+		}
+	}
+	return false
+}
