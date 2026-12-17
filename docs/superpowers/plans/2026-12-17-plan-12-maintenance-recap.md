@@ -330,8 +330,9 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
   `goal` and `goal_distance` keep their meaning.
 - `maintenance`: `type Position int` with `Inside Position = 1`, `Above`, `Below`; `(b Band) Where(w units.Mass)
   (Position, units.Mass)` — compared in hundredths of a pound when `Pounds`, else grams; both edges inside; the
-  distance is taken in the compared column and the other column derived from it (`units.FromCentiPounds` /
-  `FromGrams`), each at least 1, so outside it is never 0 in either column (zero inside).
+  distance is exact in the compared column and the other column is derived from it rounding away from zero
+  (`units.AwayFromCentiPounds` / `AwayFromGrams`, exact integer arithmetic), so outside it is never 0 in either
+  column (zero inside).
 - Service: `bandStatus(p store.Profile, latest *store.Weight) *apiv1.BandStatus`; `(*Service)
   maintenancePerWeek(ctx context.Context, loc *time.Location, since, today schedule.Date) (*apiv1.Mass, error)`
   (weights from six days before `since`, clipped to `MaxWeightSeriesDays` before today, through `weight.Series` and
@@ -343,9 +344,9 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
   where the latest weight stands against it and the change per week since maintenance began,".
 - UI: `ui/src/lib/server/weights.ts`: `standing(b: BandStatus, unit: WeightUnitName): { position: 'inside' |
   'above' | 'below'; text: string } | null` (`text` "Inside the band {low} to {high}", "Above the band by {n}",
-  "Below the band by {n}"; the distance shown exactly with `formatMass(…)`, its grams rounded away from zero to the
-  hundredth of a kg shown, so a distance converted to a coarser shown step never reads 0; centi-pounds, for lb and
-  st_lb, are shown exactly). `WeightChart` gains `band: { low: number; high:
+  "Below the band by {n}"; the distance shown with `formatMass(…)`, its grams rounded away from zero to the
+  hundredth of a kg shown and its centi-pounds, for lb and st_lb, as sent; only the compared column is exact, so a
+  distance shown in the other unit is rounded away from zero, never to 0). `WeightChart` gains `band: { low: number; high:
   number; label: string } | null`: a filled rectangle between low and high across the plot in `--muted` with dashed
   `--muted-foreground` edges, named in the legend "Band {low} to {high}"; the Y domain includes both edges; with a
   band no goal line; the `aria-label` gains ", with the band {low} to {high}". Weight page in maintenance: the
@@ -356,6 +357,8 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
   - `maintenance_test.go` (pure): `TestWhere` — band 80000 ± 2000 g: 78000 and 82000 inside, 82500 above by 500 g,
     77000 below by 1000 g. `TestWhereOutsideIsNeverZero` — outside a kg band by 1 g, a lb band by 1 centi-pound, and
     a lb-centred band with a kg half-width against a kg-typed weight 1 centi-pound above: both columns more than 0.
+    `TestWhereDerivedColumnRoundsAwayFromZero` — 5 g outside a kg band → 2 centi-pounds; 53 centi-pounds outside a lb
+    band → 241 g (shown "0.25 kg"); a derived value whose exact conversion is whole stays that value.
   - `api/internal/service/maintenance_test.go`:
     - `TestWeightSeriesBand`: band 80000 ± 2000 on, goal 75000; latest 81000 → `band` low/high, `INSIDE`, no
       `distance`; `goal_distance` still 6000; latest 82500 → `ABOVE` {500, …}; 77000 → `BELOW` {1000, …}; no weight →

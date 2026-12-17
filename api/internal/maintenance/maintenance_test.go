@@ -89,3 +89,24 @@ func TestWhereOutsideIsNeverZero(t *testing.T) {
 		}
 	}
 }
+
+func TestWhereDerivedColumnRoundsAwayFromZero(t *testing.T) {
+	kg := maintenance.Band{Centre: units.FromGrams(80000), Half: units.FromGrams(2000)}
+	lb := maintenance.Band{Centre: units.FromCentiPounds(15000), Half: units.FromCentiPounds(500), Pounds: true}
+	for _, c := range []struct {
+		name string
+		b    maintenance.Band
+		w    units.Mass
+		want units.Mass
+	}{
+		{"kg band, 5 g above: 1.10 centi-pounds", kg, units.FromGrams(82005), units.Mass{Grams: 5, CentiPounds: 2}},
+		{"lb band, 53 centi-pounds above: 240.40 g", lb, units.FromCentiPounds(15553), units.Mass{Grams: 241, CentiPounds: 53}},
+		{"kg band, 10 g above: 2.20 centi-pounds", kg, units.FromGrams(82010), units.Mass{Grams: 10, CentiPounds: 3}},
+		{"kg band, a whole number of centi-pounds", kg, units.FromGrams(82000 + 45359237), units.Mass{Grams: 45359237, CentiPounds: 10_000_000}},
+		{"lb band, a whole number of grams", lb, units.FromCentiPounds(15500 + 10_000_000), units.Mass{Grams: 45359237, CentiPounds: 10_000_000}},
+	} {
+		if _, d := c.b.Where(c.w); d != c.want {
+			t.Errorf("%s: by %+v, want %+v", c.name, d, c.want)
+		}
+	}
+}

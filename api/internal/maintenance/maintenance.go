@@ -46,13 +46,12 @@ func (b Band) Where(w units.Mass) (Position, units.Mass) {
 	return Inside, units.Mass{}
 }
 
-// distance is d in the compared column with the other column derived from it, each at least 1.
+// distance is d in the compared column with the other column derived from it, rounded away from zero.
 func (b Band) distance(d int64) units.Mass {
-	m := units.FromGrams(d)
 	if b.Pounds {
-		m = units.FromCentiPounds(d)
+		return units.AwayFromCentiPounds(d)
 	}
-	return units.Mass{Grams: max(m.Grams, 1), CentiPounds: max(m.CentiPounds, 1)}
+	return units.AwayFromGrams(d)
 }
 
 // Reached reports whether any trend value is on the goal's side of the starting weight: at or below the goal when the
