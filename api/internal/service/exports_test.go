@@ -70,6 +70,26 @@ func exportZip(t *testing.T, e env, tk string) map[string][][]string {
 	return out
 }
 
+// zipText is every file of the ZIP, decompressed and joined.
+func zipText(t *testing.T, raw []byte) string {
+	t.Helper()
+	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all strings.Builder
+	for _, f := range zr.File {
+		rc, err := f.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := io.ReadAll(rc)
+		_ = rc.Close()
+		all.Write(b)
+	}
+	return all.String()
+}
+
 func wantExportRefusal(t *testing.T, what string, err error, code connect.Code, name string) {
 	t.Helper()
 	if connect.CodeOf(err) != code || err == nil || !strings.Contains(err.Error(), name) {
@@ -156,9 +176,15 @@ func TestExportRecordJSONHasEveryTable(t *testing.T) {
 	if !water {
 		t.Error("no water intake in the export")
 	}
-	for _, secret := range []string{"endpoint", "p256dh", "ntfy"} {
-		if bytes.Contains(raw, []byte(secret)) {
-			t.Errorf("the export mentions %q", secret)
+	topic := notificationSettings(t, e, tk).GetNtfyTopic()
+	endpoint := pushEndpoint(1)
+	if topic == "" || len(notificationSettings(t, e, tk).GetDevices()) != 1 {
+		t.Fatalf("populate left topic %q and %d devices; the check proves nothing", topic, len(notificationSettings(t, e, tk).GetDevices()))
+	}
+	both := string(raw) + zipText(t, exportRecord(t, e, tk, apiv1.RecordFormat_RECORD_FORMAT_CSV_ZIP))
+	for what, secret := range map[string]string{"ntfy topic": topic, "push endpoint": endpoint} {
+		if strings.Contains(both, secret) {
+			t.Errorf("the exports hold the person's %s", what)
 		}
 	}
 }
@@ -353,26 +379,80 @@ func TestExportRefusesTooManyRows(t *testing.T) {
 	populate(t, e, tk)
 	_, err := e.client.ExportRecord(context.Background(), as(tk, &apiv1.ExportRecordRequest{Format: apiv1.RecordFormat_RECORD_FORMAT_JSON}))
 	wantExportRefusal(t, "more rows than the cap", err, connect.CodeFailedPrecondition, "export_too_large")
+	_, err = e.client.ExportRecord(context.Background(), as(tk, &apiv1.ExportRecordRequest{Format: apiv1.RecordFormat_RECORD_FORMAT_CSV_ZIP}))
+	wantExportRefusal(t, "a second export after the row-cap refusal", err, connect.CodeFailedPrecondition, "export_too_large")
+}
+
+const (
+	logName = "Zelda Quill"
+	logNote = "zebra-note-77"
+)
+
+// distinctive gives the person a display name and a dose note no log line may repeat.
+func distinctive(t *testing.T, e env, tk string) {
+	t.Helper()
+	populate(t, e, tk)
+	named := settings("UTC")
+	named.DisplayName = logName
+	if _, err := e.client.UpdateProfile(context.Background(), as(tk, &apiv1.UpdateProfileRequest{Settings: named})); err != nil {
+		t.Fatal(err)
+	}
+	meds, err := e.client.ListMedications(context.Background(), as(tk, &apiv1.ListMedicationsRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := doseAt(meds.Msg.GetMedications()[0].GetId(), time.Now().Add(-72*time.Hour), 250, apiv1.Site_SITE_THIGH_LEFT)
+	d.Note = logNote
+	logDose(t, e, tk, d)
+}
+
+func exportLines(logs string) []string {
+	var lines []string
+	for _, l := range strings.Split(logs, "\n") {
+		if strings.Contains(l, `"msg":"export"`) {
+			lines = append(lines, l)
+		}
+	}
+	return lines
 }
 
 func TestExportLogsCarryNoValue(t *testing.T) {
-	e := newEnv(t)
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var held atomic.Bool
+	e := newEnv(t, service.WithExportHook(func(ctx context.Context) {
+		if held.CompareAndSwap(true, false) {
+			close(entered)
+			<-release
+		}
+	}))
 	_, tk := e.signIn(t, "ana", "member")
-	populate(t, e, tk)
-	exportRecord(t, e, tk, apiv1.RecordFormat_RECORD_FORMAT_JSON)
+	distinctive(t, e, tk)
+	json := &apiv1.ExportRecordRequest{Format: apiv1.RecordFormat_RECORD_FORMAT_JSON}
 	exportRecord(t, e, tk, apiv1.RecordFormat_RECORD_FORMAT_CSV_ZIP)
+
+	held.Store(true)
+	done := make(chan error, 1)
+	go func() {
+		_, err := e.client.ExportRecord(context.Background(), as(tk, json))
+		done <- err
+	}()
+	<-entered
+	_, err := e.client.ExportRecord(context.Background(), as(tk, json))
+	wantExportRefusal(t, "a second export", err, connect.CodeResourceExhausted, "export_running")
+	close(release)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+
 	small := newEnv(t, service.WithExportMaxBytes(64))
 	_, tk2 := small.signIn(t, "ben", "member")
-	populate(t, small, tk2)
-	_, _ = small.client.ExportRecord(context.Background(), as(tk2, &apiv1.ExportRecordRequest{Format: apiv1.RecordFormat_RECORD_FORMAT_JSON}))
+	distinctive(t, small, tk2)
+	_, err = small.client.ExportRecord(context.Background(), as(tk2, json))
+	wantExportRefusal(t, "a too-large export", err, connect.CodeFailedPrecondition, "export_too_large")
 
-	for name, logs := range map[string]string{"made": e.log.String(), "too large": small.log.String()} {
-		var lines []string
-		for _, l := range strings.Split(logs, "\n") {
-			if strings.Contains(l, `"export"`) {
-				lines = append(lines, l)
-			}
-		}
+	for name, logs := range map[string]string{"made and refused": e.log.String(), "too large": small.log.String()} {
+		lines := exportLines(logs)
 		if len(lines) == 0 {
 			t.Fatalf("%s: no export line in %s", name, logs)
 		}
@@ -381,13 +461,15 @@ func TestExportLogsCarryNoValue(t *testing.T) {
 				t.Errorf("%s: line %s lacks kind or outcome", name, l)
 			}
 		}
-		for _, v := range []string{"Brain fog", "Ozempic", "ana", "ben"} {
-			if strings.Contains(strings.Join(lines, "\n"), v) {
-				t.Errorf("%s: an export line holds %q", name, v)
+		for _, v := range []string{logName, logNote, "Brain fog", "Ozempic", "Sam", "ana", "ben"} {
+			if strings.Contains(logs, v) {
+				t.Errorf("%s: the log holds %q", name, v)
 			}
 		}
 	}
-	if !strings.Contains(e.log.String(), `"outcome":"made"`) || !strings.Contains(small.log.String(), `"outcome":"too_large"`) {
-		t.Errorf("outcomes missing: %s / %s", e.log.String(), small.log.String())
+	for outcome, logs := range map[string]string{"made": e.log.String(), "running": e.log.String(), "too_large": small.log.String()} {
+		if !strings.Contains(logs, `"outcome":"`+outcome+`"`) {
+			t.Errorf("no export line with outcome %s in %s", outcome, logs)
+		}
 	}
 }
