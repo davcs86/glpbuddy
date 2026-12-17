@@ -22,7 +22,7 @@ import { INTAKE_KINDS, waterUnitName } from '../../lib/intake.js';
 import { create } from '@bufbuild/protobuf';
 import { DailyIntakeSchema } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { sideEffectView } from '../../lib/server/sideEffects.js';
-import { massView, weightView } from '../../lib/server/weights.js';
+import { massView, standing, weightView } from '../../lib/server/weights.js';
 import { formatChange, formatMass, weightUnitName } from '../../lib/weight.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -59,6 +59,7 @@ export const load: PageServerLoad = async (event) => {
 		const latestWeight = massView(w?.latest?.weight);
 		const since = massView(w?.changeSinceStart);
 		const month = massView(w?.changeLast30Days);
+		const where = w?.band ? standing(w.band, unit) : null;
 		const used = home.suggestedLastUsed ? timestampDate(home.suggestedLastUsed).getTime() : undefined;
 		return {
 			mode: 'home' as const,
@@ -77,8 +78,12 @@ export const load: PageServerLoad = async (event) => {
 			weight:
 				w?.latest && latestWeight
 					? {
-							latest: `${formatMass(latestWeight, unit)} · ${formatDate(msOf(w.latest.measuredAt) ?? 0, zone)}`,
-							changes: [
+							latest: where
+								? `${formatMass(latestWeight, unit)} · ${where.text.charAt(0).toLowerCase()}${where.text.slice(1)}`
+								: `${formatMass(latestWeight, unit)} · ${formatDate(msOf(w.latest.measuredAt) ?? 0, zone)}`,
+							changes: where
+								? ''
+								: [
 								since ? `${formatChange(since, unit)} since you started` : '',
 								month ? `${formatChange(month, unit)} in the last 30 days` : ''
 							]

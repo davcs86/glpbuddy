@@ -3,9 +3,12 @@ package service_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 
+	"github.com/davcs86/glpbuddy/api/internal/schedule"
+	"github.com/davcs86/glpbuddy/api/internal/weight"
 	apiv1 "github.com/davcs86/glpbuddy/gen/glpbuddy/v1"
 )
 
@@ -150,5 +153,138 @@ func TestMaintenanceBounds(t *testing.T) {
 		if _, err := updateSettings(t, e, tk, s); err != nil {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+}
+
+func bandEnv(t *testing.T) (env, *clock, string) {
+	t.Helper()
+	e, c, tk := weightEnv(t, utc("2026-11-02 10:00"), "UTC")
+	s := withBand(settings("UTC"), grams(80000), halfGrams(2000))
+	s.GoalWeight = grams(75000)
+	mustUpdate(t, e, tk, s)
+	return e, c, tk
+}
+
+func homeWeightOf(t *testing.T, e env, tk string) *apiv1.HomeWeight {
+	t.Helper()
+	res, err := e.client.GetHome(context.Background(), as(tk, &apiv1.GetHomeRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return res.Msg.GetWeight()
+}
+
+func checkBand(t *testing.T, b *apiv1.BandStatus, pos apiv1.BandPosition, dist int64) {
+	t.Helper()
+	if b == nil || mass(b.GetLow()) != [2]int64{78000, 17196} || mass(b.GetHigh()) != [2]int64{82000, 18078} || b.GetPosition() != pos {
+		t.Fatalf("band %v, want 78000..82000 %v", b, pos)
+	}
+	if dist == 0 && b.GetDistance() != nil || dist != 0 && b.GetDistance().GetGrams() != dist {
+		t.Fatalf("band distance %v, want %d", b.GetDistance(), dist)
+	}
+}
+
+func TestWeightSeriesBand(t *testing.T) {
+	e, c, tk := bandEnv(t)
+	if b := series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_WEEK, "").GetBand(); b.GetPosition() != apiv1.BandPosition_BAND_POSITION_UNSPECIFIED ||
+		b.GetDistance() != nil || mass(b.GetLow()) != [2]int64{78000, 17196} {
+		t.Fatalf("no weight: band %v, want the edges alone", b)
+	}
+	step := func(h time.Duration, g int64) *apiv1.GetWeightSeriesResponse {
+		logWeight(t, e, tk, weighed(c.now().Add(-h), grams(g)))
+		return series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_WEEK, "")
+	}
+	r := step(time.Hour, 81000)
+	checkBand(t, r.GetBand(), apiv1.BandPosition_BAND_POSITION_INSIDE, 0)
+	if mass(r.GetGoalDistance())[0] != 6000 {
+		t.Fatalf("goal distance %v, want 6000", r.GetGoalDistance())
+	}
+	checkBand(t, step(30*time.Minute, 82500).GetBand(), apiv1.BandPosition_BAND_POSITION_ABOVE, 500)
+	checkBand(t, step(10*time.Minute, 77000).GetBand(), apiv1.BandPosition_BAND_POSITION_BELOW, 1000)
+	mustUpdate(t, e, tk, settings("UTC"))
+	if b := series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_WEEK, "").GetBand(); b != nil {
+		t.Fatalf("off: band %v, want unset", b)
+	}
+}
+
+func TestBandEdgeInTypedUnit(t *testing.T) {
+	e, c, tk := weightEnv(t, utc("2026-11-02 10:00"), "UTC")
+	s := withBand(settings("UTC"), centiPounds(15000), halfCentiPounds(500))
+	s.WeightUnit = apiv1.WeightUnit_WEIGHT_UNIT_LB
+	mustUpdate(t, e, tk, s)
+	for i, w := range []struct {
+		centi int64
+		pos   apiv1.BandPosition
+		dist  int64
+	}{{14500, apiv1.BandPosition_BAND_POSITION_INSIDE, 0}, {14499, apiv1.BandPosition_BAND_POSITION_BELOW, 1}, {15500, apiv1.BandPosition_BAND_POSITION_INSIDE, 0}} {
+		logWeight(t, e, tk, weighed(c.now().Add(-time.Duration(10-i)*time.Minute), centiPounds(w.centi)))
+		b := series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_WEEK, "").GetBand()
+		if b.GetPosition() != w.pos || b.GetDistance().GetCentiPounds() != w.dist {
+			t.Fatalf("%d centi-pounds: %v by %v, want %v by %d", w.centi, b.GetPosition(), b.GetDistance(), w.pos, w.dist)
+		}
+	}
+}
+
+func TestMaintenancePerWeek(t *testing.T) {
+	e, c, tk := weightEnv(t, utc("2026-10-19 10:00"), "UTC")
+	mustUpdate(t, e, tk, withBand(settings("UTC"), grams(80000), halfGrams(2000)))
+	c.set(utc("2026-11-02 12:00"))
+	day := utc("2026-10-01 08:00")
+	for i := 0; i < 33; i++ {
+		logWeight(t, e, tk, weighed(day.AddDate(0, 0, i), grams(90000-100*int64(i))))
+	}
+	r := series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_SINCE_START, "")
+	var since []*apiv1.WeightDay
+	for _, d := range r.GetDays() {
+		if d.GetDate() >= "2026-10-19" {
+			since = append(since, d)
+		}
+	}
+	var days []weight.Day
+	for _, d := range since {
+		date, ok := schedule.ParseDate(d.GetDate())
+		if !ok {
+			t.Fatal("bad date")
+		}
+		days = append(days, weight.Day{Date: date, TrendGrams: d.GetTrend().GetGrams()})
+	}
+	_, want, _ := weight.Changes(days)
+	got := r.GetMaintenanceChangePerWeek().GetGrams()
+	if got != want || got == 0 {
+		t.Fatalf("maintenance per week %d, want %d", got, want)
+	}
+	w := series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_WEEK, "")
+	if w.GetChangePerWeek() == nil || w.GetMaintenanceChangePerWeek() == nil {
+		t.Fatalf("week: change per week %v, maintenance %v", w.GetChangePerWeek(), w.GetMaintenanceChangePerWeek())
+	}
+	if w.GetChangePerWeek().GetGrams() != -700 {
+		t.Fatalf("week change per week %d, want the week's -700", w.GetChangePerWeek().GetGrams())
+	}
+
+	// One weight since the date: unset.
+	e2, c2, tk2 := weightEnv(t, utc("2026-10-19 10:00"), "UTC")
+	mustUpdate(t, e2, tk2, withBand(settings("UTC"), grams(80000), halfGrams(2000)))
+	c2.set(utc("2026-11-02 12:00"))
+	logWeight(t, e2, tk2, weighed(utc("2026-10-10 08:00"), grams(90000)))
+	logWeight(t, e2, tk2, weighed(utc("2026-10-25 08:00"), grams(89000)))
+	if r := series(t, e2, tk2, apiv1.WeightRange_WEIGHT_RANGE_MONTH, ""); r.GetMaintenanceChangePerWeek() != nil {
+		t.Fatalf("one weight since: %v, want unset", r.GetMaintenanceChangePerWeek())
+	}
+}
+
+func TestHomeWeightBand(t *testing.T) {
+	e, c, tk := bandEnv(t)
+	if b := homeWeightOf(t, e, tk); b != nil {
+		t.Fatalf("no weight: %v", b)
+	}
+	logWeight(t, e, tk, weighed(c.now().Add(-time.Hour), grams(81000)))
+	checkBand(t, homeWeightOf(t, e, tk).GetBand(), apiv1.BandPosition_BAND_POSITION_INSIDE, 0)
+	logWeight(t, e, tk, weighed(c.now().Add(-30*time.Minute), grams(82500)))
+	checkBand(t, homeWeightOf(t, e, tk).GetBand(), apiv1.BandPosition_BAND_POSITION_ABOVE, 500)
+	logWeight(t, e, tk, weighed(c.now().Add(-10*time.Minute), grams(77000)))
+	checkBand(t, homeWeightOf(t, e, tk).GetBand(), apiv1.BandPosition_BAND_POSITION_BELOW, 1000)
+	mustUpdate(t, e, tk, settings("UTC"))
+	if homeWeightOf(t, e, tk).GetBand() != nil {
+		t.Fatal("off: band set")
 	}
 }

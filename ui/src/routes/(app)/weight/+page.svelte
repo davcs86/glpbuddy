@@ -72,11 +72,15 @@
 						{/if}
 					</Card.Content>
 				</Card.Root>
-				{#if data.change || data.goal || data.bmi}
+				{#if data.change || data.maintenance || data.goal || data.bmi}
 					<dl id="weight-summary" class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
 						{#if data.change}
 							<dt class="text-muted-foreground">In this range</dt>
 							<dd>{data.change}</dd>
+						{/if}
+						{#if data.maintenance}
+							<dt class="text-muted-foreground">Maintenance</dt>
+							<dd>{data.maintenance}</dd>
 						{/if}
 						{#if data.goal}
 							<dt class="text-muted-foreground">Goal</dt>

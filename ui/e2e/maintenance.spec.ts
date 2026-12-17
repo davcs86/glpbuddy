@@ -22,6 +22,33 @@ async function setGoal(page: Page, unit: 'kg' | 'lb' | 'st and lb', label: strin
 	await save(page);
 }
 
+/** The date days from today in Madrid, as a date field holds it. */
+const madridDate = (days: number) =>
+	new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+
+/** Logs a weight in kg on its own page, days from today (at most -1, so it is never in the future) at time. */
+async function weigh(page: Page, kg: string, days: number, time = '08:00') {
+	await page.goto('/weight/new');
+	await page.getByLabel('Weight (kg)').fill(kg);
+	await page.getByLabel('Date').fill(madridDate(days));
+	await page.getByLabel('Time').fill(time);
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/weight');
+}
+
+/** Goal 80 kg, three weights and a band of 78 to 82 kg turned on. */
+async function inMaintenance(page: Page) {
+	await setGoal(page, 'kg', 'Goal weight (kg)', '80');
+	await weigh(page, '81', -3);
+	await weigh(page, '80.5', -2);
+	await weigh(page, '81', -1);
+	await hydrated(page, '/profile');
+	await group(page).getByRole('link', { name: 'Turn on…' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Turn on maintenance' });
+	await sheet.getByRole('button', { name: 'Turn on' }).click();
+	await expect(sheet).toBeHidden();
+}
+
 const group = (page: Page) => page.getByRole('group', { name: 'Maintenance' });
 
 test('turning maintenance on and off in Profile', async ({ browser, page }) => {
@@ -127,6 +154,42 @@ test('refusals', async ({ browser, page }) => {
 	await sheet.getByRole('button', { name: 'Turn on' }).click();
 	await expect(sheet.getByText('Enter a half-width from 0.1 to 20 kg').first()).toBeVisible();
 	await expect(sheet.getByLabel('Centre (kg)')).toHaveValue('80');
+});
+
+test('the weight page in maintenance', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await inMaintenance(page);
+	await page.goto('/weight');
+	const legend = page.getByRole('list', { name: 'Legend' });
+	await expect(legend.getByText('Band 78 kg to 82 kg')).toBeVisible();
+	await expect(page.getByText('Goal 80 kg')).toHaveCount(0);
+	const summary = page.locator('#weight-summary');
+	await expect(summary.getByText('Maintenance', { exact: true })).toBeVisible();
+	await expect(summary.getByText('Inside the band 78 kg to 82 kg')).toBeVisible();
+	await expect(page.getByText('to your goal of')).toHaveCount(0);
+	await expect(summary.getByText('In this range')).toBeVisible();
+	await expect(summary.getByText('per week')).toHaveCount(0);
+
+	await weigh(page, '83', -1, '23:00');
+	await page.goto('/weight');
+	await expect(summary.getByText('Above the band by 1 kg')).toBeVisible();
+});
+
+test('Home in maintenance', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await inMaintenance(page);
+	await page.goto('/');
+	const row = page.getByRole('heading', { level: 2, name: 'Weight' }).locator('xpath=../..');
+	await expect(row.getByText('81 kg · inside the band 78 kg to 82 kg')).toBeVisible();
+	await expect(row.getByText('since you started')).toHaveCount(0);
+
+	await page.goto('/profile/maintenance/off');
+	await page.getByRole('button', { name: 'Turn off' }).click();
+	await expect(page).toHaveURL('/profile');
+	await page.goto('/');
+	await expect(row.getByText(/^81 kg · \d+ \w+ \d{4}$/)).toBeVisible();
+	await expect(row.getByText('0 kg since you started · 0 kg in the last 30 days')).toBeVisible();
+	await expect(row.getByText('inside the band')).toHaveCount(0);
 });
 
 test.describe('without JavaScript', () => {

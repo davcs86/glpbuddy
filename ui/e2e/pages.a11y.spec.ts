@@ -150,6 +150,18 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.getByRole('button', { name: 'Turn on' }).click();
 			await expect(page).toHaveURL('/profile');
 			await check(['/profile', '/profile/maintenance', '/profile/maintenance/off']);
+			// Weights and a goal, then the weight page and Home in maintenance.
+			for (const [kg, day] of [['81', -3], ['80.5', -2], ['83', -1]] as const) {
+				await page.goto('/weight/new');
+				await page.getByLabel('Weight (kg)').fill(kg);
+				await page
+					.getByLabel('Date')
+					.fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + day * 86_400_000));
+				await page.getByLabel('Time').fill('08:00');
+				await page.getByRole('button', { name: 'Save' }).click();
+				await expect(page).toHaveURL('/weight');
+			}
+			await check(['/weight', '/']);
 		});
 
 		test(`the side-effect pages pass axe`, async ({ browser, context, page }) => {

@@ -2,10 +2,10 @@ import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { WeightRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatAmount } from '../../../lib/dose.js';
-import { formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
+import { formatBand, formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
 import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
 import { formatDate, msOf, zonedToMs } from '../../../lib/server/records.js';
-import { massView, weightView } from '../../../lib/server/weights.js';
+import { massView, standing, weightView } from '../../../lib/server/weights.js';
 import type { PageServerLoad } from './$types';
 
 const RANGES = [
@@ -22,7 +22,7 @@ const addDays = (date: string, days: number) => {
 };
 const dateLabel = (date: string) => formatDate(Date.parse(`${date}T12:00:00Z`), 'UTC');
 
-// The weight page (the weight page spec, without maintenance): the chart of a range, its numbers as text and a
+// The weight page (the weight page spec, minus the maintenance offer): the chart of a range, its numbers as text and a
 // table, and the range's entries. The URL holds the range, the medication colouring it and the page token only.
 export const load: PageServerLoad = async (event) => {
 	const profile = await profileOrRedirect(event);
@@ -77,6 +77,11 @@ export const load: PageServerLoad = async (event) => {
 		const distance = massView(s.goalDistance);
 		const change = massView(s.change);
 		const perWeek = massView(s.changePerWeek);
+		const low = massView(s.band?.low);
+		const high = massView(s.band?.high);
+		const band = low && high ? formatBand(low, high, unit) : '';
+		const where = s.band ? standing(s.band, unit) : null;
+		const maintenancePerWeek = massView(s.maintenanceChangePerWeek);
 		const keep = (extra: Record<string, string>) => {
 			const p = new URLSearchParams({ range: range.value });
 			if (asked) p.set('medication', asked);
@@ -92,16 +97,26 @@ export const load: PageServerLoad = async (event) => {
 			chart: {
 				from: s.fromDate,
 				to: s.toDate,
-				label: `Weight from ${dateLabel(s.fromDate)} to ${dateLabel(s.toDate)}${medName ? `, coloured by the dose of ${medName} in effect` : ''}`,
+				label: `Weight from ${dateLabel(s.fromDate)} to ${dateLabel(s.toDate)}${medName ? `, coloured by the dose of ${medName} in effect` : ''}${band ? `, with the band ${band}` : ''}`,
 				days: days.map((d) => ({ date: d.date, value: d.value, trend: d.trendValue, rank: d.rank })),
 				amounts: amountsMinor.map(amountOf),
 				coloured: s.medicationId !== '',
 				changes: s.doseChanges.map((c) => ({ date: c.date, label: amountOf(c.amountMinor) })),
-				goal: goal ? { value: plotValue(goal, unit), label: `Goal ${formatMass(goal, unit)}` } : null
+				band: low && high ? { low: plotValue(low, unit), high: plotValue(high, unit), label: `Band ${band}` } : null,
+				goal: goal && !band ? { value: plotValue(goal, unit), label: `Goal ${formatMass(goal, unit)}` } : null
 			},
 			days,
-			change: change && perWeek ? `${formatChange(change, unit)} · ${formatChange(perWeek, unit)} per week` : '',
-			goal: goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
+			change: band
+				? change
+					? maintenancePerWeek && profile.maintenance
+						? `${formatChange(change, unit)} · ${formatChange(maintenancePerWeek, unit)} per week since ${profile.maintenance.since}`
+						: formatChange(change, unit)
+					: ''
+				: change && perWeek
+					? `${formatChange(change, unit)} · ${formatChange(perWeek, unit)} per week`
+					: '',
+			maintenance: where?.text ?? '',
+			goal: !band && goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
 			bmi: s.bmiTenths > 0 ? (s.bmiTenths / 10).toFixed(1) : '',
 			entries: list.weights.map((w) => weightView(w, unit, zone)),
 			older: list.nextPageToken ? keep({ page: list.nextPageToken }) : '',

@@ -17,3 +17,21 @@ func TestBandEdges(t *testing.T) {
 		t.Fatalf("low %v, high %v; want 14500 and 15500 centi-pounds", lo, hi)
 	}
 }
+
+func TestWhere(t *testing.T) {
+	b := maintenance.Band{Centre: units.FromGrams(80000), Half: units.FromGrams(2000)}
+	for _, c := range []struct {
+		grams int64
+		pos   maintenance.Position
+		dist  int64
+	}{{78000, maintenance.Inside, 0}, {82000, maintenance.Inside, 0}, {82500, maintenance.Above, 500}, {77000, maintenance.Below, 1000}} {
+		pos, d := b.Where(units.FromGrams(c.grams))
+		if pos != c.pos || d.Grams != c.dist {
+			t.Errorf("%d g: %v by %d, want %v by %d", c.grams, pos, d.Grams, c.pos, c.dist)
+		}
+	}
+	p := maintenance.Band{Centre: units.FromCentiPounds(15000), Half: units.FromCentiPounds(500), Pounds: true}
+	if pos, d := p.Where(units.FromCentiPounds(14499)); pos != maintenance.Below || d.CentiPounds != 1 {
+		t.Errorf("14499 centi-pounds: %v by %d, want below by 1", pos, d.CentiPounds)
+	}
+}

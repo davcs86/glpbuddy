@@ -124,7 +124,7 @@ service GlpbuddyService {
   // Returns what Home shows: the suggested site and the latest entries.
   rpc GetHome(GetHomeRequest) returns (GetHomeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
-    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days, today's protein, calories and water with the daily targets, and the newest entries."};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days and, while maintenance mode is on, where it stands against the maintenance band, today's protein, calories and water with the daily targets, and the newest entries."};
   }
   // Returns the schedule of one of the caller's medications; not_found when it has none.
   rpc GetSchedule(GetScheduleRequest) returns (GetScheduleResponse) {
@@ -199,7 +199,7 @@ service GlpbuddyService {
   // and BMI, computed now.
   rpc GetWeightSeries(GetWeightSeriesRequest) returns (GetWeightSeriesResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
-    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, and BMI in tenths when a height is set."};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, while maintenance mode is on the band, where the latest weight stands against it and the change per week since maintenance began, and BMI in tenths when a height is set."};
   }
 
   // Returns the estimated level of each medication over a range, computed now from the doses logged and the
@@ -938,6 +938,24 @@ message HomeWeight {
   Mass change_since_start = 2;
   // The latest weight minus the last on or before 30 days ago, else the earliest; unset when that is the latest.
   Mass change_last_30_days = 3;
+  // Unset while maintenance mode is off.
+  BandStatus band = 4;
+}
+
+enum BandPosition {
+  BAND_POSITION_UNSPECIFIED = 0;
+  BAND_POSITION_INSIDE = 1;
+  BAND_POSITION_ABOVE = 2;
+  BAND_POSITION_BELOW = 3;
+}
+
+// Where the latest weight stands against the maintenance band; position unspecified and distance unset without a
+// weight, distance unset inside.
+message BandStatus {
+  Mass low = 1;
+  Mass high = 2;
+  BandPosition position = 3;
+  Mass distance = 4;
 }
 
 // What Home says about one active medication's next dose.
@@ -1328,6 +1346,11 @@ message GetWeightSeriesResponse {
   Mass goal_distance = 10;
   // BMI from the latest weight and the height, in tenths (257 is 25.7); 0 without either.
   int32 bmi_tenths = 11;
+  // Unset while maintenance mode is off.
+  BandStatus band = 12;
+  // While maintenance mode is on, the trend's change per week from the first day with a weight on or after the
+  // maintenance date to the latest; unset with fewer than two such days.
+  Mass maintenance_change_per_week = 13;
 }
 
 // The level chart's ranges, in days ending now, or the whole record (design spec 8.3).
