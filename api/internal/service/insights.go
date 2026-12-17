@@ -140,6 +140,10 @@ func (s *Service) insights(ctx context.Context, userID string, loc *time.Locatio
 			periodsTo = last
 		}
 	}
+	// No period runs past today: the amount in effect is not known for days that have not happened.
+	if today := schedule.DateOf(s.now(), loc); before(today, periodsTo) {
+		periodsTo = today
+	}
 	periods := insights.DosePeriods(doses, loc, from, periodsTo)
 	stored, err := store.WeightsBetween(ctx, s.db, userID, weight.Midnight(from.AddDays(1-constants.WeightTrendDays), loc).Unix(), end)
 	if err != nil {

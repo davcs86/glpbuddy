@@ -46,7 +46,7 @@ export function insightsView(
 		return {
 			key: `${p.amountMinor}:${p.fromDate}`,
 			amount: formatAmount(p.amountMinor, res.unit),
-			dates: `${short(p.fromDate)} – ${p.toDate === res.toDate && res.toDate === o.today ? '…' : short(p.toDate)}`,
+			dates: `${short(p.fromDate)} – ${p.toDate === o.today ? '…' : short(p.toDate)}`,
 			doses: p.doses,
 			weeks: weeksOf(p.days),
 			weights: start && end ? `${formatMass(start, o.weightUnit, false)} → ${formatMass(end, o.weightUnit, false)}` : null,

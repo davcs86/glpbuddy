@@ -177,6 +177,17 @@ test('weekly intake averages state targets and leave out a kind not logged', asy
 	);
 });
 
+test('a custom range ending after today stops the last period at today', async ({ browser, page }) => {
+	test.setTimeout(120_000);
+	await freshMember(browser, page);
+	await record(page);
+	await page.goto(`/insights?range=custom&from=${madridDate(-63)}&to=${madridDate(30)}`);
+	const rows = block(page, 'By dose').getByRole('row');
+	await expect(rows).toHaveCount(3);
+	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} – …$/);
+	await expect(rows.nth(2).getByRole('cell').nth(2)).toHaveText('5.1');
+});
+
 test('a custom start outside 2000 to 2100 shows the range sentence, not an error page', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	const res = await page.goto(`/insights?range=custom&from=0099-09-01&to=${madridDate(0)}`);

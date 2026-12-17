@@ -154,6 +154,17 @@ func TestGetInsightsRanges(t *testing.T) {
 	}
 }
 
+func TestInsightsPeriodsStopAtToday(t *testing.T) {
+	e, _, tk := weightEnv(t, insightsNow, "Europe/Madrid")
+	ozempicDoses(t, e, tk)
+	got := insightsOf(t, e, tk, custom("2026-09-01", "2027-03-31"))
+	p := periodsOf(got)
+	last := p[len(p)-1]
+	if got.GetToDate() != "2027-03-31" || last.to != "2026-11-02" || last.day != 12 {
+		t.Errorf("to %s, last period %+v, want the requested 2027-03-31 and a last period ending today after 12 days", got.GetToDate(), last)
+	}
+}
+
 func TestInsightsMedicationChoice(t *testing.T) {
 	e, _, tk := weightEnv(t, insightsNow, "Europe/Madrid")
 	ctx := context.Background()
