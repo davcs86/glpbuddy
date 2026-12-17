@@ -44,7 +44,7 @@ probes:
 - The rate limits and probes copy HBT's manifest. `/healthz/api` passes the API's `/healthz` through, which from
   plan 9 includes the reminder checks, so no separate reminder probe exists.
 - What the platform's owner does that no manifest does: put people in the groups `glpbuddy`, `glpbuddy-member` and
-  `glpbuddy-admin`, and run `glpbuddy-api admin create <username> --role admin` for the first administrator.
+  `glpbuddy-admin`; each account is made at the person's first sign-in (`external_accounts: provision`).
 
 ## Plan 9 (reminders)
 

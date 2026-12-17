@@ -612,7 +612,7 @@ func TestUnknownExternalAccountsIsRefused(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "EXTERNAL_ACCOUNTS") || strings.Contains(err.Error(), "everyone") {
 		t.Fatalf("err %v, want one naming EXTERNAL_ACCOUNTS without the value", err)
 	}
-	if _, err := identity.ParseExternalAccounts("existing"); err != nil {
+	if _, err := identity.ParseExternalAccounts("provision"); err != nil {
 		t.Fatalf("tenantkit.yaml's external_accounts: %v", err)
 	}
 }
