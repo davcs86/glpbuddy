@@ -668,6 +668,8 @@ message Dose {
   LateQuestion late_question = 9;
   // Whether the person chose not to link it to a scheduled dose.
   bool unlinked = 10;
+  // Where it was added; set when it is added, never changed.
+  EntrySource source = 11;
 }
 
 // A dose as the person writes it.
@@ -790,6 +792,13 @@ message PutSiteSettingsRequest {
 }
 
 message PutSiteSettingsResponse {}
+
+// Where an entry was added: in glpbuddy, or by an MCP client (design spec 21).
+enum EntrySource {
+  ENTRY_SOURCE_UNSPECIFIED = 0;
+  ENTRY_SOURCE_APP = 1;
+  ENTRY_SOURCE_MCP = 2;
+}
 
 // A kind of entry on the timeline.
 enum EntryType {
@@ -1127,6 +1136,8 @@ message Weight {
   string note = 4;
   // The unit the weight was typed in: kilograms, or pounds (stones are typed as pounds); its column is exact.
   WeightUnit typed_unit = 5;
+  // Where it was added; set when it is added, never changed.
+  EntrySource source = 6;
 }
 
 // A weight as the person writes it.
@@ -1462,6 +1473,8 @@ message SideEffect {
   string note = 6;
   // Unset when no dose was taken within 7 days before.
   Attribution attributed = 7;
+  // Where it was added; set when it is added, never changed.
+  EntrySource source = 8;
 }
 
 // A side effect as the person writes it.
@@ -1681,6 +1694,8 @@ message Intake {
   // The unit the water was typed in; its column is exact. Unspecified unless water.
   WaterUnit water_typed_unit = 6;
   string note = 7;
+  // Where it was added; set when it is added, never changed.
+  EntrySource source = 8;
 }
 
 message LogIntakeRequest {

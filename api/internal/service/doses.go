@@ -25,7 +25,7 @@ var lateStates = map[apiv1.LateState]string{apiv1.LateState_LATE_STATE_PENDING: 
 // doseMsg is d on the wire at now: a pending question past its time has lapsed, keeping the usual day.
 func doseMsg(d store.Dose, now time.Time) *apiv1.Dose {
 	msg := &apiv1.Dose{Id: d.ID, MedicationId: d.MedicationID, TakenAt: instant(d.TakenAt), AmountMinor: d.AmountMinor,
-		Unit: d.Unit, Site: reverse(siteNames, d.Site), Note: d.Note, Unlinked: d.Unlinked}
+		Unit: d.Unit, Site: reverse(siteNames, d.Site), Note: d.Note, Unlinked: d.Unlinked, Source: sourceMsg(d.Source)}
 	if d.Settles != nil {
 		msg.Settles = occurrenceMsg(*d.Settles)
 	}
@@ -86,6 +86,7 @@ func (s *Service) LogDose(ctx context.Context, req *connect.Request[apiv1.LogDos
 	if err != nil {
 		return nil, err
 	}
+	d.Source = sourceOf(ctx)
 	id, err := store.LogDose(ctx, s.db, caller(ctx), d, s.now())
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, notFound()
