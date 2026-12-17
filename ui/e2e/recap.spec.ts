@@ -15,7 +15,7 @@ const words = (days: number) =>
 
 /** Logs a dose of the only (or the named) medication, days from today at 09:00, at the site named (an injection). */
 async function doseOn(page: Page, amount: string, days: number, site?: string) {
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('09:00');
@@ -26,7 +26,7 @@ async function doseOn(page: Page, amount: string, days: number, site?: string) {
 
 /** Logs a weight in kg, days from today at 08:00. */
 async function weightOn(page: Page, kg: string, days: number) {
-	await page.goto('/weight/new');
+	await hydrated(page, '/weight/new');
 	await page.getByLabel('Weight (kg)').fill(kg);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('08:00');
@@ -36,7 +36,7 @@ async function weightOn(page: Page, kg: string, days: number) {
 
 /** Logs one built-in effect, days from today at 10:00. */
 async function effectOn(page: Page, name: string, days: number) {
-	await page.goto('/side-effects/new');
+	await hydrated(page, '/side-effects/new');
 	await page.getByRole('checkbox', { name, exact: true }).check();
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('10:00');
@@ -106,7 +106,7 @@ test('maintenance on', async ({ browser, page }) => {
 	await sheet.getByRole('button', { name: 'Turn on' }).click();
 	await expect(sheet).toBeHidden();
 	// The weight form's time is now, so today's entry is never in the future.
-	await page.goto('/weight/new');
+	await hydrated(page, '/weight/new');
 	await page.getByLabel('Weight (kg)').fill('80');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/weight');
