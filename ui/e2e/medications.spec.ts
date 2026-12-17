@@ -50,7 +50,7 @@ test('Home invites a new person to add a medication; a catalogue one with a pres
 	await expect(page.getByText('My compound · pill')).toBeVisible();
 
 	// The preset strength prefills the first dose.
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await page.getByRole('radio', { name: 'Ozempic' }).check();
 	await expect(page.getByLabel('Amount')).toHaveValue('0.25');
 });
@@ -58,7 +58,7 @@ test('Home invites a new person to add a medication; a catalogue one with a pres
 test('an archived medication keeps its doses on the timeline, and is restored', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 	await expect(page.getByRole('link', { name: /Dose · Mounjaro 2\.5 mg · Abdomen, upper left/ })).toBeVisible();

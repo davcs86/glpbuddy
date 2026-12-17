@@ -1,10 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember, hydrated } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
-	const now = new Date(Date.now() + days * 86_400_000);
+	const now = new Date(madridDay(days));
 	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now);
 }
 

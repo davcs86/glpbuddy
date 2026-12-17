@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
-	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 }
 
 /** Logs a dose of the only (or the named) medication, days from today at 09:00, at the site named (an injection). */
 async function doseOn(page: Page, amount: string, days: number, site?: string, medication?: string) {
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	if (medication) await page.getByRole('radio', { name: medication }).check();
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
@@ -20,7 +20,7 @@ async function doseOn(page: Page, amount: string, days: number, site?: string, m
 
 /** Logs a weight in kg, days from today at 08:00. */
 async function weightOn(page: Page, kg: string, days: number) {
-	await page.goto('/weight/new');
+	await hydrated(page, '/weight/new');
 	await page.getByLabel('Weight (kg)').fill(kg);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('08:00');
@@ -30,7 +30,7 @@ async function weightOn(page: Page, kg: string, days: number) {
 
 /** Logs one built-in effect, days from today at 10:00. */
 async function effectOn(page: Page, name: string, days: number) {
-	await page.goto('/side-effects/new');
+	await hydrated(page, '/side-effects/new');
 	await page.getByRole('checkbox', { name, exact: true }).check();
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('10:00');
@@ -263,7 +263,7 @@ test('weeks with the same label in two years both render, hydrated, with no cons
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/intake');
 	}
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await page.getByLabel('Amount').fill('3');
 	await page.getByLabel('Date').fill(older);
 	await page.getByLabel('Time').fill('09:00');

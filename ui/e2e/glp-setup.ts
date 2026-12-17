@@ -54,6 +54,12 @@ export async function addMedication(page: Page, choice: string, strength?: strin
 	await expect(page).toHaveURL('/medications');
 }
 
+/** Noon UTC of the Madrid calendar day days from today: in Madrid it is that date at any hour and across DST. */
+export function madridDay(days: number): number {
+	const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now()).split('-').map(Number);
+	return Date.UTC(y, m - 1, d + days, 12);
+}
+
 /** Opens a page and waits for it to hydrate, so a click on a data-drawer link opens its sheet. */
 export async function hydrated(page: Page, path: string) {
 	await page.goto(path);

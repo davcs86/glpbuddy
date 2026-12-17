@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, createMember, freshMember, hydrated, signInMember, welcome } from './glp-setup';
+import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
-	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 }
 
 /** Adds a weight in kg through the Weight page's sheet, days from today at 08:00. */
@@ -20,7 +20,7 @@ async function addWeight(page: Page, kg: string, days: number) {
 
 /** Logs a dose of the only (or the named) medication on its own page, days from today at 09:00. */
 async function doseOn(page: Page, amount: string, days: number, medication?: string) {
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	if (medication) await page.getByRole('radio', { name: medication }).check();
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
@@ -144,7 +144,7 @@ test('a note-only edit keeps a weight typed in pounds exactly as typed', async (
 	await page.goto('/profile');
 	await page.getByRole('radio', { name: 'lb', exact: true }).check();
 	await save(page);
-	await page.goto('/weight/new');
+	await hydrated(page, '/weight/new');
 	await page.getByLabel('Weight (lb)').fill('176.4');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/weight');
@@ -216,7 +216,7 @@ test('a time a spring-forward skips is kept on its own day, just after the chang
 	await signInMember(page, await createMember(browser));
 	await welcome(page, 'America/Santiago');
 	// Santiago's clocks went from 00:00 to 01:00 on 6 September 2026: 00:30 that day is 01:30, not 23:30 the day before.
-	await page.goto('/weight/new');
+	await hydrated(page, '/weight/new');
 	await page.getByLabel('Weight (kg)').fill('80');
 	await page.getByLabel('Date').fill('2026-09-06');
 	await page.getByLabel('Time').fill('00:30');
@@ -233,7 +233,7 @@ test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 	test('the weight form is its own page and refuses an empty weight', async ({ browser, page }) => {
 		await freshMember(browser, page);
-		await page.goto('/weight/new');
+		await hydrated(page, '/weight/new');
 		await expect(page.getByRole('heading', { level: 1, name: 'Add weight' })).toBeVisible();
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page.getByText('Enter a weight from 20 to 500 kg').first()).toBeVisible();

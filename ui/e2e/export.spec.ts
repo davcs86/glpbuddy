@@ -1,15 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
-	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 }
 
 /** Logs one dose of the only medication, days from today at 09:00. */
 async function doseOn(page: Page, amount: string, days: number) {
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('09:00');

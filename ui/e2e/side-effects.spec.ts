@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember, hydrated } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
-	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
+	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 }
 
 /** Logs a dose of the only medication on its own page, days from today at 09:00. */
 async function doseOn(page: Page, amount: string, days: number) {
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('09:00');
@@ -20,7 +20,7 @@ const entries = (page: Page) => page.getByRole('heading', { level: 2, name: 'Ent
 
 /** Logs side effects on their own page (names ticked), now unless a date and time are given. */
 async function logOwn(page: Page, names: string[], when?: { days: number; time: string }) {
-	await page.goto('/side-effects/new');
+	await hydrated(page, '/side-effects/new');
 	for (const n of names) await page.getByRole('checkbox', { name: n, exact: true }).check();
 	if (when) {
 		await page.getByLabel('Date').fill(madridDate(when.days));
@@ -123,14 +123,14 @@ test('thirty own names disable Add with the reason', async ({ browser, page }) =
 
 test('severity is optional and can be cleared', async ({ browser, page }) => {
 	await freshMember(browser, page);
-	await page.goto('/side-effects/new');
+	await hydrated(page, '/side-effects/new');
 	await expect(page.getByRole('radio', { name: 'Not sure' })).toBeChecked();
 	await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/side-effects');
 	await expect(entries(page).getByRole('link', { name: / Nausea$/ })).toBeVisible();
 
-	await page.goto('/side-effects/new');
+	await hydrated(page, '/side-effects/new');
 	await page.getByRole('checkbox', { name: 'Fatigue', exact: true }).check();
 	await page.getByRole('radio', { name: 'Mild' }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -171,7 +171,7 @@ test('edit and delete a side effect', async ({ browser, page }) => {
 test('the timeline and Home show side effects', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await logOwn(page, ['Nausea']);
-	await page.goto('/side-effects/new');
+	await hydrated(page, '/side-effects/new');
 	await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
 	await page.getByRole('radio', { name: 'Mild' }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -209,7 +209,7 @@ test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 	test('the log form is its own page and refuses nothing ticked', async ({ browser, page }) => {
 		await freshMember(browser, page);
-		await page.goto('/side-effects/new');
+		await hydrated(page, '/side-effects/new');
 		await expect(page.getByRole('heading', { level: 1, name: 'Log side effect' })).toBeVisible();
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page.getByText('Choose what you felt').first()).toBeVisible();

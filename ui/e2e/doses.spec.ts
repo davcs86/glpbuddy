@@ -45,7 +45,7 @@ test('a dose logged at the suggested site moves the next suggestion', async ({ b
 test('a dose is edited and deleted from the timeline', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
-	await page.goto('/doses/new');
+	await hydrated(page, '/doses/new');
 	await page.getByLabel('Note').fill('after breakfast');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
@@ -109,7 +109,7 @@ test.describe('without JavaScript', () => {
 		await freshMember(browser, page);
 		await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
 		await addMedication(page, 'Ozempic (semaglutide, injection)');
-		await page.goto('/doses/new');
+		await hydrated(page, '/doses/new');
 		await page.getByRole('radio', { name: 'Ozempic' }).check();
 		await page.getByLabel('Amount').fill('0.25');
 		await page.getByRole('radio', { name: 'Right thigh, not used yet' }).check();
@@ -125,7 +125,7 @@ test.describe('without JavaScript', () => {
 		await freshMember(browser, page);
 		await addMedication(page, 'Ozempic (semaglutide, injection)');
 		await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
-		await page.goto('/doses/new');
+		await hydrated(page, '/doses/new');
 		await expect(page.getByRole('heading', { level: 1, name: 'Log dose' })).toBeVisible();
 		await expect(page.getByRole('button', { name: /Abdomen/ })).toHaveCount(0);
 		await expect(page.getByRole('radio', { name: 'Abdomen, upper left, not used yet, Next' })).toBeChecked();
@@ -142,7 +142,7 @@ test.describe('without JavaScript', () => {
 		await page.goto('/timeline?range=custom&from=2026-01-01&to=2026-01-03');
 		await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.25 mg · Right thigh/ })).toBeVisible();
 
-		await page.goto('/doses/new');
+		await hydrated(page, '/doses/new');
 		await page.getByRole('radio', { name: 'Rybelsus' }).check();
 		await page.getByLabel('Amount').fill('3');
 		await page.getByRole('button', { name: 'Save' }).click();
