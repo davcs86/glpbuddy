@@ -96,10 +96,10 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
    five with the most entries, ties as `compareEffects`. Maintenance: whole weeks since the date; the share is the
    local days from the date to today that have a weight whose last entry is inside the current band, over the days
    that have a weight, rounded half away from zero; a day without a weight counts neither way. (Task 4.)
-7. **One page** (12.3: "a one-page PDF"). **Recommended:** at most `MaxRecapMedications = 12` medications (beyond
+7. **One page** (12.3: "a one-page PDF"). **Recommended:** at most `MaxRecapMedications = 3` medications (beyond
    that, those whose last dose is most recent, in first-dose order, and "and {n} more") and `MaxRecapSteps = 12`
-   steps per medication (the last twelve, after "… →"); a test pins one page at those caps with 60-character names.
-   (Tasks 4, 5.)
+   steps per medication (the last twelve, after "… →"); a test pins one page at those caps with 60-character names
+   and the widest valid amounts. 3 is what guarantees one page for any valid record (measured in Task 4). (Tasks 4, 5.)
 8. **Where the recap is reached.** Spec 17's navigation lists no Recap entry. **Recommended:** a non-primary entry
    "Recap" after "Export". `/recap?pdf=<reason>` carries a refused download back (plan 10's pattern); no other
    parameter. (Task 5.)
@@ -136,7 +136,7 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
   "Not now", each as typed.
 - **Derived on read, never stored** (AGENTS rule 9): low, high, where the latest weight stands, the maintenance per
   week, the offer, and every recap fact. Stored: the date, the band as typed, the dismissal instant.
-- **Constants** (`api/internal/constants/constants.go`): `MaxRecapMedications = 12`, `MaxRecapSteps = 12`,
+- **Constants** (`api/internal/constants/constants.go`): `MaxRecapMedications = 3`, `MaxRecapSteps = 12`,
   `RecapTopEffects = 5`. UI (`ui/src/lib/server/constants.ts`): `BAND_HALF_DEFAULT = { kg: '2', lb: '5' }`;
   `ui/src/lib/glp.ts` mirrors `MIN_BAND_HALF_GRAMS = 100`, `MAX_BAND_HALF_GRAMS = 20_000`,
   `MIN_BAND_HALF_CENTI_POUNDS = 22`, `MAX_BAND_HALF_CENTI_POUNDS = 4409` (the contract's rules).

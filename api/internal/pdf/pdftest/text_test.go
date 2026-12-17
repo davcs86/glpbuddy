@@ -27,3 +27,17 @@ func TestPageTextsReadsBackWhatPdfDrew(t *testing.T) {
 		t.Fatalf("texts %q, want %q", pages, want)
 	}
 }
+
+func TestArrowsCountsOnlyArrows(t *testing.T) {
+	d := pdf.New(time.Date(2026, 12, 16, 9, 0, 0, 0, time.UTC), "t", "f")
+	d.Table([]pdf.Col{{Title: "Date", Width: 40}}, [][]string{{"3 Sep 2026"}})
+	d.Paragraph("a → b")
+	d.Paragraph("c → d → e")
+	b, err := d.Bytes(1 << 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pdftest.Arrows(t, b); !slices.Equal(got, []int{3}) {
+		t.Fatalf("arrows %v, want [3]: the table's rule is not one", got)
+	}
+}

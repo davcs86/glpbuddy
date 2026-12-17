@@ -56,3 +56,14 @@ func TestReached(t *testing.T) {
 		}
 	}
 }
+
+func TestShare(t *testing.T) {
+	b := maintenance.Band{Centre: units.FromGrams(80000), Half: units.FromGrams(2000)}
+	var days []units.Mass
+	for _, g := range []int64{78000, 79000, 82000, 82001, 77999} {
+		days = append(days, units.FromGrams(g))
+	}
+	if got := maintenance.Share(days, b); got != 3 {
+		t.Fatalf("Share = %d, want 3", got)
+	}
+}

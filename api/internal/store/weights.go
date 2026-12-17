@@ -107,6 +107,13 @@ func LastWeightBefore(ctx context.Context, db *kitstore.DB, userID string, befor
 		ORDER BY measured_at DESC, id DESC LIMIT 1`, userID, before)
 }
 
+// LowestWeightFrom returns userID's weight with the least grams measured at or after from, the earliest of a tie, or
+// sql.ErrNoRows.
+func LowestWeightFrom(ctx context.Context, db *kitstore.DB, userID string, from int64) (Weight, error) {
+	return oneWeight(ctx, db, "lowest weight", ` WHERE user_id = ? AND measured_at >= ?
+		ORDER BY grams, measured_at, id LIMIT 1`, userID, from)
+}
+
 // ListWeights returns up to limit of userID's weights in r, newest first (ties by id, descending).
 func ListWeights(ctx context.Context, db *kitstore.DB, userID string, r Range, limit int) ([]Weight, error) {
 	q, args := ranged(weightSelect+` WHERE user_id = ?`, []any{userID}, r, "measured_at", "id", "<")

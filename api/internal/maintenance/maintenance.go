@@ -57,3 +57,14 @@ func Reached(trendGrams []int64, startingGrams, goalGrams int64) bool {
 	}
 	return false
 }
+
+// Share is how many of the weights are inside the band.
+func Share(days []units.Mass, b Band) int {
+	n := 0
+	for _, w := range days {
+		if p, _ := b.Where(w); p == Inside {
+			n++
+		}
+	}
+	return n
+}

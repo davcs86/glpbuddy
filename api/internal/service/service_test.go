@@ -316,6 +316,14 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 				Sections: []apiv1.PdfSection{apiv1.PdfSection_PDF_SECTION_DOSES}}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/GetRecap": func(ctx context.Context, tk string) error {
+			_, err := c.GetRecap(ctx, as(tk, &apiv1.GetRecapRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ExportRecapPdf": func(ctx context.Context, tk string) error {
+			_, err := c.ExportRecapPdf(ctx, as(tk, &apiv1.ExportRecapPdfRequest{}))
+			return err
+		},
 		"/glpbuddy.v1.GlpbuddyService/GetInsights": func(ctx context.Context, tk string) error {
 			_, err := c.GetInsights(ctx, as(tk, &apiv1.GetInsightsRequest{Range: apiv1.InsightsRange_INSIGHTS_RANGE_THREE_MONTHS}))
 			return err

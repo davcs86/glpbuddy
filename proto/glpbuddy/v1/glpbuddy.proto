@@ -324,6 +324,15 @@ service GlpbuddyService {
   rpc ExportPdf(ExportPdfRequest) returns (ExportPdfResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
   }
+  // Returns the recap of the caller's treatment so far: facts in a fixed order, computed now, never stored.
+  rpc GetRecap(GetRecapRequest) returns (GetRecapResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
+  // Makes the one-page recap PDF; made now, never stored; resource_exhausted export_running while another export of
+  // the caller's is being made.
+  rpc ExportRecapPdf(ExportRecapPdfRequest) returns (ExportRecapPdfResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -2125,5 +2134,69 @@ message ExportPdfRequest {
 }
 
 message ExportPdfResponse {
+  bytes pdf = 1;
+}
+
+message GetRecapRequest {}
+
+message RecapWeight {
+  Mass starting = 1;
+  Mass current = 2;
+  Mass lowest = 3;
+  // Current less starting, column by column.
+  Mass change = 4;
+}
+
+message RecapMedication {
+  string medication_id = 1;
+  string name = 2;
+  string unit = 3;
+  bool archived = 4;
+  // "2006-01-02", local.
+  string first_dose_date = 5;
+  int32 doses = 6;
+  // The amount of the last dose.
+  int64 current_amount_minor = 7;
+  // The amounts in time order, consecutive repeats merged; the last MaxRecapSteps.
+  repeated int64 steps_minor = 8;
+  // Earlier steps were left out.
+  bool earlier_steps = 9;
+}
+
+message RecapMaintenance {
+  // "2006-01-02", local.
+  string since_date = 1;
+  int32 weeks = 2;
+  // Local days from the since date to today with a weight.
+  int32 weighed_days = 3;
+  // Of the weighed days, those whose last weight is inside the band, rounded half away from zero.
+  int32 inside_percent = 4;
+  Mass low = 5;
+  Mass high = 6;
+}
+
+message GetRecapResponse {
+  // False without a dose, and then nothing else is set.
+  bool enough = 1;
+  // "2006-01-02", local: the first dose's day.
+  string start_date = 2;
+  int32 weeks = 3;
+  // Unset without a weight.
+  RecapWeight weight = 4;
+  // In first-dose order: at most MaxRecapMedications, those whose last dose is most recent.
+  repeated RecapMedication medications = 5;
+  int32 more_medications = 6;
+  bool has_injections = 7;
+  int32 sites_used = 8;
+  int32 sites_total = 9;
+  // The most logged first, at most RecapTopEffects.
+  repeated EffectCount top_effects = 10;
+  // Unset while maintenance mode is off.
+  RecapMaintenance maintenance = 11;
+}
+
+message ExportRecapPdfRequest {}
+
+message ExportRecapPdfResponse {
   bytes pdf = 1;
 }
