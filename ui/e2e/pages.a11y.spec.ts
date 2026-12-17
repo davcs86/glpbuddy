@@ -224,6 +224,13 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/insights', '/insights?range=start', custom, '/insights?range=custom&from=2026-02-01&to=2026-01-01']);
 		});
 
+		test(`the export page passes axe`, async ({ browser, context, page }) => {
+			test.setTimeout(60_000);
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			await checkPages(page, theme, ['/export', '/export?pdf=too_long', '/export?pdf=running', '/export?data=failed']);
+		});
+
 		test(`the notifications page passes axe`, async ({ browser, context, page }) => {
 			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);

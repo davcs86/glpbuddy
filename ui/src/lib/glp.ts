@@ -58,3 +58,6 @@ export const MIN_WATER_ML = 1;
 export const MAX_WATER_ML = 10_000;
 export const MIN_WATER_CENTI_FLOZ = 4;
 export const MAX_WATER_CENTI_FLOZ = 33_814;
+
+/** The longest range a PDF covers, both ends included (the API's MaxPdfRangeDays). */
+export const MAX_PDF_RANGE_DAYS = 366;
