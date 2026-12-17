@@ -102,7 +102,7 @@
 							</Table.Row>
 						</Table.Header>
 						<Table.Body>
-							{#each data.byDose as p (p.amount + p.dates)}
+							{#each data.byDose as p (p.key)}
 								<Table.Row>
 									<Table.Head scope="row">{p.amount}</Table.Head>
 									<Table.Cell>{p.dates}</Table.Cell>
@@ -139,7 +139,7 @@
 								</Table.Row>
 							</Table.Header>
 							<Table.Body>
-								{#each data.sites as s (s.label)}
+								{#each data.sites as s (s.key)}
 									<Table.Row>
 										<Table.Head scope="row">{s.label}</Table.Head>
 										<Table.Cell>{s.injections}</Table.Cell>
@@ -161,7 +161,7 @@
 					<p>No side effects in this range.</p>
 				{:else}
 					<ul class="flex flex-col gap-1.5">
-						{#each data.months as m (m.label)}
+						{#each data.months as m (m.key)}
 							<li class="wrap-anywhere">{m.label}: {m.text}</li>
 						{/each}
 					</ul>
@@ -175,7 +175,7 @@
 					<p>No intake in this range.</p>
 				{:else}
 					<ul class="flex flex-col gap-1.5">
-						{#each data.weeks as w (w.label)}
+						{#each data.weeks as w (w.key)}
 							<li class="wrap-anywhere">{w.label}: {w.text}</li>
 						{/each}
 					</ul>

@@ -35,7 +35,7 @@ const targetOf = (n: bigint | undefined) => (n !== undefined && n > 0n ? String(
 /** The page's tables and lists as text, from one GetInsights answer. */
 export function insightsView(
 	res: GetInsightsResponse,
-	o: { weightUnit: WeightUnitName; water: WaterUnitName; today: string; names: Map<string, string> }
+	o: { weightUnit: WeightUnitName; water: WaterUnitName; today: string }
 ) {
 	const longest = Math.max(1, ...res.byDose.map((p) => p.days));
 	const byDose = res.byDose.map((p) => {
@@ -44,6 +44,7 @@ export function insightsView(
 		const change = massView(p.change);
 		const perWeek = massView(p.changePerWeek);
 		return {
+			key: `${p.amountMinor}:${p.fromDate}`,
 			amount: formatAmount(p.amountMinor, res.unit),
 			dates: `${short(p.fromDate)} – ${p.toDate === res.toDate && res.toDate === o.today ? '…' : short(p.toDate)}`,
 			doses: p.doses,
@@ -58,6 +59,7 @@ export function insightsView(
 	const most = Math.max(1, ...res.bySite.map((s) => s.injections));
 	const sites = res.hasInjections
 		? res.bySite.map((s) => ({
+				key: s.site,
 				label: SITES[s.site - 1]?.label ?? '',
 				injections: s.injections,
 				last: full(s.lastDate),
@@ -65,7 +67,7 @@ export function insightsView(
 				bar: s.injections / most
 			}))
 		: null;
-	const months = res.sideEffectsByMonth.map((m) => ({ label: monthLabel(m.month), text: counts(m.counts) }));
+	const months = res.sideEffectsByMonth.map((m) => ({ key: m.month, label: monthLabel(m.month), text: counts(m.counts) }));
 	const t = res.targets;
 	const weeks = res.intakeByWeek.map((w) => {
 		const parts: string[] = [];
@@ -77,7 +79,14 @@ export function insightsView(
 			const target = goal && goal.millilitres > 0 ? waterNumber(goal, o.water) : null;
 			parts.push(`water ${againstTarget(waterNumber(water, o.water), target, unitWord('water', o.water))}`);
 		}
-		return { label: `Week of ${short(w.weekStart)}`, text: parts.join(' · ') };
+		return { key: w.weekStart, label: `Week of ${short(w.weekStart)}`, text: parts.join(' · ') };
 	});
 	return { byDose, showWeights, sites, months, weeks };
 }
+
+/** What the person reads for each refusal of GetInsights; undefined for any other. */
+export const insightsRefusal = (name: string): string | undefined =>
+	({
+		insights_range: 'Choose a start on or before the end, at most 10 years apart.',
+		insights_too_large: 'This range holds too many entries to summarise. Choose a shorter range.'
+	})[name];

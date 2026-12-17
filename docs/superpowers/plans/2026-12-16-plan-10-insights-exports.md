@@ -314,7 +314,7 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
 **Interfaces — Produces:**
 - `ui/src/lib/server/insights.ts`: `INSIGHTS_RANGES` (`3m`, the default, `6m`, `start`, `custom` with their labels and
   `InsightsRange`); `INSIGHTS_SENTENCE` (the fixed sentence); `insightsView(res: GetInsightsResponse, o: { weightUnit:
-  WeightUnitName; water: WaterUnitName; today: string; names: Map<string, string> })` → `{ byDose: { amount; dates;
+  WeightUnitName; water: WaterUnitName; today: string })` → `{ byDose: { amount; dates;
   doses; weeks; weights: string | null; change: string | null; perWeek: string | null; bar: number }[]; showWeights:
   boolean; sites: { label; injections; last; effects; bar: number }[] | null; months: { label; text }[]; weeks: { label;
   text }[] }` (`dates` "3 Sep – 24 Sep", or "1 Oct – …" when the period reaches `to_date` and that is today; `weeks`

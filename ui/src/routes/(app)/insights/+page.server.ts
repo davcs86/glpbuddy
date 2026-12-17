@@ -3,7 +3,7 @@ import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { waterUnitName } from '../../../lib/intake.js';
 import { weightUnitName } from '../../../lib/weight.js';
 import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
-import { INSIGHTS_RANGES, INSIGHTS_SENTENCE, insightsView } from '../../../lib/server/insights.js';
+import { INSIGHTS_RANGES, INSIGHTS_SENTENCE, insightsRefusal, insightsView } from '../../../lib/server/insights.js';
 import { localFields, msOf } from '../../../lib/server/records.js';
 import type { PageServerLoad } from './$types';
 
@@ -12,12 +12,6 @@ const addDays = (date: string, days: number) => {
 	return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 };
 const isDate = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
-
-/** What the person reads for each refusal of GetInsights. */
-const REFUSALS: Record<string, string> = {
-	insights_range: 'Choose a start on or before the end, at most 10 years apart.',
-	insights_too_large: 'This range holds too many entries to summarise. Choose a shorter range.'
-};
 
 // Insights (the insights page spec): progress by dose and by site, side effects by month and weekly intake averages
 // for a range. The URL holds the range, a custom range's dates and the medication only.
@@ -72,12 +66,11 @@ export const load: PageServerLoad = async (event) => {
 			...insightsView(res, {
 				weightUnit: weightUnitName(profile.weightUnit),
 				water: waterUnitName(profile.waterUnit),
-				today,
-				names: new Map(meds.map((m) => [m.id, m.name]))
+				today
 			})
 		};
 	} catch (err) {
-		const word = err instanceof ConnectError && err.code === Code.InvalidArgument ? REFUSALS[err.rawMessage] : undefined;
+		const word = err instanceof ConnectError && err.code === Code.InvalidArgument ? insightsRefusal(err.rawMessage) : undefined;
 		if (!word) throw toHttpError(err);
 		return { ...page, refusal: word, medicationId: asked, byDose: [], showWeights: false, sites: null, months: [], weeks: [] };
 	}

@@ -208,3 +208,36 @@ test.describe('without JavaScript', () => {
 		await expect(block(page, 'By dose').getByRole('row').nth(1)).toContainText('3 mg');
 	});
 });
+
+test('weeks with the same label in two years both render, hydrated, with no console error', async ({ browser, page }) => {
+	test.setTimeout(120_000);
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+	await freshMember(browser, page);
+	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
+	// 7 Sep is a Monday in 2020 and in 2026: both weeks read "Week of 7 Sep".
+	for (const date of ['2020-09-07', '2026-09-07']) {
+		await page.goto('/intake/new?kind=protein');
+		await page.getByLabel('Amount (g)').fill('50');
+		await page.getByLabel('Date').fill(date);
+		await page.getByLabel('Time').fill('12:00');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/intake');
+	}
+	await page.goto('/doses/new');
+	await page.getByLabel('Amount').fill('3');
+	await page.getByLabel('Date').fill('2020-09-07');
+	await page.getByLabel('Time').fill('09:00');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await page.goto('/insights?range=start');
+	await page.waitForLoadState('networkidle');
+	await expect(block(page, 'Intake, weekly averages').getByRole('listitem')).toHaveText([
+		/^Week of 7 Sept?: protein 50 g$/,
+		/^Week of 7 Sept?: protein 50 g$/
+	]);
+	await page.getByRole('link', { name: '6 months' }).click();
+	await expect(page).toHaveURL(/range=6m/);
+	expect(errors).toEqual([]);
+});
