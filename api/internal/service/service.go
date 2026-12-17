@@ -113,7 +113,7 @@ func (s *Service) GetProfile(ctx context.Context, _ *connect.Request[apiv1.GetPr
 }
 
 func (s *Service) CreateProfile(ctx context.Context, req *connect.Request[apiv1.CreateProfileRequest]) (*connect.Response[apiv1.CreateProfileResponse], error) {
-	p, err := profileFrom(req.Msg.GetSettings())
+	p, err := profileFrom(req.Msg.GetSettings(), s.now())
 	if err != nil {
 		return nil, err
 	}
@@ -123,21 +123,30 @@ func (s *Service) CreateProfile(ctx context.Context, req *connect.Request[apiv1.
 	case err != nil:
 		return nil, s.internal(ctx, "create profile", err)
 	}
-	return connect.NewResponse(&apiv1.CreateProfileResponse{Profile: profileMsg(p)}), nil
+	stored, err := store.GetProfile(ctx, s.db, caller(ctx))
+	if err != nil {
+		return nil, s.internal(ctx, "create profile", err)
+	}
+	return connect.NewResponse(&apiv1.CreateProfileResponse{Profile: profileMsg(stored)}), nil
 }
 
 func (s *Service) UpdateProfile(ctx context.Context, req *connect.Request[apiv1.UpdateProfileRequest]) (*connect.Response[apiv1.UpdateProfileResponse], error) {
-	p, err := profileFrom(req.Msg.GetSettings())
+	now := s.now()
+	p, err := profileFrom(req.Msg.GetSettings(), now)
 	if err != nil {
 		return nil, err
 	}
-	switch err := store.UpdateProfile(ctx, s.db, caller(ctx), p, s.now()); {
+	switch err := store.UpdateProfile(ctx, s.db, caller(ctx), p, now); {
 	case errors.Is(err, sql.ErrNoRows):
 		return nil, notFound()
 	case err != nil:
 		return nil, s.internal(ctx, "update profile", err)
 	}
-	return connect.NewResponse(&apiv1.UpdateProfileResponse{Profile: profileMsg(p)}), nil
+	stored, err := store.GetProfile(ctx, s.db, caller(ctx))
+	if err != nil {
+		return nil, s.internal(ctx, "update profile", err)
+	}
+	return connect.NewResponse(&apiv1.UpdateProfileResponse{Profile: profileMsg(stored)}), nil
 }
 
 func (s *Service) ListCatalog(context.Context, *connect.Request[apiv1.ListCatalogRequest]) (*connect.Response[apiv1.ListCatalogResponse], error) {

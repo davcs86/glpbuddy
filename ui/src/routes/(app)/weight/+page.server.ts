@@ -2,11 +2,12 @@ import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { WeightRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatAmount } from '../../../lib/dose.js';
-import { formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
-import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
+import { formatBand, formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
+import { freshProfile, glp, profileOrRedirect, settingsOf } from '../../../lib/server/glp.js';
 import { formatDate, msOf, zonedToMs } from '../../../lib/server/records.js';
-import { massView, weightView } from '../../../lib/server/weights.js';
-import type { PageServerLoad } from './$types';
+import { massView, standing, weightView } from '../../../lib/server/weights.js';
+import { redirect } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
 
 const RANGES = [
 	{ value: 'week', label: '1 week', range: WeightRange.WEEK },
@@ -22,7 +23,17 @@ const addDays = (date: string, days: number) => {
 };
 const dateLabel = (date: string) => formatDate(Date.parse(`${date}T12:00:00Z`), 'UTC');
 
-// The weight page (the weight page spec, without maintenance): the chart of a range, its numbers as text and a
+/** The range and medication a request's URL asks for, as a query string without "?"; nothing else is kept. */
+const viewOf = (q: URLSearchParams) => {
+	const view = new URLSearchParams();
+	const range = RANGES.find((r) => r.value === q.get('range'));
+	if (range) view.set('range', range.value);
+	const medication = q.get('medication');
+	if (medication) view.set('medication', medication);
+	return view.toString();
+};
+
+// The weight page (the weight page spec): the chart of a range, its numbers as text and a
 // table, and the range's entries. The URL holds the range, the medication colouring it and the page token only.
 export const load: PageServerLoad = async (event) => {
 	const profile = await profileOrRedirect(event);
@@ -77,6 +88,12 @@ export const load: PageServerLoad = async (event) => {
 		const distance = massView(s.goalDistance);
 		const change = massView(s.change);
 		const perWeek = massView(s.changePerWeek);
+		const low = massView(s.band?.low);
+		const high = massView(s.band?.high);
+		const band = low && high ? formatBand(low, high, unit) : '';
+		const where = s.band ? standing(s.band, unit) : null;
+		const maintenancePerWeek = massView(s.maintenanceChangePerWeek);
+		const view = viewOf(q);
 		const keep = (extra: Record<string, string>) => {
 			const p = new URLSearchParams({ range: range.value });
 			if (asked) p.set('medication', asked);
@@ -92,16 +109,28 @@ export const load: PageServerLoad = async (event) => {
 			chart: {
 				from: s.fromDate,
 				to: s.toDate,
-				label: `Weight from ${dateLabel(s.fromDate)} to ${dateLabel(s.toDate)}${medName ? `, coloured by the dose of ${medName} in effect` : ''}`,
+				label: `Weight from ${dateLabel(s.fromDate)} to ${dateLabel(s.toDate)}${medName ? `, coloured by the dose of ${medName} in effect` : ''}${band ? `, with the band ${band}` : ''}`,
 				days: days.map((d) => ({ date: d.date, value: d.value, trend: d.trendValue, rank: d.rank })),
 				amounts: amountsMinor.map(amountOf),
 				coloured: s.medicationId !== '',
 				changes: s.doseChanges.map((c) => ({ date: c.date, label: amountOf(c.amountMinor) })),
-				goal: goal ? { value: plotValue(goal, unit), label: `Goal ${formatMass(goal, unit)}` } : null
+				band: low && high ? { low: plotValue(low, unit), high: plotValue(high, unit), label: `Band ${band}` } : null,
+				goal: goal && !band ? { value: plotValue(goal, unit), label: `Goal ${formatMass(goal, unit)}` } : null
 			},
 			days,
-			change: change && perWeek ? `${formatChange(change, unit)} · ${formatChange(perWeek, unit)} per week` : '',
-			goal: goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
+			change: band
+				? change
+					? maintenancePerWeek && profile.maintenance
+						? `${formatChange(change, unit)} · ${formatChange(maintenancePerWeek, unit)} per week since ${profile.maintenance.since}`
+						: formatChange(change, unit)
+					: ''
+				: change && perWeek
+					? `${formatChange(change, unit)} · ${formatChange(perWeek, unit)} per week`
+					: '',
+			offer: s.maintenanceOffer,
+			dismiss: `?${view ? `${view}&` : ''}/dismiss`,
+			maintenance: where?.text ?? '',
+			goal: !band && goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
 			bmi: s.bmiTenths > 0 ? (s.bmiTenths / 10).toFixed(1) : '',
 			entries: list.weights.map((w) => weightView(w, unit, zone)),
 			older: list.nextPageToken ? keep({ page: list.nextPageToken }) : '',
@@ -109,5 +138,19 @@ export const load: PageServerLoad = async (event) => {
 		};
 	} catch (err) {
 		throw toHttpError(err);
+	}
+};
+
+export const actions: Actions = {
+	// "Not now": the offer is dismissed for good; every other setting is sent again from a read made now.
+	dismiss: async (event) => {
+		const fresh = settingsOf(await freshProfile(event));
+		try {
+			await glp(event).updateProfile({ settings: { ...fresh, maintenanceOfferDismissed: true } });
+		} catch (err) {
+			throw toHttpError(err);
+		}
+		const view = viewOf(event.url.searchParams);
+		redirect(303, view ? `/weight?${view}` : '/weight');
 	}
 };

@@ -25,6 +25,14 @@ func round(n, d int64) int64 {
 	return (2*n + d) / (2 * d)
 }
 
+// away is n / d rounded away from zero; d > 0.
+func away(n, d int64) int64 {
+	if n < 0 {
+		return -away(-n, d)
+	}
+	return (n + d - 1) / d
+}
+
 // One US fluid ounce is 29.5735 ml, so a hundredth is 295735 / 10^6 ml.
 const (
 	centiFlozMicro = 295735
@@ -39,6 +47,16 @@ func FromGrams(g int64) Mass {
 // FromCentiPounds is c hundredths of a pound with its grams derived.
 func FromCentiPounds(c int64) Mass {
 	return Mass{Grams: round(c*centiPoundNano, centiPoundDen), CentiPounds: c}
+}
+
+// AwayFromGrams is g with its pounds derived, rounded away from zero, for a distance that must not shrink.
+func AwayFromGrams(g int64) Mass {
+	return Mass{Grams: g, CentiPounds: away(g*centiPoundDen, centiPoundNano)}
+}
+
+// AwayFromCentiPounds is c hundredths of a pound with its grams derived, rounded away from zero.
+func AwayFromCentiPounds(c int64) Mass {
+	return Mass{Grams: away(c*centiPoundNano, centiPoundDen), CentiPounds: c}
 }
 
 // FromMillimetres is mm with its inches derived.

@@ -105,5 +105,40 @@ func TestLoadFailure(t *testing.T) {
 
 func resetLoad(l func() error) {
 	loader, once, loadErr = l, sync.Once{}, nil
-	regularSet, boldSet = nil, nil
+	regularSet, boldSet, regularZero, boldZero = nil, nil, nil, nil
+}
+
+func TestEncodeComposesAndDropsWhatHasNoWidth(t *testing.T) {
+	for _, c := range []struct {
+		in, out string
+		sub     bool
+	}{
+		{"Jose\u0301 Garci\u0301a", "José García", false},
+		{"Nguye\u0302\u0303n Thi\u0323 Ho\u0302\u0300ng", "Nguyễn Thị Hồng", false},
+		{"a\u200db", "ab", true},
+		{"a\u200bb", "ab", true},
+		{"a\ufe0fb", "a?b", true}, // the fonts have no U+FE0F at all: it prints as any rune they lack
+		{"q\u0301", "q", true},
+		{"Sam \U0001F469\u200d\u2695\ufe0f", "Sam ???", true},
+	} {
+		if out, sub := Encode(c.in); out != c.out || sub != c.sub {
+			t.Errorf("Encode(%q) = %q, %v; want %q, %v", c.in, out, sub, c.out, c.sub)
+		}
+	}
+}
+
+func TestZeroAdvanceIsReadFromTheFonts(t *testing.T) {
+	if err := Load(); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range []rune{0x0301, 0x0303, 0x0308, 0x0327, 0x200b, 0x200d} {
+		if !regularZero.has(r) && !boldZero.has(r) {
+			t.Errorf("%U has an advance, want none", r)
+		}
+	}
+	for _, r := range "aZ0 é–…→" {
+		if regularZero.has(r) || boldZero.has(r) {
+			t.Errorf("%U has no advance, want one", r)
+		}
+	}
 }

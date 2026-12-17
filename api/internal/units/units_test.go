@@ -46,3 +46,22 @@ func TestVolumeConversions(t *testing.T) {
 		}
 	}
 }
+
+func TestConversionsAwayFromZero(t *testing.T) {
+	cases := []struct {
+		name      string
+		got, want units.Mass
+	}{
+		{"5 g is 1.10 centi-pounds", units.AwayFromGrams(5), units.Mass{Grams: 5, CentiPounds: 2}},
+		{"a loss of 5 g", units.AwayFromGrams(-5), units.Mass{Grams: -5, CentiPounds: -2}},
+		{"53 centi-pounds is 240.40 g", units.AwayFromCentiPounds(53), units.Mass{Grams: 241, CentiPounds: 53}},
+		{"a whole number of centi-pounds", units.AwayFromGrams(45359237), units.Mass{Grams: 45359237, CentiPounds: 10_000_000}},
+		{"a whole number of grams", units.AwayFromCentiPounds(10_000_000), units.Mass{Grams: 45359237, CentiPounds: 10_000_000}},
+		{"zero", units.AwayFromGrams(0), units.Mass{}},
+	}
+	for _, c := range cases {
+		if c.got != c.want {
+			t.Errorf("%s: %+v, want %+v", c.name, c.got, c.want)
+		}
+	}
+}

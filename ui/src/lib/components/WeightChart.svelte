@@ -3,7 +3,7 @@
 	import { formatTick, type WeightUnitName } from '../weight.js';
 
 	// The weight chart (design spec 9.1, 9.2; COMPONENTS §12): daily values joined in segments coloured by the dose in
-	// effect, the 7-day trend, dose-change markers and the goal. The numbers are also in the page's text and table.
+	// effect, the 7-day trend, dose-change markers and the goal or the maintenance band. The numbers are also in the page's text and table.
 	export type ChartDay = { date: string; value: number; trend: number; rank: number };
 	let {
 		from,
@@ -14,6 +14,7 @@
 		coloured,
 		changes,
 		goal,
+		band,
 		label,
 		describedby
 	}: {
@@ -26,6 +27,8 @@
 		coloured: boolean;
 		changes: { date: string; label: string }[];
 		goal: { value: number; label: string } | null;
+		/** The maintenance band's edges as plotted; with one there is no goal line. */
+		band: { low: number; high: number; label: string } | null;
 		label: string;
 		describedby: string;
 	} = $props();
@@ -41,7 +44,7 @@
 	const x = (date: string) => L + ((dayOf(date) - dayOf(from)) / span) * (W - L - R);
 
 	const scale = $derived.by(() => {
-		const all = [...days.flatMap((d) => [d.value, d.trend]), ...(goal ? [goal.value] : [])];
+		const all = [...days.flatMap((d) => [d.value, d.trend]), ...(goal ? [goal.value] : []), ...(band ? [band.low, band.high] : [])];
 		return ticksFor(Math.min(...all), Math.max(...all));
 	});
 	const y = (v: number) => T + ((scale.high - v) / (scale.high - scale.low)) * (H - T - B);
@@ -76,6 +79,20 @@
 	<text x={W - R} y={H - 6} text-anchor="end" font-size="11" class="fill-muted-foreground" data-tick
 		>{fmtDate(to)}</text
 	>
+	{#if band}
+		<rect x={L} y={y(band.high)} width={W - L - R} height={y(band.low) - y(band.high)} class="fill-muted" />
+		{#each [band.high, band.low] as edge (edge)}
+			<line
+				x1={L}
+				x2={W - R}
+				y1={y(edge)}
+				y2={y(edge)}
+				class="stroke-muted-foreground"
+				stroke-width="1"
+				stroke-dasharray="4 3"
+			/>
+		{/each}
+	{/if}
 	{#if goal}
 		<line
 			x1={L}
@@ -141,6 +158,15 @@
 			<svg viewBox="0 0 20 6" class="h-1.5 w-5" aria-hidden="true">
 				<line x1="0" x2="20" y1="3" y2="3" class="stroke-primary" stroke-width="2.5" stroke-dasharray="6 4" />
 			</svg>7-day trend
+		</li>
+	{/if}
+	{#if band}
+		<li class="flex items-center gap-1.5">
+			<svg viewBox="0 0 20 10" class="h-2.5 w-5" aria-hidden="true">
+				<rect x="0" y="0" width="20" height="10" class="fill-muted" />
+				<line x1="0" x2="20" y1="0.5" y2="0.5" class="stroke-muted-foreground" stroke-width="1" stroke-dasharray="4 3" />
+				<line x1="0" x2="20" y1="9.5" y2="9.5" class="stroke-muted-foreground" stroke-width="1" stroke-dasharray="4 3" />
+			</svg>{band.label}
 		</li>
 	{/if}
 	{#if goal}

@@ -1,6 +1,15 @@
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail } from '@sveltejs/kit';
-import { EntrySource, HeightUnit, WeightUnit, type Length, type Mass, type Weight } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import {
+	BandPosition,
+	EntrySource,
+	HeightUnit,
+	WeightUnit,
+	type BandStatus,
+	type Length,
+	type Mass,
+	type Weight
+} from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import {
 	MAX_HEIGHT_CENTI_INCHES,
 	MAX_HEIGHT_MM,
@@ -13,6 +22,7 @@ import {
 	MIN_WEIGHT_GRAMS
 } from '../glp.js';
 import {
+	formatBand,
 	formatMass,
 	lengthFields,
 	massFields,
@@ -33,6 +43,25 @@ export const massView = (m: Mass | undefined): MassView | undefined =>
 export const lengthView = (l: Length | undefined): LengthView | undefined =>
 	l ? { millimetres: Number(l.millimetres), centiInches: Number(l.centiInches) } : undefined;
 
+
+/** Where the latest weight stands against the band, as the weight page says it; null without a weight. */
+export function standing(
+	b: BandStatus,
+	unit: WeightUnitName
+): { position: 'inside' | 'above' | 'below'; text: string } | null {
+	const low = massView(b.low);
+	const high = massView(b.high);
+	const distance = massView(b.distance);
+	if (!low || !high) return null;
+	if (b.position === BandPosition.INSIDE)
+		return { position: 'inside', text: `Inside the band ${formatBand(low, high, unit)}` };
+	if (!distance) return null;
+	// Outside is never "by 0": grams round up to the hundredth of a kg shown; centi-pounds are shown exactly.
+	const by = formatMass({ grams: Math.ceil(distance.grams / 10) * 10, centiPounds: distance.centiPounds }, unit);
+	if (b.position === BandPosition.ABOVE) return { position: 'above', text: `Above the band by ${by}` };
+	if (b.position === BandPosition.BELOW) return { position: 'below', text: `Below the band by ${by}` };
+	return null;
+}
 
 /** A stored weight as typed, with the text a form in unit draws for it; null without one. */
 export function keptMass(m: Mass | undefined, typed: WeightUnit, unit: WeightUnitName): Kept | null {
@@ -62,7 +91,7 @@ export function readKept(form: FormData, name: string): Kept | null {
 }
 
 /** Whether fields still hold the text drawn for kept. */
-const untouched = (fields: PairFields, kept: Kept | null | undefined): kept is Kept =>
+export const untouched = (fields: PairFields, kept: Kept | null | undefined): kept is Kept =>
 	!!kept && fields.main === kept.main && fields.minor === kept.minor;
 
 /** A weight as lists show it, in unit. */

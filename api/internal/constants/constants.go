@@ -158,3 +158,11 @@ const (
 
 // MaxNtfyTopicPrefixLen is the longest NTFY_TOPIC_PREFIX accepted (design spec 13.3).
 const MaxNtfyTopicPrefixLen = 32
+
+// The recap (design spec 12.3) lists at most MaxRecapMedications medications, which guarantees its one-page PDF, the
+// last MaxRecapSteps dose steps of each and the RecapTopEffects most logged side effects.
+const (
+	MaxRecapMedications = 3
+	MaxRecapSteps       = 12
+	RecapTopEffects     = 5
+)

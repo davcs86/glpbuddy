@@ -20,7 +20,7 @@ type ExportTable struct {
 
 // ExportTables are the tables of the data export, in order.
 var ExportTables = []ExportTable{
-	{"profiles", []string{"created_at", "updated_at"}},
+	{"profiles", []string{"maintenance_offer_dismissed_at", "created_at", "updated_at"}},
 	{"medications", []string{"archived_at", "created_at", "updated_at"}},
 	{"schedules", []string{"created_at", "updated_at"}},
 	{"schedule_steps", []string{"created_at", "updated_at"}},

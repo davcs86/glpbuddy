@@ -207,6 +207,12 @@ const (
 	// GlpbuddyServiceExportPdfProcedure is the fully-qualified name of the GlpbuddyService's ExportPdf
 	// RPC.
 	GlpbuddyServiceExportPdfProcedure = "/glpbuddy.v1.GlpbuddyService/ExportPdf"
+	// GlpbuddyServiceGetRecapProcedure is the fully-qualified name of the GlpbuddyService's GetRecap
+	// RPC.
+	GlpbuddyServiceGetRecapProcedure = "/glpbuddy.v1.GlpbuddyService/GetRecap"
+	// GlpbuddyServiceExportRecapPdfProcedure is the fully-qualified name of the GlpbuddyService's
+	// ExportRecapPdf RPC.
+	GlpbuddyServiceExportRecapPdfProcedure = "/glpbuddy.v1.GlpbuddyService/ExportRecapPdf"
 )
 
 // GlpbuddyServiceClient is a client for the glpbuddy.v1.GlpbuddyService service.
@@ -335,6 +341,11 @@ type GlpbuddyServiceClient interface {
 	// Makes the clinician PDF of a range of the caller's record; made now, never stored; resource_exhausted
 	// export_running while another export of the caller's is being made.
 	ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error)
+	// Returns the recap of the caller's treatment so far: facts in a fixed order, computed now, never stored.
+	GetRecap(context.Context, *connect.Request[v1.GetRecapRequest]) (*connect.Response[v1.GetRecapResponse], error)
+	// Makes the one-page recap PDF; made now, never stored; resource_exhausted export_running while another export of
+	// the caller's is being made.
+	ExportRecapPdf(context.Context, *connect.Request[v1.ExportRecapPdfRequest]) (*connect.Response[v1.ExportRecapPdfResponse], error)
 }
 
 // NewGlpbuddyServiceClient constructs a client for the glpbuddy.v1.GlpbuddyService service. By
@@ -702,6 +713,18 @@ func NewGlpbuddyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(glpbuddyServiceMethods.ByName("ExportPdf")),
 			connect.WithClientOptions(opts...),
 		),
+		getRecap: connect.NewClient[v1.GetRecapRequest, v1.GetRecapResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceGetRecapProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("GetRecap")),
+			connect.WithClientOptions(opts...),
+		),
+		exportRecapPdf: connect.NewClient[v1.ExportRecapPdfRequest, v1.ExportRecapPdfResponse](
+			httpClient,
+			baseURL+GlpbuddyServiceExportRecapPdfProcedure,
+			connect.WithSchema(glpbuddyServiceMethods.ByName("ExportRecapPdf")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -766,6 +789,8 @@ type glpbuddyServiceClient struct {
 	getInsights             *connect.Client[v1.GetInsightsRequest, v1.GetInsightsResponse]
 	exportRecord            *connect.Client[v1.ExportRecordRequest, v1.ExportRecordResponse]
 	exportPdf               *connect.Client[v1.ExportPdfRequest, v1.ExportPdfResponse]
+	getRecap                *connect.Client[v1.GetRecapRequest, v1.GetRecapResponse]
+	exportRecapPdf          *connect.Client[v1.ExportRecapPdfRequest, v1.ExportRecapPdfResponse]
 }
 
 // GetStatus calls glpbuddy.v1.GlpbuddyService.GetStatus.
@@ -1063,6 +1088,16 @@ func (c *glpbuddyServiceClient) ExportPdf(ctx context.Context, req *connect.Requ
 	return c.exportPdf.CallUnary(ctx, req)
 }
 
+// GetRecap calls glpbuddy.v1.GlpbuddyService.GetRecap.
+func (c *glpbuddyServiceClient) GetRecap(ctx context.Context, req *connect.Request[v1.GetRecapRequest]) (*connect.Response[v1.GetRecapResponse], error) {
+	return c.getRecap.CallUnary(ctx, req)
+}
+
+// ExportRecapPdf calls glpbuddy.v1.GlpbuddyService.ExportRecapPdf.
+func (c *glpbuddyServiceClient) ExportRecapPdf(ctx context.Context, req *connect.Request[v1.ExportRecapPdfRequest]) (*connect.Response[v1.ExportRecapPdfResponse], error) {
+	return c.exportRecapPdf.CallUnary(ctx, req)
+}
+
 // GlpbuddyServiceHandler is an implementation of the glpbuddy.v1.GlpbuddyService service.
 type GlpbuddyServiceHandler interface {
 	// Reports that the service is up. Anyone may call.
@@ -1189,6 +1224,11 @@ type GlpbuddyServiceHandler interface {
 	// Makes the clinician PDF of a range of the caller's record; made now, never stored; resource_exhausted
 	// export_running while another export of the caller's is being made.
 	ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error)
+	// Returns the recap of the caller's treatment so far: facts in a fixed order, computed now, never stored.
+	GetRecap(context.Context, *connect.Request[v1.GetRecapRequest]) (*connect.Response[v1.GetRecapResponse], error)
+	// Makes the one-page recap PDF; made now, never stored; resource_exhausted export_running while another export of
+	// the caller's is being made.
+	ExportRecapPdf(context.Context, *connect.Request[v1.ExportRecapPdfRequest]) (*connect.Response[v1.ExportRecapPdfResponse], error)
 }
 
 // NewGlpbuddyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -1552,6 +1592,18 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(glpbuddyServiceMethods.ByName("ExportPdf")),
 		connect.WithHandlerOptions(opts...),
 	)
+	glpbuddyServiceGetRecapHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceGetRecapProcedure,
+		svc.GetRecap,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("GetRecap")),
+		connect.WithHandlerOptions(opts...),
+	)
+	glpbuddyServiceExportRecapPdfHandler := connect.NewUnaryHandler(
+		GlpbuddyServiceExportRecapPdfProcedure,
+		svc.ExportRecapPdf,
+		connect.WithSchema(glpbuddyServiceMethods.ByName("ExportRecapPdf")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/glpbuddy.v1.GlpbuddyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GlpbuddyServiceGetStatusProcedure:
@@ -1672,6 +1724,10 @@ func NewGlpbuddyServiceHandler(svc GlpbuddyServiceHandler, opts ...connect.Handl
 			glpbuddyServiceExportRecordHandler.ServeHTTP(w, r)
 		case GlpbuddyServiceExportPdfProcedure:
 			glpbuddyServiceExportPdfHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceGetRecapProcedure:
+			glpbuddyServiceGetRecapHandler.ServeHTTP(w, r)
+		case GlpbuddyServiceExportRecapPdfProcedure:
+			glpbuddyServiceExportRecapPdfHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1915,4 +1971,12 @@ func (UnimplementedGlpbuddyServiceHandler) ExportRecord(context.Context, *connec
 
 func (UnimplementedGlpbuddyServiceHandler) ExportPdf(context.Context, *connect.Request[v1.ExportPdfRequest]) (*connect.Response[v1.ExportPdfResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ExportPdf is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) GetRecap(context.Context, *connect.Request[v1.GetRecapRequest]) (*connect.Response[v1.GetRecapResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.GetRecap is not implemented"))
+}
+
+func (UnimplementedGlpbuddyServiceHandler) ExportRecapPdf(context.Context, *connect.Request[v1.ExportRecapPdfRequest]) (*connect.Response[v1.ExportRecapPdfResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("glpbuddy.v1.GlpbuddyService.ExportRecapPdf is not implemented"))
 }

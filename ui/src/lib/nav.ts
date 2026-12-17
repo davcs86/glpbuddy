@@ -12,6 +12,7 @@ export const nav: NavEntry[] = [
 	{ href: '/intake', label: 'Intake' },
 	{ href: '/sites', label: 'Sites' },
 	{ href: '/export', label: 'Export' },
+	{ href: '/recap', label: 'Recap' },
 	{ href: '/notifications', label: 'Notifications' },
 	{ href: '/profile', label: 'Profile' }
 ];

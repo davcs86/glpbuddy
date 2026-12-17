@@ -4,6 +4,7 @@ package pdftest
 import (
 	"bytes"
 	"fmt"
+	"regexp"
 	"strconv"
 	"testing"
 	"unicode/utf16"
@@ -13,19 +14,40 @@ import (
 func PageTexts(t testing.TB, pdf []byte) [][]string {
 	t.Helper()
 	var pages [][]string
+	for _, content := range pageStreams(t, pdf) {
+		pages = append(pages, contentTexts(t, content))
+	}
+	return pages
+}
+
+// arrowPath is the path package pdf strokes for each "→": a shaft, then a two-stroke head.
+var arrowPath = regexp.MustCompile(`[-\d.]+ [-\d.]+ m\n[-\d.]+ [-\d.]+ l\n[-\d.]+ [-\d.]+ m\n[-\d.]+ [-\d.]+ l\n[-\d.]+ [-\d.]+ l\nS\n`)
+
+// Arrows returns, per page in order, how many arrows package pdf drew in place of "→".
+func Arrows(t testing.TB, pdf []byte) []int {
+	t.Helper()
+	var out []int
+	for _, content := range pageStreams(t, pdf) {
+		out = append(out, len(arrowPath.FindAll(content, -1)))
+	}
+	return out
+}
+
+func pageStreams(t testing.TB, pdf []byte) [][]byte {
+	t.Helper()
+	var out [][]byte
 	marker := []byte("<</Type /Page\n")
 	rest := pdf
 	for {
 		i := bytes.Index(rest, marker)
 		if i < 0 {
-			break
+			return out
 		}
 		rest = rest[i+len(marker):]
 		content, after := nextStream(t, rest)
-		pages = append(pages, contentTexts(t, content))
+		out = append(out, content)
 		rest = after
 	}
-	return pages
 }
 
 func nextStream(t testing.TB, b []byte) (content, rest []byte) {

@@ -316,6 +316,14 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 				Sections: []apiv1.PdfSection{apiv1.PdfSection_PDF_SECTION_DOSES}}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/GetRecap": func(ctx context.Context, tk string) error {
+			_, err := c.GetRecap(ctx, as(tk, &apiv1.GetRecapRequest{}))
+			return err
+		},
+		"/glpbuddy.v1.GlpbuddyService/ExportRecapPdf": func(ctx context.Context, tk string) error {
+			_, err := c.ExportRecapPdf(ctx, as(tk, &apiv1.ExportRecapPdfRequest{}))
+			return err
+		},
 		"/glpbuddy.v1.GlpbuddyService/GetInsights": func(ctx context.Context, tk string) error {
 			_, err := c.GetInsights(ctx, as(tk, &apiv1.GetInsightsRequest{Range: apiv1.InsightsRange_INSIGHTS_RANGE_THREE_MONTHS}))
 			return err
@@ -661,6 +669,8 @@ func populate(t *testing.T, e env, tk string) {
 	}
 	targeted := settings("UTC")
 	targeted.Targets = &apiv1.IntakeTargetsInput{ProteinGrams: 120, CaloriesKcal: 1800, Water: ml(2000)}
+	targeted.Maintenance = &apiv1.MaintenanceInput{Centre: grams(80000), HalfWidth: &apiv1.BandWidthInput{Value: &apiv1.BandWidthInput_Grams{Grams: 2000}}}
+	targeted.MaintenanceOfferDismissed = true
 	if _, err := e.client.UpdateProfile(ctx, as(tk, &apiv1.UpdateProfileRequest{Settings: targeted})); err != nil {
 		t.Fatal(err)
 	}

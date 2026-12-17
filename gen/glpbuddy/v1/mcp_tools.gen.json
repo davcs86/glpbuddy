@@ -136,7 +136,7 @@
   },
   {
     "name": "get_home",
-    "description": "Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days, today's protein, calories and water with the daily targets, and the newest entries.",
+    "description": "Returns the summary of the caller's own health record that glpbuddy's home page shows: each active medication's next scheduled dose, doses whose late-or-early question is unanswered, the suggested injection site, the estimated medication level over the last and next dosing interval with its fixed caveat, the latest weight with its change since the start and over 30 days and, while maintenance mode is on, where it stands against the maintenance band, today's protein, calories and water with the daily targets, and the newest entries.",
     "method": "/glpbuddy.v1.GlpbuddyService/GetHome",
     "input_schema": {
       "additionalProperties": false,
@@ -317,7 +317,7 @@
   },
   {
     "name": "get_weight_series",
-    "description": "Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, and BMI in tenths when a height is set.",
+    "description": "Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, while maintenance mode is on the band, where the latest weight stands against it and the change per week since maintenance began, whether to offer maintenance mode, and BMI in tenths when a height is set.",
     "method": "/glpbuddy.v1.GlpbuddyService/GetWeightSeries",
     "input_schema": {
       "additionalProperties": false,

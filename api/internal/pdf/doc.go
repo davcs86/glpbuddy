@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"codeberg.org/go-pdf/fpdf"
 
@@ -37,6 +39,16 @@ const (
 	contentBottomMM = footerBaseMM - 2*lineFactor*sizeSmall*mmPerPt
 	// nbAlias is a private-use pair fonts.Encode never lets through, so no text of a person matches it.
 	nbAlias = "\uf8ff\uf8ff"
+	// The fonts have no "→": it is stroked in the space of an en dash, at mid x-height (Noto Sans: 0.536 em).
+	arrow      = "→"
+	enDash     = "–"
+	ellipsis   = "…"
+	arrowRise  = 0.268
+	arrowHead  = 0.16
+	arrowHalf  = 0.12
+	arrowWidth = 0.06
+	// fitSlackMM keeps a fitted line clear of SplitText's rounding.
+	fitSlackMM = 0.05
 )
 
 // Doc is one PDF; a call after a failure does nothing and Bytes returns the failure.
@@ -122,11 +134,11 @@ type cell struct {
 func (d *Doc) row(cells []cell, size float64, repeat func()) {
 	lh := mm(size) * lineFactor
 	pad := mm(size) * padFactor
-	lines := make([][]string, len(cells))
+	lines := make([][][]string, len(cells))
 	n := 1
 	for i, c := range cells {
 		d.setFont(c.style, size)
-		lines[i] = d.f.SplitText(d.enc(c.text), c.w-2*pad)
+		lines[i] = d.wrap(c.text, c.w-2*pad)
 		n = max(n, len(lines[i]))
 	}
 	fresh := d.atTop
@@ -144,13 +156,134 @@ func (d *Doc) row(cells []cell, size float64, repeat func()) {
 		for i, c := range cells {
 			d.setFont(c.style, size)
 			for j := start; j < start+k && j < len(lines[i]); j++ {
-				d.f.Text(c.x+pad, d.y+pad+float64(j-start)*lh+mm(size), lines[i][j])
+				d.text(c.x+pad, d.y+pad+float64(j-start)*lh+mm(size), lines[i][j], size)
 			}
 		}
 		d.y += float64(k)*lh + 2*pad
 		d.atTop, fresh = false, false
 		start += k
 	}
+}
+
+// wrap splits text into lines no wider than w in the current font, each line its runs of text between arrows; an
+// arrow measures as an en dash.
+func (d *Doc) wrap(text string, w float64) [][]string {
+	var b strings.Builder
+	var isArrow []bool
+	for i, part := range strings.Split(text, arrow) {
+		if i > 0 {
+			b.WriteString(enDash)
+			isArrow = append(isArrow, true)
+		}
+		e := d.enc(part)
+		b.WriteString(e)
+		isArrow = append(isArrow, make([]bool, utf8.RuneCountInString(e))...)
+	}
+	all := []rune(b.String())
+	var out [][]string
+	at := 0
+	for k, l := range d.f.SplitText(b.String(), w) {
+		// SplitText drops the one space it breaks at.
+		if k > 0 && at < len(all) && unicode.IsSpace(all[at]) {
+			at++
+		}
+		line := []rune(l)
+		runs, from := []string{}, 0
+		for m := range line {
+			if at+m < len(isArrow) && isArrow[at+m] {
+				runs, from = append(runs, string(line[from:m])), m+1
+			}
+		}
+		out = append(out, append(runs, string(line[from:])))
+		at += len(line)
+	}
+	return out
+}
+
+// text draws a line's runs from x on the baseline y, with an arrow between each two.
+func (d *Doc) text(x, y float64, runs []string, size float64) {
+	if len(runs) == 1 {
+		d.f.Text(x, y, runs[0])
+		return
+	}
+	dash := d.f.GetStringWidth(enDash)
+	for i, r := range runs {
+		if i > 0 {
+			d.arrow(x, y, dash, size)
+			x += dash
+		}
+		if t := strings.TrimSpace(r); t != "" {
+			lead := r[:len(r)-len(strings.TrimLeftFunc(r, unicode.IsSpace))]
+			d.f.Text(x+d.f.GetStringWidth(lead), y, t)
+		}
+		x += d.f.GetStringWidth(r)
+	}
+}
+
+// arrow strokes a rightward arrow w wide from x, in the text colour, as one shaft-then-head path.
+func (d *Doc) arrow(x, y, w, size float64) {
+	em := mm(size)
+	r, g, b := d.f.GetDrawColor()
+	lw := d.f.GetLineWidth()
+	d.f.SetDrawColor(d.f.GetTextColor())
+	d.f.SetLineWidth(em * arrowWidth)
+	y -= em * arrowRise
+	tip := x + w*0.9
+	d.f.MoveTo(x+w*0.1, y)
+	d.f.LineTo(tip, y)
+	d.f.MoveTo(tip-em*arrowHead, y-em*arrowHalf)
+	d.f.LineTo(tip, y)
+	d.f.LineTo(tip-em*arrowHead, y+em*arrowHalf)
+	d.f.DrawPath("D")
+	d.f.SetDrawColor(r, g, b)
+	d.f.SetLineWidth(lw)
+}
+
+// measure is how wide text draws in the current font, as wrap measures it.
+func (d *Doc) measure(text string) float64 {
+	parts := strings.Split(text, arrow)
+	for i, p := range parts {
+		parts[i] = d.enc(p)
+	}
+	return d.f.GetStringWidth(strings.Join(parts, enDash))
+}
+
+// shorten is text, or its longest start then "…", no wider than width in the given font.
+func (d *Doc) shorten(text string, width float64, style string, size float64) string {
+	if !d.ok() {
+		return text
+	}
+	d.setFont(style, size)
+	if d.measure(text) <= width {
+		return text
+	}
+	runes := []rune(text)
+	for n := len(runes) - 1; n > 0; n-- {
+		if s := strings.TrimRightFunc(string(runes[:n]), unicode.IsSpace) + ellipsis; d.measure(s) <= width {
+			return s
+		}
+	}
+	return ellipsis
+}
+
+// Width is how wide text draws in a Paragraph, in millimetres.
+func (d *Doc) Width(text string) float64 {
+	if !d.ok() {
+		return 0
+	}
+	d.setFont("", sizeBody)
+	return d.measure(text)
+}
+
+// LineWidth is the widest text a Paragraph draws on one line.
+func (d *Doc) LineWidth() float64 { return contentWidthMM - 2*mm(sizeBody)*padFactor - fitSlackMM }
+
+// Shorten is text, or its longest start then "…", no wider than width in a Paragraph.
+func (d *Doc) Shorten(text string, width float64) string { return d.shorten(text, width, "", sizeBody) }
+
+// ShortenTitle is text, or its longest start then "…", that takes one line as the Header's first line.
+func (d *Doc) ShortenTitle(text string) string {
+	return d.shorten(text, contentWidthMM-2*mm(sizeHeader)*padFactor-fitSlackMM, "B", sizeHeader)
 }
 
 // ensure starts a new page unless h millimetres fit below the current position.

@@ -201,6 +201,23 @@ func TestPdfFlattensLineBreaksInNotes(t *testing.T) {
 	}
 }
 
+// TestPdfComposesDecomposedNames: a name typed with combining marks prints composed, each on one line.
+func TestPdfComposesDecomposedNames(t *testing.T) {
+	e, tk, _ := clinicianRecord(t)
+	named := settings("Europe/Madrid")
+	named.DisplayName = "Jose\u0301 Mari\u0301a Nu\u0301n\u0303ez Garci\u0301a"
+	if _, err := e.client.UpdateProfile(context.Background(), as(tk, &apiv1.UpdateProfileRequest{Settings: named})); err != nil {
+		t.Fatal(err)
+	}
+	addMed(t, e, tk, customMed("Cafe\u0301 Cre\u0300me", apiv1.Route_ROUTE_ORAL, "mg"))
+	texts := flatTexts(pdfOf(t, e, tk, pdfReq("2026-08-04", "2026-11-02", false, apiv1.PdfSection_PDF_SECTION_MEDICATIONS)))
+	for _, want := range []string{"José María Núñez García", "Café Crème, pill, in mg"} {
+		if !slices.Contains(texts, want) {
+			t.Errorf("no %q on a line of its own in %q", want, texts)
+		}
+	}
+}
+
 func TestPdfOnlyTheSectionsAsked(t *testing.T) {
 	e, tk, _ := clinicianRecord(t)
 	texts := flatTexts(pdfOf(t, e, tk, pdfReq("2026-08-04", "2026-11-02", false,
