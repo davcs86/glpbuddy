@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Button, FormCancel, FormErrorSummary, FormFrame, PageHeader } from '@hom3lab/tenant-kit-ui';
-	import KeptFields from '../../../../lib/components/KeptFields.svelte';
 	import MassFields from '../../../../lib/components/MassFields.svelte';
 	import { savedInSheet } from '../../../../lib/sheet.js';
 

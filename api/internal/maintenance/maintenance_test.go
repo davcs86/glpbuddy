@@ -67,3 +67,25 @@ func TestShare(t *testing.T) {
 		t.Fatalf("Share = %d, want 3", got)
 	}
 }
+
+func TestWhereOutsideIsNeverZero(t *testing.T) {
+	kg := maintenance.Band{Centre: units.FromGrams(80000), Half: units.FromGrams(2000)}
+	lb := maintenance.Band{Centre: units.FromCentiPounds(15000), Half: units.FromCentiPounds(500), Pounds: true}
+	mixed := maintenance.Band{Centre: units.FromCentiPounds(15000), Half: units.FromGrams(610), Pounds: true}
+	for _, c := range []struct {
+		name string
+		b    maintenance.Band
+		w    units.Mass
+		pos  maintenance.Position
+	}{
+		{"kg band, 1 g above", kg, units.FromGrams(82001), maintenance.Above},
+		{"kg band, 1 g below", kg, units.FromGrams(77999), maintenance.Below},
+		{"lb band, 1 centi-pound below", lb, units.FromCentiPounds(14499), maintenance.Below},
+		{"lb band, a kg weight 1 centi-pound above", mixed, units.FromGrams(68649), maintenance.Above},
+	} {
+		pos, d := c.b.Where(c.w)
+		if pos != c.pos || d.Grams <= 0 || d.CentiPounds <= 0 {
+			t.Errorf("%s: %v by %+v, want %v by more than zero in both columns", c.name, pos, d, c.pos)
+		}
+	}
+}

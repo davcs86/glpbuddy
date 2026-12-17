@@ -29,8 +29,8 @@ const (
 	Below
 )
 
-// Where says where w stands against the band and how far outside it is, column by column (zero inside). The
-// comparison is in hundredths of a pound for a band typed in pounds, else in grams; both edges are inside.
+// Where says where w stands against the band and how far outside it, compared in hundredths of a pound for a band
+// typed in pounds, else in grams; both edges are inside. Outside, neither column of the distance is zero.
 func (b Band) Where(w units.Mass) (Position, units.Mass) {
 	lo, hi := b.Low(), b.High()
 	v, l, h := w.Grams, lo.Grams, hi.Grams
@@ -39,11 +39,20 @@ func (b Band) Where(w units.Mass) (Position, units.Mass) {
 	}
 	switch {
 	case v > h:
-		return Above, units.Mass{Grams: max(w.Grams-hi.Grams, 0), CentiPounds: max(w.CentiPounds-hi.CentiPounds, 0)}
+		return Above, b.distance(v - h)
 	case v < l:
-		return Below, units.Mass{Grams: max(lo.Grams-w.Grams, 0), CentiPounds: max(lo.CentiPounds-w.CentiPounds, 0)}
+		return Below, b.distance(l - v)
 	}
 	return Inside, units.Mass{}
+}
+
+// distance is d in the compared column with the other column derived from it, each at least 1.
+func (b Band) distance(d int64) units.Mass {
+	m := units.FromGrams(d)
+	if b.Pounds {
+		m = units.FromCentiPounds(d)
+	}
+	return units.Mass{Grams: max(m.Grams, 1), CentiPounds: max(m.CentiPounds, 1)}
 }
 
 // Reached reports whether any trend value is on the goal's side of the starting weight: at or below the goal when the

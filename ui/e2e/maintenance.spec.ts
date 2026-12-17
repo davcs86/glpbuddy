@@ -26,10 +26,10 @@ async function setGoal(page: Page, unit: 'kg' | 'lb' | 'st and lb', label: strin
 const madridDate = (days: number) =>
 	new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(Date.now() + days * 86_400_000);
 
-/** Logs a weight in kg on its own page, days from today (at most -1, so it is never in the future) at time. */
-async function weigh(page: Page, kg: string, days: number, time = '08:00') {
+/** Logs a weight in unit on its own page, days from today (at most -1, so it is never in the future) at time. */
+async function weigh(page: Page, value: string, days: number, time = '08:00', unit: 'kg' | 'lb' = 'kg') {
 	await page.goto('/weight/new');
-	await page.getByLabel('Weight (kg)').fill(kg);
+	await page.getByLabel(`Weight (${unit})`).fill(value);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill(time);
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -173,6 +173,23 @@ test('the weight page in maintenance', async ({ browser, page }) => {
 	await weigh(page, '83', -1, '23:00');
 	await page.goto('/weight');
 	await expect(summary.getByText('Above the band by 1 kg')).toBeVisible();
+
+	await weigh(page, '82.01', -1, '23:30');
+	await page.goto('/weight');
+	await expect(summary.getByText('Above the band by 0.01 kg')).toBeVisible();
+});
+
+test('a weight just below a band in pounds', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await setGoal(page, 'lb', 'Goal weight (lb)', '150');
+	await hydrated(page, '/profile');
+	await group(page).getByRole('link', { name: 'Turn on…' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Turn on maintenance' });
+	await sheet.getByRole('button', { name: 'Turn on' }).click();
+	await expect(sheet).toBeHidden();
+	await weigh(page, '144.99', -1, '08:00', 'lb');
+	await page.goto('/weight');
+	await expect(page.locator('#weight-summary').getByText('Below the band by 0.01 lb')).toBeVisible();
 });
 
 test('Home in maintenance', async ({ browser, page }) => {
@@ -206,11 +223,16 @@ async function offered(page: Page) {
 test('the offer appears once the trend reaches the goal', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await offered(page);
-	await hydrated(page, '/weight');
+	await hydrated(page, '/weight?range=3m');
 	await expect(page.getByText(OFFER, { exact: true })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Set up maintenance' })).toBeVisible();
 	await page.getByRole('button', { name: 'Not now' }).click();
 	await expect(page.getByText(OFFER)).toBeHidden();
+	await expect(page).toHaveURL('/weight?range=3m');
+	await expect(page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: '3 months' })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
 	await expect(page.getByText(OFFER)).toHaveCount(0);

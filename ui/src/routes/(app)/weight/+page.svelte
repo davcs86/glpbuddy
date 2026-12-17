@@ -41,7 +41,7 @@
 									data-drawer="Turn on maintenance"
 									onclick={inSheet}>Set up maintenance</Button
 								>
-								<form method="POST" action="?/dismiss" use:enhance>
+								<form method="POST" action={data.dismiss} use:enhance>
 									<Button type="submit" variant="ghost">Not now</Button>
 								</form>
 							</div>

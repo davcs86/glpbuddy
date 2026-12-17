@@ -57,9 +57,9 @@ export function standing(
 		return { position: 'inside', text: `Inside the band ${formatBand(low, high, unit)}` };
 	if (!distance) return null;
 	if (b.position === BandPosition.ABOVE)
-		return { position: 'above', text: `Above the band by ${formatMass(distance, unit, false)}` };
+		return { position: 'above', text: `Above the band by ${formatMass(distance, unit)}` };
 	if (b.position === BandPosition.BELOW)
-		return { position: 'below', text: `Below the band by ${formatMass(distance, unit, false)}` };
+		return { position: 'below', text: `Below the band by ${formatMass(distance, unit)}` };
 	return null;
 }
 

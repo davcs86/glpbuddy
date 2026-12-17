@@ -23,6 +23,16 @@ const addDays = (date: string, days: number) => {
 };
 const dateLabel = (date: string) => formatDate(Date.parse(`${date}T12:00:00Z`), 'UTC');
 
+/** The range and medication a request's URL asks for, as a query string without "?"; nothing else is kept. */
+const viewOf = (q: URLSearchParams) => {
+	const view = new URLSearchParams();
+	const range = RANGES.find((r) => r.value === q.get('range'));
+	if (range) view.set('range', range.value);
+	const medication = q.get('medication');
+	if (medication) view.set('medication', medication);
+	return view.toString();
+};
+
 // The weight page (the weight page spec): the chart of a range, its numbers as text and a
 // table, and the range's entries. The URL holds the range, the medication colouring it and the page token only.
 export const load: PageServerLoad = async (event) => {
@@ -83,6 +93,7 @@ export const load: PageServerLoad = async (event) => {
 		const band = low && high ? formatBand(low, high, unit) : '';
 		const where = s.band ? standing(s.band, unit) : null;
 		const maintenancePerWeek = massView(s.maintenanceChangePerWeek);
+		const view = viewOf(q);
 		const keep = (extra: Record<string, string>) => {
 			const p = new URLSearchParams({ range: range.value });
 			if (asked) p.set('medication', asked);
@@ -117,6 +128,7 @@ export const load: PageServerLoad = async (event) => {
 					? `${formatChange(change, unit)} · ${formatChange(perWeek, unit)} per week`
 					: '',
 			offer: s.maintenanceOffer,
+			dismiss: `?${view ? `${view}&` : ''}/dismiss`,
 			maintenance: where?.text ?? '',
 			goal: !band && goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
 			bmi: s.bmiTenths > 0 ? (s.bmiTenths / 10).toFixed(1) : '',
@@ -138,6 +150,7 @@ export const actions: Actions = {
 		} catch (err) {
 			throw toHttpError(err);
 		}
-		redirect(303, '/weight');
+		const view = viewOf(event.url.searchParams);
+		redirect(303, view ? `/weight?${view}` : '/weight');
 	}
 };
