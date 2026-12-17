@@ -149,7 +149,7 @@ service GlpbuddyService {
   // Marks a pending scheduled dose skipped; the dose plan does not move on.
   rpc SkipOccurrence(SkipOccurrenceRequest) returns (SkipOccurrenceResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
-    option (tenantkit.auth.v1.mcp_tool) = {description: "Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder."};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder. A skip cannot be undone."};
   }
 
   // Lists the caller's pending scheduled doses in a range, soonest first, a page at a time.
@@ -755,7 +755,7 @@ message ListDosesRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
-  // The next_page_token of the previous page; empty for the first.
+  // The nextPageToken of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -1086,7 +1086,7 @@ message ListUpcomingRequest {
   google.protobuf.Timestamp from = 2;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 3;
-  // The next_page_token of the previous page; empty for the first.
+  // The nextPageToken of the previous page; empty for the first.
   string page_token = 4 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 5 [(buf.validate.field).int32 = {
@@ -1216,7 +1216,7 @@ message ListWeightsRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
-  // The next_page_token of the previous page; empty for the first.
+  // The nextPageToken of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -1387,7 +1387,7 @@ message GetLevelsRequest {
     defined_only: true
     not_in: [0]
   }];
-  // Also return the side effects in the range against the curves (design spec 10.3).
+  // Also return the side effects in the range against the curves.
   bool side_effects = 2;
 }
 
@@ -1595,7 +1595,7 @@ message ListSideEffectsRequest {
   google.protobuf.Timestamp from = 1;
   // Exclusive; unset for no upper bound.
   google.protobuf.Timestamp to = 2;
-  // The next_page_token of the previous page; empty for the first.
+  // The nextPageToken of the previous page; empty for the first.
   string page_token = 3 [(buf.validate.field).string.max_len = 128];
   // 0 for the default.
   int32 page_size = 4 [(buf.validate.field).int32 = {
@@ -1813,7 +1813,7 @@ message DailyIntake {
 }
 
 message GetDailyIntakeRequest {
-  // "2006-01-02"; empty for to_date.
+  // "2006-01-02"; empty for toDate.
   string from_date = 1 [
     (buf.validate.field).string.pattern = "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
     (buf.validate.field).cel = {
@@ -1918,7 +1918,7 @@ enum InsightsRange {
 }
 
 message GetInsightsRequest {
-  // THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses from_date and to_date.
+  // THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses fromDate and toDate.
   InsightsRange range = 1 [(buf.validate.field).enum = {
     defined_only: true
     not_in: [0]

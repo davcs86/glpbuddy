@@ -338,6 +338,33 @@ func TestToolArgumentsAreDescribed(t *testing.T) {
 	}
 }
 
+// The schema's argument names are camelCase and unknown names are refused, so a description names those, and
+// points at no document the client cannot read.
+func TestArgumentDescriptionsNameWhatTheClientSends(t *testing.T) {
+	for _, tl := range loadTools(t) {
+		var schema map[string]any
+		if err := json.Unmarshal(tl.InputSchema, &schema); err != nil {
+			t.Fatal(err)
+		}
+		walkSchema(tl.Name, schema, func(path string, prop map[string]any) {
+			d, _ := prop["description"].(string)
+			for _, w := range []string{"next_page_token", "from_date", "to_date", "design spec"} {
+				if strings.Contains(d, w) {
+					t.Errorf("%s: description contains %q", path, w)
+				}
+			}
+		})
+	}
+}
+
+func TestSkipOccurrenceSaysItCannotBeUndone(t *testing.T) {
+	for _, tl := range loadTools(t) {
+		if tl.Name == "skip_occurrence" && !strings.HasSuffix(tl.Description, " A skip cannot be undone.") {
+			t.Errorf("skip_occurrence description = %q", tl.Description)
+		}
+	}
+}
+
 func TestToolDescriptions(t *testing.T) {
 	for _, tl := range loadTools(t) {
 		d := strings.ToLower(tl.Description)

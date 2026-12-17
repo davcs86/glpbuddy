@@ -3559,7 +3559,7 @@ type ListDosesRequest struct {
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
 	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	// The next_page_token of the previous page; empty for the first.
+	// The nextPageToken of the previous page; empty for the first.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -5422,7 +5422,7 @@ type ListUpcomingRequest struct {
 	From *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
 	To *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=to,proto3" json:"to,omitempty"`
-	// The next_page_token of the previous page; empty for the first.
+	// The nextPageToken of the previous page; empty for the first.
 	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -6259,7 +6259,7 @@ type ListWeightsRequest struct {
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
 	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	// The next_page_token of the previous page; empty for the first.
+	// The nextPageToken of the previous page; empty for the first.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -7278,7 +7278,7 @@ type GetLevelsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// TWO_WEEKS, MONTH, THREE_MONTHS and SIX_MONTHS end now; ALL covers the whole record.
 	Range LevelRange `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.LevelRange" json:"range,omitempty"`
-	// Also return the side effects in the range against the curves (design spec 10.3).
+	// Also return the side effects in the range against the curves.
 	SideEffects   bool `protobuf:"varint,2,opt,name=side_effects,json=sideEffects,proto3" json:"side_effects,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -8350,7 +8350,7 @@ type ListSideEffectsRequest struct {
 	From *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=from,proto3" json:"from,omitempty"`
 	// Exclusive; unset for no upper bound.
 	To *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
-	// The next_page_token of the previous page; empty for the first.
+	// The nextPageToken of the previous page; empty for the first.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// 0 for the default.
 	PageSize      int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -9894,7 +9894,7 @@ func (x *DailyIntake) GetWater() *Volume {
 
 type GetDailyIntakeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// "2006-01-02"; empty for to_date.
+	// "2006-01-02"; empty for toDate.
 	FromDate string `protobuf:"bytes,1,opt,name=from_date,json=fromDate,proto3" json:"from_date,omitempty"`
 	// "2006-01-02"; empty for today in the person's zone.
 	ToDate        string `protobuf:"bytes,2,opt,name=to_date,json=toDate,proto3" json:"to_date,omitempty"`
@@ -10609,7 +10609,7 @@ func (*DisableNtfyResponse) Descriptor() ([]byte, []int) {
 
 type GetInsightsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses from_date and to_date.
+	// THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses fromDate and toDate.
 	Range InsightsRange `protobuf:"varint,1,opt,name=range,proto3,enum=glpbuddy.v1.InsightsRange" json:"range,omitempty"`
 	// "2006-01-02"; used only with CUSTOM, which needs both.
 	FromDate string `protobuf:"bytes,2,opt,name=from_date,json=fromDate,proto3" json:"from_date,omitempty"`
@@ -12182,7 +12182,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x12PDF_SECTION_WEIGHT\x10\x03\x12\x1c\n" +
 	"\x18PDF_SECTION_SIDE_EFFECTS\x10\x04\x12\x16\n" +
 	"\x12PDF_SECTION_INTAKE\x10\x05\x12\x15\n" +
-	"\x11PDF_SECTION_LEVEL\x10\x062\xfdU\n" +
+	"\x11PDF_SECTION_LEVEL\x10\x062\x96V\n" +
 	"\x0fGlpbuddyService\x12R\n" +
 	"\tGetStatus\x12\x1d.glpbuddy.v1.GetStatusRequest\x1a\x1e.glpbuddy.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12`\n" +
 	"\n" +
@@ -12243,10 +12243,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\rPauseSchedule\x12!.glpbuddy.v1.PauseScheduleRequest\x1a\".glpbuddy.v1.PauseScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12m\n" +
 	"\x0eResumeSchedule\x12\".glpbuddy.v1.ResumeScheduleRequest\x1a#.glpbuddy.v1.ResumeScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12\xbc\x02\n" +
-	"\x0eSkipOccurrence\x12\".glpbuddy.v1.SkipOccurrenceRequest\x1a#.glpbuddy.v1.SkipOccurrenceResponse\"\xe0\x01\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x92\xb5\x18\xc9\x01\n" +
-	"\xc6\x01Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder.\x12\xec\x02\n" +
+	"\frecord:write\x12\xd5\x02\n" +
+	"\x0eSkipOccurrence\x12\".glpbuddy.v1.SkipOccurrenceRequest\x1a#.glpbuddy.v1.SkipOccurrenceResponse\"\xf9\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xe2\x01\n" +
+	"\xdf\x01Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder. A skip cannot be undone.\x12\xec\x02\n" +
 	"\fListUpcoming\x12 .glpbuddy.v1.ListUpcomingRequest\x1a!.glpbuddy.v1.ListUpcomingResponse\"\x96\x02\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x92\xb5\x18\x80\x02\n" +
 	"\xfd\x01Lists the pending scheduled doses in the caller's own health record, soonest first, a page at a time, for one medication or every one, optionally between two instants. Each has its id, medication id, due time and planned amount in the unit's minor unit.\x12m\n" +

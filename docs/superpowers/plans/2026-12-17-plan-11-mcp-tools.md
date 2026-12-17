@@ -54,7 +54,9 @@ The design and the page specs are silent or leave a choice on the items below (A
 2. **A skip through MCP is not marked.** Spec 6.1 puts `source` on "the tables of entries" and the page spec has words
    only for an entry "added"; a skipped scheduled dose is a state of an `occurrences` row. **Recommended:** only
    `doses`, `weights`, `side_effects` and `intakes` carry `source`; a skip through `skip_occurrence` shows as any skip.
-   A later additive migration can mark it with words the owner chooses. (Task 2.)
+   A later additive migration can mark it with words the owner chooses. A skip through MCP cannot be undone, stops
+   that dose's reminder, and a dose logged afterwards settles nothing, so a dose plan does not advance until the person
+   sets the position; the timeline shows it as an ordinary skip. (Task 2.)
 3. **An edit keeps the source.** **Recommended:** `source` is written at insert only; editing or moving an entry in
    the app never changes it, so "added through MCP" stays true of where it was added. (Task 2.)
 4. **Own side-effect names through MCP.** `log_side_effects` takes own names by id, but `ListSideEffectTypes` is not
@@ -171,11 +173,11 @@ error)`; `mcp.LoadTools(apiv1.MCPTools)`; `apiv1.Methods`.
 **Field comments** (the input schema's descriptions; add a leading comment where a field reachable from a tool's
 request has none, these words exactly):
 `ListMedicationsRequest.include_archived` "Also list archived medications."; `page_token` of `ListDosesRequest`,
-`ListUpcomingRequest`, `ListWeightsRequest`, `ListSideEffectsRequest` "The next_page_token of the previous page; empty
+`ListUpcomingRequest`, `ListWeightsRequest`, `ListSideEffectsRequest` "The nextPageToken of the previous page; empty
 for the first."; `GetWeightSeriesRequest.range` "WEEK, MONTH, THREE_MONTHS and SIX_MONTHS end today; SINCE_START starts
 on the first dose, else the first weight."; `GetLevelsRequest.range` "TWO_WEEKS, MONTH, THREE_MONTHS and SIX_MONTHS end
 now; ALL covers the whole record."; `GetInsightsRequest.range` "THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end
-today; SINCE_START starts on the first dose; CUSTOM uses from_date and to_date." Task 3 adds the write tools' fields.
+today; SINCE_START starts on the first dose; CUSTOM uses fromDate and toDate." Task 3 adds the write tools' fields.
 
 - [ ] **Step 1: write the failing tests** in `tools_test.go`:
   - `TestToolsAreTheSpecsList`: `mcp.LoadTools(apiv1.MCPTools)` holds exactly the names of `specTools`, each tool's
@@ -278,7 +280,7 @@ acl.RoleSet, tenant string, log *slog.Logger, opts ...mcp.GuardOption) (mcp.Guar
 | `LogWeight` | Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note. |
 | `LogSideEffects` | Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note. |
 | `LogIntake` | Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note. |
-| `SkipOccurrence` | Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder. |
+| `SkipOccurrence` | Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder. A skip cannot be undone. |
 
 **Field comments** (where none exists, these words exactly): `LogDoseRequest.dose` "The dose taken.";
 `DoseFields.medication_id` "The id of one of the caller's medications."; `DoseFields.amount_minor` "In the medication

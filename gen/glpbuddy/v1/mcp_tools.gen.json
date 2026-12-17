@@ -111,7 +111,7 @@
           "type": "integer"
         },
         "pageToken": {
-          "description": "The next_page_token of the previous page; empty for the first.",
+          "description": "The nextPageToken of the previous page; empty for the first.",
           "maxLength": 128,
           "type": "string"
         },
@@ -146,7 +146,7 @@
   },
   {
     "name": "skip_occurrence",
-    "description": "Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder.",
+    "description": "Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder. A skip cannot be undone.",
     "method": "/glpbuddy.v1.GlpbuddyService/SkipOccurrence",
     "input_schema": {
       "additionalProperties": false,
@@ -188,7 +188,7 @@
           "type": "integer"
         },
         "pageToken": {
-          "description": "The next_page_token of the previous page; empty for the first.",
+          "description": "The nextPageToken of the previous page; empty for the first.",
           "maxLength": 128,
           "type": "string"
         },
@@ -302,7 +302,7 @@
           "type": "integer"
         },
         "pageToken": {
-          "description": "The next_page_token of the previous page; empty for the first.",
+          "description": "The nextPageToken of the previous page; empty for the first.",
           "maxLength": 128,
           "type": "string"
         },
@@ -364,7 +364,7 @@
           "type": "string"
         },
         "sideEffects": {
-          "description": "Also return the side effects in the range against the curves (design spec 10.3).",
+          "description": "Also return the side effects in the range against the curves.",
           "type": "boolean"
         }
       },
@@ -463,7 +463,7 @@
           "type": "integer"
         },
         "pageToken": {
-          "description": "The next_page_token of the previous page; empty for the first.",
+          "description": "The nextPageToken of the previous page; empty for the first.",
           "maxLength": 128,
           "type": "string"
         },
@@ -622,7 +622,7 @@
       "additionalProperties": false,
       "properties": {
         "fromDate": {
-          "description": "\"2006-01-02\"; empty for to_date.",
+          "description": "\"2006-01-02\"; empty for toDate.",
           "type": "string"
         },
         "toDate": {
@@ -650,7 +650,7 @@
           "type": "string"
         },
         "range": {
-          "description": "THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses from_date and to_date.",
+          "description": "THREE_MONTHS (91 days) and SIX_MONTHS (182 days) end today; SINCE_START starts on the first dose; CUSTOM uses fromDate and toDate.",
           "enum": [
             "INSIGHTS_RANGE_THREE_MONTHS",
             "INSIGHTS_RANGE_SIX_MONTHS",

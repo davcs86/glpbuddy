@@ -208,6 +208,10 @@ func TestEditKeepsTheSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	in := logIntake(t, e, tk, protein(now, 30))
+	f, err := svc.LogSideEffects(mc, connect.NewRequest(effectAt(now, apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA)))
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	uw, err := e.client.UpdateWeight(ctx, as(tk, &apiv1.UpdateWeightRequest{Id: w.Msg.GetWeight().GetId(),
 		Weight: &apiv1.WeightFields{MeasuredAt: timestamppb.New(now), Weight: centiPounds(17637)}}))
@@ -224,6 +228,14 @@ func TestEditKeepsTheSource(t *testing.T) {
 	}
 	if got := ud.Msg.GetDose().GetSource(); got != apiv1.EntrySource_ENTRY_SOURCE_MCP {
 		t.Errorf("moved dose source %v", got)
+	}
+	us, err := e.client.UpdateSideEffect(ctx, as(tk, &apiv1.UpdateSideEffectRequest{Id: f.Msg.GetSideEffects()[0].GetId(),
+		SideEffect: effectFields(now.Add(-time.Hour), builtinRef(apiv1.BuiltinEffect_BUILTIN_EFFECT_FATIGUE))}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := us.Msg.GetSideEffect().GetSource(); got != apiv1.EntrySource_ENTRY_SOURCE_MCP {
+		t.Errorf("edited side effect source %v", got)
 	}
 	ui, err := e.client.UpdateIntake(ctx, as(tk, &apiv1.UpdateIntakeRequest{Id: in.GetId(), Intake: protein(now, 40)}))
 	if err != nil {
