@@ -27,6 +27,10 @@ const refusals = {
 /** What the person reads for each reason the PDF form comes back with. */
 export const PDF_REFUSALS: Record<string, string> = refusals;
 
+/** The sentence for a reason in the URL; empty for any word that is not one of the table's own. */
+export const refusalFor = (table: Record<string, string>, reason: string | null): string =>
+	reason !== null && Object.hasOwn(table, reason) ? table[reason] : '';
+
 /** The same for the data form; only a running, too large or failed export applies. */
 export const DATA_REFUSALS: Record<string, string> = {
 	running: refusals.running,

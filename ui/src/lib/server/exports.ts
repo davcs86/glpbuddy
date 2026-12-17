@@ -1,6 +1,6 @@
 import { Code } from '@connectrpc/connect';
 import { refusalOf, toHttpError } from '@hom3lab/tenant-kit-server';
-import { MAX_PDF_RANGE_DAYS } from '../glp.js';
+import { MAX_DATE, MAX_PDF_RANGE_DAYS, MIN_DATE } from '../glp.js';
 import { PDF_SECTIONS } from '../exports.js';
 import { PDF_DEFAULT_DAYS } from './constants.js';
 
@@ -14,6 +14,8 @@ const dayMs = (v: string | null): number | null => {
 	const ms = Date.parse(`${v}T00:00:00Z`);
 	return Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== v ? null : ms;
 };
+
+const within = (v: string) => v >= MIN_DATE && v <= MAX_DATE;
 
 const dateOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
@@ -38,7 +40,7 @@ export function readPdfQuery(q: URLSearchParams, _today: string): { values: PdfV
 	const from = dayMs(values.from);
 	const to = dayMs(values.to);
 	let reason: string | null = null;
-	if (from === null || to === null) reason = 'dates';
+	if (from === null || to === null || !within(values.from) || !within(values.to)) reason = 'dates';
 	else if (to < from) reason = 'order';
 	else if ((to - from) / DAY_MS + 1 > MAX_PDF_RANGE_DAYS) reason = 'too_long';
 	else if (values.sections.length === 0) reason = 'no_sections';

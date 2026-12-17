@@ -90,7 +90,8 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
    start and end are the 7-day trend on the period's first and last day with a weight; the change and per week as
    `weight.Changes` over those days (unset with fewer than two). The medication offered by default is the active one
    with the earliest first dose, else any with a dose; the selector lists every medication with a dose, earliest
-   first. (Task 1.)
+   first. A dose taken on the day a different amount starts counts in that amount's period (the one in effect at the
+   end of that day), so the Doses column totals every dose in the range. (Task 1.)
 7. **Reading progress by site** (9.3). **Recommended:** a row per site with at least one injection in the range, in
    the sites' fixed order; injections and the last one's date in the range; the side effects in the range whose
    attributed dose (10.2) has that site, counted by effect, most first with `compareEffects`'s ties. A side effect

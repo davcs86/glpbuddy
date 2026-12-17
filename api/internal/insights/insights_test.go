@@ -63,6 +63,39 @@ func TestDosePeriods(t *testing.T) {
 	}
 }
 
+// Doses of an amount superseded on the day they were taken count in the period in effect at the day's end, so every dose
+// in the range is counted exactly once.
+func TestDosePeriodsSameDay(t *testing.T) {
+	hm := func(day string, minutes int, amount int64) weight.Dose {
+		return weight.Dose{At: date(day).At(minutes, madrid), AmountMinor: amount}
+	}
+	cases := []struct {
+		name  string
+		doses []weight.Dose
+		want  []insights.Period
+	}{
+		{"two amounts in one day", []weight.Dose{dose("2026-09-01", 250), hm("2026-09-03", 9*60, 250), hm("2026-09-03", 21*60, 500),
+			dose("2026-09-10", 500), dose("2026-09-17", 500)}, []insights.Period{
+			period(250, "2026-09-01", "2026-09-02", 1, 2), period(500, "2026-09-03", "2026-09-30", 4, 28)}},
+		{"amounts alternate in one day", []weight.Dose{hm("2026-09-03", 9*60, 250), hm("2026-09-03", 12*60, 500),
+			hm("2026-09-03", 21*60, 250), dose("2026-09-10", 250)}, []insights.Period{
+			period(250, "2026-09-03", "2026-09-30", 4, 28)}},
+	}
+	for _, c := range cases {
+		got := insights.DosePeriods(c.doses, madrid, date("2026-09-01"), date("2026-09-30"))
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: %+v, want %+v", c.name, got, c.want)
+		}
+		total := 0
+		for _, p := range got {
+			total += p.Doses
+		}
+		if total != len(c.doses) {
+			t.Errorf("%s: %d doses counted, want %d", c.name, total, len(c.doses))
+		}
+	}
+}
+
 func TestPeriodWeights(t *testing.T) {
 	p := period(250, "2026-09-03", "2026-09-30", 4, 28)
 	day := func(d string, trend int64) weight.Day { return weight.Day{Date: date(d), TrendGrams: trend} }

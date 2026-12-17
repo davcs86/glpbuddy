@@ -1,10 +1,12 @@
 import type { Dose, NextDose, Occurrence, Schedule } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatAmount, formatNumber, parseAmount } from '../dose.js';
 import {
+	MAX_DATE,
 	MAX_INTERVAL_DAYS,
 	MAX_SCHEDULE_STEPS,
 	MAX_SECOND_REMINDER_HOURS,
-	MAX_STEP_DOSES
+	MAX_STEP_DOSES,
+	MIN_DATE
 } from '../glp.js';
 import { formatDate, formatDay, formatTime, localFields, msOf, zonedToMs } from './records.js';
 
@@ -171,7 +173,7 @@ export function readScheduleForm(form: FormData, unit: string, zone: string) {
 	const at = zonedToMs(values.start, values.time, zone);
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(values.start) || zonedToMs(values.start, '00:00', zone) === null)
 		errors.start = 'Enter a date';
-	else if (values.start < '2000-01-01' || values.start > '2100-12-31') errors.start = 'Enter a date from 2000 to 2100';
+	else if (values.start < MIN_DATE || values.start > MAX_DATE) errors.start = 'Enter a date from 2000 to 2100';
 	else if (at === null) errors.time = 'Enter a time';
 	const filled = values.steps.map((s, i) => ({ ...s, i })).filter((s) => s.amount !== '');
 	if (filled.length === 0) errors.amount_0 = 'Enter the amount of the first step';

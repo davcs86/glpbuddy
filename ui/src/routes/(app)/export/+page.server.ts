@@ -1,4 +1,4 @@
-import { DATA_REFUSALS, PDF_REFUSALS } from '../../../lib/exports.js';
+import { DATA_REFUSALS, PDF_REFUSALS, refusalFor } from '../../../lib/exports.js';
 import { pdfDefaults, readPdfQuery } from '../../../lib/server/exports.js';
 import { profileOrRedirect } from '../../../lib/server/glp.js';
 import { localFields } from '../../../lib/server/records.js';
@@ -10,8 +10,8 @@ export const load: PageServerLoad = async (event) => {
 	const profile = await profileOrRedirect(event);
 	const today = localFields(Date.now(), profile.timeZone).date;
 	const q = event.url.searchParams;
-	const pdf = PDF_REFUSALS[q.get('pdf') ?? ''] ?? '';
-	const data = DATA_REFUSALS[q.get('data') ?? ''] ?? '';
+	const pdf = refusalFor(PDF_REFUSALS, q.get('pdf'));
+	const data = refusalFor(DATA_REFUSALS, q.get('data'));
 	const kept = (pdf || data) && q.has('from');
 	return {
 		values: kept ? readPdfQuery(q, today).values : pdfDefaults(today),

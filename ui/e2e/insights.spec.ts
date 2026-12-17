@@ -69,13 +69,13 @@ test('progress by dose and by site', async ({ browser, page }) => {
 	await expect(rows).toHaveCount(3);
 	await expect(dose.getByRole('columnheader', { name: 'Weight at start → end' })).toBeVisible();
 	await expect(rows.nth(1)).toContainText('0.25 mg');
-	await expect(rows.nth(1).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3} – \d+ \w{3}$/);
+	await expect(rows.nth(1).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} – \d+ \w{3,4}$/);
 	await expect(rows.nth(1).getByRole('cell').nth(1)).toHaveText('4');
 	await expect(rows.nth(1).getByRole('cell').nth(2)).toHaveText('4');
 	await expect(rows.nth(1).getByRole('cell').nth(3)).toContainText('→');
 	await expect(rows.nth(1).getByRole('cell').nth(4)).toHaveText(/^[−+]?[\d.]+ kg$/);
 	await expect(rows.nth(2)).toContainText('0.5 mg');
-	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3} – …$/);
+	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} – …$/);
 	await expect(rows.nth(2).getByRole('cell').nth(1)).toHaveText('4');
 	await expect(rows.nth(2).getByRole('cell').nth(3)).toContainText('→');
 	await expect(dose.locator('svg[aria-hidden="true"]')).toHaveCount(2);
@@ -173,8 +173,15 @@ test('weekly intake averages state targets and leave out a kind not logged', asy
 	await expect(page).toHaveURL('/intake');
 	await page.goto('/insights');
 	await expect(block(page, 'Intake, weekly averages').getByRole('listitem')).toHaveText(
-		/^Week of \d+ \w{3}: protein 90 of 120 g$/
+		/^Week of \d+ \w{3,4}: protein 90 of 120 g$/
 	);
+});
+
+test('a custom start outside 2000 to 2100 shows the range sentence, not an error page', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	const res = await page.goto(`/insights?range=custom&from=0099-09-01&to=${madridDate(0)}`);
+	expect(res?.status()).toBe(200);
+	await expect(page.getByText('Choose a start on or before the end, at most 10 years apart.')).toBeVisible();
 });
 
 test('the phone tab bar shows Insights as a primary entry', async ({ browser, page }) => {
@@ -209,6 +216,24 @@ test.describe('without JavaScript', () => {
 	});
 });
 
+/** The latest Monday on or before today and the Monday of the same date 5 or 6 years earlier, as dates; both stay inside "Since the start". */
+function mondaysSharingALabel(): [string, string] {
+	const DAY = 86_400_000;
+	const today = Date.parse(`${madridDate(0)}T00:00:00Z`);
+	const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+	for (let back = 0; back < 3000; back++) {
+		const recent = new Date(today - back * DAY);
+		if (recent.getUTCDay() !== 1) continue;
+		for (const years of [5, 6]) {
+			const older = Date.UTC(recent.getUTCFullYear() - years, recent.getUTCMonth(), recent.getUTCDate());
+			const same = new Date(older);
+			if (same.getUTCDate() === recent.getUTCDate() && same.getUTCDay() === 1 && (today - older) / DAY <= 3650)
+				return [iso(older), iso(recent.getTime())];
+		}
+	}
+	throw new Error('no two Mondays share a label');
+}
+
 test('weeks with the same label in two years both render, hydrated, with no console error', async ({ browser, page }) => {
 	test.setTimeout(120_000);
 	const errors: string[] = [];
@@ -216,8 +241,10 @@ test('weeks with the same label in two years both render, hydrated, with no cons
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	await freshMember(browser, page);
 	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
-	// 7 Sep is a Monday in 2020 and in 2026: both weeks read "Week of 7 Sep".
-	for (const date of ['2020-09-07', '2026-09-07']) {
+	// Two Mondays of the same date, 5 or 6 years apart: both weeks read "Week of <day> <month>".
+	const [older, recent] = mondaysSharingALabel();
+	const label = new RegExp(`^Week of ${Number(recent.slice(8))} \\w{3,4}: protein 50 g$`);
+	for (const date of [older, recent]) {
 		await page.goto('/intake/new?kind=protein');
 		await page.getByLabel('Amount (g)').fill('50');
 		await page.getByLabel('Date').fill(date);
@@ -227,16 +254,13 @@ test('weeks with the same label in two years both render, hydrated, with no cons
 	}
 	await page.goto('/doses/new');
 	await page.getByLabel('Amount').fill('3');
-	await page.getByLabel('Date').fill('2020-09-07');
+	await page.getByLabel('Date').fill(older);
 	await page.getByLabel('Time').fill('09:00');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 	await page.goto('/insights?range=start');
 	await page.waitForLoadState('networkidle');
-	await expect(block(page, 'Intake, weekly averages').getByRole('listitem')).toHaveText([
-		/^Week of 7 Sept?: protein 50 g$/,
-		/^Week of 7 Sept?: protein 50 g$/
-	]);
+	await expect(block(page, 'Intake, weekly averages').getByRole('listitem')).toHaveText([label, label]);
 	await page.getByRole('link', { name: '6 months' }).click();
 	await expect(page).toHaveURL(/range=6m/);
 	expect(errors).toEqual([]);

@@ -46,7 +46,8 @@ type Period struct {
 }
 
 // DosePeriods is the periods of doses overlapping [from, to]. A period starts on the local day of the first dose of a
-// new amount and ends the day before the next one starts; the last ends on to.
+// new amount and ends the day before the next one starts; the last ends on to. A dose on the day a different amount
+// starts counts in that amount's period.
 func DosePeriods(doses []weight.Dose, loc *time.Location, from, to schedule.Date) []Period {
 	doses = slices.Clone(doses)
 	slices.SortStableFunc(doses, func(a, b weight.Dose) int { return a.At.Compare(b.At) })
@@ -69,6 +70,15 @@ func DosePeriods(doses []weight.Dose, loc *time.Location, from, to schedule.Date
 		end := to
 		if i+1 < len(runs) {
 			end = runs[i+1].start.AddDays(-1)
+			// Doses on the day the next amount starts count in that period, the one in effect at the day's end.
+			next := &runs[i+1]
+			for j, day := range r.days {
+				if before(end, day) {
+					next.days = append(slices.Clone(r.days[j:]), next.days...)
+					r.days = r.days[:j]
+					break
+				}
+			}
 		}
 		first, last := latest(r.start, from), earliest(end, to)
 		if before(last, first) {

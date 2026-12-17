@@ -1,6 +1,7 @@
 import { Code, ConnectError } from '@connectrpc/connect';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { waterUnitName } from '../../../lib/intake.js';
+import { MAX_DATE, MIN_DATE } from '../../../lib/glp.js';
 import { weightUnitName } from '../../../lib/weight.js';
 import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
 import { INSIGHTS_RANGES, INSIGHTS_SENTENCE, insightsRefusal, insightsView } from '../../../lib/server/insights.js';
@@ -52,6 +53,18 @@ export const load: PageServerLoad = async (event) => {
 		to,
 		medications: dosed
 	};
+	const refused = (word: string) => ({
+		...page,
+		refusal: word,
+		medicationId: asked,
+		byDose: [],
+		showWeights: false,
+		sites: null,
+		months: [],
+		weeks: []
+	});
+	const outside = range.value === 'custom' && [from, to].some((d) => d < MIN_DATE || d > MAX_DATE);
+	if (outside) return refused(insightsRefusal('insights_range') ?? '');
 	try {
 		const res = await glp(event).getInsights({
 			range: range.range,
@@ -72,6 +85,6 @@ export const load: PageServerLoad = async (event) => {
 	} catch (err) {
 		const word = err instanceof ConnectError && err.code === Code.InvalidArgument ? insightsRefusal(err.rawMessage) : undefined;
 		if (!word) throw toHttpError(err);
-		return { ...page, refusal: word, medicationId: asked, byDose: [], showWeights: false, sites: null, months: [], weeks: [] };
+		return refused(word);
 	}
 };

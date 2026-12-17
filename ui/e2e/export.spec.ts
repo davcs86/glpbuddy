@@ -156,6 +156,27 @@ test('refusals keep the values', async ({ browser, page }) => {
 	await expect(page.getByText("Couldn't make the export. Try again in a moment.")).toBeVisible();
 });
 
+test('a reason that is not one of ours shows no refusal and does not break the page', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	for (const query of ['pdf=constructor', 'pdf=toString', 'data=__proto__', 'data=hasOwnProperty']) {
+		const res = await page.goto(`/export?${query}`);
+		expect(res?.status()).toBe(200);
+		await expect(page.getByRole('heading', { level: 1, name: 'Export' })).toBeVisible();
+		await expect(page.getByRole('alert')).toHaveCount(0);
+		await expect(page.getByText('[object Object]')).toHaveCount(0);
+	}
+});
+
+test('a PDF range outside 2000 to 2100 is refused as a date', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/export');
+	await page.getByLabel('From', { exact: true }).fill('0099-09-01');
+	await page.getByLabel('To', { exact: true }).fill('0099-09-05');
+	await page.getByRole('button', { name: 'Download PDF' }).click();
+	await expect(page).toHaveURL(/pdf=dates/);
+	await expect(page.getByText('Enter a date')).toBeVisible();
+});
+
 test('Profile links here, and the navigation lists Export after Sites', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/profile');
