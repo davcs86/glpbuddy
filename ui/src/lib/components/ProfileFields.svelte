@@ -17,7 +17,8 @@
 		guessZone = false
 	}: { values: Values; errors?: Record<string, string>; zones: string[]; guessZone?: boolean } = $props();
 
-	let zone = $state('');
+	// svelte-ignore state_referenced_locally
+	let zone = $state(values.timeZone);
 	$effect.pre(() => {
 		zone = values.timeZone;
 	});

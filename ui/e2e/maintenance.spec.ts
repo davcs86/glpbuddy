@@ -102,7 +102,15 @@ test('saving the profile keeps maintenance', async ({ browser, page }) => {
 	await page.getByRole('radio', { name: 'lb', exact: true }).check();
 	await save(page);
 	await expect(group(page).getByText(text)).toBeVisible();
-	await page.reload();
+	// The band is still typed in pounds: the sheet's kept values say so.
+	await hydrated(page, '/profile');
+	await group(page).getByRole('link', { name: 'Edit' }).click();
+	const edit = page.getByRole('dialog', { name: 'Edit maintenance' });
+	await expect(edit.locator('input[name="centre_kept_unit"]')).toHaveValue('lb');
+	await expect(edit.locator('input[name="half_kept_unit"]')).toHaveValue('lb');
+	await expect(edit.locator('input[name="centre_kept_value"]')).toHaveValue('15000');
+	await expect(edit.locator('input[name="half_kept_value"]')).toHaveValue('500');
+	await page.goto('/profile');
 	await expect(group(page).getByText(text)).toBeVisible();
 });
 
@@ -126,10 +134,12 @@ test.describe('without JavaScript', () => {
 
 	test('turning maintenance on works as plain forms', async ({ browser, page }) => {
 		await freshMember(browser, page);
+		await setGoal(page, 'kg', 'Goal weight (kg)', '80');
 		await page.goto('/profile');
 		await group(page).getByRole('link', { name: 'Turn on…' }).click();
 		await expect(page).toHaveURL('/profile/maintenance');
 		await expect(page.getByRole('heading', { level: 1, name: 'Turn on maintenance' })).toBeVisible();
+		await page.getByLabel('Centre (kg)').fill('');
 		await page.getByRole('button', { name: 'Turn on' }).click();
 		await expect(page.getByText('Enter a centre from 20 to 500 kg').first()).toBeVisible();
 		await page.getByLabel('Centre (kg)').fill('80');

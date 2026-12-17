@@ -73,3 +73,19 @@ test('an account that only manages people sees one card on Home and no record pa
 	await expect(page).toHaveURL('/');
 	await axeClean(page);
 });
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('the profile form keeps the time zone selected and saves', async ({ browser, page }) => {
+		await createMember(browser).then((who) => signInMember(page, who));
+		await welcome(page);
+		await page.goto('/profile');
+		await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Madrid');
+		await page.getByRole('radio', { name: 'US fl oz' }).check();
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+		await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Madrid');
+		await expect(page.getByRole('radio', { name: 'US fl oz' })).toBeChecked();
+	});
+});
