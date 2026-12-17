@@ -661,6 +661,8 @@ func populate(t *testing.T, e env, tk string) {
 	}
 	targeted := settings("UTC")
 	targeted.Targets = &apiv1.IntakeTargetsInput{ProteinGrams: 120, CaloriesKcal: 1800, Water: ml(2000)}
+	targeted.Maintenance = &apiv1.MaintenanceInput{Centre: grams(80000), HalfWidth: &apiv1.BandWidthInput{Value: &apiv1.BandWidthInput_Grams{Grams: 2000}}}
+	targeted.MaintenanceOfferDismissed = true
 	if _, err := e.client.UpdateProfile(ctx, as(tk, &apiv1.UpdateProfileRequest{Settings: targeted})); err != nil {
 		t.Fatal(err)
 	}

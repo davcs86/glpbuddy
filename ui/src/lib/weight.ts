@@ -42,6 +42,10 @@ export function formatChange(m: MassView, unit: WeightUnitName): string {
 	return `${(unit === 'kg' ? m.grams : m.centiPounds) < 0 ? '−' : '+'}${size}`;
 }
 
+/** A band's edges in unit, exact: "78 kg to 82 kg". */
+export const formatBand = (low: MassView, high: MassView, unit: WeightUnitName): string =>
+	`${formatMass(low, unit)} to ${formatMass(high, unit)}`;
+
 /** A tick on the weight axis, in pounds or kilograms as plotted: "80 kg", "176 lb", "12 st 8". */
 export function formatTick(value: number, unit: WeightUnitName): string {
 	const round = (v: number) => String(Math.round(v * 10) / 10);

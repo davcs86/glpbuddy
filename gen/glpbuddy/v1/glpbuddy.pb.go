@@ -1024,9 +1024,12 @@ type Profile struct {
 	// The unit the goal was typed in: kilograms, or pounds (stones are typed as pounds); unspecified without one.
 	GoalTypedUnit WeightUnit `protobuf:"varint,9,opt,name=goal_typed_unit,json=goalTypedUnit,proto3,enum=glpbuddy.v1.WeightUnit" json:"goal_typed_unit,omitempty"`
 	// The daily targets; always set, each none when 0 or unset.
-	Targets       *IntakeTargets `protobuf:"bytes,10,opt,name=targets,proto3" json:"targets,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Targets *IntakeTargets `protobuf:"bytes,10,opt,name=targets,proto3" json:"targets,omitempty"`
+	// Unset while maintenance mode is off.
+	Maintenance               *Maintenance `protobuf:"bytes,11,opt,name=maintenance,proto3" json:"maintenance,omitempty"`
+	MaintenanceOfferDismissed bool         `protobuf:"varint,12,opt,name=maintenance_offer_dismissed,json=maintenanceOfferDismissed,proto3" json:"maintenance_offer_dismissed,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *Profile) Reset() {
@@ -1129,6 +1132,20 @@ func (x *Profile) GetTargets() *IntakeTargets {
 	return nil
 }
 
+func (x *Profile) GetMaintenance() *Maintenance {
+	if x != nil {
+		return x.Maintenance
+	}
+	return nil
+}
+
+func (x *Profile) GetMaintenanceOfferDismissed() bool {
+	if x != nil {
+		return x.MaintenanceOfferDismissed
+	}
+	return false
+}
+
 // The settings a person writes; the same shape for creating and replacing.
 type ProfileSettings struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
@@ -1142,9 +1159,13 @@ type ProfileSettings struct {
 	// Unset for none.
 	GoalWeight *MassInput `protobuf:"bytes,7,opt,name=goal_weight,json=goalWeight,proto3" json:"goal_weight,omitempty"`
 	// Unset for no targets at all.
-	Targets       *IntakeTargetsInput `protobuf:"bytes,8,opt,name=targets,proto3" json:"targets,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Targets *IntakeTargetsInput `protobuf:"bytes,8,opt,name=targets,proto3" json:"targets,omitempty"`
+	// Unset turns maintenance mode off; set keeps it on, or turns it on today in the caller's time zone.
+	Maintenance *MaintenanceInput `protobuf:"bytes,9,opt,name=maintenance,proto3" json:"maintenance,omitempty"`
+	// Whether the offer of maintenance mode was dismissed; true keeps the first dismissal.
+	MaintenanceOfferDismissed bool `protobuf:"varint,10,opt,name=maintenance_offer_dismissed,json=maintenanceOfferDismissed,proto3" json:"maintenance_offer_dismissed,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *ProfileSettings) Reset() {
@@ -1233,6 +1254,249 @@ func (x *ProfileSettings) GetTargets() *IntakeTargetsInput {
 	return nil
 }
 
+func (x *ProfileSettings) GetMaintenance() *MaintenanceInput {
+	if x != nil {
+		return x.Maintenance
+	}
+	return nil
+}
+
+func (x *ProfileSettings) GetMaintenanceOfferDismissed() bool {
+	if x != nil {
+		return x.MaintenanceOfferDismissed
+	}
+	return false
+}
+
+// A band's half-width as typed: kilograms as grams, or pounds as hundredths; from 0.1 to 20 kg.
+type BandWidthInput struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Value:
+	//
+	//	*BandWidthInput_Grams
+	//	*BandWidthInput_CentiPounds
+	Value         isBandWidthInput_Value `protobuf_oneof:"value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BandWidthInput) Reset() {
+	*x = BandWidthInput{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BandWidthInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BandWidthInput) ProtoMessage() {}
+
+func (x *BandWidthInput) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BandWidthInput.ProtoReflect.Descriptor instead.
+func (*BandWidthInput) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *BandWidthInput) GetValue() isBandWidthInput_Value {
+	if x != nil {
+		return x.Value
+	}
+	return nil
+}
+
+func (x *BandWidthInput) GetGrams() int64 {
+	if x != nil {
+		if x, ok := x.Value.(*BandWidthInput_Grams); ok {
+			return x.Grams
+		}
+	}
+	return 0
+}
+
+func (x *BandWidthInput) GetCentiPounds() int64 {
+	if x != nil {
+		if x, ok := x.Value.(*BandWidthInput_CentiPounds); ok {
+			return x.CentiPounds
+		}
+	}
+	return 0
+}
+
+type isBandWidthInput_Value interface {
+	isBandWidthInput_Value()
+}
+
+type BandWidthInput_Grams struct {
+	Grams int64 `protobuf:"varint,1,opt,name=grams,proto3,oneof"`
+}
+
+type BandWidthInput_CentiPounds struct {
+	CentiPounds int64 `protobuf:"varint,2,opt,name=centi_pounds,json=centiPounds,proto3,oneof"`
+}
+
+func (*BandWidthInput_Grams) isBandWidthInput_Value() {}
+
+func (*BandWidthInput_CentiPounds) isBandWidthInput_Value() {}
+
+// Maintenance mode as written (design spec 9.4): the band's centre and half-width, each as typed.
+type MaintenanceInput struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Centre        *MassInput             `protobuf:"bytes,1,opt,name=centre,proto3" json:"centre,omitempty"`
+	HalfWidth     *BandWidthInput        `protobuf:"bytes,2,opt,name=half_width,json=halfWidth,proto3" json:"half_width,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MaintenanceInput) Reset() {
+	*x = MaintenanceInput{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MaintenanceInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MaintenanceInput) ProtoMessage() {}
+
+func (x *MaintenanceInput) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MaintenanceInput.ProtoReflect.Descriptor instead.
+func (*MaintenanceInput) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *MaintenanceInput) GetCentre() *MassInput {
+	if x != nil {
+		return x.Centre
+	}
+	return nil
+}
+
+func (x *MaintenanceInput) GetHalfWidth() *BandWidthInput {
+	if x != nil {
+		return x.HalfWidth
+	}
+	return nil
+}
+
+// Maintenance mode as stored: the local day it was turned on, the band as typed, and its edges, computed now.
+type Maintenance struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	SinceDate          string                 `protobuf:"bytes,1,opt,name=since_date,json=sinceDate,proto3" json:"since_date,omitempty"`
+	Centre             *Mass                  `protobuf:"bytes,2,opt,name=centre,proto3" json:"centre,omitempty"`
+	CentreTypedUnit    WeightUnit             `protobuf:"varint,3,opt,name=centre_typed_unit,json=centreTypedUnit,proto3,enum=glpbuddy.v1.WeightUnit" json:"centre_typed_unit,omitempty"`
+	HalfWidth          *Mass                  `protobuf:"bytes,4,opt,name=half_width,json=halfWidth,proto3" json:"half_width,omitempty"`
+	HalfWidthTypedUnit WeightUnit             `protobuf:"varint,5,opt,name=half_width_typed_unit,json=halfWidthTypedUnit,proto3,enum=glpbuddy.v1.WeightUnit" json:"half_width_typed_unit,omitempty"`
+	Low                *Mass                  `protobuf:"bytes,6,opt,name=low,proto3" json:"low,omitempty"`
+	High               *Mass                  `protobuf:"bytes,7,opt,name=high,proto3" json:"high,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *Maintenance) Reset() {
+	*x = Maintenance{}
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Maintenance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Maintenance) ProtoMessage() {}
+
+func (x *Maintenance) ProtoReflect() protoreflect.Message {
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Maintenance.ProtoReflect.Descriptor instead.
+func (*Maintenance) Descriptor() ([]byte, []int) {
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *Maintenance) GetSinceDate() string {
+	if x != nil {
+		return x.SinceDate
+	}
+	return ""
+}
+
+func (x *Maintenance) GetCentre() *Mass {
+	if x != nil {
+		return x.Centre
+	}
+	return nil
+}
+
+func (x *Maintenance) GetCentreTypedUnit() WeightUnit {
+	if x != nil {
+		return x.CentreTypedUnit
+	}
+	return WeightUnit_WEIGHT_UNIT_UNSPECIFIED
+}
+
+func (x *Maintenance) GetHalfWidth() *Mass {
+	if x != nil {
+		return x.HalfWidth
+	}
+	return nil
+}
+
+func (x *Maintenance) GetHalfWidthTypedUnit() WeightUnit {
+	if x != nil {
+		return x.HalfWidthTypedUnit
+	}
+	return WeightUnit_WEIGHT_UNIT_UNSPECIFIED
+}
+
+func (x *Maintenance) GetLow() *Mass {
+	if x != nil {
+		return x.Low
+	}
+	return nil
+}
+
+func (x *Maintenance) GetHigh() *Mass {
+	if x != nil {
+		return x.High
+	}
+	return nil
+}
+
 // A weight stored both ways (design spec 6.2); a change may be negative.
 type Mass struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1245,7 +1509,7 @@ type Mass struct {
 
 func (x *Mass) Reset() {
 	*x = Mass{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[4]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1257,7 +1521,7 @@ func (x *Mass) String() string {
 func (*Mass) ProtoMessage() {}
 
 func (x *Mass) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[4]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1270,7 +1534,7 @@ func (x *Mass) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mass.ProtoReflect.Descriptor instead.
 func (*Mass) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{4}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Mass) GetGrams() int64 {
@@ -1301,7 +1565,7 @@ type MassInput struct {
 
 func (x *MassInput) Reset() {
 	*x = MassInput{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[5]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1313,7 +1577,7 @@ func (x *MassInput) String() string {
 func (*MassInput) ProtoMessage() {}
 
 func (x *MassInput) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[5]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1326,7 +1590,7 @@ func (x *MassInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MassInput.ProtoReflect.Descriptor instead.
 func (*MassInput) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{5}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *MassInput) GetValue() isMassInput_Value {
@@ -1384,7 +1648,7 @@ type Length struct {
 
 func (x *Length) Reset() {
 	*x = Length{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[6]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1396,7 +1660,7 @@ func (x *Length) String() string {
 func (*Length) ProtoMessage() {}
 
 func (x *Length) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[6]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1409,7 +1673,7 @@ func (x *Length) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Length.ProtoReflect.Descriptor instead.
 func (*Length) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{6}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Length) GetMillimetres() int64 {
@@ -1440,7 +1704,7 @@ type LengthInput struct {
 
 func (x *LengthInput) Reset() {
 	*x = LengthInput{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[7]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1452,7 +1716,7 @@ func (x *LengthInput) String() string {
 func (*LengthInput) ProtoMessage() {}
 
 func (x *LengthInput) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[7]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1465,7 +1729,7 @@ func (x *LengthInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LengthInput.ProtoReflect.Descriptor instead.
 func (*LengthInput) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{7}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *LengthInput) GetValue() isLengthInput_Value {
@@ -1517,7 +1781,7 @@ type GetProfileRequest struct {
 
 func (x *GetProfileRequest) Reset() {
 	*x = GetProfileRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[8]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1529,7 +1793,7 @@ func (x *GetProfileRequest) String() string {
 func (*GetProfileRequest) ProtoMessage() {}
 
 func (x *GetProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[8]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1542,7 +1806,7 @@ func (x *GetProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProfileRequest.ProtoReflect.Descriptor instead.
 func (*GetProfileRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{8}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{11}
 }
 
 type GetProfileResponse struct {
@@ -1554,7 +1818,7 @@ type GetProfileResponse struct {
 
 func (x *GetProfileResponse) Reset() {
 	*x = GetProfileResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[9]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1566,7 +1830,7 @@ func (x *GetProfileResponse) String() string {
 func (*GetProfileResponse) ProtoMessage() {}
 
 func (x *GetProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[9]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1579,7 +1843,7 @@ func (x *GetProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProfileResponse.ProtoReflect.Descriptor instead.
 func (*GetProfileResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{9}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetProfileResponse) GetProfile() *Profile {
@@ -1598,7 +1862,7 @@ type CreateProfileRequest struct {
 
 func (x *CreateProfileRequest) Reset() {
 	*x = CreateProfileRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[10]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1610,7 +1874,7 @@ func (x *CreateProfileRequest) String() string {
 func (*CreateProfileRequest) ProtoMessage() {}
 
 func (x *CreateProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[10]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1623,7 +1887,7 @@ func (x *CreateProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateProfileRequest.ProtoReflect.Descriptor instead.
 func (*CreateProfileRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{10}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateProfileRequest) GetSettings() *ProfileSettings {
@@ -1642,7 +1906,7 @@ type CreateProfileResponse struct {
 
 func (x *CreateProfileResponse) Reset() {
 	*x = CreateProfileResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[11]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1654,7 +1918,7 @@ func (x *CreateProfileResponse) String() string {
 func (*CreateProfileResponse) ProtoMessage() {}
 
 func (x *CreateProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[11]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1667,7 +1931,7 @@ func (x *CreateProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateProfileResponse.ProtoReflect.Descriptor instead.
 func (*CreateProfileResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{11}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CreateProfileResponse) GetProfile() *Profile {
@@ -1686,7 +1950,7 @@ type UpdateProfileRequest struct {
 
 func (x *UpdateProfileRequest) Reset() {
 	*x = UpdateProfileRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[12]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1698,7 +1962,7 @@ func (x *UpdateProfileRequest) String() string {
 func (*UpdateProfileRequest) ProtoMessage() {}
 
 func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[12]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1711,7 +1975,7 @@ func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdateProfileRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{12}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UpdateProfileRequest) GetSettings() *ProfileSettings {
@@ -1730,7 +1994,7 @@ type UpdateProfileResponse struct {
 
 func (x *UpdateProfileResponse) Reset() {
 	*x = UpdateProfileResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[13]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1742,7 +2006,7 @@ func (x *UpdateProfileResponse) String() string {
 func (*UpdateProfileResponse) ProtoMessage() {}
 
 func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[13]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1755,7 +2019,7 @@ func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProfileResponse.ProtoReflect.Descriptor instead.
 func (*UpdateProfileResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{13}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UpdateProfileResponse) GetProfile() *Profile {
@@ -1782,7 +2046,7 @@ type CatalogEntry struct {
 
 func (x *CatalogEntry) Reset() {
 	*x = CatalogEntry{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[14]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1794,7 +2058,7 @@ func (x *CatalogEntry) String() string {
 func (*CatalogEntry) ProtoMessage() {}
 
 func (x *CatalogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[14]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1807,7 +2071,7 @@ func (x *CatalogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogEntry.ProtoReflect.Descriptor instead.
 func (*CatalogEntry) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{14}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CatalogEntry) GetId() string {
@@ -1867,7 +2131,7 @@ type ListCatalogRequest struct {
 
 func (x *ListCatalogRequest) Reset() {
 	*x = ListCatalogRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[15]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1879,7 +2143,7 @@ func (x *ListCatalogRequest) String() string {
 func (*ListCatalogRequest) ProtoMessage() {}
 
 func (x *ListCatalogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[15]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1892,7 +2156,7 @@ func (x *ListCatalogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCatalogRequest.ProtoReflect.Descriptor instead.
 func (*ListCatalogRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{15}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{18}
 }
 
 type ListCatalogResponse struct {
@@ -1904,7 +2168,7 @@ type ListCatalogResponse struct {
 
 func (x *ListCatalogResponse) Reset() {
 	*x = ListCatalogResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[16]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1916,7 +2180,7 @@ func (x *ListCatalogResponse) String() string {
 func (*ListCatalogResponse) ProtoMessage() {}
 
 func (x *ListCatalogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[16]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1929,7 +2193,7 @@ func (x *ListCatalogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCatalogResponse.ProtoReflect.Descriptor instead.
 func (*ListCatalogResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{16}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListCatalogResponse) GetEntries() []*CatalogEntry {
@@ -1951,7 +2215,7 @@ type SsoProof struct {
 
 func (x *SsoProof) Reset() {
 	*x = SsoProof{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[17]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1963,7 +2227,7 @@ func (x *SsoProof) String() string {
 func (*SsoProof) ProtoMessage() {}
 
 func (x *SsoProof) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[17]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1976,7 +2240,7 @@ func (x *SsoProof) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SsoProof.ProtoReflect.Descriptor instead.
 func (*SsoProof) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{17}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SsoProof) GetIssuer() string {
@@ -2009,7 +2273,7 @@ type EraseMyRecordRequest struct {
 
 func (x *EraseMyRecordRequest) Reset() {
 	*x = EraseMyRecordRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[18]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2021,7 +2285,7 @@ func (x *EraseMyRecordRequest) String() string {
 func (*EraseMyRecordRequest) ProtoMessage() {}
 
 func (x *EraseMyRecordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[18]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2034,7 +2298,7 @@ func (x *EraseMyRecordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EraseMyRecordRequest.ProtoReflect.Descriptor instead.
 func (*EraseMyRecordRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{18}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *EraseMyRecordRequest) GetSsoProof() *SsoProof {
@@ -2052,7 +2316,7 @@ type EraseMyRecordResponse struct {
 
 func (x *EraseMyRecordResponse) Reset() {
 	*x = EraseMyRecordResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[19]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2064,7 +2328,7 @@ func (x *EraseMyRecordResponse) String() string {
 func (*EraseMyRecordResponse) ProtoMessage() {}
 
 func (x *EraseMyRecordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[19]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2077,7 +2341,7 @@ func (x *EraseMyRecordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EraseMyRecordResponse.ProtoReflect.Descriptor instead.
 func (*EraseMyRecordResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{19}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{22}
 }
 
 type EraseDisabledUserRecordRequest struct {
@@ -2089,7 +2353,7 @@ type EraseDisabledUserRecordRequest struct {
 
 func (x *EraseDisabledUserRecordRequest) Reset() {
 	*x = EraseDisabledUserRecordRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[20]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2101,7 +2365,7 @@ func (x *EraseDisabledUserRecordRequest) String() string {
 func (*EraseDisabledUserRecordRequest) ProtoMessage() {}
 
 func (x *EraseDisabledUserRecordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[20]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2114,7 +2378,7 @@ func (x *EraseDisabledUserRecordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EraseDisabledUserRecordRequest.ProtoReflect.Descriptor instead.
 func (*EraseDisabledUserRecordRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{20}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *EraseDisabledUserRecordRequest) GetUserId() string {
@@ -2132,7 +2396,7 @@ type EraseDisabledUserRecordResponse struct {
 
 func (x *EraseDisabledUserRecordResponse) Reset() {
 	*x = EraseDisabledUserRecordResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[21]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2144,7 +2408,7 @@ func (x *EraseDisabledUserRecordResponse) String() string {
 func (*EraseDisabledUserRecordResponse) ProtoMessage() {}
 
 func (x *EraseDisabledUserRecordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[21]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2157,7 +2421,7 @@ func (x *EraseDisabledUserRecordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EraseDisabledUserRecordResponse.ProtoReflect.Descriptor instead.
 func (*EraseDisabledUserRecordResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{21}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{24}
 }
 
 // A medication of the person's own. Hours are absent when the person gave none.
@@ -2174,7 +2438,7 @@ type CustomMedication struct {
 
 func (x *CustomMedication) Reset() {
 	*x = CustomMedication{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[22]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2186,7 +2450,7 @@ func (x *CustomMedication) String() string {
 func (*CustomMedication) ProtoMessage() {}
 
 func (x *CustomMedication) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[22]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2199,7 +2463,7 @@ func (x *CustomMedication) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomMedication.ProtoReflect.Descriptor instead.
 func (*CustomMedication) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{22}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CustomMedication) GetName() string {
@@ -2265,7 +2529,7 @@ type Medication struct {
 
 func (x *Medication) Reset() {
 	*x = Medication{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[23]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2277,7 +2541,7 @@ func (x *Medication) String() string {
 func (*Medication) ProtoMessage() {}
 
 func (x *Medication) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[23]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2290,7 +2554,7 @@ func (x *Medication) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Medication.ProtoReflect.Descriptor instead.
 func (*Medication) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{23}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Medication) GetId() string {
@@ -2408,7 +2672,7 @@ type CreateMedicationRequest struct {
 
 func (x *CreateMedicationRequest) Reset() {
 	*x = CreateMedicationRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[24]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2420,7 +2684,7 @@ func (x *CreateMedicationRequest) String() string {
 func (*CreateMedicationRequest) ProtoMessage() {}
 
 func (x *CreateMedicationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[24]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2433,7 +2697,7 @@ func (x *CreateMedicationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMedicationRequest.ProtoReflect.Descriptor instead.
 func (*CreateMedicationRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{24}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *CreateMedicationRequest) GetSource() isCreateMedicationRequest_Source {
@@ -2500,7 +2764,7 @@ type CreateMedicationResponse struct {
 
 func (x *CreateMedicationResponse) Reset() {
 	*x = CreateMedicationResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[25]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2512,7 +2776,7 @@ func (x *CreateMedicationResponse) String() string {
 func (*CreateMedicationResponse) ProtoMessage() {}
 
 func (x *CreateMedicationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[25]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2525,7 +2789,7 @@ func (x *CreateMedicationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMedicationResponse.ProtoReflect.Descriptor instead.
 func (*CreateMedicationResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{25}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CreateMedicationResponse) GetMedication() *Medication {
@@ -2545,7 +2809,7 @@ type ListMedicationsRequest struct {
 
 func (x *ListMedicationsRequest) Reset() {
 	*x = ListMedicationsRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[26]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2557,7 +2821,7 @@ func (x *ListMedicationsRequest) String() string {
 func (*ListMedicationsRequest) ProtoMessage() {}
 
 func (x *ListMedicationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[26]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2570,7 +2834,7 @@ func (x *ListMedicationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMedicationsRequest.ProtoReflect.Descriptor instead.
 func (*ListMedicationsRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{26}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListMedicationsRequest) GetIncludeArchived() bool {
@@ -2591,7 +2855,7 @@ type ListMedicationsResponse struct {
 
 func (x *ListMedicationsResponse) Reset() {
 	*x = ListMedicationsResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[27]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2603,7 +2867,7 @@ func (x *ListMedicationsResponse) String() string {
 func (*ListMedicationsResponse) ProtoMessage() {}
 
 func (x *ListMedicationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[27]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2616,7 +2880,7 @@ func (x *ListMedicationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMedicationsResponse.ProtoReflect.Descriptor instead.
 func (*ListMedicationsResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{27}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListMedicationsResponse) GetMedications() []*Medication {
@@ -2646,7 +2910,7 @@ type UpdateMedicationRequest struct {
 
 func (x *UpdateMedicationRequest) Reset() {
 	*x = UpdateMedicationRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[28]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2658,7 +2922,7 @@ func (x *UpdateMedicationRequest) String() string {
 func (*UpdateMedicationRequest) ProtoMessage() {}
 
 func (x *UpdateMedicationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[28]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2671,7 +2935,7 @@ func (x *UpdateMedicationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateMedicationRequest.ProtoReflect.Descriptor instead.
 func (*UpdateMedicationRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{28}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *UpdateMedicationRequest) GetId() string {
@@ -2704,7 +2968,7 @@ type UpdateMedicationResponse struct {
 
 func (x *UpdateMedicationResponse) Reset() {
 	*x = UpdateMedicationResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[29]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2716,7 +2980,7 @@ func (x *UpdateMedicationResponse) String() string {
 func (*UpdateMedicationResponse) ProtoMessage() {}
 
 func (x *UpdateMedicationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[29]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2729,7 +2993,7 @@ func (x *UpdateMedicationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateMedicationResponse.ProtoReflect.Descriptor instead.
 func (*UpdateMedicationResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{29}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *UpdateMedicationResponse) GetMedication() *Medication {
@@ -2748,7 +3012,7 @@ type ArchiveMedicationRequest struct {
 
 func (x *ArchiveMedicationRequest) Reset() {
 	*x = ArchiveMedicationRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[30]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2760,7 +3024,7 @@ func (x *ArchiveMedicationRequest) String() string {
 func (*ArchiveMedicationRequest) ProtoMessage() {}
 
 func (x *ArchiveMedicationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[30]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2773,7 +3037,7 @@ func (x *ArchiveMedicationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveMedicationRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveMedicationRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{30}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ArchiveMedicationRequest) GetId() string {
@@ -2791,7 +3055,7 @@ type ArchiveMedicationResponse struct {
 
 func (x *ArchiveMedicationResponse) Reset() {
 	*x = ArchiveMedicationResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[31]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2803,7 +3067,7 @@ func (x *ArchiveMedicationResponse) String() string {
 func (*ArchiveMedicationResponse) ProtoMessage() {}
 
 func (x *ArchiveMedicationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[31]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2816,7 +3080,7 @@ func (x *ArchiveMedicationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveMedicationResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveMedicationResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{31}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{34}
 }
 
 type RestoreMedicationRequest struct {
@@ -2828,7 +3092,7 @@ type RestoreMedicationRequest struct {
 
 func (x *RestoreMedicationRequest) Reset() {
 	*x = RestoreMedicationRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[32]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2840,7 +3104,7 @@ func (x *RestoreMedicationRequest) String() string {
 func (*RestoreMedicationRequest) ProtoMessage() {}
 
 func (x *RestoreMedicationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[32]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2853,7 +3117,7 @@ func (x *RestoreMedicationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreMedicationRequest.ProtoReflect.Descriptor instead.
 func (*RestoreMedicationRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{32}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RestoreMedicationRequest) GetId() string {
@@ -2871,7 +3135,7 @@ type RestoreMedicationResponse struct {
 
 func (x *RestoreMedicationResponse) Reset() {
 	*x = RestoreMedicationResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[33]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2883,7 +3147,7 @@ func (x *RestoreMedicationResponse) String() string {
 func (*RestoreMedicationResponse) ProtoMessage() {}
 
 func (x *RestoreMedicationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[33]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2896,7 +3160,7 @@ func (x *RestoreMedicationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreMedicationResponse.ProtoReflect.Descriptor instead.
 func (*RestoreMedicationResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{33}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{36}
 }
 
 type DeleteMedicationRequest struct {
@@ -2908,7 +3172,7 @@ type DeleteMedicationRequest struct {
 
 func (x *DeleteMedicationRequest) Reset() {
 	*x = DeleteMedicationRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[34]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2920,7 +3184,7 @@ func (x *DeleteMedicationRequest) String() string {
 func (*DeleteMedicationRequest) ProtoMessage() {}
 
 func (x *DeleteMedicationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[34]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2933,7 +3197,7 @@ func (x *DeleteMedicationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMedicationRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMedicationRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{34}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *DeleteMedicationRequest) GetId() string {
@@ -2951,7 +3215,7 @@ type DeleteMedicationResponse struct {
 
 func (x *DeleteMedicationResponse) Reset() {
 	*x = DeleteMedicationResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[35]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2963,7 +3227,7 @@ func (x *DeleteMedicationResponse) String() string {
 func (*DeleteMedicationResponse) ProtoMessage() {}
 
 func (x *DeleteMedicationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[35]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2976,7 +3240,7 @@ func (x *DeleteMedicationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMedicationResponse.ProtoReflect.Descriptor instead.
 func (*DeleteMedicationResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{35}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{38}
 }
 
 type Dose struct {
@@ -3004,7 +3268,7 @@ type Dose struct {
 
 func (x *Dose) Reset() {
 	*x = Dose{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[36]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3016,7 +3280,7 @@ func (x *Dose) String() string {
 func (*Dose) ProtoMessage() {}
 
 func (x *Dose) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[36]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3029,7 +3293,7 @@ func (x *Dose) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dose.ProtoReflect.Descriptor instead.
 func (*Dose) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{36}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *Dose) GetId() string {
@@ -3130,7 +3394,7 @@ type DoseFields struct {
 
 func (x *DoseFields) Reset() {
 	*x = DoseFields{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[37]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3142,7 +3406,7 @@ func (x *DoseFields) String() string {
 func (*DoseFields) ProtoMessage() {}
 
 func (x *DoseFields) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[37]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3155,7 +3419,7 @@ func (x *DoseFields) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DoseFields.ProtoReflect.Descriptor instead.
 func (*DoseFields) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{37}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *DoseFields) GetMedicationId() string {
@@ -3210,7 +3474,7 @@ type LogDoseRequest struct {
 
 func (x *LogDoseRequest) Reset() {
 	*x = LogDoseRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[38]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3222,7 +3486,7 @@ func (x *LogDoseRequest) String() string {
 func (*LogDoseRequest) ProtoMessage() {}
 
 func (x *LogDoseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[38]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3235,7 +3499,7 @@ func (x *LogDoseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogDoseRequest.ProtoReflect.Descriptor instead.
 func (*LogDoseRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{38}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *LogDoseRequest) GetDose() *DoseFields {
@@ -3254,7 +3518,7 @@ type LogDoseResponse struct {
 
 func (x *LogDoseResponse) Reset() {
 	*x = LogDoseResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[39]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3266,7 +3530,7 @@ func (x *LogDoseResponse) String() string {
 func (*LogDoseResponse) ProtoMessage() {}
 
 func (x *LogDoseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[39]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3279,7 +3543,7 @@ func (x *LogDoseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogDoseResponse.ProtoReflect.Descriptor instead.
 func (*LogDoseResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{39}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *LogDoseResponse) GetDose() *Dose {
@@ -3299,7 +3563,7 @@ type UpdateDoseRequest struct {
 
 func (x *UpdateDoseRequest) Reset() {
 	*x = UpdateDoseRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[40]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3311,7 +3575,7 @@ func (x *UpdateDoseRequest) String() string {
 func (*UpdateDoseRequest) ProtoMessage() {}
 
 func (x *UpdateDoseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[40]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3324,7 +3588,7 @@ func (x *UpdateDoseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDoseRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDoseRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{40}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *UpdateDoseRequest) GetId() string {
@@ -3350,7 +3614,7 @@ type UpdateDoseResponse struct {
 
 func (x *UpdateDoseResponse) Reset() {
 	*x = UpdateDoseResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[41]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3362,7 +3626,7 @@ func (x *UpdateDoseResponse) String() string {
 func (*UpdateDoseResponse) ProtoMessage() {}
 
 func (x *UpdateDoseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[41]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3375,7 +3639,7 @@ func (x *UpdateDoseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDoseResponse.ProtoReflect.Descriptor instead.
 func (*UpdateDoseResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{41}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *UpdateDoseResponse) GetDose() *Dose {
@@ -3394,7 +3658,7 @@ type GetDoseRequest struct {
 
 func (x *GetDoseRequest) Reset() {
 	*x = GetDoseRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[42]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3406,7 +3670,7 @@ func (x *GetDoseRequest) String() string {
 func (*GetDoseRequest) ProtoMessage() {}
 
 func (x *GetDoseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[42]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3419,7 +3683,7 @@ func (x *GetDoseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDoseRequest.ProtoReflect.Descriptor instead.
 func (*GetDoseRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{42}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *GetDoseRequest) GetId() string {
@@ -3438,7 +3702,7 @@ type GetDoseResponse struct {
 
 func (x *GetDoseResponse) Reset() {
 	*x = GetDoseResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[43]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3450,7 +3714,7 @@ func (x *GetDoseResponse) String() string {
 func (*GetDoseResponse) ProtoMessage() {}
 
 func (x *GetDoseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[43]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3463,7 +3727,7 @@ func (x *GetDoseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDoseResponse.ProtoReflect.Descriptor instead.
 func (*GetDoseResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{43}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GetDoseResponse) GetDose() *Dose {
@@ -3482,7 +3746,7 @@ type DeleteDoseRequest struct {
 
 func (x *DeleteDoseRequest) Reset() {
 	*x = DeleteDoseRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[44]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3494,7 +3758,7 @@ func (x *DeleteDoseRequest) String() string {
 func (*DeleteDoseRequest) ProtoMessage() {}
 
 func (x *DeleteDoseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[44]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3507,7 +3771,7 @@ func (x *DeleteDoseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDoseRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDoseRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{44}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *DeleteDoseRequest) GetId() string {
@@ -3525,7 +3789,7 @@ type DeleteDoseResponse struct {
 
 func (x *DeleteDoseResponse) Reset() {
 	*x = DeleteDoseResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[45]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3537,7 +3801,7 @@ func (x *DeleteDoseResponse) String() string {
 func (*DeleteDoseResponse) ProtoMessage() {}
 
 func (x *DeleteDoseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[45]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3550,7 +3814,7 @@ func (x *DeleteDoseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDoseResponse.ProtoReflect.Descriptor instead.
 func (*DeleteDoseResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{45}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{48}
 }
 
 type ListDosesRequest struct {
@@ -3569,7 +3833,7 @@ type ListDosesRequest struct {
 
 func (x *ListDosesRequest) Reset() {
 	*x = ListDosesRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[46]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3581,7 +3845,7 @@ func (x *ListDosesRequest) String() string {
 func (*ListDosesRequest) ProtoMessage() {}
 
 func (x *ListDosesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[46]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3594,7 +3858,7 @@ func (x *ListDosesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDosesRequest.ProtoReflect.Descriptor instead.
 func (*ListDosesRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{46}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ListDosesRequest) GetFrom() *timestamppb.Timestamp {
@@ -3636,7 +3900,7 @@ type ListDosesResponse struct {
 
 func (x *ListDosesResponse) Reset() {
 	*x = ListDosesResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[47]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3648,7 +3912,7 @@ func (x *ListDosesResponse) String() string {
 func (*ListDosesResponse) ProtoMessage() {}
 
 func (x *ListDosesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[47]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3661,7 +3925,7 @@ func (x *ListDosesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDosesResponse.ProtoReflect.Descriptor instead.
 func (*ListDosesResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{47}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *ListDosesResponse) GetDoses() []*Dose {
@@ -3691,7 +3955,7 @@ type SiteState struct {
 
 func (x *SiteState) Reset() {
 	*x = SiteState{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[48]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3703,7 +3967,7 @@ func (x *SiteState) String() string {
 func (*SiteState) ProtoMessage() {}
 
 func (x *SiteState) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[48]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3716,7 +3980,7 @@ func (x *SiteState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteState.ProtoReflect.Descriptor instead.
 func (*SiteState) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{48}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *SiteState) GetSite() Site {
@@ -3755,7 +4019,7 @@ type GetSitesRequest struct {
 
 func (x *GetSitesRequest) Reset() {
 	*x = GetSitesRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[49]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3767,7 +4031,7 @@ func (x *GetSitesRequest) String() string {
 func (*GetSitesRequest) ProtoMessage() {}
 
 func (x *GetSitesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[49]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3780,7 +4044,7 @@ func (x *GetSitesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSitesRequest.ProtoReflect.Descriptor instead.
 func (*GetSitesRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{49}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{52}
 }
 
 type GetSitesResponse struct {
@@ -3795,7 +4059,7 @@ type GetSitesResponse struct {
 
 func (x *GetSitesResponse) Reset() {
 	*x = GetSitesResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[50]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3807,7 +4071,7 @@ func (x *GetSitesResponse) String() string {
 func (*GetSitesResponse) ProtoMessage() {}
 
 func (x *GetSitesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[50]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3820,7 +4084,7 @@ func (x *GetSitesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSitesResponse.ProtoReflect.Descriptor instead.
 func (*GetSitesResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{50}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *GetSitesResponse) GetSites() []*SiteState {
@@ -3847,7 +4111,7 @@ type PutSiteSettingsRequest struct {
 
 func (x *PutSiteSettingsRequest) Reset() {
 	*x = PutSiteSettingsRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[51]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3859,7 +4123,7 @@ func (x *PutSiteSettingsRequest) String() string {
 func (*PutSiteSettingsRequest) ProtoMessage() {}
 
 func (x *PutSiteSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[51]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3872,7 +4136,7 @@ func (x *PutSiteSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutSiteSettingsRequest.ProtoReflect.Descriptor instead.
 func (*PutSiteSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{51}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *PutSiteSettingsRequest) GetEnabled() []Site {
@@ -3890,7 +4154,7 @@ type PutSiteSettingsResponse struct {
 
 func (x *PutSiteSettingsResponse) Reset() {
 	*x = PutSiteSettingsResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[52]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3902,7 +4166,7 @@ func (x *PutSiteSettingsResponse) String() string {
 func (*PutSiteSettingsResponse) ProtoMessage() {}
 
 func (x *PutSiteSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[52]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3915,7 +4179,7 @@ func (x *PutSiteSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutSiteSettingsResponse.ProtoReflect.Descriptor instead.
 func (*PutSiteSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{52}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{55}
 }
 
 type TimelineEntry struct {
@@ -3934,7 +4198,7 @@ type TimelineEntry struct {
 
 func (x *TimelineEntry) Reset() {
 	*x = TimelineEntry{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[53]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3946,7 +4210,7 @@ func (x *TimelineEntry) String() string {
 func (*TimelineEntry) ProtoMessage() {}
 
 func (x *TimelineEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[53]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3959,7 +4223,7 @@ func (x *TimelineEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimelineEntry.ProtoReflect.Descriptor instead.
 func (*TimelineEntry) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{53}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *TimelineEntry) GetEntry() isTimelineEntry_Entry {
@@ -4066,7 +4330,7 @@ type GetTimelineRequest struct {
 
 func (x *GetTimelineRequest) Reset() {
 	*x = GetTimelineRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[54]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4078,7 +4342,7 @@ func (x *GetTimelineRequest) String() string {
 func (*GetTimelineRequest) ProtoMessage() {}
 
 func (x *GetTimelineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[54]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4091,7 +4355,7 @@ func (x *GetTimelineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTimelineRequest.ProtoReflect.Descriptor instead.
 func (*GetTimelineRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{54}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GetTimelineRequest) GetFrom() *timestamppb.Timestamp {
@@ -4142,7 +4406,7 @@ type GetTimelineResponse struct {
 
 func (x *GetTimelineResponse) Reset() {
 	*x = GetTimelineResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[55]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4154,7 +4418,7 @@ func (x *GetTimelineResponse) String() string {
 func (*GetTimelineResponse) ProtoMessage() {}
 
 func (x *GetTimelineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[55]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4167,7 +4431,7 @@ func (x *GetTimelineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTimelineResponse.ProtoReflect.Descriptor instead.
 func (*GetTimelineResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{55}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetTimelineResponse) GetEntries() []*TimelineEntry {
@@ -4199,7 +4463,7 @@ type GetHomeRequest struct {
 
 func (x *GetHomeRequest) Reset() {
 	*x = GetHomeRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[56]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4211,7 +4475,7 @@ func (x *GetHomeRequest) String() string {
 func (*GetHomeRequest) ProtoMessage() {}
 
 func (x *GetHomeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[56]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4224,7 +4488,7 @@ func (x *GetHomeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetHomeRequest.ProtoReflect.Descriptor instead.
 func (*GetHomeRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{56}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{59}
 }
 
 type GetHomeResponse struct {
@@ -4253,7 +4517,7 @@ type GetHomeResponse struct {
 
 func (x *GetHomeResponse) Reset() {
 	*x = GetHomeResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[57]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4265,7 +4529,7 @@ func (x *GetHomeResponse) String() string {
 func (*GetHomeResponse) ProtoMessage() {}
 
 func (x *GetHomeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[57]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4278,7 +4542,7 @@ func (x *GetHomeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetHomeResponse.ProtoReflect.Descriptor instead.
 func (*GetHomeResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{57}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetHomeResponse) GetSuggestedSite() Site {
@@ -4355,7 +4619,7 @@ type HomeIntake struct {
 
 func (x *HomeIntake) Reset() {
 	*x = HomeIntake{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[58]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4367,7 +4631,7 @@ func (x *HomeIntake) String() string {
 func (*HomeIntake) ProtoMessage() {}
 
 func (x *HomeIntake) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[58]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4380,7 +4644,7 @@ func (x *HomeIntake) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HomeIntake.ProtoReflect.Descriptor instead.
 func (*HomeIntake) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{58}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *HomeIntake) GetToday() *DailyIntake {
@@ -4411,7 +4675,7 @@ type HomeWeight struct {
 
 func (x *HomeWeight) Reset() {
 	*x = HomeWeight{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[59]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4423,7 +4687,7 @@ func (x *HomeWeight) String() string {
 func (*HomeWeight) ProtoMessage() {}
 
 func (x *HomeWeight) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[59]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4436,7 +4700,7 @@ func (x *HomeWeight) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HomeWeight.ProtoReflect.Descriptor instead.
 func (*HomeWeight) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{59}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *HomeWeight) GetLatest() *Weight {
@@ -4478,7 +4742,7 @@ type NextDose struct {
 
 func (x *NextDose) Reset() {
 	*x = NextDose{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[60]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4490,7 +4754,7 @@ func (x *NextDose) String() string {
 func (*NextDose) ProtoMessage() {}
 
 func (x *NextDose) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[60]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4503,7 +4767,7 @@ func (x *NextDose) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NextDose.ProtoReflect.Descriptor instead.
 func (*NextDose) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{60}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *NextDose) GetMedicationId() string {
@@ -4571,7 +4835,7 @@ type Occurrence struct {
 
 func (x *Occurrence) Reset() {
 	*x = Occurrence{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[61]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4583,7 +4847,7 @@ func (x *Occurrence) String() string {
 func (*Occurrence) ProtoMessage() {}
 
 func (x *Occurrence) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[61]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4596,7 +4860,7 @@ func (x *Occurrence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Occurrence.ProtoReflect.Descriptor instead.
 func (*Occurrence) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{61}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *Occurrence) GetId() string {
@@ -4653,7 +4917,7 @@ type LateQuestion struct {
 
 func (x *LateQuestion) Reset() {
 	*x = LateQuestion{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[62]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4665,7 +4929,7 @@ func (x *LateQuestion) String() string {
 func (*LateQuestion) ProtoMessage() {}
 
 func (x *LateQuestion) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[62]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4678,7 +4942,7 @@ func (x *LateQuestion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LateQuestion.ProtoReflect.Descriptor instead.
 func (*LateQuestion) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{62}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *LateQuestion) GetState() LateState {
@@ -4714,7 +4978,7 @@ type ScheduleStep struct {
 
 func (x *ScheduleStep) Reset() {
 	*x = ScheduleStep{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[63]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4726,7 +4990,7 @@ func (x *ScheduleStep) String() string {
 func (*ScheduleStep) ProtoMessage() {}
 
 func (x *ScheduleStep) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[63]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4739,7 +5003,7 @@ func (x *ScheduleStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleStep.ProtoReflect.Descriptor instead.
 func (*ScheduleStep) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{63}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *ScheduleStep) GetAmountMinor() int64 {
@@ -4767,7 +5031,7 @@ type SchedulePosition struct {
 
 func (x *SchedulePosition) Reset() {
 	*x = SchedulePosition{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[64]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4779,7 +5043,7 @@ func (x *SchedulePosition) String() string {
 func (*SchedulePosition) ProtoMessage() {}
 
 func (x *SchedulePosition) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[64]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4792,7 +5056,7 @@ func (x *SchedulePosition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchedulePosition.ProtoReflect.Descriptor instead.
 func (*SchedulePosition) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{64}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *SchedulePosition) GetStep() int32 {
@@ -4831,7 +5095,7 @@ type Schedule struct {
 
 func (x *Schedule) Reset() {
 	*x = Schedule{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[65]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4843,7 +5107,7 @@ func (x *Schedule) String() string {
 func (*Schedule) ProtoMessage() {}
 
 func (x *Schedule) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[65]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4856,7 +5120,7 @@ func (x *Schedule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Schedule.ProtoReflect.Descriptor instead.
 func (*Schedule) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{65}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *Schedule) GetId() string {
@@ -4938,7 +5202,7 @@ type GetScheduleRequest struct {
 
 func (x *GetScheduleRequest) Reset() {
 	*x = GetScheduleRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[66]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4950,7 +5214,7 @@ func (x *GetScheduleRequest) String() string {
 func (*GetScheduleRequest) ProtoMessage() {}
 
 func (x *GetScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[66]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4963,7 +5227,7 @@ func (x *GetScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScheduleRequest.ProtoReflect.Descriptor instead.
 func (*GetScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{66}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *GetScheduleRequest) GetMedicationId() string {
@@ -4982,7 +5246,7 @@ type GetScheduleResponse struct {
 
 func (x *GetScheduleResponse) Reset() {
 	*x = GetScheduleResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[67]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4994,7 +5258,7 @@ func (x *GetScheduleResponse) String() string {
 func (*GetScheduleResponse) ProtoMessage() {}
 
 func (x *GetScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[67]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5007,7 +5271,7 @@ func (x *GetScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScheduleResponse.ProtoReflect.Descriptor instead.
 func (*GetScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{67}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *GetScheduleResponse) GetSchedule() *Schedule {
@@ -5037,7 +5301,7 @@ type PutScheduleRequest struct {
 
 func (x *PutScheduleRequest) Reset() {
 	*x = PutScheduleRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[68]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5049,7 +5313,7 @@ func (x *PutScheduleRequest) String() string {
 func (*PutScheduleRequest) ProtoMessage() {}
 
 func (x *PutScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[68]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5062,7 +5326,7 @@ func (x *PutScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutScheduleRequest.ProtoReflect.Descriptor instead.
 func (*PutScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{68}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *PutScheduleRequest) GetMedicationId() string {
@@ -5130,7 +5394,7 @@ type PutScheduleResponse struct {
 
 func (x *PutScheduleResponse) Reset() {
 	*x = PutScheduleResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[69]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5142,7 +5406,7 @@ func (x *PutScheduleResponse) String() string {
 func (*PutScheduleResponse) ProtoMessage() {}
 
 func (x *PutScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[69]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5155,7 +5419,7 @@ func (x *PutScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutScheduleResponse.ProtoReflect.Descriptor instead.
 func (*PutScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{69}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *PutScheduleResponse) GetSchedule() *Schedule {
@@ -5174,7 +5438,7 @@ type PauseScheduleRequest struct {
 
 func (x *PauseScheduleRequest) Reset() {
 	*x = PauseScheduleRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[70]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5186,7 +5450,7 @@ func (x *PauseScheduleRequest) String() string {
 func (*PauseScheduleRequest) ProtoMessage() {}
 
 func (x *PauseScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[70]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5199,7 +5463,7 @@ func (x *PauseScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PauseScheduleRequest.ProtoReflect.Descriptor instead.
 func (*PauseScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{70}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *PauseScheduleRequest) GetMedicationId() string {
@@ -5217,7 +5481,7 @@ type PauseScheduleResponse struct {
 
 func (x *PauseScheduleResponse) Reset() {
 	*x = PauseScheduleResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[71]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5229,7 +5493,7 @@ func (x *PauseScheduleResponse) String() string {
 func (*PauseScheduleResponse) ProtoMessage() {}
 
 func (x *PauseScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[71]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5242,7 +5506,7 @@ func (x *PauseScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PauseScheduleResponse.ProtoReflect.Descriptor instead.
 func (*PauseScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{71}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{74}
 }
 
 type ResumeScheduleRequest struct {
@@ -5254,7 +5518,7 @@ type ResumeScheduleRequest struct {
 
 func (x *ResumeScheduleRequest) Reset() {
 	*x = ResumeScheduleRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[72]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5266,7 +5530,7 @@ func (x *ResumeScheduleRequest) String() string {
 func (*ResumeScheduleRequest) ProtoMessage() {}
 
 func (x *ResumeScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[72]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5279,7 +5543,7 @@ func (x *ResumeScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeScheduleRequest.ProtoReflect.Descriptor instead.
 func (*ResumeScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{72}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ResumeScheduleRequest) GetMedicationId() string {
@@ -5297,7 +5561,7 @@ type ResumeScheduleResponse struct {
 
 func (x *ResumeScheduleResponse) Reset() {
 	*x = ResumeScheduleResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[73]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5309,7 +5573,7 @@ func (x *ResumeScheduleResponse) String() string {
 func (*ResumeScheduleResponse) ProtoMessage() {}
 
 func (x *ResumeScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[73]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5322,7 +5586,7 @@ func (x *ResumeScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeScheduleResponse.ProtoReflect.Descriptor instead.
 func (*ResumeScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{73}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{76}
 }
 
 type SkipOccurrenceRequest struct {
@@ -5335,7 +5599,7 @@ type SkipOccurrenceRequest struct {
 
 func (x *SkipOccurrenceRequest) Reset() {
 	*x = SkipOccurrenceRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[74]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5347,7 +5611,7 @@ func (x *SkipOccurrenceRequest) String() string {
 func (*SkipOccurrenceRequest) ProtoMessage() {}
 
 func (x *SkipOccurrenceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[74]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5360,7 +5624,7 @@ func (x *SkipOccurrenceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SkipOccurrenceRequest.ProtoReflect.Descriptor instead.
 func (*SkipOccurrenceRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{74}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *SkipOccurrenceRequest) GetId() string {
@@ -5379,7 +5643,7 @@ type SkipOccurrenceResponse struct {
 
 func (x *SkipOccurrenceResponse) Reset() {
 	*x = SkipOccurrenceResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[75]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5391,7 +5655,7 @@ func (x *SkipOccurrenceResponse) String() string {
 func (*SkipOccurrenceResponse) ProtoMessage() {}
 
 func (x *SkipOccurrenceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[75]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5404,7 +5668,7 @@ func (x *SkipOccurrenceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SkipOccurrenceResponse.ProtoReflect.Descriptor instead.
 func (*SkipOccurrenceResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{75}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *SkipOccurrenceResponse) GetOccurrence() *Occurrence {
@@ -5432,7 +5696,7 @@ type ListUpcomingRequest struct {
 
 func (x *ListUpcomingRequest) Reset() {
 	*x = ListUpcomingRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[76]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5444,7 +5708,7 @@ func (x *ListUpcomingRequest) String() string {
 func (*ListUpcomingRequest) ProtoMessage() {}
 
 func (x *ListUpcomingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[76]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5457,7 +5721,7 @@ func (x *ListUpcomingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUpcomingRequest.ProtoReflect.Descriptor instead.
 func (*ListUpcomingRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{76}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ListUpcomingRequest) GetMedicationId() string {
@@ -5506,7 +5770,7 @@ type ListUpcomingResponse struct {
 
 func (x *ListUpcomingResponse) Reset() {
 	*x = ListUpcomingResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[77]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5518,7 +5782,7 @@ func (x *ListUpcomingResponse) String() string {
 func (*ListUpcomingResponse) ProtoMessage() {}
 
 func (x *ListUpcomingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[77]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5531,7 +5795,7 @@ func (x *ListUpcomingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUpcomingResponse.ProtoReflect.Descriptor instead.
 func (*ListUpcomingResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{77}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ListUpcomingResponse) GetOccurrences() []*Occurrence {
@@ -5558,7 +5822,7 @@ type AnswerLateDoseRequest struct {
 
 func (x *AnswerLateDoseRequest) Reset() {
 	*x = AnswerLateDoseRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[78]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5570,7 +5834,7 @@ func (x *AnswerLateDoseRequest) String() string {
 func (*AnswerLateDoseRequest) ProtoMessage() {}
 
 func (x *AnswerLateDoseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[78]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5583,7 +5847,7 @@ func (x *AnswerLateDoseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerLateDoseRequest.ProtoReflect.Descriptor instead.
 func (*AnswerLateDoseRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{78}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *AnswerLateDoseRequest) GetDoseId() string {
@@ -5609,7 +5873,7 @@ type AnswerLateDoseResponse struct {
 
 func (x *AnswerLateDoseResponse) Reset() {
 	*x = AnswerLateDoseResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[79]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5621,7 +5885,7 @@ func (x *AnswerLateDoseResponse) String() string {
 func (*AnswerLateDoseResponse) ProtoMessage() {}
 
 func (x *AnswerLateDoseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[79]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5634,7 +5898,7 @@ func (x *AnswerLateDoseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerLateDoseResponse.ProtoReflect.Descriptor instead.
 func (*AnswerLateDoseResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{79}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *AnswerLateDoseResponse) GetDose() *Dose {
@@ -5656,7 +5920,7 @@ type MatchDoseRequest struct {
 
 func (x *MatchDoseRequest) Reset() {
 	*x = MatchDoseRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[80]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5668,7 +5932,7 @@ func (x *MatchDoseRequest) String() string {
 func (*MatchDoseRequest) ProtoMessage() {}
 
 func (x *MatchDoseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[80]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5681,7 +5945,7 @@ func (x *MatchDoseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchDoseRequest.ProtoReflect.Descriptor instead.
 func (*MatchDoseRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{80}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *MatchDoseRequest) GetMedicationId() string {
@@ -5715,7 +5979,7 @@ type MatchDoseResponse struct {
 
 func (x *MatchDoseResponse) Reset() {
 	*x = MatchDoseResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[81]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5727,7 +5991,7 @@ func (x *MatchDoseResponse) String() string {
 func (*MatchDoseResponse) ProtoMessage() {}
 
 func (x *MatchDoseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[81]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5740,7 +6004,7 @@ func (x *MatchDoseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchDoseResponse.ProtoReflect.Descriptor instead.
 func (*MatchDoseResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{81}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *MatchDoseResponse) GetOccurrence() *Occurrence {
@@ -5766,7 +6030,7 @@ type Weight struct {
 
 func (x *Weight) Reset() {
 	*x = Weight{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[82]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5778,7 +6042,7 @@ func (x *Weight) String() string {
 func (*Weight) ProtoMessage() {}
 
 func (x *Weight) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[82]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5791,7 +6055,7 @@ func (x *Weight) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Weight.ProtoReflect.Descriptor instead.
 func (*Weight) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{82}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *Weight) GetId() string {
@@ -5851,7 +6115,7 @@ type WeightFields struct {
 
 func (x *WeightFields) Reset() {
 	*x = WeightFields{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[83]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5863,7 +6127,7 @@ func (x *WeightFields) String() string {
 func (*WeightFields) ProtoMessage() {}
 
 func (x *WeightFields) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[83]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5876,7 +6140,7 @@ func (x *WeightFields) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WeightFields.ProtoReflect.Descriptor instead.
 func (*WeightFields) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{83}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *WeightFields) GetMeasuredAt() *timestamppb.Timestamp {
@@ -5910,7 +6174,7 @@ type LogWeightRequest struct {
 
 func (x *LogWeightRequest) Reset() {
 	*x = LogWeightRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[84]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5922,7 +6186,7 @@ func (x *LogWeightRequest) String() string {
 func (*LogWeightRequest) ProtoMessage() {}
 
 func (x *LogWeightRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[84]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5935,7 +6199,7 @@ func (x *LogWeightRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogWeightRequest.ProtoReflect.Descriptor instead.
 func (*LogWeightRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{84}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *LogWeightRequest) GetWeight() *WeightFields {
@@ -5954,7 +6218,7 @@ type LogWeightResponse struct {
 
 func (x *LogWeightResponse) Reset() {
 	*x = LogWeightResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[85]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5966,7 +6230,7 @@ func (x *LogWeightResponse) String() string {
 func (*LogWeightResponse) ProtoMessage() {}
 
 func (x *LogWeightResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[85]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5979,7 +6243,7 @@ func (x *LogWeightResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogWeightResponse.ProtoReflect.Descriptor instead.
 func (*LogWeightResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{85}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *LogWeightResponse) GetWeight() *Weight {
@@ -5998,7 +6262,7 @@ type GetWeightRequest struct {
 
 func (x *GetWeightRequest) Reset() {
 	*x = GetWeightRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[86]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6010,7 +6274,7 @@ func (x *GetWeightRequest) String() string {
 func (*GetWeightRequest) ProtoMessage() {}
 
 func (x *GetWeightRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[86]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6023,7 +6287,7 @@ func (x *GetWeightRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWeightRequest.ProtoReflect.Descriptor instead.
 func (*GetWeightRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{86}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *GetWeightRequest) GetId() string {
@@ -6042,7 +6306,7 @@ type GetWeightResponse struct {
 
 func (x *GetWeightResponse) Reset() {
 	*x = GetWeightResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[87]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6054,7 +6318,7 @@ func (x *GetWeightResponse) String() string {
 func (*GetWeightResponse) ProtoMessage() {}
 
 func (x *GetWeightResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[87]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6067,7 +6331,7 @@ func (x *GetWeightResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWeightResponse.ProtoReflect.Descriptor instead.
 func (*GetWeightResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{87}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *GetWeightResponse) GetWeight() *Weight {
@@ -6087,7 +6351,7 @@ type UpdateWeightRequest struct {
 
 func (x *UpdateWeightRequest) Reset() {
 	*x = UpdateWeightRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[88]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6099,7 +6363,7 @@ func (x *UpdateWeightRequest) String() string {
 func (*UpdateWeightRequest) ProtoMessage() {}
 
 func (x *UpdateWeightRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[88]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6112,7 +6376,7 @@ func (x *UpdateWeightRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWeightRequest.ProtoReflect.Descriptor instead.
 func (*UpdateWeightRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{88}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *UpdateWeightRequest) GetId() string {
@@ -6138,7 +6402,7 @@ type UpdateWeightResponse struct {
 
 func (x *UpdateWeightResponse) Reset() {
 	*x = UpdateWeightResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[89]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6150,7 +6414,7 @@ func (x *UpdateWeightResponse) String() string {
 func (*UpdateWeightResponse) ProtoMessage() {}
 
 func (x *UpdateWeightResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[89]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6163,7 +6427,7 @@ func (x *UpdateWeightResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWeightResponse.ProtoReflect.Descriptor instead.
 func (*UpdateWeightResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{89}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *UpdateWeightResponse) GetWeight() *Weight {
@@ -6182,7 +6446,7 @@ type DeleteWeightRequest struct {
 
 func (x *DeleteWeightRequest) Reset() {
 	*x = DeleteWeightRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[90]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6194,7 +6458,7 @@ func (x *DeleteWeightRequest) String() string {
 func (*DeleteWeightRequest) ProtoMessage() {}
 
 func (x *DeleteWeightRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[90]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6207,7 +6471,7 @@ func (x *DeleteWeightRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteWeightRequest.ProtoReflect.Descriptor instead.
 func (*DeleteWeightRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{90}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *DeleteWeightRequest) GetId() string {
@@ -6225,7 +6489,7 @@ type DeleteWeightResponse struct {
 
 func (x *DeleteWeightResponse) Reset() {
 	*x = DeleteWeightResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[91]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6237,7 +6501,7 @@ func (x *DeleteWeightResponse) String() string {
 func (*DeleteWeightResponse) ProtoMessage() {}
 
 func (x *DeleteWeightResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[91]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6250,7 +6514,7 @@ func (x *DeleteWeightResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteWeightResponse.ProtoReflect.Descriptor instead.
 func (*DeleteWeightResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{91}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{94}
 }
 
 type ListWeightsRequest struct {
@@ -6269,7 +6533,7 @@ type ListWeightsRequest struct {
 
 func (x *ListWeightsRequest) Reset() {
 	*x = ListWeightsRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[92]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6281,7 +6545,7 @@ func (x *ListWeightsRequest) String() string {
 func (*ListWeightsRequest) ProtoMessage() {}
 
 func (x *ListWeightsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[92]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6294,7 +6558,7 @@ func (x *ListWeightsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWeightsRequest.ProtoReflect.Descriptor instead.
 func (*ListWeightsRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{92}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *ListWeightsRequest) GetFrom() *timestamppb.Timestamp {
@@ -6336,7 +6600,7 @@ type ListWeightsResponse struct {
 
 func (x *ListWeightsResponse) Reset() {
 	*x = ListWeightsResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[93]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6348,7 +6612,7 @@ func (x *ListWeightsResponse) String() string {
 func (*ListWeightsResponse) ProtoMessage() {}
 
 func (x *ListWeightsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[93]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6361,7 +6625,7 @@ func (x *ListWeightsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWeightsResponse.ProtoReflect.Descriptor instead.
 func (*ListWeightsResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{93}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ListWeightsResponse) GetWeights() []*Weight {
@@ -6390,7 +6654,7 @@ type GetWeightSeriesRequest struct {
 
 func (x *GetWeightSeriesRequest) Reset() {
 	*x = GetWeightSeriesRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[94]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6402,7 +6666,7 @@ func (x *GetWeightSeriesRequest) String() string {
 func (*GetWeightSeriesRequest) ProtoMessage() {}
 
 func (x *GetWeightSeriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[94]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6415,7 +6679,7 @@ func (x *GetWeightSeriesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWeightSeriesRequest.ProtoReflect.Descriptor instead.
 func (*GetWeightSeriesRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{94}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *GetWeightSeriesRequest) GetRange() WeightRange {
@@ -6449,7 +6713,7 @@ type WeightDay struct {
 
 func (x *WeightDay) Reset() {
 	*x = WeightDay{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[95]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6461,7 +6725,7 @@ func (x *WeightDay) String() string {
 func (*WeightDay) ProtoMessage() {}
 
 func (x *WeightDay) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[95]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6474,7 +6738,7 @@ func (x *WeightDay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WeightDay.ProtoReflect.Descriptor instead.
 func (*WeightDay) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{95}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *WeightDay) GetDate() string {
@@ -6516,7 +6780,7 @@ type DoseChange struct {
 
 func (x *DoseChange) Reset() {
 	*x = DoseChange{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[96]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6528,7 +6792,7 @@ func (x *DoseChange) String() string {
 func (*DoseChange) ProtoMessage() {}
 
 func (x *DoseChange) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[96]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6541,7 +6805,7 @@ func (x *DoseChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DoseChange.ProtoReflect.Descriptor instead.
 func (*DoseChange) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{96}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *DoseChange) GetDate() string {
@@ -6585,7 +6849,7 @@ type GetWeightSeriesResponse struct {
 
 func (x *GetWeightSeriesResponse) Reset() {
 	*x = GetWeightSeriesResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[97]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6597,7 +6861,7 @@ func (x *GetWeightSeriesResponse) String() string {
 func (*GetWeightSeriesResponse) ProtoMessage() {}
 
 func (x *GetWeightSeriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[97]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6610,7 +6874,7 @@ func (x *GetWeightSeriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWeightSeriesResponse.ProtoReflect.Descriptor instead.
 func (*GetWeightSeriesResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{97}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *GetWeightSeriesResponse) GetFromDate() string {
@@ -6704,7 +6968,7 @@ type Citation struct {
 
 func (x *Citation) Reset() {
 	*x = Citation{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[98]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6716,7 +6980,7 @@ func (x *Citation) String() string {
 func (*Citation) ProtoMessage() {}
 
 func (x *Citation) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[98]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6729,7 +6993,7 @@ func (x *Citation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Citation.ProtoReflect.Descriptor instead.
 func (*Citation) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{98}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *Citation) GetDocument() string {
@@ -6773,7 +7037,7 @@ type LevelSample struct {
 
 func (x *LevelSample) Reset() {
 	*x = LevelSample{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[99]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6785,7 +7049,7 @@ func (x *LevelSample) String() string {
 func (*LevelSample) ProtoMessage() {}
 
 func (x *LevelSample) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[99]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6798,7 +7062,7 @@ func (x *LevelSample) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelSample.ProtoReflect.Descriptor instead.
 func (*LevelSample) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{99}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *LevelSample) GetAt() *timestamppb.Timestamp {
@@ -6833,7 +7097,7 @@ type LevelDose struct {
 
 func (x *LevelDose) Reset() {
 	*x = LevelDose{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[100]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6845,7 +7109,7 @@ func (x *LevelDose) String() string {
 func (*LevelDose) ProtoMessage() {}
 
 func (x *LevelDose) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[100]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6858,7 +7122,7 @@ func (x *LevelDose) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelDose.ProtoReflect.Descriptor instead.
 func (*LevelDose) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{100}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *LevelDose) GetAt() *timestamppb.Timestamp {
@@ -6888,7 +7152,7 @@ type PlannedDose struct {
 
 func (x *PlannedDose) Reset() {
 	*x = PlannedDose{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[101]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6900,7 +7164,7 @@ func (x *PlannedDose) String() string {
 func (*PlannedDose) ProtoMessage() {}
 
 func (x *PlannedDose) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[101]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6913,7 +7177,7 @@ func (x *PlannedDose) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlannedDose.ProtoReflect.Descriptor instead.
 func (*PlannedDose) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{101}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *PlannedDose) GetAt() *timestamppb.Timestamp {
@@ -6948,7 +7212,7 @@ type LevelExtreme struct {
 
 func (x *LevelExtreme) Reset() {
 	*x = LevelExtreme{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[102]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6960,7 +7224,7 @@ func (x *LevelExtreme) String() string {
 func (*LevelExtreme) ProtoMessage() {}
 
 func (x *LevelExtreme) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[102]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6973,7 +7237,7 @@ func (x *LevelExtreme) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelExtreme.ProtoReflect.Descriptor instead.
 func (*LevelExtreme) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{102}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *LevelExtreme) GetAt() *timestamppb.Timestamp {
@@ -7023,7 +7287,7 @@ type LevelCurve struct {
 
 func (x *LevelCurve) Reset() {
 	*x = LevelCurve{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[103]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7035,7 +7299,7 @@ func (x *LevelCurve) String() string {
 func (*LevelCurve) ProtoMessage() {}
 
 func (x *LevelCurve) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[103]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7048,7 +7312,7 @@ func (x *LevelCurve) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelCurve.ProtoReflect.Descriptor instead.
 func (*LevelCurve) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{103}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *LevelCurve) GetKey() string {
@@ -7183,7 +7447,7 @@ type LevelSeries struct {
 
 func (x *LevelSeries) Reset() {
 	*x = LevelSeries{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[104]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7195,7 +7459,7 @@ func (x *LevelSeries) String() string {
 func (*LevelSeries) ProtoMessage() {}
 
 func (x *LevelSeries) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[104]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7208,7 +7472,7 @@ func (x *LevelSeries) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelSeries.ProtoReflect.Descriptor instead.
 func (*LevelSeries) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{104}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *LevelSeries) GetFrom() *timestamppb.Timestamp {
@@ -7286,7 +7550,7 @@ type GetLevelsRequest struct {
 
 func (x *GetLevelsRequest) Reset() {
 	*x = GetLevelsRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[105]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7298,7 +7562,7 @@ func (x *GetLevelsRequest) String() string {
 func (*GetLevelsRequest) ProtoMessage() {}
 
 func (x *GetLevelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[105]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7311,7 +7575,7 @@ func (x *GetLevelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLevelsRequest.ProtoReflect.Descriptor instead.
 func (*GetLevelsRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{105}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *GetLevelsRequest) GetRange() LevelRange {
@@ -7339,7 +7603,7 @@ type GetLevelsResponse struct {
 
 func (x *GetLevelsResponse) Reset() {
 	*x = GetLevelsResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[106]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7351,7 +7615,7 @@ func (x *GetLevelsResponse) String() string {
 func (*GetLevelsResponse) ProtoMessage() {}
 
 func (x *GetLevelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[106]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7364,7 +7628,7 @@ func (x *GetLevelsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLevelsResponse.ProtoReflect.Descriptor instead.
 func (*GetLevelsResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{106}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *GetLevelsResponse) GetLevel() *LevelSeries {
@@ -7394,7 +7658,7 @@ type LevelSideEffects struct {
 
 func (x *LevelSideEffects) Reset() {
 	*x = LevelSideEffects{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[107]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7406,7 +7670,7 @@ func (x *LevelSideEffects) String() string {
 func (*LevelSideEffects) ProtoMessage() {}
 
 func (x *LevelSideEffects) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[107]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7419,7 +7683,7 @@ func (x *LevelSideEffects) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelSideEffects.ProtoReflect.Descriptor instead.
 func (*LevelSideEffects) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{107}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *LevelSideEffects) GetEntries() []*LevelSideEffect {
@@ -7449,7 +7713,7 @@ type LevelSideEffect struct {
 
 func (x *LevelSideEffect) Reset() {
 	*x = LevelSideEffect{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[108]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7461,7 +7725,7 @@ func (x *LevelSideEffect) String() string {
 func (*LevelSideEffect) ProtoMessage() {}
 
 func (x *LevelSideEffect) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[108]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7474,7 +7738,7 @@ func (x *LevelSideEffect) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelSideEffect.ProtoReflect.Descriptor instead.
 func (*LevelSideEffect) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{108}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *LevelSideEffect) GetSideEffect() *SideEffect {
@@ -7511,7 +7775,7 @@ type IntervalThirds struct {
 
 func (x *IntervalThirds) Reset() {
 	*x = IntervalThirds{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[109]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7523,7 +7787,7 @@ func (x *IntervalThirds) String() string {
 func (*IntervalThirds) ProtoMessage() {}
 
 func (x *IntervalThirds) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[109]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7536,7 +7800,7 @@ func (x *IntervalThirds) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IntervalThirds.ProtoReflect.Descriptor instead.
 func (*IntervalThirds) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{109}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *IntervalThirds) GetCurveKey() string {
@@ -7574,7 +7838,7 @@ type EffectThirds struct {
 
 func (x *EffectThirds) Reset() {
 	*x = EffectThirds{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[110]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7586,7 +7850,7 @@ func (x *EffectThirds) String() string {
 func (*EffectThirds) ProtoMessage() {}
 
 func (x *EffectThirds) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[110]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7599,7 +7863,7 @@ func (x *EffectThirds) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EffectThirds.ProtoReflect.Descriptor instead.
 func (*EffectThirds) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{110}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *EffectThirds) GetEffect() *EffectRef {
@@ -7651,7 +7915,7 @@ type EffectRef struct {
 
 func (x *EffectRef) Reset() {
 	*x = EffectRef{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[111]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7663,7 +7927,7 @@ func (x *EffectRef) String() string {
 func (*EffectRef) ProtoMessage() {}
 
 func (x *EffectRef) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[111]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7676,7 +7940,7 @@ func (x *EffectRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EffectRef.ProtoReflect.Descriptor instead.
 func (*EffectRef) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{111}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *EffectRef) GetEffect() isEffectRef_Effect {
@@ -7732,7 +7996,7 @@ type Attribution struct {
 
 func (x *Attribution) Reset() {
 	*x = Attribution{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[112]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7744,7 +8008,7 @@ func (x *Attribution) String() string {
 func (*Attribution) ProtoMessage() {}
 
 func (x *Attribution) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[112]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7757,7 +8021,7 @@ func (x *Attribution) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attribution.ProtoReflect.Descriptor instead.
 func (*Attribution) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{112}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *Attribution) GetDoseId() string {
@@ -7800,7 +8064,7 @@ type SideEffect struct {
 
 func (x *SideEffect) Reset() {
 	*x = SideEffect{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[113]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7812,7 +8076,7 @@ func (x *SideEffect) String() string {
 func (*SideEffect) ProtoMessage() {}
 
 func (x *SideEffect) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[113]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7825,7 +8089,7 @@ func (x *SideEffect) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SideEffect.ProtoReflect.Descriptor instead.
 func (*SideEffect) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{113}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *SideEffect) GetId() string {
@@ -7898,7 +8162,7 @@ type SideEffectFields struct {
 
 func (x *SideEffectFields) Reset() {
 	*x = SideEffectFields{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[114]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7910,7 +8174,7 @@ func (x *SideEffectFields) String() string {
 func (*SideEffectFields) ProtoMessage() {}
 
 func (x *SideEffectFields) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[114]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7923,7 +8187,7 @@ func (x *SideEffectFields) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SideEffectFields.ProtoReflect.Descriptor instead.
 func (*SideEffectFields) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{114}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *SideEffectFields) GetEffect() *EffectRef {
@@ -7972,7 +8236,7 @@ type LogSideEffectsRequest struct {
 
 func (x *LogSideEffectsRequest) Reset() {
 	*x = LogSideEffectsRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[115]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7984,7 +8248,7 @@ func (x *LogSideEffectsRequest) String() string {
 func (*LogSideEffectsRequest) ProtoMessage() {}
 
 func (x *LogSideEffectsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[115]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7997,7 +8261,7 @@ func (x *LogSideEffectsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogSideEffectsRequest.ProtoReflect.Descriptor instead.
 func (*LogSideEffectsRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{115}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *LogSideEffectsRequest) GetBuiltin() []BuiltinEffect {
@@ -8045,7 +8309,7 @@ type LogSideEffectsResponse struct {
 
 func (x *LogSideEffectsResponse) Reset() {
 	*x = LogSideEffectsResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[116]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8057,7 +8321,7 @@ func (x *LogSideEffectsResponse) String() string {
 func (*LogSideEffectsResponse) ProtoMessage() {}
 
 func (x *LogSideEffectsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[116]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8070,7 +8334,7 @@ func (x *LogSideEffectsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogSideEffectsResponse.ProtoReflect.Descriptor instead.
 func (*LogSideEffectsResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{116}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *LogSideEffectsResponse) GetSideEffects() []*SideEffect {
@@ -8089,7 +8353,7 @@ type GetSideEffectRequest struct {
 
 func (x *GetSideEffectRequest) Reset() {
 	*x = GetSideEffectRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[117]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8101,7 +8365,7 @@ func (x *GetSideEffectRequest) String() string {
 func (*GetSideEffectRequest) ProtoMessage() {}
 
 func (x *GetSideEffectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[117]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8114,7 +8378,7 @@ func (x *GetSideEffectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSideEffectRequest.ProtoReflect.Descriptor instead.
 func (*GetSideEffectRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{117}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *GetSideEffectRequest) GetId() string {
@@ -8133,7 +8397,7 @@ type GetSideEffectResponse struct {
 
 func (x *GetSideEffectResponse) Reset() {
 	*x = GetSideEffectResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[118]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8145,7 +8409,7 @@ func (x *GetSideEffectResponse) String() string {
 func (*GetSideEffectResponse) ProtoMessage() {}
 
 func (x *GetSideEffectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[118]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8158,7 +8422,7 @@ func (x *GetSideEffectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSideEffectResponse.ProtoReflect.Descriptor instead.
 func (*GetSideEffectResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{118}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *GetSideEffectResponse) GetSideEffect() *SideEffect {
@@ -8178,7 +8442,7 @@ type UpdateSideEffectRequest struct {
 
 func (x *UpdateSideEffectRequest) Reset() {
 	*x = UpdateSideEffectRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[119]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8190,7 +8454,7 @@ func (x *UpdateSideEffectRequest) String() string {
 func (*UpdateSideEffectRequest) ProtoMessage() {}
 
 func (x *UpdateSideEffectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[119]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8203,7 +8467,7 @@ func (x *UpdateSideEffectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSideEffectRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSideEffectRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{119}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *UpdateSideEffectRequest) GetId() string {
@@ -8229,7 +8493,7 @@ type UpdateSideEffectResponse struct {
 
 func (x *UpdateSideEffectResponse) Reset() {
 	*x = UpdateSideEffectResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[120]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8241,7 +8505,7 @@ func (x *UpdateSideEffectResponse) String() string {
 func (*UpdateSideEffectResponse) ProtoMessage() {}
 
 func (x *UpdateSideEffectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[120]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8254,7 +8518,7 @@ func (x *UpdateSideEffectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSideEffectResponse.ProtoReflect.Descriptor instead.
 func (*UpdateSideEffectResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{120}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *UpdateSideEffectResponse) GetSideEffect() *SideEffect {
@@ -8273,7 +8537,7 @@ type DeleteSideEffectRequest struct {
 
 func (x *DeleteSideEffectRequest) Reset() {
 	*x = DeleteSideEffectRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[121]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8285,7 +8549,7 @@ func (x *DeleteSideEffectRequest) String() string {
 func (*DeleteSideEffectRequest) ProtoMessage() {}
 
 func (x *DeleteSideEffectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[121]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8298,7 +8562,7 @@ func (x *DeleteSideEffectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSideEffectRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSideEffectRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{121}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *DeleteSideEffectRequest) GetId() string {
@@ -8316,7 +8580,7 @@ type DeleteSideEffectResponse struct {
 
 func (x *DeleteSideEffectResponse) Reset() {
 	*x = DeleteSideEffectResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[122]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8328,7 +8592,7 @@ func (x *DeleteSideEffectResponse) String() string {
 func (*DeleteSideEffectResponse) ProtoMessage() {}
 
 func (x *DeleteSideEffectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[122]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8341,7 +8605,7 @@ func (x *DeleteSideEffectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSideEffectResponse.ProtoReflect.Descriptor instead.
 func (*DeleteSideEffectResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{122}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{125}
 }
 
 type ListSideEffectsRequest struct {
@@ -8360,7 +8624,7 @@ type ListSideEffectsRequest struct {
 
 func (x *ListSideEffectsRequest) Reset() {
 	*x = ListSideEffectsRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[123]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8372,7 +8636,7 @@ func (x *ListSideEffectsRequest) String() string {
 func (*ListSideEffectsRequest) ProtoMessage() {}
 
 func (x *ListSideEffectsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[123]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8385,7 +8649,7 @@ func (x *ListSideEffectsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSideEffectsRequest.ProtoReflect.Descriptor instead.
 func (*ListSideEffectsRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{123}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *ListSideEffectsRequest) GetFrom() *timestamppb.Timestamp {
@@ -8429,7 +8693,7 @@ type EffectCount struct {
 
 func (x *EffectCount) Reset() {
 	*x = EffectCount{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[124]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8441,7 +8705,7 @@ func (x *EffectCount) String() string {
 func (*EffectCount) ProtoMessage() {}
 
 func (x *EffectCount) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[124]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8454,7 +8718,7 @@ func (x *EffectCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EffectCount.ProtoReflect.Descriptor instead.
 func (*EffectCount) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{124}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *EffectCount) GetEffect() *EffectRef {
@@ -8492,7 +8756,7 @@ type ListSideEffectsResponse struct {
 
 func (x *ListSideEffectsResponse) Reset() {
 	*x = ListSideEffectsResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[125]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8504,7 +8768,7 @@ func (x *ListSideEffectsResponse) String() string {
 func (*ListSideEffectsResponse) ProtoMessage() {}
 
 func (x *ListSideEffectsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[125]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8517,7 +8781,7 @@ func (x *ListSideEffectsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSideEffectsResponse.ProtoReflect.Descriptor instead.
 func (*ListSideEffectsResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{125}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *ListSideEffectsResponse) GetSideEffects() []*SideEffect {
@@ -8551,7 +8815,7 @@ type SideEffectType struct {
 
 func (x *SideEffectType) Reset() {
 	*x = SideEffectType{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[126]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8563,7 +8827,7 @@ func (x *SideEffectType) String() string {
 func (*SideEffectType) ProtoMessage() {}
 
 func (x *SideEffectType) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[126]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8576,7 +8840,7 @@ func (x *SideEffectType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SideEffectType.ProtoReflect.Descriptor instead.
 func (*SideEffectType) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{126}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *SideEffectType) GetId() string {
@@ -8604,7 +8868,7 @@ type SideEffectTypeInput struct {
 
 func (x *SideEffectTypeInput) Reset() {
 	*x = SideEffectTypeInput{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[127]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8616,7 +8880,7 @@ func (x *SideEffectTypeInput) String() string {
 func (*SideEffectTypeInput) ProtoMessage() {}
 
 func (x *SideEffectTypeInput) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[127]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8629,7 +8893,7 @@ func (x *SideEffectTypeInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SideEffectTypeInput.ProtoReflect.Descriptor instead.
 func (*SideEffectTypeInput) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{127}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *SideEffectTypeInput) GetId() string {
@@ -8654,7 +8918,7 @@ type ListSideEffectTypesRequest struct {
 
 func (x *ListSideEffectTypesRequest) Reset() {
 	*x = ListSideEffectTypesRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[128]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8666,7 +8930,7 @@ func (x *ListSideEffectTypesRequest) String() string {
 func (*ListSideEffectTypesRequest) ProtoMessage() {}
 
 func (x *ListSideEffectTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[128]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8679,7 +8943,7 @@ func (x *ListSideEffectTypesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSideEffectTypesRequest.ProtoReflect.Descriptor instead.
 func (*ListSideEffectTypesRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{128}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{131}
 }
 
 type ListSideEffectTypesResponse struct {
@@ -8692,7 +8956,7 @@ type ListSideEffectTypesResponse struct {
 
 func (x *ListSideEffectTypesResponse) Reset() {
 	*x = ListSideEffectTypesResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[129]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8704,7 +8968,7 @@ func (x *ListSideEffectTypesResponse) String() string {
 func (*ListSideEffectTypesResponse) ProtoMessage() {}
 
 func (x *ListSideEffectTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[129]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8717,7 +8981,7 @@ func (x *ListSideEffectTypesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSideEffectTypesResponse.ProtoReflect.Descriptor instead.
 func (*ListSideEffectTypesResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{129}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *ListSideEffectTypesResponse) GetTypes() []*SideEffectType {
@@ -8736,7 +9000,7 @@ type PutSideEffectTypesRequest struct {
 
 func (x *PutSideEffectTypesRequest) Reset() {
 	*x = PutSideEffectTypesRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[130]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8748,7 +9012,7 @@ func (x *PutSideEffectTypesRequest) String() string {
 func (*PutSideEffectTypesRequest) ProtoMessage() {}
 
 func (x *PutSideEffectTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[130]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8761,7 +9025,7 @@ func (x *PutSideEffectTypesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutSideEffectTypesRequest.ProtoReflect.Descriptor instead.
 func (*PutSideEffectTypesRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{130}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *PutSideEffectTypesRequest) GetTypes() []*SideEffectTypeInput {
@@ -8780,7 +9044,7 @@ type PutSideEffectTypesResponse struct {
 
 func (x *PutSideEffectTypesResponse) Reset() {
 	*x = PutSideEffectTypesResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[131]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8792,7 +9056,7 @@ func (x *PutSideEffectTypesResponse) String() string {
 func (*PutSideEffectTypesResponse) ProtoMessage() {}
 
 func (x *PutSideEffectTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[131]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8805,7 +9069,7 @@ func (x *PutSideEffectTypesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutSideEffectTypesResponse.ProtoReflect.Descriptor instead.
 func (*PutSideEffectTypesResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{131}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *PutSideEffectTypesResponse) GetTypes() []*SideEffectType {
@@ -8827,7 +9091,7 @@ type Volume struct {
 
 func (x *Volume) Reset() {
 	*x = Volume{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[132]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8839,7 +9103,7 @@ func (x *Volume) String() string {
 func (*Volume) ProtoMessage() {}
 
 func (x *Volume) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[132]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8852,7 +9116,7 @@ func (x *Volume) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Volume.ProtoReflect.Descriptor instead.
 func (*Volume) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{132}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *Volume) GetMillilitres() int64 {
@@ -8883,7 +9147,7 @@ type VolumeInput struct {
 
 func (x *VolumeInput) Reset() {
 	*x = VolumeInput{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[133]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8895,7 +9159,7 @@ func (x *VolumeInput) String() string {
 func (*VolumeInput) ProtoMessage() {}
 
 func (x *VolumeInput) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[133]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8908,7 +9172,7 @@ func (x *VolumeInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeInput.ProtoReflect.Descriptor instead.
 func (*VolumeInput) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{133}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *VolumeInput) GetValue() isVolumeInput_Value {
@@ -8973,7 +9237,7 @@ type IntakeFields struct {
 
 func (x *IntakeFields) Reset() {
 	*x = IntakeFields{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[134]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8985,7 +9249,7 @@ func (x *IntakeFields) String() string {
 func (*IntakeFields) ProtoMessage() {}
 
 func (x *IntakeFields) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[134]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8998,7 +9262,7 @@ func (x *IntakeFields) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IntakeFields.ProtoReflect.Descriptor instead.
 func (*IntakeFields) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{134}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *IntakeFields) GetAmount() isIntakeFields_Amount {
@@ -9095,7 +9359,7 @@ type Intake struct {
 
 func (x *Intake) Reset() {
 	*x = Intake{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[135]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9107,7 +9371,7 @@ func (x *Intake) String() string {
 func (*Intake) ProtoMessage() {}
 
 func (x *Intake) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[135]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9120,7 +9384,7 @@ func (x *Intake) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Intake.ProtoReflect.Descriptor instead.
 func (*Intake) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{135}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *Intake) GetId() string {
@@ -9224,7 +9488,7 @@ type LogIntakeRequest struct {
 
 func (x *LogIntakeRequest) Reset() {
 	*x = LogIntakeRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[136]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9236,7 +9500,7 @@ func (x *LogIntakeRequest) String() string {
 func (*LogIntakeRequest) ProtoMessage() {}
 
 func (x *LogIntakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[136]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9249,7 +9513,7 @@ func (x *LogIntakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogIntakeRequest.ProtoReflect.Descriptor instead.
 func (*LogIntakeRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{136}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *LogIntakeRequest) GetIntake() *IntakeFields {
@@ -9268,7 +9532,7 @@ type LogIntakeResponse struct {
 
 func (x *LogIntakeResponse) Reset() {
 	*x = LogIntakeResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[137]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9280,7 +9544,7 @@ func (x *LogIntakeResponse) String() string {
 func (*LogIntakeResponse) ProtoMessage() {}
 
 func (x *LogIntakeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[137]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9293,7 +9557,7 @@ func (x *LogIntakeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogIntakeResponse.ProtoReflect.Descriptor instead.
 func (*LogIntakeResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{137}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *LogIntakeResponse) GetIntake() *Intake {
@@ -9312,7 +9576,7 @@ type GetIntakeRequest struct {
 
 func (x *GetIntakeRequest) Reset() {
 	*x = GetIntakeRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[138]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9324,7 +9588,7 @@ func (x *GetIntakeRequest) String() string {
 func (*GetIntakeRequest) ProtoMessage() {}
 
 func (x *GetIntakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[138]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9337,7 +9601,7 @@ func (x *GetIntakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIntakeRequest.ProtoReflect.Descriptor instead.
 func (*GetIntakeRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{138}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *GetIntakeRequest) GetId() string {
@@ -9356,7 +9620,7 @@ type GetIntakeResponse struct {
 
 func (x *GetIntakeResponse) Reset() {
 	*x = GetIntakeResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[139]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9368,7 +9632,7 @@ func (x *GetIntakeResponse) String() string {
 func (*GetIntakeResponse) ProtoMessage() {}
 
 func (x *GetIntakeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[139]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9381,7 +9645,7 @@ func (x *GetIntakeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetIntakeResponse.ProtoReflect.Descriptor instead.
 func (*GetIntakeResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{139}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *GetIntakeResponse) GetIntake() *Intake {
@@ -9401,7 +9665,7 @@ type UpdateIntakeRequest struct {
 
 func (x *UpdateIntakeRequest) Reset() {
 	*x = UpdateIntakeRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[140]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9413,7 +9677,7 @@ func (x *UpdateIntakeRequest) String() string {
 func (*UpdateIntakeRequest) ProtoMessage() {}
 
 func (x *UpdateIntakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[140]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9426,7 +9690,7 @@ func (x *UpdateIntakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateIntakeRequest.ProtoReflect.Descriptor instead.
 func (*UpdateIntakeRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{140}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *UpdateIntakeRequest) GetId() string {
@@ -9452,7 +9716,7 @@ type UpdateIntakeResponse struct {
 
 func (x *UpdateIntakeResponse) Reset() {
 	*x = UpdateIntakeResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[141]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9464,7 +9728,7 @@ func (x *UpdateIntakeResponse) String() string {
 func (*UpdateIntakeResponse) ProtoMessage() {}
 
 func (x *UpdateIntakeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[141]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9477,7 +9741,7 @@ func (x *UpdateIntakeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateIntakeResponse.ProtoReflect.Descriptor instead.
 func (*UpdateIntakeResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{141}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{144}
 }
 
 func (x *UpdateIntakeResponse) GetIntake() *Intake {
@@ -9496,7 +9760,7 @@ type DeleteIntakeRequest struct {
 
 func (x *DeleteIntakeRequest) Reset() {
 	*x = DeleteIntakeRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[142]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9508,7 +9772,7 @@ func (x *DeleteIntakeRequest) String() string {
 func (*DeleteIntakeRequest) ProtoMessage() {}
 
 func (x *DeleteIntakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[142]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9521,7 +9785,7 @@ func (x *DeleteIntakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteIntakeRequest.ProtoReflect.Descriptor instead.
 func (*DeleteIntakeRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{142}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *DeleteIntakeRequest) GetId() string {
@@ -9539,7 +9803,7 @@ type DeleteIntakeResponse struct {
 
 func (x *DeleteIntakeResponse) Reset() {
 	*x = DeleteIntakeResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[143]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9551,7 +9815,7 @@ func (x *DeleteIntakeResponse) String() string {
 func (*DeleteIntakeResponse) ProtoMessage() {}
 
 func (x *DeleteIntakeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[143]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9564,7 +9828,7 @@ func (x *DeleteIntakeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteIntakeResponse.ProtoReflect.Descriptor instead.
 func (*DeleteIntakeResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{143}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{146}
 }
 
 type ListIntakesRequest struct {
@@ -9582,7 +9846,7 @@ type ListIntakesRequest struct {
 
 func (x *ListIntakesRequest) Reset() {
 	*x = ListIntakesRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[144]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9594,7 +9858,7 @@ func (x *ListIntakesRequest) String() string {
 func (*ListIntakesRequest) ProtoMessage() {}
 
 func (x *ListIntakesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[144]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9607,7 +9871,7 @@ func (x *ListIntakesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIntakesRequest.ProtoReflect.Descriptor instead.
 func (*ListIntakesRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{144}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{147}
 }
 
 func (x *ListIntakesRequest) GetFrom() *timestamppb.Timestamp {
@@ -9649,7 +9913,7 @@ type ListIntakesResponse struct {
 
 func (x *ListIntakesResponse) Reset() {
 	*x = ListIntakesResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[145]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9661,7 +9925,7 @@ func (x *ListIntakesResponse) String() string {
 func (*ListIntakesResponse) ProtoMessage() {}
 
 func (x *ListIntakesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[145]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9674,7 +9938,7 @@ func (x *ListIntakesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIntakesResponse.ProtoReflect.Descriptor instead.
 func (*ListIntakesResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{145}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{148}
 }
 
 func (x *ListIntakesResponse) GetIntakes() []*Intake {
@@ -9705,7 +9969,7 @@ type IntakeTargets struct {
 
 func (x *IntakeTargets) Reset() {
 	*x = IntakeTargets{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[146]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9717,7 +9981,7 @@ func (x *IntakeTargets) String() string {
 func (*IntakeTargets) ProtoMessage() {}
 
 func (x *IntakeTargets) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[146]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9730,7 +9994,7 @@ func (x *IntakeTargets) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IntakeTargets.ProtoReflect.Descriptor instead.
 func (*IntakeTargets) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{146}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{149}
 }
 
 func (x *IntakeTargets) GetProteinGrams() int64 {
@@ -9773,7 +10037,7 @@ type IntakeTargetsInput struct {
 
 func (x *IntakeTargetsInput) Reset() {
 	*x = IntakeTargetsInput{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[147]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9785,7 +10049,7 @@ func (x *IntakeTargetsInput) String() string {
 func (*IntakeTargetsInput) ProtoMessage() {}
 
 func (x *IntakeTargetsInput) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[147]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9798,7 +10062,7 @@ func (x *IntakeTargetsInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IntakeTargetsInput.ProtoReflect.Descriptor instead.
 func (*IntakeTargetsInput) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{147}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{150}
 }
 
 func (x *IntakeTargetsInput) GetProteinGrams() int64 {
@@ -9836,7 +10100,7 @@ type DailyIntake struct {
 
 func (x *DailyIntake) Reset() {
 	*x = DailyIntake{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[148]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9848,7 +10112,7 @@ func (x *DailyIntake) String() string {
 func (*DailyIntake) ProtoMessage() {}
 
 func (x *DailyIntake) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[148]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9861,7 +10125,7 @@ func (x *DailyIntake) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DailyIntake.ProtoReflect.Descriptor instead.
 func (*DailyIntake) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{148}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{151}
 }
 
 func (x *DailyIntake) GetDate() string {
@@ -9904,7 +10168,7 @@ type GetDailyIntakeRequest struct {
 
 func (x *GetDailyIntakeRequest) Reset() {
 	*x = GetDailyIntakeRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[149]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9916,7 +10180,7 @@ func (x *GetDailyIntakeRequest) String() string {
 func (*GetDailyIntakeRequest) ProtoMessage() {}
 
 func (x *GetDailyIntakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[149]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9929,7 +10193,7 @@ func (x *GetDailyIntakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDailyIntakeRequest.ProtoReflect.Descriptor instead.
 func (*GetDailyIntakeRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{149}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{152}
 }
 
 func (x *GetDailyIntakeRequest) GetFromDate() string {
@@ -9957,7 +10221,7 @@ type GetDailyIntakeResponse struct {
 
 func (x *GetDailyIntakeResponse) Reset() {
 	*x = GetDailyIntakeResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[150]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9969,7 +10233,7 @@ func (x *GetDailyIntakeResponse) String() string {
 func (*GetDailyIntakeResponse) ProtoMessage() {}
 
 func (x *GetDailyIntakeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[150]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9982,7 +10246,7 @@ func (x *GetDailyIntakeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDailyIntakeResponse.ProtoReflect.Descriptor instead.
 func (*GetDailyIntakeResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{150}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{153}
 }
 
 func (x *GetDailyIntakeResponse) GetDays() []*DailyIntake {
@@ -10011,7 +10275,7 @@ type PushDevice struct {
 
 func (x *PushDevice) Reset() {
 	*x = PushDevice{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[151]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10023,7 +10287,7 @@ func (x *PushDevice) String() string {
 func (*PushDevice) ProtoMessage() {}
 
 func (x *PushDevice) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[151]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10036,7 +10300,7 @@ func (x *PushDevice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PushDevice.ProtoReflect.Descriptor instead.
 func (*PushDevice) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{151}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{154}
 }
 
 func (x *PushDevice) GetId() string {
@@ -10068,7 +10332,7 @@ type GetNotificationSettingsRequest struct {
 
 func (x *GetNotificationSettingsRequest) Reset() {
 	*x = GetNotificationSettingsRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[152]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[155]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10080,7 +10344,7 @@ func (x *GetNotificationSettingsRequest) String() string {
 func (*GetNotificationSettingsRequest) ProtoMessage() {}
 
 func (x *GetNotificationSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[152]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[155]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10093,7 +10357,7 @@ func (x *GetNotificationSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNotificationSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetNotificationSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{152}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{155}
 }
 
 type GetNotificationSettingsResponse struct {
@@ -10113,7 +10377,7 @@ type GetNotificationSettingsResponse struct {
 
 func (x *GetNotificationSettingsResponse) Reset() {
 	*x = GetNotificationSettingsResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[153]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10125,7 +10389,7 @@ func (x *GetNotificationSettingsResponse) String() string {
 func (*GetNotificationSettingsResponse) ProtoMessage() {}
 
 func (x *GetNotificationSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[153]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10138,7 +10402,7 @@ func (x *GetNotificationSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNotificationSettingsResponse.ProtoReflect.Descriptor instead.
 func (*GetNotificationSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{153}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{156}
 }
 
 func (x *GetNotificationSettingsResponse) GetPushAvailable() bool {
@@ -10195,7 +10459,7 @@ type RegisterPushDeviceRequest struct {
 
 func (x *RegisterPushDeviceRequest) Reset() {
 	*x = RegisterPushDeviceRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[154]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10207,7 +10471,7 @@ func (x *RegisterPushDeviceRequest) String() string {
 func (*RegisterPushDeviceRequest) ProtoMessage() {}
 
 func (x *RegisterPushDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[154]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10220,7 +10484,7 @@ func (x *RegisterPushDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterPushDeviceRequest.ProtoReflect.Descriptor instead.
 func (*RegisterPushDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{154}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{157}
 }
 
 func (x *RegisterPushDeviceRequest) GetEndpoint() string {
@@ -10260,7 +10524,7 @@ type RegisterPushDeviceResponse struct {
 
 func (x *RegisterPushDeviceResponse) Reset() {
 	*x = RegisterPushDeviceResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[155]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10272,7 +10536,7 @@ func (x *RegisterPushDeviceResponse) String() string {
 func (*RegisterPushDeviceResponse) ProtoMessage() {}
 
 func (x *RegisterPushDeviceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[155]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10285,7 +10549,7 @@ func (x *RegisterPushDeviceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterPushDeviceResponse.ProtoReflect.Descriptor instead.
 func (*RegisterPushDeviceResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{155}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{158}
 }
 
 func (x *RegisterPushDeviceResponse) GetDevice() *PushDevice {
@@ -10304,7 +10568,7 @@ type RemovePushDeviceRequest struct {
 
 func (x *RemovePushDeviceRequest) Reset() {
 	*x = RemovePushDeviceRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[156]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10316,7 +10580,7 @@ func (x *RemovePushDeviceRequest) String() string {
 func (*RemovePushDeviceRequest) ProtoMessage() {}
 
 func (x *RemovePushDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[156]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10329,7 +10593,7 @@ func (x *RemovePushDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemovePushDeviceRequest.ProtoReflect.Descriptor instead.
 func (*RemovePushDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{156}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{159}
 }
 
 func (x *RemovePushDeviceRequest) GetId() string {
@@ -10347,7 +10611,7 @@ type RemovePushDeviceResponse struct {
 
 func (x *RemovePushDeviceResponse) Reset() {
 	*x = RemovePushDeviceResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[157]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10359,7 +10623,7 @@ func (x *RemovePushDeviceResponse) String() string {
 func (*RemovePushDeviceResponse) ProtoMessage() {}
 
 func (x *RemovePushDeviceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[157]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10372,7 +10636,7 @@ func (x *RemovePushDeviceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemovePushDeviceResponse.ProtoReflect.Descriptor instead.
 func (*RemovePushDeviceResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{157}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{160}
 }
 
 type EnableNtfyRequest struct {
@@ -10383,7 +10647,7 @@ type EnableNtfyRequest struct {
 
 func (x *EnableNtfyRequest) Reset() {
 	*x = EnableNtfyRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[158]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[161]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10395,7 +10659,7 @@ func (x *EnableNtfyRequest) String() string {
 func (*EnableNtfyRequest) ProtoMessage() {}
 
 func (x *EnableNtfyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[158]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[161]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10408,7 +10672,7 @@ func (x *EnableNtfyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnableNtfyRequest.ProtoReflect.Descriptor instead.
 func (*EnableNtfyRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{158}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{161}
 }
 
 type EnableNtfyResponse struct {
@@ -10420,7 +10684,7 @@ type EnableNtfyResponse struct {
 
 func (x *EnableNtfyResponse) Reset() {
 	*x = EnableNtfyResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[159]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[162]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10432,7 +10696,7 @@ func (x *EnableNtfyResponse) String() string {
 func (*EnableNtfyResponse) ProtoMessage() {}
 
 func (x *EnableNtfyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[159]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[162]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10445,7 +10709,7 @@ func (x *EnableNtfyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnableNtfyResponse.ProtoReflect.Descriptor instead.
 func (*EnableNtfyResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{159}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{162}
 }
 
 func (x *EnableNtfyResponse) GetTopic() string {
@@ -10463,7 +10727,7 @@ type RegenerateNtfyTopicRequest struct {
 
 func (x *RegenerateNtfyTopicRequest) Reset() {
 	*x = RegenerateNtfyTopicRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[160]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[163]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10475,7 +10739,7 @@ func (x *RegenerateNtfyTopicRequest) String() string {
 func (*RegenerateNtfyTopicRequest) ProtoMessage() {}
 
 func (x *RegenerateNtfyTopicRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[160]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[163]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10488,7 +10752,7 @@ func (x *RegenerateNtfyTopicRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegenerateNtfyTopicRequest.ProtoReflect.Descriptor instead.
 func (*RegenerateNtfyTopicRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{160}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{163}
 }
 
 type RegenerateNtfyTopicResponse struct {
@@ -10500,7 +10764,7 @@ type RegenerateNtfyTopicResponse struct {
 
 func (x *RegenerateNtfyTopicResponse) Reset() {
 	*x = RegenerateNtfyTopicResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[161]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[164]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10512,7 +10776,7 @@ func (x *RegenerateNtfyTopicResponse) String() string {
 func (*RegenerateNtfyTopicResponse) ProtoMessage() {}
 
 func (x *RegenerateNtfyTopicResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[161]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[164]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10525,7 +10789,7 @@ func (x *RegenerateNtfyTopicResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegenerateNtfyTopicResponse.ProtoReflect.Descriptor instead.
 func (*RegenerateNtfyTopicResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{161}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{164}
 }
 
 func (x *RegenerateNtfyTopicResponse) GetTopic() string {
@@ -10543,7 +10807,7 @@ type DisableNtfyRequest struct {
 
 func (x *DisableNtfyRequest) Reset() {
 	*x = DisableNtfyRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[162]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[165]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10555,7 +10819,7 @@ func (x *DisableNtfyRequest) String() string {
 func (*DisableNtfyRequest) ProtoMessage() {}
 
 func (x *DisableNtfyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[162]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[165]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10568,7 +10832,7 @@ func (x *DisableNtfyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisableNtfyRequest.ProtoReflect.Descriptor instead.
 func (*DisableNtfyRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{162}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{165}
 }
 
 type DisableNtfyResponse struct {
@@ -10579,7 +10843,7 @@ type DisableNtfyResponse struct {
 
 func (x *DisableNtfyResponse) Reset() {
 	*x = DisableNtfyResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[163]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[166]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10591,7 +10855,7 @@ func (x *DisableNtfyResponse) String() string {
 func (*DisableNtfyResponse) ProtoMessage() {}
 
 func (x *DisableNtfyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[163]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[166]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10604,7 +10868,7 @@ func (x *DisableNtfyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisableNtfyResponse.ProtoReflect.Descriptor instead.
 func (*DisableNtfyResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{163}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{166}
 }
 
 type GetInsightsRequest struct {
@@ -10623,7 +10887,7 @@ type GetInsightsRequest struct {
 
 func (x *GetInsightsRequest) Reset() {
 	*x = GetInsightsRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[164]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[167]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10635,7 +10899,7 @@ func (x *GetInsightsRequest) String() string {
 func (*GetInsightsRequest) ProtoMessage() {}
 
 func (x *GetInsightsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[164]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[167]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10648,7 +10912,7 @@ func (x *GetInsightsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInsightsRequest.ProtoReflect.Descriptor instead.
 func (*GetInsightsRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{164}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{167}
 }
 
 func (x *GetInsightsRequest) GetRange() InsightsRange {
@@ -10699,7 +10963,7 @@ type DosePeriod struct {
 
 func (x *DosePeriod) Reset() {
 	*x = DosePeriod{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[165]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[168]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10711,7 +10975,7 @@ func (x *DosePeriod) String() string {
 func (*DosePeriod) ProtoMessage() {}
 
 func (x *DosePeriod) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[165]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[168]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10724,7 +10988,7 @@ func (x *DosePeriod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DosePeriod.ProtoReflect.Descriptor instead.
 func (*DosePeriod) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{165}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{168}
 }
 
 func (x *DosePeriod) GetAmountMinor() int64 {
@@ -10803,7 +11067,7 @@ type SiteProgress struct {
 
 func (x *SiteProgress) Reset() {
 	*x = SiteProgress{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[166]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[169]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10815,7 +11079,7 @@ func (x *SiteProgress) String() string {
 func (*SiteProgress) ProtoMessage() {}
 
 func (x *SiteProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[166]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[169]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10828,7 +11092,7 @@ func (x *SiteProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteProgress.ProtoReflect.Descriptor instead.
 func (*SiteProgress) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{166}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{169}
 }
 
 func (x *SiteProgress) GetSite() Site {
@@ -10870,7 +11134,7 @@ type MonthEffects struct {
 
 func (x *MonthEffects) Reset() {
 	*x = MonthEffects{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[167]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[170]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10882,7 +11146,7 @@ func (x *MonthEffects) String() string {
 func (*MonthEffects) ProtoMessage() {}
 
 func (x *MonthEffects) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[167]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[170]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10895,7 +11159,7 @@ func (x *MonthEffects) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MonthEffects.ProtoReflect.Descriptor instead.
 func (*MonthEffects) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{167}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{170}
 }
 
 func (x *MonthEffects) GetMonth() string {
@@ -10926,7 +11190,7 @@ type WeekIntake struct {
 
 func (x *WeekIntake) Reset() {
 	*x = WeekIntake{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[168]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[171]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10938,7 +11202,7 @@ func (x *WeekIntake) String() string {
 func (*WeekIntake) ProtoMessage() {}
 
 func (x *WeekIntake) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[168]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[171]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10951,7 +11215,7 @@ func (x *WeekIntake) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WeekIntake.ProtoReflect.Descriptor instead.
 func (*WeekIntake) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{168}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{171}
 }
 
 func (x *WeekIntake) GetWeekStart() string {
@@ -11002,7 +11266,7 @@ type GetInsightsResponse struct {
 
 func (x *GetInsightsResponse) Reset() {
 	*x = GetInsightsResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[169]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[172]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11014,7 +11278,7 @@ func (x *GetInsightsResponse) String() string {
 func (*GetInsightsResponse) ProtoMessage() {}
 
 func (x *GetInsightsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[169]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[172]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11027,7 +11291,7 @@ func (x *GetInsightsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInsightsResponse.ProtoReflect.Descriptor instead.
 func (*GetInsightsResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{169}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{172}
 }
 
 func (x *GetInsightsResponse) GetFromDate() string {
@@ -11109,7 +11373,7 @@ type ExportRecordRequest struct {
 
 func (x *ExportRecordRequest) Reset() {
 	*x = ExportRecordRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[170]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[173]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11121,7 +11385,7 @@ func (x *ExportRecordRequest) String() string {
 func (*ExportRecordRequest) ProtoMessage() {}
 
 func (x *ExportRecordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[170]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[173]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11134,7 +11398,7 @@ func (x *ExportRecordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportRecordRequest.ProtoReflect.Descriptor instead.
 func (*ExportRecordRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{170}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{173}
 }
 
 func (x *ExportRecordRequest) GetFormat() RecordFormat {
@@ -11153,7 +11417,7 @@ type ExportRecordResponse struct {
 
 func (x *ExportRecordResponse) Reset() {
 	*x = ExportRecordResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[171]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[174]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11165,7 +11429,7 @@ func (x *ExportRecordResponse) String() string {
 func (*ExportRecordResponse) ProtoMessage() {}
 
 func (x *ExportRecordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[171]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[174]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11178,7 +11442,7 @@ func (x *ExportRecordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportRecordResponse.ProtoReflect.Descriptor instead.
 func (*ExportRecordResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{171}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{174}
 }
 
 func (x *ExportRecordResponse) GetContent() []byte {
@@ -11202,7 +11466,7 @@ type ExportPdfRequest struct {
 
 func (x *ExportPdfRequest) Reset() {
 	*x = ExportPdfRequest{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[172]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[175]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11214,7 +11478,7 @@ func (x *ExportPdfRequest) String() string {
 func (*ExportPdfRequest) ProtoMessage() {}
 
 func (x *ExportPdfRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[172]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[175]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11227,7 +11491,7 @@ func (x *ExportPdfRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportPdfRequest.ProtoReflect.Descriptor instead.
 func (*ExportPdfRequest) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{172}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{175}
 }
 
 func (x *ExportPdfRequest) GetFromDate() string {
@@ -11267,7 +11531,7 @@ type ExportPdfResponse struct {
 
 func (x *ExportPdfResponse) Reset() {
 	*x = ExportPdfResponse{}
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[173]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[176]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11279,7 +11543,7 @@ func (x *ExportPdfResponse) String() string {
 func (*ExportPdfResponse) ProtoMessage() {}
 
 func (x *ExportPdfResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[173]
+	mi := &file_glpbuddy_v1_glpbuddy_proto_msgTypes[176]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11292,7 +11556,7 @@ func (x *ExportPdfResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportPdfResponse.ProtoReflect.Descriptor instead.
 func (*ExportPdfResponse) Descriptor() ([]byte, []int) {
-	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{173}
+	return file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP(), []int{176}
 }
 
 func (x *ExportPdfResponse) GetPdf() []byte {
@@ -11309,7 +11573,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x1aglpbuddy/v1/glpbuddy.proto\x12\vglpbuddy.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1ftenantkit/auth/v1/options.proto\"\x12\n" +
 	"\x10GetStatusRequest\"#\n" +
 	"\x11GetStatusResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok\"\x91\x04\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"\x8d\x05\n" +
 	"\aProfile\x12!\n" +
 	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x12\x1b\n" +
 	"\ttime_zone\x18\x02 \x01(\tR\btimeZone\x128\n" +
@@ -11325,7 +11589,9 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x11height_typed_unit\x18\b \x01(\x0e2\x17.glpbuddy.v1.HeightUnitR\x0fheightTypedUnit\x12?\n" +
 	"\x0fgoal_typed_unit\x18\t \x01(\x0e2\x17.glpbuddy.v1.WeightUnitR\rgoalTypedUnit\x124\n" +
 	"\atargets\x18\n" +
-	" \x01(\v2\x1a.glpbuddy.v1.IntakeTargetsR\atargets\"\xdc\x03\n" +
+	" \x01(\v2\x1a.glpbuddy.v1.IntakeTargetsR\atargets\x12:\n" +
+	"\vmaintenance\x18\v \x01(\v2\x18.glpbuddy.v1.MaintenanceR\vmaintenance\x12>\n" +
+	"\x1bmaintenance_offer_dismissed\x18\f \x01(\bR\x19maintenanceOfferDismissed\"\xdd\x04\n" +
 	"\x0fProfileSettings\x12,\n" +
 	"\fdisplay_name\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18<R\vdisplayName\x12&\n" +
 	"\ttime_zone\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\btimeZone\x12D\n" +
@@ -11341,7 +11607,29 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x06height\x18\x06 \x01(\v2\x18.glpbuddy.v1.LengthInputR\x06height\x127\n" +
 	"\vgoal_weight\x18\a \x01(\v2\x16.glpbuddy.v1.MassInputR\n" +
 	"goalWeight\x129\n" +
-	"\atargets\x18\b \x01(\v2\x1f.glpbuddy.v1.IntakeTargetsInputR\atargets\"?\n" +
+	"\atargets\x18\b \x01(\v2\x1f.glpbuddy.v1.IntakeTargetsInputR\atargets\x12?\n" +
+	"\vmaintenance\x18\t \x01(\v2\x1d.glpbuddy.v1.MaintenanceInputR\vmaintenance\x12>\n" +
+	"\x1bmaintenance_offer_dismissed\x18\n" +
+	" \x01(\bR\x19maintenanceOfferDismissed\"v\n" +
+	"\x0eBandWidthInput\x12#\n" +
+	"\x05grams\x18\x01 \x01(\x03B\v\xbaH\b\"\x06\x18\xa0\x9c\x01(dH\x00R\x05grams\x12/\n" +
+	"\fcenti_pounds\x18\x02 \x01(\x03B\n" +
+	"\xbaH\a\"\x05\x18\xb9\"(\x16H\x00R\vcentiPoundsB\x0e\n" +
+	"\x05value\x12\x05\xbaH\x02\b\x01\"\x8e\x01\n" +
+	"\x10MaintenanceInput\x126\n" +
+	"\x06centre\x18\x01 \x01(\v2\x16.glpbuddy.v1.MassInputB\x06\xbaH\x03\xc8\x01\x01R\x06centre\x12B\n" +
+	"\n" +
+	"half_width\x18\x02 \x01(\v2\x1b.glpbuddy.v1.BandWidthInputB\x06\xbaH\x03\xc8\x01\x01R\thalfWidth\"\xe6\x02\n" +
+	"\vMaintenance\x12\x1d\n" +
+	"\n" +
+	"since_date\x18\x01 \x01(\tR\tsinceDate\x12)\n" +
+	"\x06centre\x18\x02 \x01(\v2\x11.glpbuddy.v1.MassR\x06centre\x12C\n" +
+	"\x11centre_typed_unit\x18\x03 \x01(\x0e2\x17.glpbuddy.v1.WeightUnitR\x0fcentreTypedUnit\x120\n" +
+	"\n" +
+	"half_width\x18\x04 \x01(\v2\x11.glpbuddy.v1.MassR\thalfWidth\x12J\n" +
+	"\x15half_width_typed_unit\x18\x05 \x01(\x0e2\x17.glpbuddy.v1.WeightUnitR\x12halfWidthTypedUnit\x12#\n" +
+	"\x03low\x18\x06 \x01(\v2\x11.glpbuddy.v1.MassR\x03low\x12%\n" +
+	"\x04high\x18\a \x01(\v2\x11.glpbuddy.v1.MassR\x04high\"?\n" +
 	"\x04Mass\x12\x14\n" +
 	"\x05grams\x18\x01 \x01(\x03R\x05grams\x12!\n" +
 	"\fcenti_pounds\x18\x02 \x01(\x03R\vcentiPounds\"u\n" +
@@ -12336,7 +12624,7 @@ func file_glpbuddy_v1_glpbuddy_proto_rawDescGZIP() []byte {
 }
 
 var file_glpbuddy_v1_glpbuddy_proto_enumTypes = make([]protoimpl.EnumInfo, 16)
-var file_glpbuddy_v1_glpbuddy_proto_msgTypes = make([]protoimpl.MessageInfo, 174)
+var file_glpbuddy_v1_glpbuddy_proto_msgTypes = make([]protoimpl.MessageInfo, 177)
 var file_glpbuddy_v1_glpbuddy_proto_goTypes = []any{
 	(WeightUnit)(0),                         // 0: glpbuddy.v1.WeightUnit
 	(HeightUnit)(0),                         // 1: glpbuddy.v1.HeightUnit
@@ -12358,507 +12646,520 @@ var file_glpbuddy_v1_glpbuddy_proto_goTypes = []any{
 	(*GetStatusResponse)(nil),               // 17: glpbuddy.v1.GetStatusResponse
 	(*Profile)(nil),                         // 18: glpbuddy.v1.Profile
 	(*ProfileSettings)(nil),                 // 19: glpbuddy.v1.ProfileSettings
-	(*Mass)(nil),                            // 20: glpbuddy.v1.Mass
-	(*MassInput)(nil),                       // 21: glpbuddy.v1.MassInput
-	(*Length)(nil),                          // 22: glpbuddy.v1.Length
-	(*LengthInput)(nil),                     // 23: glpbuddy.v1.LengthInput
-	(*GetProfileRequest)(nil),               // 24: glpbuddy.v1.GetProfileRequest
-	(*GetProfileResponse)(nil),              // 25: glpbuddy.v1.GetProfileResponse
-	(*CreateProfileRequest)(nil),            // 26: glpbuddy.v1.CreateProfileRequest
-	(*CreateProfileResponse)(nil),           // 27: glpbuddy.v1.CreateProfileResponse
-	(*UpdateProfileRequest)(nil),            // 28: glpbuddy.v1.UpdateProfileRequest
-	(*UpdateProfileResponse)(nil),           // 29: glpbuddy.v1.UpdateProfileResponse
-	(*CatalogEntry)(nil),                    // 30: glpbuddy.v1.CatalogEntry
-	(*ListCatalogRequest)(nil),              // 31: glpbuddy.v1.ListCatalogRequest
-	(*ListCatalogResponse)(nil),             // 32: glpbuddy.v1.ListCatalogResponse
-	(*SsoProof)(nil),                        // 33: glpbuddy.v1.SsoProof
-	(*EraseMyRecordRequest)(nil),            // 34: glpbuddy.v1.EraseMyRecordRequest
-	(*EraseMyRecordResponse)(nil),           // 35: glpbuddy.v1.EraseMyRecordResponse
-	(*EraseDisabledUserRecordRequest)(nil),  // 36: glpbuddy.v1.EraseDisabledUserRecordRequest
-	(*EraseDisabledUserRecordResponse)(nil), // 37: glpbuddy.v1.EraseDisabledUserRecordResponse
-	(*CustomMedication)(nil),                // 38: glpbuddy.v1.CustomMedication
-	(*Medication)(nil),                      // 39: glpbuddy.v1.Medication
-	(*CreateMedicationRequest)(nil),         // 40: glpbuddy.v1.CreateMedicationRequest
-	(*CreateMedicationResponse)(nil),        // 41: glpbuddy.v1.CreateMedicationResponse
-	(*ListMedicationsRequest)(nil),          // 42: glpbuddy.v1.ListMedicationsRequest
-	(*ListMedicationsResponse)(nil),         // 43: glpbuddy.v1.ListMedicationsResponse
-	(*UpdateMedicationRequest)(nil),         // 44: glpbuddy.v1.UpdateMedicationRequest
-	(*UpdateMedicationResponse)(nil),        // 45: glpbuddy.v1.UpdateMedicationResponse
-	(*ArchiveMedicationRequest)(nil),        // 46: glpbuddy.v1.ArchiveMedicationRequest
-	(*ArchiveMedicationResponse)(nil),       // 47: glpbuddy.v1.ArchiveMedicationResponse
-	(*RestoreMedicationRequest)(nil),        // 48: glpbuddy.v1.RestoreMedicationRequest
-	(*RestoreMedicationResponse)(nil),       // 49: glpbuddy.v1.RestoreMedicationResponse
-	(*DeleteMedicationRequest)(nil),         // 50: glpbuddy.v1.DeleteMedicationRequest
-	(*DeleteMedicationResponse)(nil),        // 51: glpbuddy.v1.DeleteMedicationResponse
-	(*Dose)(nil),                            // 52: glpbuddy.v1.Dose
-	(*DoseFields)(nil),                      // 53: glpbuddy.v1.DoseFields
-	(*LogDoseRequest)(nil),                  // 54: glpbuddy.v1.LogDoseRequest
-	(*LogDoseResponse)(nil),                 // 55: glpbuddy.v1.LogDoseResponse
-	(*UpdateDoseRequest)(nil),               // 56: glpbuddy.v1.UpdateDoseRequest
-	(*UpdateDoseResponse)(nil),              // 57: glpbuddy.v1.UpdateDoseResponse
-	(*GetDoseRequest)(nil),                  // 58: glpbuddy.v1.GetDoseRequest
-	(*GetDoseResponse)(nil),                 // 59: glpbuddy.v1.GetDoseResponse
-	(*DeleteDoseRequest)(nil),               // 60: glpbuddy.v1.DeleteDoseRequest
-	(*DeleteDoseResponse)(nil),              // 61: glpbuddy.v1.DeleteDoseResponse
-	(*ListDosesRequest)(nil),                // 62: glpbuddy.v1.ListDosesRequest
-	(*ListDosesResponse)(nil),               // 63: glpbuddy.v1.ListDosesResponse
-	(*SiteState)(nil),                       // 64: glpbuddy.v1.SiteState
-	(*GetSitesRequest)(nil),                 // 65: glpbuddy.v1.GetSitesRequest
-	(*GetSitesResponse)(nil),                // 66: glpbuddy.v1.GetSitesResponse
-	(*PutSiteSettingsRequest)(nil),          // 67: glpbuddy.v1.PutSiteSettingsRequest
-	(*PutSiteSettingsResponse)(nil),         // 68: glpbuddy.v1.PutSiteSettingsResponse
-	(*TimelineEntry)(nil),                   // 69: glpbuddy.v1.TimelineEntry
-	(*GetTimelineRequest)(nil),              // 70: glpbuddy.v1.GetTimelineRequest
-	(*GetTimelineResponse)(nil),             // 71: glpbuddy.v1.GetTimelineResponse
-	(*GetHomeRequest)(nil),                  // 72: glpbuddy.v1.GetHomeRequest
-	(*GetHomeResponse)(nil),                 // 73: glpbuddy.v1.GetHomeResponse
-	(*HomeIntake)(nil),                      // 74: glpbuddy.v1.HomeIntake
-	(*HomeWeight)(nil),                      // 75: glpbuddy.v1.HomeWeight
-	(*NextDose)(nil),                        // 76: glpbuddy.v1.NextDose
-	(*Occurrence)(nil),                      // 77: glpbuddy.v1.Occurrence
-	(*LateQuestion)(nil),                    // 78: glpbuddy.v1.LateQuestion
-	(*ScheduleStep)(nil),                    // 79: glpbuddy.v1.ScheduleStep
-	(*SchedulePosition)(nil),                // 80: glpbuddy.v1.SchedulePosition
-	(*Schedule)(nil),                        // 81: glpbuddy.v1.Schedule
-	(*GetScheduleRequest)(nil),              // 82: glpbuddy.v1.GetScheduleRequest
-	(*GetScheduleResponse)(nil),             // 83: glpbuddy.v1.GetScheduleResponse
-	(*PutScheduleRequest)(nil),              // 84: glpbuddy.v1.PutScheduleRequest
-	(*PutScheduleResponse)(nil),             // 85: glpbuddy.v1.PutScheduleResponse
-	(*PauseScheduleRequest)(nil),            // 86: glpbuddy.v1.PauseScheduleRequest
-	(*PauseScheduleResponse)(nil),           // 87: glpbuddy.v1.PauseScheduleResponse
-	(*ResumeScheduleRequest)(nil),           // 88: glpbuddy.v1.ResumeScheduleRequest
-	(*ResumeScheduleResponse)(nil),          // 89: glpbuddy.v1.ResumeScheduleResponse
-	(*SkipOccurrenceRequest)(nil),           // 90: glpbuddy.v1.SkipOccurrenceRequest
-	(*SkipOccurrenceResponse)(nil),          // 91: glpbuddy.v1.SkipOccurrenceResponse
-	(*ListUpcomingRequest)(nil),             // 92: glpbuddy.v1.ListUpcomingRequest
-	(*ListUpcomingResponse)(nil),            // 93: glpbuddy.v1.ListUpcomingResponse
-	(*AnswerLateDoseRequest)(nil),           // 94: glpbuddy.v1.AnswerLateDoseRequest
-	(*AnswerLateDoseResponse)(nil),          // 95: glpbuddy.v1.AnswerLateDoseResponse
-	(*MatchDoseRequest)(nil),                // 96: glpbuddy.v1.MatchDoseRequest
-	(*MatchDoseResponse)(nil),               // 97: glpbuddy.v1.MatchDoseResponse
-	(*Weight)(nil),                          // 98: glpbuddy.v1.Weight
-	(*WeightFields)(nil),                    // 99: glpbuddy.v1.WeightFields
-	(*LogWeightRequest)(nil),                // 100: glpbuddy.v1.LogWeightRequest
-	(*LogWeightResponse)(nil),               // 101: glpbuddy.v1.LogWeightResponse
-	(*GetWeightRequest)(nil),                // 102: glpbuddy.v1.GetWeightRequest
-	(*GetWeightResponse)(nil),               // 103: glpbuddy.v1.GetWeightResponse
-	(*UpdateWeightRequest)(nil),             // 104: glpbuddy.v1.UpdateWeightRequest
-	(*UpdateWeightResponse)(nil),            // 105: glpbuddy.v1.UpdateWeightResponse
-	(*DeleteWeightRequest)(nil),             // 106: glpbuddy.v1.DeleteWeightRequest
-	(*DeleteWeightResponse)(nil),            // 107: glpbuddy.v1.DeleteWeightResponse
-	(*ListWeightsRequest)(nil),              // 108: glpbuddy.v1.ListWeightsRequest
-	(*ListWeightsResponse)(nil),             // 109: glpbuddy.v1.ListWeightsResponse
-	(*GetWeightSeriesRequest)(nil),          // 110: glpbuddy.v1.GetWeightSeriesRequest
-	(*WeightDay)(nil),                       // 111: glpbuddy.v1.WeightDay
-	(*DoseChange)(nil),                      // 112: glpbuddy.v1.DoseChange
-	(*GetWeightSeriesResponse)(nil),         // 113: glpbuddy.v1.GetWeightSeriesResponse
-	(*Citation)(nil),                        // 114: glpbuddy.v1.Citation
-	(*LevelSample)(nil),                     // 115: glpbuddy.v1.LevelSample
-	(*LevelDose)(nil),                       // 116: glpbuddy.v1.LevelDose
-	(*PlannedDose)(nil),                     // 117: glpbuddy.v1.PlannedDose
-	(*LevelExtreme)(nil),                    // 118: glpbuddy.v1.LevelExtreme
-	(*LevelCurve)(nil),                      // 119: glpbuddy.v1.LevelCurve
-	(*LevelSeries)(nil),                     // 120: glpbuddy.v1.LevelSeries
-	(*GetLevelsRequest)(nil),                // 121: glpbuddy.v1.GetLevelsRequest
-	(*GetLevelsResponse)(nil),               // 122: glpbuddy.v1.GetLevelsResponse
-	(*LevelSideEffects)(nil),                // 123: glpbuddy.v1.LevelSideEffects
-	(*LevelSideEffect)(nil),                 // 124: glpbuddy.v1.LevelSideEffect
-	(*IntervalThirds)(nil),                  // 125: glpbuddy.v1.IntervalThirds
-	(*EffectThirds)(nil),                    // 126: glpbuddy.v1.EffectThirds
-	(*EffectRef)(nil),                       // 127: glpbuddy.v1.EffectRef
-	(*Attribution)(nil),                     // 128: glpbuddy.v1.Attribution
-	(*SideEffect)(nil),                      // 129: glpbuddy.v1.SideEffect
-	(*SideEffectFields)(nil),                // 130: glpbuddy.v1.SideEffectFields
-	(*LogSideEffectsRequest)(nil),           // 131: glpbuddy.v1.LogSideEffectsRequest
-	(*LogSideEffectsResponse)(nil),          // 132: glpbuddy.v1.LogSideEffectsResponse
-	(*GetSideEffectRequest)(nil),            // 133: glpbuddy.v1.GetSideEffectRequest
-	(*GetSideEffectResponse)(nil),           // 134: glpbuddy.v1.GetSideEffectResponse
-	(*UpdateSideEffectRequest)(nil),         // 135: glpbuddy.v1.UpdateSideEffectRequest
-	(*UpdateSideEffectResponse)(nil),        // 136: glpbuddy.v1.UpdateSideEffectResponse
-	(*DeleteSideEffectRequest)(nil),         // 137: glpbuddy.v1.DeleteSideEffectRequest
-	(*DeleteSideEffectResponse)(nil),        // 138: glpbuddy.v1.DeleteSideEffectResponse
-	(*ListSideEffectsRequest)(nil),          // 139: glpbuddy.v1.ListSideEffectsRequest
-	(*EffectCount)(nil),                     // 140: glpbuddy.v1.EffectCount
-	(*ListSideEffectsResponse)(nil),         // 141: glpbuddy.v1.ListSideEffectsResponse
-	(*SideEffectType)(nil),                  // 142: glpbuddy.v1.SideEffectType
-	(*SideEffectTypeInput)(nil),             // 143: glpbuddy.v1.SideEffectTypeInput
-	(*ListSideEffectTypesRequest)(nil),      // 144: glpbuddy.v1.ListSideEffectTypesRequest
-	(*ListSideEffectTypesResponse)(nil),     // 145: glpbuddy.v1.ListSideEffectTypesResponse
-	(*PutSideEffectTypesRequest)(nil),       // 146: glpbuddy.v1.PutSideEffectTypesRequest
-	(*PutSideEffectTypesResponse)(nil),      // 147: glpbuddy.v1.PutSideEffectTypesResponse
-	(*Volume)(nil),                          // 148: glpbuddy.v1.Volume
-	(*VolumeInput)(nil),                     // 149: glpbuddy.v1.VolumeInput
-	(*IntakeFields)(nil),                    // 150: glpbuddy.v1.IntakeFields
-	(*Intake)(nil),                          // 151: glpbuddy.v1.Intake
-	(*LogIntakeRequest)(nil),                // 152: glpbuddy.v1.LogIntakeRequest
-	(*LogIntakeResponse)(nil),               // 153: glpbuddy.v1.LogIntakeResponse
-	(*GetIntakeRequest)(nil),                // 154: glpbuddy.v1.GetIntakeRequest
-	(*GetIntakeResponse)(nil),               // 155: glpbuddy.v1.GetIntakeResponse
-	(*UpdateIntakeRequest)(nil),             // 156: glpbuddy.v1.UpdateIntakeRequest
-	(*UpdateIntakeResponse)(nil),            // 157: glpbuddy.v1.UpdateIntakeResponse
-	(*DeleteIntakeRequest)(nil),             // 158: glpbuddy.v1.DeleteIntakeRequest
-	(*DeleteIntakeResponse)(nil),            // 159: glpbuddy.v1.DeleteIntakeResponse
-	(*ListIntakesRequest)(nil),              // 160: glpbuddy.v1.ListIntakesRequest
-	(*ListIntakesResponse)(nil),             // 161: glpbuddy.v1.ListIntakesResponse
-	(*IntakeTargets)(nil),                   // 162: glpbuddy.v1.IntakeTargets
-	(*IntakeTargetsInput)(nil),              // 163: glpbuddy.v1.IntakeTargetsInput
-	(*DailyIntake)(nil),                     // 164: glpbuddy.v1.DailyIntake
-	(*GetDailyIntakeRequest)(nil),           // 165: glpbuddy.v1.GetDailyIntakeRequest
-	(*GetDailyIntakeResponse)(nil),          // 166: glpbuddy.v1.GetDailyIntakeResponse
-	(*PushDevice)(nil),                      // 167: glpbuddy.v1.PushDevice
-	(*GetNotificationSettingsRequest)(nil),  // 168: glpbuddy.v1.GetNotificationSettingsRequest
-	(*GetNotificationSettingsResponse)(nil), // 169: glpbuddy.v1.GetNotificationSettingsResponse
-	(*RegisterPushDeviceRequest)(nil),       // 170: glpbuddy.v1.RegisterPushDeviceRequest
-	(*RegisterPushDeviceResponse)(nil),      // 171: glpbuddy.v1.RegisterPushDeviceResponse
-	(*RemovePushDeviceRequest)(nil),         // 172: glpbuddy.v1.RemovePushDeviceRequest
-	(*RemovePushDeviceResponse)(nil),        // 173: glpbuddy.v1.RemovePushDeviceResponse
-	(*EnableNtfyRequest)(nil),               // 174: glpbuddy.v1.EnableNtfyRequest
-	(*EnableNtfyResponse)(nil),              // 175: glpbuddy.v1.EnableNtfyResponse
-	(*RegenerateNtfyTopicRequest)(nil),      // 176: glpbuddy.v1.RegenerateNtfyTopicRequest
-	(*RegenerateNtfyTopicResponse)(nil),     // 177: glpbuddy.v1.RegenerateNtfyTopicResponse
-	(*DisableNtfyRequest)(nil),              // 178: glpbuddy.v1.DisableNtfyRequest
-	(*DisableNtfyResponse)(nil),             // 179: glpbuddy.v1.DisableNtfyResponse
-	(*GetInsightsRequest)(nil),              // 180: glpbuddy.v1.GetInsightsRequest
-	(*DosePeriod)(nil),                      // 181: glpbuddy.v1.DosePeriod
-	(*SiteProgress)(nil),                    // 182: glpbuddy.v1.SiteProgress
-	(*MonthEffects)(nil),                    // 183: glpbuddy.v1.MonthEffects
-	(*WeekIntake)(nil),                      // 184: glpbuddy.v1.WeekIntake
-	(*GetInsightsResponse)(nil),             // 185: glpbuddy.v1.GetInsightsResponse
-	(*ExportRecordRequest)(nil),             // 186: glpbuddy.v1.ExportRecordRequest
-	(*ExportRecordResponse)(nil),            // 187: glpbuddy.v1.ExportRecordResponse
-	(*ExportPdfRequest)(nil),                // 188: glpbuddy.v1.ExportPdfRequest
-	(*ExportPdfResponse)(nil),               // 189: glpbuddy.v1.ExportPdfResponse
-	(*timestamppb.Timestamp)(nil),           // 190: google.protobuf.Timestamp
+	(*BandWidthInput)(nil),                  // 20: glpbuddy.v1.BandWidthInput
+	(*MaintenanceInput)(nil),                // 21: glpbuddy.v1.MaintenanceInput
+	(*Maintenance)(nil),                     // 22: glpbuddy.v1.Maintenance
+	(*Mass)(nil),                            // 23: glpbuddy.v1.Mass
+	(*MassInput)(nil),                       // 24: glpbuddy.v1.MassInput
+	(*Length)(nil),                          // 25: glpbuddy.v1.Length
+	(*LengthInput)(nil),                     // 26: glpbuddy.v1.LengthInput
+	(*GetProfileRequest)(nil),               // 27: glpbuddy.v1.GetProfileRequest
+	(*GetProfileResponse)(nil),              // 28: glpbuddy.v1.GetProfileResponse
+	(*CreateProfileRequest)(nil),            // 29: glpbuddy.v1.CreateProfileRequest
+	(*CreateProfileResponse)(nil),           // 30: glpbuddy.v1.CreateProfileResponse
+	(*UpdateProfileRequest)(nil),            // 31: glpbuddy.v1.UpdateProfileRequest
+	(*UpdateProfileResponse)(nil),           // 32: glpbuddy.v1.UpdateProfileResponse
+	(*CatalogEntry)(nil),                    // 33: glpbuddy.v1.CatalogEntry
+	(*ListCatalogRequest)(nil),              // 34: glpbuddy.v1.ListCatalogRequest
+	(*ListCatalogResponse)(nil),             // 35: glpbuddy.v1.ListCatalogResponse
+	(*SsoProof)(nil),                        // 36: glpbuddy.v1.SsoProof
+	(*EraseMyRecordRequest)(nil),            // 37: glpbuddy.v1.EraseMyRecordRequest
+	(*EraseMyRecordResponse)(nil),           // 38: glpbuddy.v1.EraseMyRecordResponse
+	(*EraseDisabledUserRecordRequest)(nil),  // 39: glpbuddy.v1.EraseDisabledUserRecordRequest
+	(*EraseDisabledUserRecordResponse)(nil), // 40: glpbuddy.v1.EraseDisabledUserRecordResponse
+	(*CustomMedication)(nil),                // 41: glpbuddy.v1.CustomMedication
+	(*Medication)(nil),                      // 42: glpbuddy.v1.Medication
+	(*CreateMedicationRequest)(nil),         // 43: glpbuddy.v1.CreateMedicationRequest
+	(*CreateMedicationResponse)(nil),        // 44: glpbuddy.v1.CreateMedicationResponse
+	(*ListMedicationsRequest)(nil),          // 45: glpbuddy.v1.ListMedicationsRequest
+	(*ListMedicationsResponse)(nil),         // 46: glpbuddy.v1.ListMedicationsResponse
+	(*UpdateMedicationRequest)(nil),         // 47: glpbuddy.v1.UpdateMedicationRequest
+	(*UpdateMedicationResponse)(nil),        // 48: glpbuddy.v1.UpdateMedicationResponse
+	(*ArchiveMedicationRequest)(nil),        // 49: glpbuddy.v1.ArchiveMedicationRequest
+	(*ArchiveMedicationResponse)(nil),       // 50: glpbuddy.v1.ArchiveMedicationResponse
+	(*RestoreMedicationRequest)(nil),        // 51: glpbuddy.v1.RestoreMedicationRequest
+	(*RestoreMedicationResponse)(nil),       // 52: glpbuddy.v1.RestoreMedicationResponse
+	(*DeleteMedicationRequest)(nil),         // 53: glpbuddy.v1.DeleteMedicationRequest
+	(*DeleteMedicationResponse)(nil),        // 54: glpbuddy.v1.DeleteMedicationResponse
+	(*Dose)(nil),                            // 55: glpbuddy.v1.Dose
+	(*DoseFields)(nil),                      // 56: glpbuddy.v1.DoseFields
+	(*LogDoseRequest)(nil),                  // 57: glpbuddy.v1.LogDoseRequest
+	(*LogDoseResponse)(nil),                 // 58: glpbuddy.v1.LogDoseResponse
+	(*UpdateDoseRequest)(nil),               // 59: glpbuddy.v1.UpdateDoseRequest
+	(*UpdateDoseResponse)(nil),              // 60: glpbuddy.v1.UpdateDoseResponse
+	(*GetDoseRequest)(nil),                  // 61: glpbuddy.v1.GetDoseRequest
+	(*GetDoseResponse)(nil),                 // 62: glpbuddy.v1.GetDoseResponse
+	(*DeleteDoseRequest)(nil),               // 63: glpbuddy.v1.DeleteDoseRequest
+	(*DeleteDoseResponse)(nil),              // 64: glpbuddy.v1.DeleteDoseResponse
+	(*ListDosesRequest)(nil),                // 65: glpbuddy.v1.ListDosesRequest
+	(*ListDosesResponse)(nil),               // 66: glpbuddy.v1.ListDosesResponse
+	(*SiteState)(nil),                       // 67: glpbuddy.v1.SiteState
+	(*GetSitesRequest)(nil),                 // 68: glpbuddy.v1.GetSitesRequest
+	(*GetSitesResponse)(nil),                // 69: glpbuddy.v1.GetSitesResponse
+	(*PutSiteSettingsRequest)(nil),          // 70: glpbuddy.v1.PutSiteSettingsRequest
+	(*PutSiteSettingsResponse)(nil),         // 71: glpbuddy.v1.PutSiteSettingsResponse
+	(*TimelineEntry)(nil),                   // 72: glpbuddy.v1.TimelineEntry
+	(*GetTimelineRequest)(nil),              // 73: glpbuddy.v1.GetTimelineRequest
+	(*GetTimelineResponse)(nil),             // 74: glpbuddy.v1.GetTimelineResponse
+	(*GetHomeRequest)(nil),                  // 75: glpbuddy.v1.GetHomeRequest
+	(*GetHomeResponse)(nil),                 // 76: glpbuddy.v1.GetHomeResponse
+	(*HomeIntake)(nil),                      // 77: glpbuddy.v1.HomeIntake
+	(*HomeWeight)(nil),                      // 78: glpbuddy.v1.HomeWeight
+	(*NextDose)(nil),                        // 79: glpbuddy.v1.NextDose
+	(*Occurrence)(nil),                      // 80: glpbuddy.v1.Occurrence
+	(*LateQuestion)(nil),                    // 81: glpbuddy.v1.LateQuestion
+	(*ScheduleStep)(nil),                    // 82: glpbuddy.v1.ScheduleStep
+	(*SchedulePosition)(nil),                // 83: glpbuddy.v1.SchedulePosition
+	(*Schedule)(nil),                        // 84: glpbuddy.v1.Schedule
+	(*GetScheduleRequest)(nil),              // 85: glpbuddy.v1.GetScheduleRequest
+	(*GetScheduleResponse)(nil),             // 86: glpbuddy.v1.GetScheduleResponse
+	(*PutScheduleRequest)(nil),              // 87: glpbuddy.v1.PutScheduleRequest
+	(*PutScheduleResponse)(nil),             // 88: glpbuddy.v1.PutScheduleResponse
+	(*PauseScheduleRequest)(nil),            // 89: glpbuddy.v1.PauseScheduleRequest
+	(*PauseScheduleResponse)(nil),           // 90: glpbuddy.v1.PauseScheduleResponse
+	(*ResumeScheduleRequest)(nil),           // 91: glpbuddy.v1.ResumeScheduleRequest
+	(*ResumeScheduleResponse)(nil),          // 92: glpbuddy.v1.ResumeScheduleResponse
+	(*SkipOccurrenceRequest)(nil),           // 93: glpbuddy.v1.SkipOccurrenceRequest
+	(*SkipOccurrenceResponse)(nil),          // 94: glpbuddy.v1.SkipOccurrenceResponse
+	(*ListUpcomingRequest)(nil),             // 95: glpbuddy.v1.ListUpcomingRequest
+	(*ListUpcomingResponse)(nil),            // 96: glpbuddy.v1.ListUpcomingResponse
+	(*AnswerLateDoseRequest)(nil),           // 97: glpbuddy.v1.AnswerLateDoseRequest
+	(*AnswerLateDoseResponse)(nil),          // 98: glpbuddy.v1.AnswerLateDoseResponse
+	(*MatchDoseRequest)(nil),                // 99: glpbuddy.v1.MatchDoseRequest
+	(*MatchDoseResponse)(nil),               // 100: glpbuddy.v1.MatchDoseResponse
+	(*Weight)(nil),                          // 101: glpbuddy.v1.Weight
+	(*WeightFields)(nil),                    // 102: glpbuddy.v1.WeightFields
+	(*LogWeightRequest)(nil),                // 103: glpbuddy.v1.LogWeightRequest
+	(*LogWeightResponse)(nil),               // 104: glpbuddy.v1.LogWeightResponse
+	(*GetWeightRequest)(nil),                // 105: glpbuddy.v1.GetWeightRequest
+	(*GetWeightResponse)(nil),               // 106: glpbuddy.v1.GetWeightResponse
+	(*UpdateWeightRequest)(nil),             // 107: glpbuddy.v1.UpdateWeightRequest
+	(*UpdateWeightResponse)(nil),            // 108: glpbuddy.v1.UpdateWeightResponse
+	(*DeleteWeightRequest)(nil),             // 109: glpbuddy.v1.DeleteWeightRequest
+	(*DeleteWeightResponse)(nil),            // 110: glpbuddy.v1.DeleteWeightResponse
+	(*ListWeightsRequest)(nil),              // 111: glpbuddy.v1.ListWeightsRequest
+	(*ListWeightsResponse)(nil),             // 112: glpbuddy.v1.ListWeightsResponse
+	(*GetWeightSeriesRequest)(nil),          // 113: glpbuddy.v1.GetWeightSeriesRequest
+	(*WeightDay)(nil),                       // 114: glpbuddy.v1.WeightDay
+	(*DoseChange)(nil),                      // 115: glpbuddy.v1.DoseChange
+	(*GetWeightSeriesResponse)(nil),         // 116: glpbuddy.v1.GetWeightSeriesResponse
+	(*Citation)(nil),                        // 117: glpbuddy.v1.Citation
+	(*LevelSample)(nil),                     // 118: glpbuddy.v1.LevelSample
+	(*LevelDose)(nil),                       // 119: glpbuddy.v1.LevelDose
+	(*PlannedDose)(nil),                     // 120: glpbuddy.v1.PlannedDose
+	(*LevelExtreme)(nil),                    // 121: glpbuddy.v1.LevelExtreme
+	(*LevelCurve)(nil),                      // 122: glpbuddy.v1.LevelCurve
+	(*LevelSeries)(nil),                     // 123: glpbuddy.v1.LevelSeries
+	(*GetLevelsRequest)(nil),                // 124: glpbuddy.v1.GetLevelsRequest
+	(*GetLevelsResponse)(nil),               // 125: glpbuddy.v1.GetLevelsResponse
+	(*LevelSideEffects)(nil),                // 126: glpbuddy.v1.LevelSideEffects
+	(*LevelSideEffect)(nil),                 // 127: glpbuddy.v1.LevelSideEffect
+	(*IntervalThirds)(nil),                  // 128: glpbuddy.v1.IntervalThirds
+	(*EffectThirds)(nil),                    // 129: glpbuddy.v1.EffectThirds
+	(*EffectRef)(nil),                       // 130: glpbuddy.v1.EffectRef
+	(*Attribution)(nil),                     // 131: glpbuddy.v1.Attribution
+	(*SideEffect)(nil),                      // 132: glpbuddy.v1.SideEffect
+	(*SideEffectFields)(nil),                // 133: glpbuddy.v1.SideEffectFields
+	(*LogSideEffectsRequest)(nil),           // 134: glpbuddy.v1.LogSideEffectsRequest
+	(*LogSideEffectsResponse)(nil),          // 135: glpbuddy.v1.LogSideEffectsResponse
+	(*GetSideEffectRequest)(nil),            // 136: glpbuddy.v1.GetSideEffectRequest
+	(*GetSideEffectResponse)(nil),           // 137: glpbuddy.v1.GetSideEffectResponse
+	(*UpdateSideEffectRequest)(nil),         // 138: glpbuddy.v1.UpdateSideEffectRequest
+	(*UpdateSideEffectResponse)(nil),        // 139: glpbuddy.v1.UpdateSideEffectResponse
+	(*DeleteSideEffectRequest)(nil),         // 140: glpbuddy.v1.DeleteSideEffectRequest
+	(*DeleteSideEffectResponse)(nil),        // 141: glpbuddy.v1.DeleteSideEffectResponse
+	(*ListSideEffectsRequest)(nil),          // 142: glpbuddy.v1.ListSideEffectsRequest
+	(*EffectCount)(nil),                     // 143: glpbuddy.v1.EffectCount
+	(*ListSideEffectsResponse)(nil),         // 144: glpbuddy.v1.ListSideEffectsResponse
+	(*SideEffectType)(nil),                  // 145: glpbuddy.v1.SideEffectType
+	(*SideEffectTypeInput)(nil),             // 146: glpbuddy.v1.SideEffectTypeInput
+	(*ListSideEffectTypesRequest)(nil),      // 147: glpbuddy.v1.ListSideEffectTypesRequest
+	(*ListSideEffectTypesResponse)(nil),     // 148: glpbuddy.v1.ListSideEffectTypesResponse
+	(*PutSideEffectTypesRequest)(nil),       // 149: glpbuddy.v1.PutSideEffectTypesRequest
+	(*PutSideEffectTypesResponse)(nil),      // 150: glpbuddy.v1.PutSideEffectTypesResponse
+	(*Volume)(nil),                          // 151: glpbuddy.v1.Volume
+	(*VolumeInput)(nil),                     // 152: glpbuddy.v1.VolumeInput
+	(*IntakeFields)(nil),                    // 153: glpbuddy.v1.IntakeFields
+	(*Intake)(nil),                          // 154: glpbuddy.v1.Intake
+	(*LogIntakeRequest)(nil),                // 155: glpbuddy.v1.LogIntakeRequest
+	(*LogIntakeResponse)(nil),               // 156: glpbuddy.v1.LogIntakeResponse
+	(*GetIntakeRequest)(nil),                // 157: glpbuddy.v1.GetIntakeRequest
+	(*GetIntakeResponse)(nil),               // 158: glpbuddy.v1.GetIntakeResponse
+	(*UpdateIntakeRequest)(nil),             // 159: glpbuddy.v1.UpdateIntakeRequest
+	(*UpdateIntakeResponse)(nil),            // 160: glpbuddy.v1.UpdateIntakeResponse
+	(*DeleteIntakeRequest)(nil),             // 161: glpbuddy.v1.DeleteIntakeRequest
+	(*DeleteIntakeResponse)(nil),            // 162: glpbuddy.v1.DeleteIntakeResponse
+	(*ListIntakesRequest)(nil),              // 163: glpbuddy.v1.ListIntakesRequest
+	(*ListIntakesResponse)(nil),             // 164: glpbuddy.v1.ListIntakesResponse
+	(*IntakeTargets)(nil),                   // 165: glpbuddy.v1.IntakeTargets
+	(*IntakeTargetsInput)(nil),              // 166: glpbuddy.v1.IntakeTargetsInput
+	(*DailyIntake)(nil),                     // 167: glpbuddy.v1.DailyIntake
+	(*GetDailyIntakeRequest)(nil),           // 168: glpbuddy.v1.GetDailyIntakeRequest
+	(*GetDailyIntakeResponse)(nil),          // 169: glpbuddy.v1.GetDailyIntakeResponse
+	(*PushDevice)(nil),                      // 170: glpbuddy.v1.PushDevice
+	(*GetNotificationSettingsRequest)(nil),  // 171: glpbuddy.v1.GetNotificationSettingsRequest
+	(*GetNotificationSettingsResponse)(nil), // 172: glpbuddy.v1.GetNotificationSettingsResponse
+	(*RegisterPushDeviceRequest)(nil),       // 173: glpbuddy.v1.RegisterPushDeviceRequest
+	(*RegisterPushDeviceResponse)(nil),      // 174: glpbuddy.v1.RegisterPushDeviceResponse
+	(*RemovePushDeviceRequest)(nil),         // 175: glpbuddy.v1.RemovePushDeviceRequest
+	(*RemovePushDeviceResponse)(nil),        // 176: glpbuddy.v1.RemovePushDeviceResponse
+	(*EnableNtfyRequest)(nil),               // 177: glpbuddy.v1.EnableNtfyRequest
+	(*EnableNtfyResponse)(nil),              // 178: glpbuddy.v1.EnableNtfyResponse
+	(*RegenerateNtfyTopicRequest)(nil),      // 179: glpbuddy.v1.RegenerateNtfyTopicRequest
+	(*RegenerateNtfyTopicResponse)(nil),     // 180: glpbuddy.v1.RegenerateNtfyTopicResponse
+	(*DisableNtfyRequest)(nil),              // 181: glpbuddy.v1.DisableNtfyRequest
+	(*DisableNtfyResponse)(nil),             // 182: glpbuddy.v1.DisableNtfyResponse
+	(*GetInsightsRequest)(nil),              // 183: glpbuddy.v1.GetInsightsRequest
+	(*DosePeriod)(nil),                      // 184: glpbuddy.v1.DosePeriod
+	(*SiteProgress)(nil),                    // 185: glpbuddy.v1.SiteProgress
+	(*MonthEffects)(nil),                    // 186: glpbuddy.v1.MonthEffects
+	(*WeekIntake)(nil),                      // 187: glpbuddy.v1.WeekIntake
+	(*GetInsightsResponse)(nil),             // 188: glpbuddy.v1.GetInsightsResponse
+	(*ExportRecordRequest)(nil),             // 189: glpbuddy.v1.ExportRecordRequest
+	(*ExportRecordResponse)(nil),            // 190: glpbuddy.v1.ExportRecordResponse
+	(*ExportPdfRequest)(nil),                // 191: glpbuddy.v1.ExportPdfRequest
+	(*ExportPdfResponse)(nil),               // 192: glpbuddy.v1.ExportPdfResponse
+	(*timestamppb.Timestamp)(nil),           // 193: google.protobuf.Timestamp
 }
 var file_glpbuddy_v1_glpbuddy_proto_depIdxs = []int32{
 	0,   // 0: glpbuddy.v1.Profile.weight_unit:type_name -> glpbuddy.v1.WeightUnit
 	1,   // 1: glpbuddy.v1.Profile.height_unit:type_name -> glpbuddy.v1.HeightUnit
 	2,   // 2: glpbuddy.v1.Profile.water_unit:type_name -> glpbuddy.v1.WaterUnit
-	22,  // 3: glpbuddy.v1.Profile.height:type_name -> glpbuddy.v1.Length
-	20,  // 4: glpbuddy.v1.Profile.goal_weight:type_name -> glpbuddy.v1.Mass
+	25,  // 3: glpbuddy.v1.Profile.height:type_name -> glpbuddy.v1.Length
+	23,  // 4: glpbuddy.v1.Profile.goal_weight:type_name -> glpbuddy.v1.Mass
 	1,   // 5: glpbuddy.v1.Profile.height_typed_unit:type_name -> glpbuddy.v1.HeightUnit
 	0,   // 6: glpbuddy.v1.Profile.goal_typed_unit:type_name -> glpbuddy.v1.WeightUnit
-	162, // 7: glpbuddy.v1.Profile.targets:type_name -> glpbuddy.v1.IntakeTargets
-	0,   // 8: glpbuddy.v1.ProfileSettings.weight_unit:type_name -> glpbuddy.v1.WeightUnit
-	1,   // 9: glpbuddy.v1.ProfileSettings.height_unit:type_name -> glpbuddy.v1.HeightUnit
-	2,   // 10: glpbuddy.v1.ProfileSettings.water_unit:type_name -> glpbuddy.v1.WaterUnit
-	23,  // 11: glpbuddy.v1.ProfileSettings.height:type_name -> glpbuddy.v1.LengthInput
-	21,  // 12: glpbuddy.v1.ProfileSettings.goal_weight:type_name -> glpbuddy.v1.MassInput
-	163, // 13: glpbuddy.v1.ProfileSettings.targets:type_name -> glpbuddy.v1.IntakeTargetsInput
-	18,  // 14: glpbuddy.v1.GetProfileResponse.profile:type_name -> glpbuddy.v1.Profile
-	19,  // 15: glpbuddy.v1.CreateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
-	18,  // 16: glpbuddy.v1.CreateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
-	19,  // 17: glpbuddy.v1.UpdateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
-	18,  // 18: glpbuddy.v1.UpdateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
-	3,   // 19: glpbuddy.v1.CatalogEntry.route:type_name -> glpbuddy.v1.Route
-	30,  // 20: glpbuddy.v1.ListCatalogResponse.entries:type_name -> glpbuddy.v1.CatalogEntry
-	190, // 21: glpbuddy.v1.SsoProof.auth_time:type_name -> google.protobuf.Timestamp
-	33,  // 22: glpbuddy.v1.EraseMyRecordRequest.sso_proof:type_name -> glpbuddy.v1.SsoProof
-	3,   // 23: glpbuddy.v1.CustomMedication.route:type_name -> glpbuddy.v1.Route
-	3,   // 24: glpbuddy.v1.Medication.route:type_name -> glpbuddy.v1.Route
-	190, // 25: glpbuddy.v1.Medication.first_dose_at:type_name -> google.protobuf.Timestamp
-	190, // 26: glpbuddy.v1.Medication.last_dose_at:type_name -> google.protobuf.Timestamp
-	38,  // 27: glpbuddy.v1.CreateMedicationRequest.custom:type_name -> glpbuddy.v1.CustomMedication
-	39,  // 28: glpbuddy.v1.CreateMedicationResponse.medication:type_name -> glpbuddy.v1.Medication
-	39,  // 29: glpbuddy.v1.ListMedicationsResponse.medications:type_name -> glpbuddy.v1.Medication
-	38,  // 30: glpbuddy.v1.UpdateMedicationRequest.custom:type_name -> glpbuddy.v1.CustomMedication
-	39,  // 31: glpbuddy.v1.UpdateMedicationResponse.medication:type_name -> glpbuddy.v1.Medication
-	190, // 32: glpbuddy.v1.Dose.taken_at:type_name -> google.protobuf.Timestamp
-	4,   // 33: glpbuddy.v1.Dose.site:type_name -> glpbuddy.v1.Site
-	77,  // 34: glpbuddy.v1.Dose.settles:type_name -> glpbuddy.v1.Occurrence
-	78,  // 35: glpbuddy.v1.Dose.late_question:type_name -> glpbuddy.v1.LateQuestion
-	5,   // 36: glpbuddy.v1.Dose.source:type_name -> glpbuddy.v1.EntrySource
-	190, // 37: glpbuddy.v1.DoseFields.taken_at:type_name -> google.protobuf.Timestamp
-	4,   // 38: glpbuddy.v1.DoseFields.site:type_name -> glpbuddy.v1.Site
-	53,  // 39: glpbuddy.v1.LogDoseRequest.dose:type_name -> glpbuddy.v1.DoseFields
-	52,  // 40: glpbuddy.v1.LogDoseResponse.dose:type_name -> glpbuddy.v1.Dose
-	53,  // 41: glpbuddy.v1.UpdateDoseRequest.dose:type_name -> glpbuddy.v1.DoseFields
-	52,  // 42: glpbuddy.v1.UpdateDoseResponse.dose:type_name -> glpbuddy.v1.Dose
-	52,  // 43: glpbuddy.v1.GetDoseResponse.dose:type_name -> glpbuddy.v1.Dose
-	190, // 44: glpbuddy.v1.ListDosesRequest.from:type_name -> google.protobuf.Timestamp
-	190, // 45: glpbuddy.v1.ListDosesRequest.to:type_name -> google.protobuf.Timestamp
-	52,  // 46: glpbuddy.v1.ListDosesResponse.doses:type_name -> glpbuddy.v1.Dose
-	4,   // 47: glpbuddy.v1.SiteState.site:type_name -> glpbuddy.v1.Site
-	190, // 48: glpbuddy.v1.SiteState.last_used:type_name -> google.protobuf.Timestamp
-	64,  // 49: glpbuddy.v1.GetSitesResponse.sites:type_name -> glpbuddy.v1.SiteState
-	4,   // 50: glpbuddy.v1.GetSitesResponse.next:type_name -> glpbuddy.v1.Site
-	4,   // 51: glpbuddy.v1.PutSiteSettingsRequest.enabled:type_name -> glpbuddy.v1.Site
-	52,  // 52: glpbuddy.v1.TimelineEntry.dose:type_name -> glpbuddy.v1.Dose
-	77,  // 53: glpbuddy.v1.TimelineEntry.skipped:type_name -> glpbuddy.v1.Occurrence
-	98,  // 54: glpbuddy.v1.TimelineEntry.weight:type_name -> glpbuddy.v1.Weight
-	129, // 55: glpbuddy.v1.TimelineEntry.side_effect:type_name -> glpbuddy.v1.SideEffect
-	151, // 56: glpbuddy.v1.TimelineEntry.intake:type_name -> glpbuddy.v1.Intake
-	190, // 57: glpbuddy.v1.GetTimelineRequest.from:type_name -> google.protobuf.Timestamp
-	190, // 58: glpbuddy.v1.GetTimelineRequest.to:type_name -> google.protobuf.Timestamp
-	6,   // 59: glpbuddy.v1.GetTimelineRequest.types:type_name -> glpbuddy.v1.EntryType
-	69,  // 60: glpbuddy.v1.GetTimelineResponse.entries:type_name -> glpbuddy.v1.TimelineEntry
-	164, // 61: glpbuddy.v1.GetTimelineResponse.day_totals:type_name -> glpbuddy.v1.DailyIntake
-	4,   // 62: glpbuddy.v1.GetHomeResponse.suggested_site:type_name -> glpbuddy.v1.Site
-	190, // 63: glpbuddy.v1.GetHomeResponse.suggested_last_used:type_name -> google.protobuf.Timestamp
-	69,  // 64: glpbuddy.v1.GetHomeResponse.latest:type_name -> glpbuddy.v1.TimelineEntry
-	76,  // 65: glpbuddy.v1.GetHomeResponse.next_doses:type_name -> glpbuddy.v1.NextDose
-	52,  // 66: glpbuddy.v1.GetHomeResponse.late_questions:type_name -> glpbuddy.v1.Dose
-	75,  // 67: glpbuddy.v1.GetHomeResponse.weight:type_name -> glpbuddy.v1.HomeWeight
-	120, // 68: glpbuddy.v1.GetHomeResponse.level:type_name -> glpbuddy.v1.LevelSeries
-	74,  // 69: glpbuddy.v1.GetHomeResponse.intake:type_name -> glpbuddy.v1.HomeIntake
-	164, // 70: glpbuddy.v1.HomeIntake.today:type_name -> glpbuddy.v1.DailyIntake
-	162, // 71: glpbuddy.v1.HomeIntake.targets:type_name -> glpbuddy.v1.IntakeTargets
-	98,  // 72: glpbuddy.v1.HomeWeight.latest:type_name -> glpbuddy.v1.Weight
-	20,  // 73: glpbuddy.v1.HomeWeight.change_since_start:type_name -> glpbuddy.v1.Mass
-	20,  // 74: glpbuddy.v1.HomeWeight.change_last_30_days:type_name -> glpbuddy.v1.Mass
-	77,  // 75: glpbuddy.v1.NextDose.next:type_name -> glpbuddy.v1.Occurrence
-	190, // 76: glpbuddy.v1.Occurrence.due_at:type_name -> google.protobuf.Timestamp
-	7,   // 77: glpbuddy.v1.Occurrence.state:type_name -> glpbuddy.v1.OccurrenceState
-	8,   // 78: glpbuddy.v1.LateQuestion.state:type_name -> glpbuddy.v1.LateState
-	190, // 79: glpbuddy.v1.LateQuestion.keep_next_at:type_name -> google.protobuf.Timestamp
-	190, // 80: glpbuddy.v1.LateQuestion.count_next_at:type_name -> google.protobuf.Timestamp
-	79,  // 81: glpbuddy.v1.Schedule.steps:type_name -> glpbuddy.v1.ScheduleStep
-	80,  // 82: glpbuddy.v1.Schedule.position:type_name -> glpbuddy.v1.SchedulePosition
-	81,  // 83: glpbuddy.v1.GetScheduleResponse.schedule:type_name -> glpbuddy.v1.Schedule
-	79,  // 84: glpbuddy.v1.PutScheduleRequest.steps:type_name -> glpbuddy.v1.ScheduleStep
-	80,  // 85: glpbuddy.v1.PutScheduleRequest.position:type_name -> glpbuddy.v1.SchedulePosition
-	81,  // 86: glpbuddy.v1.PutScheduleResponse.schedule:type_name -> glpbuddy.v1.Schedule
-	77,  // 87: glpbuddy.v1.SkipOccurrenceResponse.occurrence:type_name -> glpbuddy.v1.Occurrence
-	190, // 88: glpbuddy.v1.ListUpcomingRequest.from:type_name -> google.protobuf.Timestamp
-	190, // 89: glpbuddy.v1.ListUpcomingRequest.to:type_name -> google.protobuf.Timestamp
-	77,  // 90: glpbuddy.v1.ListUpcomingResponse.occurrences:type_name -> glpbuddy.v1.Occurrence
-	8,   // 91: glpbuddy.v1.AnswerLateDoseRequest.answer:type_name -> glpbuddy.v1.LateState
-	52,  // 92: glpbuddy.v1.AnswerLateDoseResponse.dose:type_name -> glpbuddy.v1.Dose
-	190, // 93: glpbuddy.v1.MatchDoseRequest.taken_at:type_name -> google.protobuf.Timestamp
-	77,  // 94: glpbuddy.v1.MatchDoseResponse.occurrence:type_name -> glpbuddy.v1.Occurrence
-	190, // 95: glpbuddy.v1.Weight.measured_at:type_name -> google.protobuf.Timestamp
-	20,  // 96: glpbuddy.v1.Weight.weight:type_name -> glpbuddy.v1.Mass
-	0,   // 97: glpbuddy.v1.Weight.typed_unit:type_name -> glpbuddy.v1.WeightUnit
-	5,   // 98: glpbuddy.v1.Weight.source:type_name -> glpbuddy.v1.EntrySource
-	190, // 99: glpbuddy.v1.WeightFields.measured_at:type_name -> google.protobuf.Timestamp
-	21,  // 100: glpbuddy.v1.WeightFields.weight:type_name -> glpbuddy.v1.MassInput
-	99,  // 101: glpbuddy.v1.LogWeightRequest.weight:type_name -> glpbuddy.v1.WeightFields
-	98,  // 102: glpbuddy.v1.LogWeightResponse.weight:type_name -> glpbuddy.v1.Weight
-	98,  // 103: glpbuddy.v1.GetWeightResponse.weight:type_name -> glpbuddy.v1.Weight
-	99,  // 104: glpbuddy.v1.UpdateWeightRequest.weight:type_name -> glpbuddy.v1.WeightFields
-	98,  // 105: glpbuddy.v1.UpdateWeightResponse.weight:type_name -> glpbuddy.v1.Weight
-	190, // 106: glpbuddy.v1.ListWeightsRequest.from:type_name -> google.protobuf.Timestamp
-	190, // 107: glpbuddy.v1.ListWeightsRequest.to:type_name -> google.protobuf.Timestamp
-	98,  // 108: glpbuddy.v1.ListWeightsResponse.weights:type_name -> glpbuddy.v1.Weight
-	9,   // 109: glpbuddy.v1.GetWeightSeriesRequest.range:type_name -> glpbuddy.v1.WeightRange
-	20,  // 110: glpbuddy.v1.WeightDay.weight:type_name -> glpbuddy.v1.Mass
-	20,  // 111: glpbuddy.v1.WeightDay.trend:type_name -> glpbuddy.v1.Mass
-	111, // 112: glpbuddy.v1.GetWeightSeriesResponse.days:type_name -> glpbuddy.v1.WeightDay
-	112, // 113: glpbuddy.v1.GetWeightSeriesResponse.dose_changes:type_name -> glpbuddy.v1.DoseChange
-	20,  // 114: glpbuddy.v1.GetWeightSeriesResponse.change:type_name -> glpbuddy.v1.Mass
-	20,  // 115: glpbuddy.v1.GetWeightSeriesResponse.change_per_week:type_name -> glpbuddy.v1.Mass
-	20,  // 116: glpbuddy.v1.GetWeightSeriesResponse.goal:type_name -> glpbuddy.v1.Mass
-	20,  // 117: glpbuddy.v1.GetWeightSeriesResponse.goal_distance:type_name -> glpbuddy.v1.Mass
-	190, // 118: glpbuddy.v1.LevelSample.at:type_name -> google.protobuf.Timestamp
-	190, // 119: glpbuddy.v1.LevelDose.at:type_name -> google.protobuf.Timestamp
-	190, // 120: glpbuddy.v1.PlannedDose.at:type_name -> google.protobuf.Timestamp
-	190, // 121: glpbuddy.v1.LevelExtreme.at:type_name -> google.protobuf.Timestamp
-	114, // 122: glpbuddy.v1.LevelCurve.half_life_citation:type_name -> glpbuddy.v1.Citation
-	114, // 123: glpbuddy.v1.LevelCurve.time_to_peak_citation:type_name -> glpbuddy.v1.Citation
-	115, // 124: glpbuddy.v1.LevelCurve.samples:type_name -> glpbuddy.v1.LevelSample
-	118, // 125: glpbuddy.v1.LevelCurve.peak:type_name -> glpbuddy.v1.LevelExtreme
-	118, // 126: glpbuddy.v1.LevelCurve.trough:type_name -> glpbuddy.v1.LevelExtreme
-	116, // 127: glpbuddy.v1.LevelCurve.doses:type_name -> glpbuddy.v1.LevelDose
-	117, // 128: glpbuddy.v1.LevelCurve.planned:type_name -> glpbuddy.v1.PlannedDose
-	190, // 129: glpbuddy.v1.LevelSeries.from:type_name -> google.protobuf.Timestamp
-	190, // 130: glpbuddy.v1.LevelSeries.to:type_name -> google.protobuf.Timestamp
-	190, // 131: glpbuddy.v1.LevelSeries.now:type_name -> google.protobuf.Timestamp
-	119, // 132: glpbuddy.v1.LevelSeries.curves:type_name -> glpbuddy.v1.LevelCurve
-	10,  // 133: glpbuddy.v1.GetLevelsRequest.range:type_name -> glpbuddy.v1.LevelRange
-	120, // 134: glpbuddy.v1.GetLevelsResponse.level:type_name -> glpbuddy.v1.LevelSeries
-	123, // 135: glpbuddy.v1.GetLevelsResponse.side_effects:type_name -> glpbuddy.v1.LevelSideEffects
-	124, // 136: glpbuddy.v1.LevelSideEffects.entries:type_name -> glpbuddy.v1.LevelSideEffect
-	125, // 137: glpbuddy.v1.LevelSideEffects.thirds:type_name -> glpbuddy.v1.IntervalThirds
-	129, // 138: glpbuddy.v1.LevelSideEffect.side_effect:type_name -> glpbuddy.v1.SideEffect
-	126, // 139: glpbuddy.v1.IntervalThirds.effects:type_name -> glpbuddy.v1.EffectThirds
-	127, // 140: glpbuddy.v1.EffectThirds.effect:type_name -> glpbuddy.v1.EffectRef
-	11,  // 141: glpbuddy.v1.EffectRef.builtin:type_name -> glpbuddy.v1.BuiltinEffect
-	190, // 142: glpbuddy.v1.Attribution.taken_at:type_name -> google.protobuf.Timestamp
-	190, // 143: glpbuddy.v1.SideEffect.occurred_at:type_name -> google.protobuf.Timestamp
-	127, // 144: glpbuddy.v1.SideEffect.effect:type_name -> glpbuddy.v1.EffectRef
-	12,  // 145: glpbuddy.v1.SideEffect.severity:type_name -> glpbuddy.v1.Severity
-	128, // 146: glpbuddy.v1.SideEffect.attributed:type_name -> glpbuddy.v1.Attribution
-	5,   // 147: glpbuddy.v1.SideEffect.source:type_name -> glpbuddy.v1.EntrySource
-	127, // 148: glpbuddy.v1.SideEffectFields.effect:type_name -> glpbuddy.v1.EffectRef
-	190, // 149: glpbuddy.v1.SideEffectFields.occurred_at:type_name -> google.protobuf.Timestamp
-	12,  // 150: glpbuddy.v1.SideEffectFields.severity:type_name -> glpbuddy.v1.Severity
-	11,  // 151: glpbuddy.v1.LogSideEffectsRequest.builtin:type_name -> glpbuddy.v1.BuiltinEffect
-	190, // 152: glpbuddy.v1.LogSideEffectsRequest.occurred_at:type_name -> google.protobuf.Timestamp
-	12,  // 153: glpbuddy.v1.LogSideEffectsRequest.severity:type_name -> glpbuddy.v1.Severity
-	129, // 154: glpbuddy.v1.LogSideEffectsResponse.side_effects:type_name -> glpbuddy.v1.SideEffect
-	129, // 155: glpbuddy.v1.GetSideEffectResponse.side_effect:type_name -> glpbuddy.v1.SideEffect
-	130, // 156: glpbuddy.v1.UpdateSideEffectRequest.side_effect:type_name -> glpbuddy.v1.SideEffectFields
-	129, // 157: glpbuddy.v1.UpdateSideEffectResponse.side_effect:type_name -> glpbuddy.v1.SideEffect
-	190, // 158: glpbuddy.v1.ListSideEffectsRequest.from:type_name -> google.protobuf.Timestamp
-	190, // 159: glpbuddy.v1.ListSideEffectsRequest.to:type_name -> google.protobuf.Timestamp
-	127, // 160: glpbuddy.v1.EffectCount.effect:type_name -> glpbuddy.v1.EffectRef
-	129, // 161: glpbuddy.v1.ListSideEffectsResponse.side_effects:type_name -> glpbuddy.v1.SideEffect
-	140, // 162: glpbuddy.v1.ListSideEffectsResponse.counts:type_name -> glpbuddy.v1.EffectCount
-	142, // 163: glpbuddy.v1.ListSideEffectTypesResponse.types:type_name -> glpbuddy.v1.SideEffectType
-	143, // 164: glpbuddy.v1.PutSideEffectTypesRequest.types:type_name -> glpbuddy.v1.SideEffectTypeInput
-	142, // 165: glpbuddy.v1.PutSideEffectTypesResponse.types:type_name -> glpbuddy.v1.SideEffectType
-	149, // 166: glpbuddy.v1.IntakeFields.water:type_name -> glpbuddy.v1.VolumeInput
-	190, // 167: glpbuddy.v1.IntakeFields.at:type_name -> google.protobuf.Timestamp
-	190, // 168: glpbuddy.v1.Intake.at:type_name -> google.protobuf.Timestamp
-	148, // 169: glpbuddy.v1.Intake.water:type_name -> glpbuddy.v1.Volume
-	2,   // 170: glpbuddy.v1.Intake.water_typed_unit:type_name -> glpbuddy.v1.WaterUnit
-	5,   // 171: glpbuddy.v1.Intake.source:type_name -> glpbuddy.v1.EntrySource
-	150, // 172: glpbuddy.v1.LogIntakeRequest.intake:type_name -> glpbuddy.v1.IntakeFields
-	151, // 173: glpbuddy.v1.LogIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
-	151, // 174: glpbuddy.v1.GetIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
-	150, // 175: glpbuddy.v1.UpdateIntakeRequest.intake:type_name -> glpbuddy.v1.IntakeFields
-	151, // 176: glpbuddy.v1.UpdateIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
-	190, // 177: glpbuddy.v1.ListIntakesRequest.from:type_name -> google.protobuf.Timestamp
-	190, // 178: glpbuddy.v1.ListIntakesRequest.to:type_name -> google.protobuf.Timestamp
-	151, // 179: glpbuddy.v1.ListIntakesResponse.intakes:type_name -> glpbuddy.v1.Intake
-	148, // 180: glpbuddy.v1.IntakeTargets.water:type_name -> glpbuddy.v1.Volume
-	2,   // 181: glpbuddy.v1.IntakeTargets.water_typed_unit:type_name -> glpbuddy.v1.WaterUnit
-	149, // 182: glpbuddy.v1.IntakeTargetsInput.water:type_name -> glpbuddy.v1.VolumeInput
-	148, // 183: glpbuddy.v1.DailyIntake.water:type_name -> glpbuddy.v1.Volume
-	164, // 184: glpbuddy.v1.GetDailyIntakeResponse.days:type_name -> glpbuddy.v1.DailyIntake
-	162, // 185: glpbuddy.v1.GetDailyIntakeResponse.targets:type_name -> glpbuddy.v1.IntakeTargets
-	190, // 186: glpbuddy.v1.PushDevice.added_at:type_name -> google.protobuf.Timestamp
-	167, // 187: glpbuddy.v1.GetNotificationSettingsResponse.devices:type_name -> glpbuddy.v1.PushDevice
-	167, // 188: glpbuddy.v1.RegisterPushDeviceResponse.device:type_name -> glpbuddy.v1.PushDevice
-	13,  // 189: glpbuddy.v1.GetInsightsRequest.range:type_name -> glpbuddy.v1.InsightsRange
-	20,  // 190: glpbuddy.v1.DosePeriod.weight_start:type_name -> glpbuddy.v1.Mass
-	20,  // 191: glpbuddy.v1.DosePeriod.weight_end:type_name -> glpbuddy.v1.Mass
-	20,  // 192: glpbuddy.v1.DosePeriod.change:type_name -> glpbuddy.v1.Mass
-	20,  // 193: glpbuddy.v1.DosePeriod.change_per_week:type_name -> glpbuddy.v1.Mass
-	4,   // 194: glpbuddy.v1.SiteProgress.site:type_name -> glpbuddy.v1.Site
-	140, // 195: glpbuddy.v1.SiteProgress.side_effects:type_name -> glpbuddy.v1.EffectCount
-	140, // 196: glpbuddy.v1.MonthEffects.counts:type_name -> glpbuddy.v1.EffectCount
-	148, // 197: glpbuddy.v1.WeekIntake.water:type_name -> glpbuddy.v1.Volume
-	181, // 198: glpbuddy.v1.GetInsightsResponse.by_dose:type_name -> glpbuddy.v1.DosePeriod
-	182, // 199: glpbuddy.v1.GetInsightsResponse.by_site:type_name -> glpbuddy.v1.SiteProgress
-	183, // 200: glpbuddy.v1.GetInsightsResponse.side_effects_by_month:type_name -> glpbuddy.v1.MonthEffects
-	184, // 201: glpbuddy.v1.GetInsightsResponse.intake_by_week:type_name -> glpbuddy.v1.WeekIntake
-	162, // 202: glpbuddy.v1.GetInsightsResponse.targets:type_name -> glpbuddy.v1.IntakeTargets
-	14,  // 203: glpbuddy.v1.ExportRecordRequest.format:type_name -> glpbuddy.v1.RecordFormat
-	15,  // 204: glpbuddy.v1.ExportPdfRequest.sections:type_name -> glpbuddy.v1.PdfSection
-	16,  // 205: glpbuddy.v1.GlpbuddyService.GetStatus:input_type -> glpbuddy.v1.GetStatusRequest
-	24,  // 206: glpbuddy.v1.GlpbuddyService.GetProfile:input_type -> glpbuddy.v1.GetProfileRequest
-	26,  // 207: glpbuddy.v1.GlpbuddyService.CreateProfile:input_type -> glpbuddy.v1.CreateProfileRequest
-	28,  // 208: glpbuddy.v1.GlpbuddyService.UpdateProfile:input_type -> glpbuddy.v1.UpdateProfileRequest
-	31,  // 209: glpbuddy.v1.GlpbuddyService.ListCatalog:input_type -> glpbuddy.v1.ListCatalogRequest
-	34,  // 210: glpbuddy.v1.GlpbuddyService.EraseMyRecord:input_type -> glpbuddy.v1.EraseMyRecordRequest
-	36,  // 211: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:input_type -> glpbuddy.v1.EraseDisabledUserRecordRequest
-	40,  // 212: glpbuddy.v1.GlpbuddyService.CreateMedication:input_type -> glpbuddy.v1.CreateMedicationRequest
-	42,  // 213: glpbuddy.v1.GlpbuddyService.ListMedications:input_type -> glpbuddy.v1.ListMedicationsRequest
-	44,  // 214: glpbuddy.v1.GlpbuddyService.UpdateMedication:input_type -> glpbuddy.v1.UpdateMedicationRequest
-	46,  // 215: glpbuddy.v1.GlpbuddyService.ArchiveMedication:input_type -> glpbuddy.v1.ArchiveMedicationRequest
-	48,  // 216: glpbuddy.v1.GlpbuddyService.RestoreMedication:input_type -> glpbuddy.v1.RestoreMedicationRequest
-	50,  // 217: glpbuddy.v1.GlpbuddyService.DeleteMedication:input_type -> glpbuddy.v1.DeleteMedicationRequest
-	54,  // 218: glpbuddy.v1.GlpbuddyService.LogDose:input_type -> glpbuddy.v1.LogDoseRequest
-	56,  // 219: glpbuddy.v1.GlpbuddyService.UpdateDose:input_type -> glpbuddy.v1.UpdateDoseRequest
-	58,  // 220: glpbuddy.v1.GlpbuddyService.GetDose:input_type -> glpbuddy.v1.GetDoseRequest
-	60,  // 221: glpbuddy.v1.GlpbuddyService.DeleteDose:input_type -> glpbuddy.v1.DeleteDoseRequest
-	62,  // 222: glpbuddy.v1.GlpbuddyService.ListDoses:input_type -> glpbuddy.v1.ListDosesRequest
-	65,  // 223: glpbuddy.v1.GlpbuddyService.GetSites:input_type -> glpbuddy.v1.GetSitesRequest
-	67,  // 224: glpbuddy.v1.GlpbuddyService.PutSiteSettings:input_type -> glpbuddy.v1.PutSiteSettingsRequest
-	70,  // 225: glpbuddy.v1.GlpbuddyService.GetTimeline:input_type -> glpbuddy.v1.GetTimelineRequest
-	72,  // 226: glpbuddy.v1.GlpbuddyService.GetHome:input_type -> glpbuddy.v1.GetHomeRequest
-	82,  // 227: glpbuddy.v1.GlpbuddyService.GetSchedule:input_type -> glpbuddy.v1.GetScheduleRequest
-	84,  // 228: glpbuddy.v1.GlpbuddyService.PutSchedule:input_type -> glpbuddy.v1.PutScheduleRequest
-	86,  // 229: glpbuddy.v1.GlpbuddyService.PauseSchedule:input_type -> glpbuddy.v1.PauseScheduleRequest
-	88,  // 230: glpbuddy.v1.GlpbuddyService.ResumeSchedule:input_type -> glpbuddy.v1.ResumeScheduleRequest
-	90,  // 231: glpbuddy.v1.GlpbuddyService.SkipOccurrence:input_type -> glpbuddy.v1.SkipOccurrenceRequest
-	92,  // 232: glpbuddy.v1.GlpbuddyService.ListUpcoming:input_type -> glpbuddy.v1.ListUpcomingRequest
-	94,  // 233: glpbuddy.v1.GlpbuddyService.AnswerLateDose:input_type -> glpbuddy.v1.AnswerLateDoseRequest
-	96,  // 234: glpbuddy.v1.GlpbuddyService.MatchDose:input_type -> glpbuddy.v1.MatchDoseRequest
-	100, // 235: glpbuddy.v1.GlpbuddyService.LogWeight:input_type -> glpbuddy.v1.LogWeightRequest
-	102, // 236: glpbuddy.v1.GlpbuddyService.GetWeight:input_type -> glpbuddy.v1.GetWeightRequest
-	104, // 237: glpbuddy.v1.GlpbuddyService.UpdateWeight:input_type -> glpbuddy.v1.UpdateWeightRequest
-	106, // 238: glpbuddy.v1.GlpbuddyService.DeleteWeight:input_type -> glpbuddy.v1.DeleteWeightRequest
-	108, // 239: glpbuddy.v1.GlpbuddyService.ListWeights:input_type -> glpbuddy.v1.ListWeightsRequest
-	110, // 240: glpbuddy.v1.GlpbuddyService.GetWeightSeries:input_type -> glpbuddy.v1.GetWeightSeriesRequest
-	121, // 241: glpbuddy.v1.GlpbuddyService.GetLevels:input_type -> glpbuddy.v1.GetLevelsRequest
-	131, // 242: glpbuddy.v1.GlpbuddyService.LogSideEffects:input_type -> glpbuddy.v1.LogSideEffectsRequest
-	133, // 243: glpbuddy.v1.GlpbuddyService.GetSideEffect:input_type -> glpbuddy.v1.GetSideEffectRequest
-	135, // 244: glpbuddy.v1.GlpbuddyService.UpdateSideEffect:input_type -> glpbuddy.v1.UpdateSideEffectRequest
-	137, // 245: glpbuddy.v1.GlpbuddyService.DeleteSideEffect:input_type -> glpbuddy.v1.DeleteSideEffectRequest
-	139, // 246: glpbuddy.v1.GlpbuddyService.ListSideEffects:input_type -> glpbuddy.v1.ListSideEffectsRequest
-	144, // 247: glpbuddy.v1.GlpbuddyService.ListSideEffectTypes:input_type -> glpbuddy.v1.ListSideEffectTypesRequest
-	146, // 248: glpbuddy.v1.GlpbuddyService.PutSideEffectTypes:input_type -> glpbuddy.v1.PutSideEffectTypesRequest
-	152, // 249: glpbuddy.v1.GlpbuddyService.LogIntake:input_type -> glpbuddy.v1.LogIntakeRequest
-	154, // 250: glpbuddy.v1.GlpbuddyService.GetIntake:input_type -> glpbuddy.v1.GetIntakeRequest
-	156, // 251: glpbuddy.v1.GlpbuddyService.UpdateIntake:input_type -> glpbuddy.v1.UpdateIntakeRequest
-	158, // 252: glpbuddy.v1.GlpbuddyService.DeleteIntake:input_type -> glpbuddy.v1.DeleteIntakeRequest
-	160, // 253: glpbuddy.v1.GlpbuddyService.ListIntakes:input_type -> glpbuddy.v1.ListIntakesRequest
-	165, // 254: glpbuddy.v1.GlpbuddyService.GetDailyIntake:input_type -> glpbuddy.v1.GetDailyIntakeRequest
-	168, // 255: glpbuddy.v1.GlpbuddyService.GetNotificationSettings:input_type -> glpbuddy.v1.GetNotificationSettingsRequest
-	170, // 256: glpbuddy.v1.GlpbuddyService.RegisterPushDevice:input_type -> glpbuddy.v1.RegisterPushDeviceRequest
-	172, // 257: glpbuddy.v1.GlpbuddyService.RemovePushDevice:input_type -> glpbuddy.v1.RemovePushDeviceRequest
-	174, // 258: glpbuddy.v1.GlpbuddyService.EnableNtfy:input_type -> glpbuddy.v1.EnableNtfyRequest
-	176, // 259: glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic:input_type -> glpbuddy.v1.RegenerateNtfyTopicRequest
-	178, // 260: glpbuddy.v1.GlpbuddyService.DisableNtfy:input_type -> glpbuddy.v1.DisableNtfyRequest
-	180, // 261: glpbuddy.v1.GlpbuddyService.GetInsights:input_type -> glpbuddy.v1.GetInsightsRequest
-	186, // 262: glpbuddy.v1.GlpbuddyService.ExportRecord:input_type -> glpbuddy.v1.ExportRecordRequest
-	188, // 263: glpbuddy.v1.GlpbuddyService.ExportPdf:input_type -> glpbuddy.v1.ExportPdfRequest
-	17,  // 264: glpbuddy.v1.GlpbuddyService.GetStatus:output_type -> glpbuddy.v1.GetStatusResponse
-	25,  // 265: glpbuddy.v1.GlpbuddyService.GetProfile:output_type -> glpbuddy.v1.GetProfileResponse
-	27,  // 266: glpbuddy.v1.GlpbuddyService.CreateProfile:output_type -> glpbuddy.v1.CreateProfileResponse
-	29,  // 267: glpbuddy.v1.GlpbuddyService.UpdateProfile:output_type -> glpbuddy.v1.UpdateProfileResponse
-	32,  // 268: glpbuddy.v1.GlpbuddyService.ListCatalog:output_type -> glpbuddy.v1.ListCatalogResponse
-	35,  // 269: glpbuddy.v1.GlpbuddyService.EraseMyRecord:output_type -> glpbuddy.v1.EraseMyRecordResponse
-	37,  // 270: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:output_type -> glpbuddy.v1.EraseDisabledUserRecordResponse
-	41,  // 271: glpbuddy.v1.GlpbuddyService.CreateMedication:output_type -> glpbuddy.v1.CreateMedicationResponse
-	43,  // 272: glpbuddy.v1.GlpbuddyService.ListMedications:output_type -> glpbuddy.v1.ListMedicationsResponse
-	45,  // 273: glpbuddy.v1.GlpbuddyService.UpdateMedication:output_type -> glpbuddy.v1.UpdateMedicationResponse
-	47,  // 274: glpbuddy.v1.GlpbuddyService.ArchiveMedication:output_type -> glpbuddy.v1.ArchiveMedicationResponse
-	49,  // 275: glpbuddy.v1.GlpbuddyService.RestoreMedication:output_type -> glpbuddy.v1.RestoreMedicationResponse
-	51,  // 276: glpbuddy.v1.GlpbuddyService.DeleteMedication:output_type -> glpbuddy.v1.DeleteMedicationResponse
-	55,  // 277: glpbuddy.v1.GlpbuddyService.LogDose:output_type -> glpbuddy.v1.LogDoseResponse
-	57,  // 278: glpbuddy.v1.GlpbuddyService.UpdateDose:output_type -> glpbuddy.v1.UpdateDoseResponse
-	59,  // 279: glpbuddy.v1.GlpbuddyService.GetDose:output_type -> glpbuddy.v1.GetDoseResponse
-	61,  // 280: glpbuddy.v1.GlpbuddyService.DeleteDose:output_type -> glpbuddy.v1.DeleteDoseResponse
-	63,  // 281: glpbuddy.v1.GlpbuddyService.ListDoses:output_type -> glpbuddy.v1.ListDosesResponse
-	66,  // 282: glpbuddy.v1.GlpbuddyService.GetSites:output_type -> glpbuddy.v1.GetSitesResponse
-	68,  // 283: glpbuddy.v1.GlpbuddyService.PutSiteSettings:output_type -> glpbuddy.v1.PutSiteSettingsResponse
-	71,  // 284: glpbuddy.v1.GlpbuddyService.GetTimeline:output_type -> glpbuddy.v1.GetTimelineResponse
-	73,  // 285: glpbuddy.v1.GlpbuddyService.GetHome:output_type -> glpbuddy.v1.GetHomeResponse
-	83,  // 286: glpbuddy.v1.GlpbuddyService.GetSchedule:output_type -> glpbuddy.v1.GetScheduleResponse
-	85,  // 287: glpbuddy.v1.GlpbuddyService.PutSchedule:output_type -> glpbuddy.v1.PutScheduleResponse
-	87,  // 288: glpbuddy.v1.GlpbuddyService.PauseSchedule:output_type -> glpbuddy.v1.PauseScheduleResponse
-	89,  // 289: glpbuddy.v1.GlpbuddyService.ResumeSchedule:output_type -> glpbuddy.v1.ResumeScheduleResponse
-	91,  // 290: glpbuddy.v1.GlpbuddyService.SkipOccurrence:output_type -> glpbuddy.v1.SkipOccurrenceResponse
-	93,  // 291: glpbuddy.v1.GlpbuddyService.ListUpcoming:output_type -> glpbuddy.v1.ListUpcomingResponse
-	95,  // 292: glpbuddy.v1.GlpbuddyService.AnswerLateDose:output_type -> glpbuddy.v1.AnswerLateDoseResponse
-	97,  // 293: glpbuddy.v1.GlpbuddyService.MatchDose:output_type -> glpbuddy.v1.MatchDoseResponse
-	101, // 294: glpbuddy.v1.GlpbuddyService.LogWeight:output_type -> glpbuddy.v1.LogWeightResponse
-	103, // 295: glpbuddy.v1.GlpbuddyService.GetWeight:output_type -> glpbuddy.v1.GetWeightResponse
-	105, // 296: glpbuddy.v1.GlpbuddyService.UpdateWeight:output_type -> glpbuddy.v1.UpdateWeightResponse
-	107, // 297: glpbuddy.v1.GlpbuddyService.DeleteWeight:output_type -> glpbuddy.v1.DeleteWeightResponse
-	109, // 298: glpbuddy.v1.GlpbuddyService.ListWeights:output_type -> glpbuddy.v1.ListWeightsResponse
-	113, // 299: glpbuddy.v1.GlpbuddyService.GetWeightSeries:output_type -> glpbuddy.v1.GetWeightSeriesResponse
-	122, // 300: glpbuddy.v1.GlpbuddyService.GetLevels:output_type -> glpbuddy.v1.GetLevelsResponse
-	132, // 301: glpbuddy.v1.GlpbuddyService.LogSideEffects:output_type -> glpbuddy.v1.LogSideEffectsResponse
-	134, // 302: glpbuddy.v1.GlpbuddyService.GetSideEffect:output_type -> glpbuddy.v1.GetSideEffectResponse
-	136, // 303: glpbuddy.v1.GlpbuddyService.UpdateSideEffect:output_type -> glpbuddy.v1.UpdateSideEffectResponse
-	138, // 304: glpbuddy.v1.GlpbuddyService.DeleteSideEffect:output_type -> glpbuddy.v1.DeleteSideEffectResponse
-	141, // 305: glpbuddy.v1.GlpbuddyService.ListSideEffects:output_type -> glpbuddy.v1.ListSideEffectsResponse
-	145, // 306: glpbuddy.v1.GlpbuddyService.ListSideEffectTypes:output_type -> glpbuddy.v1.ListSideEffectTypesResponse
-	147, // 307: glpbuddy.v1.GlpbuddyService.PutSideEffectTypes:output_type -> glpbuddy.v1.PutSideEffectTypesResponse
-	153, // 308: glpbuddy.v1.GlpbuddyService.LogIntake:output_type -> glpbuddy.v1.LogIntakeResponse
-	155, // 309: glpbuddy.v1.GlpbuddyService.GetIntake:output_type -> glpbuddy.v1.GetIntakeResponse
-	157, // 310: glpbuddy.v1.GlpbuddyService.UpdateIntake:output_type -> glpbuddy.v1.UpdateIntakeResponse
-	159, // 311: glpbuddy.v1.GlpbuddyService.DeleteIntake:output_type -> glpbuddy.v1.DeleteIntakeResponse
-	161, // 312: glpbuddy.v1.GlpbuddyService.ListIntakes:output_type -> glpbuddy.v1.ListIntakesResponse
-	166, // 313: glpbuddy.v1.GlpbuddyService.GetDailyIntake:output_type -> glpbuddy.v1.GetDailyIntakeResponse
-	169, // 314: glpbuddy.v1.GlpbuddyService.GetNotificationSettings:output_type -> glpbuddy.v1.GetNotificationSettingsResponse
-	171, // 315: glpbuddy.v1.GlpbuddyService.RegisterPushDevice:output_type -> glpbuddy.v1.RegisterPushDeviceResponse
-	173, // 316: glpbuddy.v1.GlpbuddyService.RemovePushDevice:output_type -> glpbuddy.v1.RemovePushDeviceResponse
-	175, // 317: glpbuddy.v1.GlpbuddyService.EnableNtfy:output_type -> glpbuddy.v1.EnableNtfyResponse
-	177, // 318: glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic:output_type -> glpbuddy.v1.RegenerateNtfyTopicResponse
-	179, // 319: glpbuddy.v1.GlpbuddyService.DisableNtfy:output_type -> glpbuddy.v1.DisableNtfyResponse
-	185, // 320: glpbuddy.v1.GlpbuddyService.GetInsights:output_type -> glpbuddy.v1.GetInsightsResponse
-	187, // 321: glpbuddy.v1.GlpbuddyService.ExportRecord:output_type -> glpbuddy.v1.ExportRecordResponse
-	189, // 322: glpbuddy.v1.GlpbuddyService.ExportPdf:output_type -> glpbuddy.v1.ExportPdfResponse
-	264, // [264:323] is the sub-list for method output_type
-	205, // [205:264] is the sub-list for method input_type
-	205, // [205:205] is the sub-list for extension type_name
-	205, // [205:205] is the sub-list for extension extendee
-	0,   // [0:205] is the sub-list for field type_name
+	165, // 7: glpbuddy.v1.Profile.targets:type_name -> glpbuddy.v1.IntakeTargets
+	22,  // 8: glpbuddy.v1.Profile.maintenance:type_name -> glpbuddy.v1.Maintenance
+	0,   // 9: glpbuddy.v1.ProfileSettings.weight_unit:type_name -> glpbuddy.v1.WeightUnit
+	1,   // 10: glpbuddy.v1.ProfileSettings.height_unit:type_name -> glpbuddy.v1.HeightUnit
+	2,   // 11: glpbuddy.v1.ProfileSettings.water_unit:type_name -> glpbuddy.v1.WaterUnit
+	26,  // 12: glpbuddy.v1.ProfileSettings.height:type_name -> glpbuddy.v1.LengthInput
+	24,  // 13: glpbuddy.v1.ProfileSettings.goal_weight:type_name -> glpbuddy.v1.MassInput
+	166, // 14: glpbuddy.v1.ProfileSettings.targets:type_name -> glpbuddy.v1.IntakeTargetsInput
+	21,  // 15: glpbuddy.v1.ProfileSettings.maintenance:type_name -> glpbuddy.v1.MaintenanceInput
+	24,  // 16: glpbuddy.v1.MaintenanceInput.centre:type_name -> glpbuddy.v1.MassInput
+	20,  // 17: glpbuddy.v1.MaintenanceInput.half_width:type_name -> glpbuddy.v1.BandWidthInput
+	23,  // 18: glpbuddy.v1.Maintenance.centre:type_name -> glpbuddy.v1.Mass
+	0,   // 19: glpbuddy.v1.Maintenance.centre_typed_unit:type_name -> glpbuddy.v1.WeightUnit
+	23,  // 20: glpbuddy.v1.Maintenance.half_width:type_name -> glpbuddy.v1.Mass
+	0,   // 21: glpbuddy.v1.Maintenance.half_width_typed_unit:type_name -> glpbuddy.v1.WeightUnit
+	23,  // 22: glpbuddy.v1.Maintenance.low:type_name -> glpbuddy.v1.Mass
+	23,  // 23: glpbuddy.v1.Maintenance.high:type_name -> glpbuddy.v1.Mass
+	18,  // 24: glpbuddy.v1.GetProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	19,  // 25: glpbuddy.v1.CreateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
+	18,  // 26: glpbuddy.v1.CreateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	19,  // 27: glpbuddy.v1.UpdateProfileRequest.settings:type_name -> glpbuddy.v1.ProfileSettings
+	18,  // 28: glpbuddy.v1.UpdateProfileResponse.profile:type_name -> glpbuddy.v1.Profile
+	3,   // 29: glpbuddy.v1.CatalogEntry.route:type_name -> glpbuddy.v1.Route
+	33,  // 30: glpbuddy.v1.ListCatalogResponse.entries:type_name -> glpbuddy.v1.CatalogEntry
+	193, // 31: glpbuddy.v1.SsoProof.auth_time:type_name -> google.protobuf.Timestamp
+	36,  // 32: glpbuddy.v1.EraseMyRecordRequest.sso_proof:type_name -> glpbuddy.v1.SsoProof
+	3,   // 33: glpbuddy.v1.CustomMedication.route:type_name -> glpbuddy.v1.Route
+	3,   // 34: glpbuddy.v1.Medication.route:type_name -> glpbuddy.v1.Route
+	193, // 35: glpbuddy.v1.Medication.first_dose_at:type_name -> google.protobuf.Timestamp
+	193, // 36: glpbuddy.v1.Medication.last_dose_at:type_name -> google.protobuf.Timestamp
+	41,  // 37: glpbuddy.v1.CreateMedicationRequest.custom:type_name -> glpbuddy.v1.CustomMedication
+	42,  // 38: glpbuddy.v1.CreateMedicationResponse.medication:type_name -> glpbuddy.v1.Medication
+	42,  // 39: glpbuddy.v1.ListMedicationsResponse.medications:type_name -> glpbuddy.v1.Medication
+	41,  // 40: glpbuddy.v1.UpdateMedicationRequest.custom:type_name -> glpbuddy.v1.CustomMedication
+	42,  // 41: glpbuddy.v1.UpdateMedicationResponse.medication:type_name -> glpbuddy.v1.Medication
+	193, // 42: glpbuddy.v1.Dose.taken_at:type_name -> google.protobuf.Timestamp
+	4,   // 43: glpbuddy.v1.Dose.site:type_name -> glpbuddy.v1.Site
+	80,  // 44: glpbuddy.v1.Dose.settles:type_name -> glpbuddy.v1.Occurrence
+	81,  // 45: glpbuddy.v1.Dose.late_question:type_name -> glpbuddy.v1.LateQuestion
+	5,   // 46: glpbuddy.v1.Dose.source:type_name -> glpbuddy.v1.EntrySource
+	193, // 47: glpbuddy.v1.DoseFields.taken_at:type_name -> google.protobuf.Timestamp
+	4,   // 48: glpbuddy.v1.DoseFields.site:type_name -> glpbuddy.v1.Site
+	56,  // 49: glpbuddy.v1.LogDoseRequest.dose:type_name -> glpbuddy.v1.DoseFields
+	55,  // 50: glpbuddy.v1.LogDoseResponse.dose:type_name -> glpbuddy.v1.Dose
+	56,  // 51: glpbuddy.v1.UpdateDoseRequest.dose:type_name -> glpbuddy.v1.DoseFields
+	55,  // 52: glpbuddy.v1.UpdateDoseResponse.dose:type_name -> glpbuddy.v1.Dose
+	55,  // 53: glpbuddy.v1.GetDoseResponse.dose:type_name -> glpbuddy.v1.Dose
+	193, // 54: glpbuddy.v1.ListDosesRequest.from:type_name -> google.protobuf.Timestamp
+	193, // 55: glpbuddy.v1.ListDosesRequest.to:type_name -> google.protobuf.Timestamp
+	55,  // 56: glpbuddy.v1.ListDosesResponse.doses:type_name -> glpbuddy.v1.Dose
+	4,   // 57: glpbuddy.v1.SiteState.site:type_name -> glpbuddy.v1.Site
+	193, // 58: glpbuddy.v1.SiteState.last_used:type_name -> google.protobuf.Timestamp
+	67,  // 59: glpbuddy.v1.GetSitesResponse.sites:type_name -> glpbuddy.v1.SiteState
+	4,   // 60: glpbuddy.v1.GetSitesResponse.next:type_name -> glpbuddy.v1.Site
+	4,   // 61: glpbuddy.v1.PutSiteSettingsRequest.enabled:type_name -> glpbuddy.v1.Site
+	55,  // 62: glpbuddy.v1.TimelineEntry.dose:type_name -> glpbuddy.v1.Dose
+	80,  // 63: glpbuddy.v1.TimelineEntry.skipped:type_name -> glpbuddy.v1.Occurrence
+	101, // 64: glpbuddy.v1.TimelineEntry.weight:type_name -> glpbuddy.v1.Weight
+	132, // 65: glpbuddy.v1.TimelineEntry.side_effect:type_name -> glpbuddy.v1.SideEffect
+	154, // 66: glpbuddy.v1.TimelineEntry.intake:type_name -> glpbuddy.v1.Intake
+	193, // 67: glpbuddy.v1.GetTimelineRequest.from:type_name -> google.protobuf.Timestamp
+	193, // 68: glpbuddy.v1.GetTimelineRequest.to:type_name -> google.protobuf.Timestamp
+	6,   // 69: glpbuddy.v1.GetTimelineRequest.types:type_name -> glpbuddy.v1.EntryType
+	72,  // 70: glpbuddy.v1.GetTimelineResponse.entries:type_name -> glpbuddy.v1.TimelineEntry
+	167, // 71: glpbuddy.v1.GetTimelineResponse.day_totals:type_name -> glpbuddy.v1.DailyIntake
+	4,   // 72: glpbuddy.v1.GetHomeResponse.suggested_site:type_name -> glpbuddy.v1.Site
+	193, // 73: glpbuddy.v1.GetHomeResponse.suggested_last_used:type_name -> google.protobuf.Timestamp
+	72,  // 74: glpbuddy.v1.GetHomeResponse.latest:type_name -> glpbuddy.v1.TimelineEntry
+	79,  // 75: glpbuddy.v1.GetHomeResponse.next_doses:type_name -> glpbuddy.v1.NextDose
+	55,  // 76: glpbuddy.v1.GetHomeResponse.late_questions:type_name -> glpbuddy.v1.Dose
+	78,  // 77: glpbuddy.v1.GetHomeResponse.weight:type_name -> glpbuddy.v1.HomeWeight
+	123, // 78: glpbuddy.v1.GetHomeResponse.level:type_name -> glpbuddy.v1.LevelSeries
+	77,  // 79: glpbuddy.v1.GetHomeResponse.intake:type_name -> glpbuddy.v1.HomeIntake
+	167, // 80: glpbuddy.v1.HomeIntake.today:type_name -> glpbuddy.v1.DailyIntake
+	165, // 81: glpbuddy.v1.HomeIntake.targets:type_name -> glpbuddy.v1.IntakeTargets
+	101, // 82: glpbuddy.v1.HomeWeight.latest:type_name -> glpbuddy.v1.Weight
+	23,  // 83: glpbuddy.v1.HomeWeight.change_since_start:type_name -> glpbuddy.v1.Mass
+	23,  // 84: glpbuddy.v1.HomeWeight.change_last_30_days:type_name -> glpbuddy.v1.Mass
+	80,  // 85: glpbuddy.v1.NextDose.next:type_name -> glpbuddy.v1.Occurrence
+	193, // 86: glpbuddy.v1.Occurrence.due_at:type_name -> google.protobuf.Timestamp
+	7,   // 87: glpbuddy.v1.Occurrence.state:type_name -> glpbuddy.v1.OccurrenceState
+	8,   // 88: glpbuddy.v1.LateQuestion.state:type_name -> glpbuddy.v1.LateState
+	193, // 89: glpbuddy.v1.LateQuestion.keep_next_at:type_name -> google.protobuf.Timestamp
+	193, // 90: glpbuddy.v1.LateQuestion.count_next_at:type_name -> google.protobuf.Timestamp
+	82,  // 91: glpbuddy.v1.Schedule.steps:type_name -> glpbuddy.v1.ScheduleStep
+	83,  // 92: glpbuddy.v1.Schedule.position:type_name -> glpbuddy.v1.SchedulePosition
+	84,  // 93: glpbuddy.v1.GetScheduleResponse.schedule:type_name -> glpbuddy.v1.Schedule
+	82,  // 94: glpbuddy.v1.PutScheduleRequest.steps:type_name -> glpbuddy.v1.ScheduleStep
+	83,  // 95: glpbuddy.v1.PutScheduleRequest.position:type_name -> glpbuddy.v1.SchedulePosition
+	84,  // 96: glpbuddy.v1.PutScheduleResponse.schedule:type_name -> glpbuddy.v1.Schedule
+	80,  // 97: glpbuddy.v1.SkipOccurrenceResponse.occurrence:type_name -> glpbuddy.v1.Occurrence
+	193, // 98: glpbuddy.v1.ListUpcomingRequest.from:type_name -> google.protobuf.Timestamp
+	193, // 99: glpbuddy.v1.ListUpcomingRequest.to:type_name -> google.protobuf.Timestamp
+	80,  // 100: glpbuddy.v1.ListUpcomingResponse.occurrences:type_name -> glpbuddy.v1.Occurrence
+	8,   // 101: glpbuddy.v1.AnswerLateDoseRequest.answer:type_name -> glpbuddy.v1.LateState
+	55,  // 102: glpbuddy.v1.AnswerLateDoseResponse.dose:type_name -> glpbuddy.v1.Dose
+	193, // 103: glpbuddy.v1.MatchDoseRequest.taken_at:type_name -> google.protobuf.Timestamp
+	80,  // 104: glpbuddy.v1.MatchDoseResponse.occurrence:type_name -> glpbuddy.v1.Occurrence
+	193, // 105: glpbuddy.v1.Weight.measured_at:type_name -> google.protobuf.Timestamp
+	23,  // 106: glpbuddy.v1.Weight.weight:type_name -> glpbuddy.v1.Mass
+	0,   // 107: glpbuddy.v1.Weight.typed_unit:type_name -> glpbuddy.v1.WeightUnit
+	5,   // 108: glpbuddy.v1.Weight.source:type_name -> glpbuddy.v1.EntrySource
+	193, // 109: glpbuddy.v1.WeightFields.measured_at:type_name -> google.protobuf.Timestamp
+	24,  // 110: glpbuddy.v1.WeightFields.weight:type_name -> glpbuddy.v1.MassInput
+	102, // 111: glpbuddy.v1.LogWeightRequest.weight:type_name -> glpbuddy.v1.WeightFields
+	101, // 112: glpbuddy.v1.LogWeightResponse.weight:type_name -> glpbuddy.v1.Weight
+	101, // 113: glpbuddy.v1.GetWeightResponse.weight:type_name -> glpbuddy.v1.Weight
+	102, // 114: glpbuddy.v1.UpdateWeightRequest.weight:type_name -> glpbuddy.v1.WeightFields
+	101, // 115: glpbuddy.v1.UpdateWeightResponse.weight:type_name -> glpbuddy.v1.Weight
+	193, // 116: glpbuddy.v1.ListWeightsRequest.from:type_name -> google.protobuf.Timestamp
+	193, // 117: glpbuddy.v1.ListWeightsRequest.to:type_name -> google.protobuf.Timestamp
+	101, // 118: glpbuddy.v1.ListWeightsResponse.weights:type_name -> glpbuddy.v1.Weight
+	9,   // 119: glpbuddy.v1.GetWeightSeriesRequest.range:type_name -> glpbuddy.v1.WeightRange
+	23,  // 120: glpbuddy.v1.WeightDay.weight:type_name -> glpbuddy.v1.Mass
+	23,  // 121: glpbuddy.v1.WeightDay.trend:type_name -> glpbuddy.v1.Mass
+	114, // 122: glpbuddy.v1.GetWeightSeriesResponse.days:type_name -> glpbuddy.v1.WeightDay
+	115, // 123: glpbuddy.v1.GetWeightSeriesResponse.dose_changes:type_name -> glpbuddy.v1.DoseChange
+	23,  // 124: glpbuddy.v1.GetWeightSeriesResponse.change:type_name -> glpbuddy.v1.Mass
+	23,  // 125: glpbuddy.v1.GetWeightSeriesResponse.change_per_week:type_name -> glpbuddy.v1.Mass
+	23,  // 126: glpbuddy.v1.GetWeightSeriesResponse.goal:type_name -> glpbuddy.v1.Mass
+	23,  // 127: glpbuddy.v1.GetWeightSeriesResponse.goal_distance:type_name -> glpbuddy.v1.Mass
+	193, // 128: glpbuddy.v1.LevelSample.at:type_name -> google.protobuf.Timestamp
+	193, // 129: glpbuddy.v1.LevelDose.at:type_name -> google.protobuf.Timestamp
+	193, // 130: glpbuddy.v1.PlannedDose.at:type_name -> google.protobuf.Timestamp
+	193, // 131: glpbuddy.v1.LevelExtreme.at:type_name -> google.protobuf.Timestamp
+	117, // 132: glpbuddy.v1.LevelCurve.half_life_citation:type_name -> glpbuddy.v1.Citation
+	117, // 133: glpbuddy.v1.LevelCurve.time_to_peak_citation:type_name -> glpbuddy.v1.Citation
+	118, // 134: glpbuddy.v1.LevelCurve.samples:type_name -> glpbuddy.v1.LevelSample
+	121, // 135: glpbuddy.v1.LevelCurve.peak:type_name -> glpbuddy.v1.LevelExtreme
+	121, // 136: glpbuddy.v1.LevelCurve.trough:type_name -> glpbuddy.v1.LevelExtreme
+	119, // 137: glpbuddy.v1.LevelCurve.doses:type_name -> glpbuddy.v1.LevelDose
+	120, // 138: glpbuddy.v1.LevelCurve.planned:type_name -> glpbuddy.v1.PlannedDose
+	193, // 139: glpbuddy.v1.LevelSeries.from:type_name -> google.protobuf.Timestamp
+	193, // 140: glpbuddy.v1.LevelSeries.to:type_name -> google.protobuf.Timestamp
+	193, // 141: glpbuddy.v1.LevelSeries.now:type_name -> google.protobuf.Timestamp
+	122, // 142: glpbuddy.v1.LevelSeries.curves:type_name -> glpbuddy.v1.LevelCurve
+	10,  // 143: glpbuddy.v1.GetLevelsRequest.range:type_name -> glpbuddy.v1.LevelRange
+	123, // 144: glpbuddy.v1.GetLevelsResponse.level:type_name -> glpbuddy.v1.LevelSeries
+	126, // 145: glpbuddy.v1.GetLevelsResponse.side_effects:type_name -> glpbuddy.v1.LevelSideEffects
+	127, // 146: glpbuddy.v1.LevelSideEffects.entries:type_name -> glpbuddy.v1.LevelSideEffect
+	128, // 147: glpbuddy.v1.LevelSideEffects.thirds:type_name -> glpbuddy.v1.IntervalThirds
+	132, // 148: glpbuddy.v1.LevelSideEffect.side_effect:type_name -> glpbuddy.v1.SideEffect
+	129, // 149: glpbuddy.v1.IntervalThirds.effects:type_name -> glpbuddy.v1.EffectThirds
+	130, // 150: glpbuddy.v1.EffectThirds.effect:type_name -> glpbuddy.v1.EffectRef
+	11,  // 151: glpbuddy.v1.EffectRef.builtin:type_name -> glpbuddy.v1.BuiltinEffect
+	193, // 152: glpbuddy.v1.Attribution.taken_at:type_name -> google.protobuf.Timestamp
+	193, // 153: glpbuddy.v1.SideEffect.occurred_at:type_name -> google.protobuf.Timestamp
+	130, // 154: glpbuddy.v1.SideEffect.effect:type_name -> glpbuddy.v1.EffectRef
+	12,  // 155: glpbuddy.v1.SideEffect.severity:type_name -> glpbuddy.v1.Severity
+	131, // 156: glpbuddy.v1.SideEffect.attributed:type_name -> glpbuddy.v1.Attribution
+	5,   // 157: glpbuddy.v1.SideEffect.source:type_name -> glpbuddy.v1.EntrySource
+	130, // 158: glpbuddy.v1.SideEffectFields.effect:type_name -> glpbuddy.v1.EffectRef
+	193, // 159: glpbuddy.v1.SideEffectFields.occurred_at:type_name -> google.protobuf.Timestamp
+	12,  // 160: glpbuddy.v1.SideEffectFields.severity:type_name -> glpbuddy.v1.Severity
+	11,  // 161: glpbuddy.v1.LogSideEffectsRequest.builtin:type_name -> glpbuddy.v1.BuiltinEffect
+	193, // 162: glpbuddy.v1.LogSideEffectsRequest.occurred_at:type_name -> google.protobuf.Timestamp
+	12,  // 163: glpbuddy.v1.LogSideEffectsRequest.severity:type_name -> glpbuddy.v1.Severity
+	132, // 164: glpbuddy.v1.LogSideEffectsResponse.side_effects:type_name -> glpbuddy.v1.SideEffect
+	132, // 165: glpbuddy.v1.GetSideEffectResponse.side_effect:type_name -> glpbuddy.v1.SideEffect
+	133, // 166: glpbuddy.v1.UpdateSideEffectRequest.side_effect:type_name -> glpbuddy.v1.SideEffectFields
+	132, // 167: glpbuddy.v1.UpdateSideEffectResponse.side_effect:type_name -> glpbuddy.v1.SideEffect
+	193, // 168: glpbuddy.v1.ListSideEffectsRequest.from:type_name -> google.protobuf.Timestamp
+	193, // 169: glpbuddy.v1.ListSideEffectsRequest.to:type_name -> google.protobuf.Timestamp
+	130, // 170: glpbuddy.v1.EffectCount.effect:type_name -> glpbuddy.v1.EffectRef
+	132, // 171: glpbuddy.v1.ListSideEffectsResponse.side_effects:type_name -> glpbuddy.v1.SideEffect
+	143, // 172: glpbuddy.v1.ListSideEffectsResponse.counts:type_name -> glpbuddy.v1.EffectCount
+	145, // 173: glpbuddy.v1.ListSideEffectTypesResponse.types:type_name -> glpbuddy.v1.SideEffectType
+	146, // 174: glpbuddy.v1.PutSideEffectTypesRequest.types:type_name -> glpbuddy.v1.SideEffectTypeInput
+	145, // 175: glpbuddy.v1.PutSideEffectTypesResponse.types:type_name -> glpbuddy.v1.SideEffectType
+	152, // 176: glpbuddy.v1.IntakeFields.water:type_name -> glpbuddy.v1.VolumeInput
+	193, // 177: glpbuddy.v1.IntakeFields.at:type_name -> google.protobuf.Timestamp
+	193, // 178: glpbuddy.v1.Intake.at:type_name -> google.protobuf.Timestamp
+	151, // 179: glpbuddy.v1.Intake.water:type_name -> glpbuddy.v1.Volume
+	2,   // 180: glpbuddy.v1.Intake.water_typed_unit:type_name -> glpbuddy.v1.WaterUnit
+	5,   // 181: glpbuddy.v1.Intake.source:type_name -> glpbuddy.v1.EntrySource
+	153, // 182: glpbuddy.v1.LogIntakeRequest.intake:type_name -> glpbuddy.v1.IntakeFields
+	154, // 183: glpbuddy.v1.LogIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
+	154, // 184: glpbuddy.v1.GetIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
+	153, // 185: glpbuddy.v1.UpdateIntakeRequest.intake:type_name -> glpbuddy.v1.IntakeFields
+	154, // 186: glpbuddy.v1.UpdateIntakeResponse.intake:type_name -> glpbuddy.v1.Intake
+	193, // 187: glpbuddy.v1.ListIntakesRequest.from:type_name -> google.protobuf.Timestamp
+	193, // 188: glpbuddy.v1.ListIntakesRequest.to:type_name -> google.protobuf.Timestamp
+	154, // 189: glpbuddy.v1.ListIntakesResponse.intakes:type_name -> glpbuddy.v1.Intake
+	151, // 190: glpbuddy.v1.IntakeTargets.water:type_name -> glpbuddy.v1.Volume
+	2,   // 191: glpbuddy.v1.IntakeTargets.water_typed_unit:type_name -> glpbuddy.v1.WaterUnit
+	152, // 192: glpbuddy.v1.IntakeTargetsInput.water:type_name -> glpbuddy.v1.VolumeInput
+	151, // 193: glpbuddy.v1.DailyIntake.water:type_name -> glpbuddy.v1.Volume
+	167, // 194: glpbuddy.v1.GetDailyIntakeResponse.days:type_name -> glpbuddy.v1.DailyIntake
+	165, // 195: glpbuddy.v1.GetDailyIntakeResponse.targets:type_name -> glpbuddy.v1.IntakeTargets
+	193, // 196: glpbuddy.v1.PushDevice.added_at:type_name -> google.protobuf.Timestamp
+	170, // 197: glpbuddy.v1.GetNotificationSettingsResponse.devices:type_name -> glpbuddy.v1.PushDevice
+	170, // 198: glpbuddy.v1.RegisterPushDeviceResponse.device:type_name -> glpbuddy.v1.PushDevice
+	13,  // 199: glpbuddy.v1.GetInsightsRequest.range:type_name -> glpbuddy.v1.InsightsRange
+	23,  // 200: glpbuddy.v1.DosePeriod.weight_start:type_name -> glpbuddy.v1.Mass
+	23,  // 201: glpbuddy.v1.DosePeriod.weight_end:type_name -> glpbuddy.v1.Mass
+	23,  // 202: glpbuddy.v1.DosePeriod.change:type_name -> glpbuddy.v1.Mass
+	23,  // 203: glpbuddy.v1.DosePeriod.change_per_week:type_name -> glpbuddy.v1.Mass
+	4,   // 204: glpbuddy.v1.SiteProgress.site:type_name -> glpbuddy.v1.Site
+	143, // 205: glpbuddy.v1.SiteProgress.side_effects:type_name -> glpbuddy.v1.EffectCount
+	143, // 206: glpbuddy.v1.MonthEffects.counts:type_name -> glpbuddy.v1.EffectCount
+	151, // 207: glpbuddy.v1.WeekIntake.water:type_name -> glpbuddy.v1.Volume
+	184, // 208: glpbuddy.v1.GetInsightsResponse.by_dose:type_name -> glpbuddy.v1.DosePeriod
+	185, // 209: glpbuddy.v1.GetInsightsResponse.by_site:type_name -> glpbuddy.v1.SiteProgress
+	186, // 210: glpbuddy.v1.GetInsightsResponse.side_effects_by_month:type_name -> glpbuddy.v1.MonthEffects
+	187, // 211: glpbuddy.v1.GetInsightsResponse.intake_by_week:type_name -> glpbuddy.v1.WeekIntake
+	165, // 212: glpbuddy.v1.GetInsightsResponse.targets:type_name -> glpbuddy.v1.IntakeTargets
+	14,  // 213: glpbuddy.v1.ExportRecordRequest.format:type_name -> glpbuddy.v1.RecordFormat
+	15,  // 214: glpbuddy.v1.ExportPdfRequest.sections:type_name -> glpbuddy.v1.PdfSection
+	16,  // 215: glpbuddy.v1.GlpbuddyService.GetStatus:input_type -> glpbuddy.v1.GetStatusRequest
+	27,  // 216: glpbuddy.v1.GlpbuddyService.GetProfile:input_type -> glpbuddy.v1.GetProfileRequest
+	29,  // 217: glpbuddy.v1.GlpbuddyService.CreateProfile:input_type -> glpbuddy.v1.CreateProfileRequest
+	31,  // 218: glpbuddy.v1.GlpbuddyService.UpdateProfile:input_type -> glpbuddy.v1.UpdateProfileRequest
+	34,  // 219: glpbuddy.v1.GlpbuddyService.ListCatalog:input_type -> glpbuddy.v1.ListCatalogRequest
+	37,  // 220: glpbuddy.v1.GlpbuddyService.EraseMyRecord:input_type -> glpbuddy.v1.EraseMyRecordRequest
+	39,  // 221: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:input_type -> glpbuddy.v1.EraseDisabledUserRecordRequest
+	43,  // 222: glpbuddy.v1.GlpbuddyService.CreateMedication:input_type -> glpbuddy.v1.CreateMedicationRequest
+	45,  // 223: glpbuddy.v1.GlpbuddyService.ListMedications:input_type -> glpbuddy.v1.ListMedicationsRequest
+	47,  // 224: glpbuddy.v1.GlpbuddyService.UpdateMedication:input_type -> glpbuddy.v1.UpdateMedicationRequest
+	49,  // 225: glpbuddy.v1.GlpbuddyService.ArchiveMedication:input_type -> glpbuddy.v1.ArchiveMedicationRequest
+	51,  // 226: glpbuddy.v1.GlpbuddyService.RestoreMedication:input_type -> glpbuddy.v1.RestoreMedicationRequest
+	53,  // 227: glpbuddy.v1.GlpbuddyService.DeleteMedication:input_type -> glpbuddy.v1.DeleteMedicationRequest
+	57,  // 228: glpbuddy.v1.GlpbuddyService.LogDose:input_type -> glpbuddy.v1.LogDoseRequest
+	59,  // 229: glpbuddy.v1.GlpbuddyService.UpdateDose:input_type -> glpbuddy.v1.UpdateDoseRequest
+	61,  // 230: glpbuddy.v1.GlpbuddyService.GetDose:input_type -> glpbuddy.v1.GetDoseRequest
+	63,  // 231: glpbuddy.v1.GlpbuddyService.DeleteDose:input_type -> glpbuddy.v1.DeleteDoseRequest
+	65,  // 232: glpbuddy.v1.GlpbuddyService.ListDoses:input_type -> glpbuddy.v1.ListDosesRequest
+	68,  // 233: glpbuddy.v1.GlpbuddyService.GetSites:input_type -> glpbuddy.v1.GetSitesRequest
+	70,  // 234: glpbuddy.v1.GlpbuddyService.PutSiteSettings:input_type -> glpbuddy.v1.PutSiteSettingsRequest
+	73,  // 235: glpbuddy.v1.GlpbuddyService.GetTimeline:input_type -> glpbuddy.v1.GetTimelineRequest
+	75,  // 236: glpbuddy.v1.GlpbuddyService.GetHome:input_type -> glpbuddy.v1.GetHomeRequest
+	85,  // 237: glpbuddy.v1.GlpbuddyService.GetSchedule:input_type -> glpbuddy.v1.GetScheduleRequest
+	87,  // 238: glpbuddy.v1.GlpbuddyService.PutSchedule:input_type -> glpbuddy.v1.PutScheduleRequest
+	89,  // 239: glpbuddy.v1.GlpbuddyService.PauseSchedule:input_type -> glpbuddy.v1.PauseScheduleRequest
+	91,  // 240: glpbuddy.v1.GlpbuddyService.ResumeSchedule:input_type -> glpbuddy.v1.ResumeScheduleRequest
+	93,  // 241: glpbuddy.v1.GlpbuddyService.SkipOccurrence:input_type -> glpbuddy.v1.SkipOccurrenceRequest
+	95,  // 242: glpbuddy.v1.GlpbuddyService.ListUpcoming:input_type -> glpbuddy.v1.ListUpcomingRequest
+	97,  // 243: glpbuddy.v1.GlpbuddyService.AnswerLateDose:input_type -> glpbuddy.v1.AnswerLateDoseRequest
+	99,  // 244: glpbuddy.v1.GlpbuddyService.MatchDose:input_type -> glpbuddy.v1.MatchDoseRequest
+	103, // 245: glpbuddy.v1.GlpbuddyService.LogWeight:input_type -> glpbuddy.v1.LogWeightRequest
+	105, // 246: glpbuddy.v1.GlpbuddyService.GetWeight:input_type -> glpbuddy.v1.GetWeightRequest
+	107, // 247: glpbuddy.v1.GlpbuddyService.UpdateWeight:input_type -> glpbuddy.v1.UpdateWeightRequest
+	109, // 248: glpbuddy.v1.GlpbuddyService.DeleteWeight:input_type -> glpbuddy.v1.DeleteWeightRequest
+	111, // 249: glpbuddy.v1.GlpbuddyService.ListWeights:input_type -> glpbuddy.v1.ListWeightsRequest
+	113, // 250: glpbuddy.v1.GlpbuddyService.GetWeightSeries:input_type -> glpbuddy.v1.GetWeightSeriesRequest
+	124, // 251: glpbuddy.v1.GlpbuddyService.GetLevels:input_type -> glpbuddy.v1.GetLevelsRequest
+	134, // 252: glpbuddy.v1.GlpbuddyService.LogSideEffects:input_type -> glpbuddy.v1.LogSideEffectsRequest
+	136, // 253: glpbuddy.v1.GlpbuddyService.GetSideEffect:input_type -> glpbuddy.v1.GetSideEffectRequest
+	138, // 254: glpbuddy.v1.GlpbuddyService.UpdateSideEffect:input_type -> glpbuddy.v1.UpdateSideEffectRequest
+	140, // 255: glpbuddy.v1.GlpbuddyService.DeleteSideEffect:input_type -> glpbuddy.v1.DeleteSideEffectRequest
+	142, // 256: glpbuddy.v1.GlpbuddyService.ListSideEffects:input_type -> glpbuddy.v1.ListSideEffectsRequest
+	147, // 257: glpbuddy.v1.GlpbuddyService.ListSideEffectTypes:input_type -> glpbuddy.v1.ListSideEffectTypesRequest
+	149, // 258: glpbuddy.v1.GlpbuddyService.PutSideEffectTypes:input_type -> glpbuddy.v1.PutSideEffectTypesRequest
+	155, // 259: glpbuddy.v1.GlpbuddyService.LogIntake:input_type -> glpbuddy.v1.LogIntakeRequest
+	157, // 260: glpbuddy.v1.GlpbuddyService.GetIntake:input_type -> glpbuddy.v1.GetIntakeRequest
+	159, // 261: glpbuddy.v1.GlpbuddyService.UpdateIntake:input_type -> glpbuddy.v1.UpdateIntakeRequest
+	161, // 262: glpbuddy.v1.GlpbuddyService.DeleteIntake:input_type -> glpbuddy.v1.DeleteIntakeRequest
+	163, // 263: glpbuddy.v1.GlpbuddyService.ListIntakes:input_type -> glpbuddy.v1.ListIntakesRequest
+	168, // 264: glpbuddy.v1.GlpbuddyService.GetDailyIntake:input_type -> glpbuddy.v1.GetDailyIntakeRequest
+	171, // 265: glpbuddy.v1.GlpbuddyService.GetNotificationSettings:input_type -> glpbuddy.v1.GetNotificationSettingsRequest
+	173, // 266: glpbuddy.v1.GlpbuddyService.RegisterPushDevice:input_type -> glpbuddy.v1.RegisterPushDeviceRequest
+	175, // 267: glpbuddy.v1.GlpbuddyService.RemovePushDevice:input_type -> glpbuddy.v1.RemovePushDeviceRequest
+	177, // 268: glpbuddy.v1.GlpbuddyService.EnableNtfy:input_type -> glpbuddy.v1.EnableNtfyRequest
+	179, // 269: glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic:input_type -> glpbuddy.v1.RegenerateNtfyTopicRequest
+	181, // 270: glpbuddy.v1.GlpbuddyService.DisableNtfy:input_type -> glpbuddy.v1.DisableNtfyRequest
+	183, // 271: glpbuddy.v1.GlpbuddyService.GetInsights:input_type -> glpbuddy.v1.GetInsightsRequest
+	189, // 272: glpbuddy.v1.GlpbuddyService.ExportRecord:input_type -> glpbuddy.v1.ExportRecordRequest
+	191, // 273: glpbuddy.v1.GlpbuddyService.ExportPdf:input_type -> glpbuddy.v1.ExportPdfRequest
+	17,  // 274: glpbuddy.v1.GlpbuddyService.GetStatus:output_type -> glpbuddy.v1.GetStatusResponse
+	28,  // 275: glpbuddy.v1.GlpbuddyService.GetProfile:output_type -> glpbuddy.v1.GetProfileResponse
+	30,  // 276: glpbuddy.v1.GlpbuddyService.CreateProfile:output_type -> glpbuddy.v1.CreateProfileResponse
+	32,  // 277: glpbuddy.v1.GlpbuddyService.UpdateProfile:output_type -> glpbuddy.v1.UpdateProfileResponse
+	35,  // 278: glpbuddy.v1.GlpbuddyService.ListCatalog:output_type -> glpbuddy.v1.ListCatalogResponse
+	38,  // 279: glpbuddy.v1.GlpbuddyService.EraseMyRecord:output_type -> glpbuddy.v1.EraseMyRecordResponse
+	40,  // 280: glpbuddy.v1.GlpbuddyService.EraseDisabledUserRecord:output_type -> glpbuddy.v1.EraseDisabledUserRecordResponse
+	44,  // 281: glpbuddy.v1.GlpbuddyService.CreateMedication:output_type -> glpbuddy.v1.CreateMedicationResponse
+	46,  // 282: glpbuddy.v1.GlpbuddyService.ListMedications:output_type -> glpbuddy.v1.ListMedicationsResponse
+	48,  // 283: glpbuddy.v1.GlpbuddyService.UpdateMedication:output_type -> glpbuddy.v1.UpdateMedicationResponse
+	50,  // 284: glpbuddy.v1.GlpbuddyService.ArchiveMedication:output_type -> glpbuddy.v1.ArchiveMedicationResponse
+	52,  // 285: glpbuddy.v1.GlpbuddyService.RestoreMedication:output_type -> glpbuddy.v1.RestoreMedicationResponse
+	54,  // 286: glpbuddy.v1.GlpbuddyService.DeleteMedication:output_type -> glpbuddy.v1.DeleteMedicationResponse
+	58,  // 287: glpbuddy.v1.GlpbuddyService.LogDose:output_type -> glpbuddy.v1.LogDoseResponse
+	60,  // 288: glpbuddy.v1.GlpbuddyService.UpdateDose:output_type -> glpbuddy.v1.UpdateDoseResponse
+	62,  // 289: glpbuddy.v1.GlpbuddyService.GetDose:output_type -> glpbuddy.v1.GetDoseResponse
+	64,  // 290: glpbuddy.v1.GlpbuddyService.DeleteDose:output_type -> glpbuddy.v1.DeleteDoseResponse
+	66,  // 291: glpbuddy.v1.GlpbuddyService.ListDoses:output_type -> glpbuddy.v1.ListDosesResponse
+	69,  // 292: glpbuddy.v1.GlpbuddyService.GetSites:output_type -> glpbuddy.v1.GetSitesResponse
+	71,  // 293: glpbuddy.v1.GlpbuddyService.PutSiteSettings:output_type -> glpbuddy.v1.PutSiteSettingsResponse
+	74,  // 294: glpbuddy.v1.GlpbuddyService.GetTimeline:output_type -> glpbuddy.v1.GetTimelineResponse
+	76,  // 295: glpbuddy.v1.GlpbuddyService.GetHome:output_type -> glpbuddy.v1.GetHomeResponse
+	86,  // 296: glpbuddy.v1.GlpbuddyService.GetSchedule:output_type -> glpbuddy.v1.GetScheduleResponse
+	88,  // 297: glpbuddy.v1.GlpbuddyService.PutSchedule:output_type -> glpbuddy.v1.PutScheduleResponse
+	90,  // 298: glpbuddy.v1.GlpbuddyService.PauseSchedule:output_type -> glpbuddy.v1.PauseScheduleResponse
+	92,  // 299: glpbuddy.v1.GlpbuddyService.ResumeSchedule:output_type -> glpbuddy.v1.ResumeScheduleResponse
+	94,  // 300: glpbuddy.v1.GlpbuddyService.SkipOccurrence:output_type -> glpbuddy.v1.SkipOccurrenceResponse
+	96,  // 301: glpbuddy.v1.GlpbuddyService.ListUpcoming:output_type -> glpbuddy.v1.ListUpcomingResponse
+	98,  // 302: glpbuddy.v1.GlpbuddyService.AnswerLateDose:output_type -> glpbuddy.v1.AnswerLateDoseResponse
+	100, // 303: glpbuddy.v1.GlpbuddyService.MatchDose:output_type -> glpbuddy.v1.MatchDoseResponse
+	104, // 304: glpbuddy.v1.GlpbuddyService.LogWeight:output_type -> glpbuddy.v1.LogWeightResponse
+	106, // 305: glpbuddy.v1.GlpbuddyService.GetWeight:output_type -> glpbuddy.v1.GetWeightResponse
+	108, // 306: glpbuddy.v1.GlpbuddyService.UpdateWeight:output_type -> glpbuddy.v1.UpdateWeightResponse
+	110, // 307: glpbuddy.v1.GlpbuddyService.DeleteWeight:output_type -> glpbuddy.v1.DeleteWeightResponse
+	112, // 308: glpbuddy.v1.GlpbuddyService.ListWeights:output_type -> glpbuddy.v1.ListWeightsResponse
+	116, // 309: glpbuddy.v1.GlpbuddyService.GetWeightSeries:output_type -> glpbuddy.v1.GetWeightSeriesResponse
+	125, // 310: glpbuddy.v1.GlpbuddyService.GetLevels:output_type -> glpbuddy.v1.GetLevelsResponse
+	135, // 311: glpbuddy.v1.GlpbuddyService.LogSideEffects:output_type -> glpbuddy.v1.LogSideEffectsResponse
+	137, // 312: glpbuddy.v1.GlpbuddyService.GetSideEffect:output_type -> glpbuddy.v1.GetSideEffectResponse
+	139, // 313: glpbuddy.v1.GlpbuddyService.UpdateSideEffect:output_type -> glpbuddy.v1.UpdateSideEffectResponse
+	141, // 314: glpbuddy.v1.GlpbuddyService.DeleteSideEffect:output_type -> glpbuddy.v1.DeleteSideEffectResponse
+	144, // 315: glpbuddy.v1.GlpbuddyService.ListSideEffects:output_type -> glpbuddy.v1.ListSideEffectsResponse
+	148, // 316: glpbuddy.v1.GlpbuddyService.ListSideEffectTypes:output_type -> glpbuddy.v1.ListSideEffectTypesResponse
+	150, // 317: glpbuddy.v1.GlpbuddyService.PutSideEffectTypes:output_type -> glpbuddy.v1.PutSideEffectTypesResponse
+	156, // 318: glpbuddy.v1.GlpbuddyService.LogIntake:output_type -> glpbuddy.v1.LogIntakeResponse
+	158, // 319: glpbuddy.v1.GlpbuddyService.GetIntake:output_type -> glpbuddy.v1.GetIntakeResponse
+	160, // 320: glpbuddy.v1.GlpbuddyService.UpdateIntake:output_type -> glpbuddy.v1.UpdateIntakeResponse
+	162, // 321: glpbuddy.v1.GlpbuddyService.DeleteIntake:output_type -> glpbuddy.v1.DeleteIntakeResponse
+	164, // 322: glpbuddy.v1.GlpbuddyService.ListIntakes:output_type -> glpbuddy.v1.ListIntakesResponse
+	169, // 323: glpbuddy.v1.GlpbuddyService.GetDailyIntake:output_type -> glpbuddy.v1.GetDailyIntakeResponse
+	172, // 324: glpbuddy.v1.GlpbuddyService.GetNotificationSettings:output_type -> glpbuddy.v1.GetNotificationSettingsResponse
+	174, // 325: glpbuddy.v1.GlpbuddyService.RegisterPushDevice:output_type -> glpbuddy.v1.RegisterPushDeviceResponse
+	176, // 326: glpbuddy.v1.GlpbuddyService.RemovePushDevice:output_type -> glpbuddy.v1.RemovePushDeviceResponse
+	178, // 327: glpbuddy.v1.GlpbuddyService.EnableNtfy:output_type -> glpbuddy.v1.EnableNtfyResponse
+	180, // 328: glpbuddy.v1.GlpbuddyService.RegenerateNtfyTopic:output_type -> glpbuddy.v1.RegenerateNtfyTopicResponse
+	182, // 329: glpbuddy.v1.GlpbuddyService.DisableNtfy:output_type -> glpbuddy.v1.DisableNtfyResponse
+	188, // 330: glpbuddy.v1.GlpbuddyService.GetInsights:output_type -> glpbuddy.v1.GetInsightsResponse
+	190, // 331: glpbuddy.v1.GlpbuddyService.ExportRecord:output_type -> glpbuddy.v1.ExportRecordResponse
+	192, // 332: glpbuddy.v1.GlpbuddyService.ExportPdf:output_type -> glpbuddy.v1.ExportPdfResponse
+	274, // [274:333] is the sub-list for method output_type
+	215, // [215:274] is the sub-list for method input_type
+	215, // [215:215] is the sub-list for extension type_name
+	215, // [215:215] is the sub-list for extension extendee
+	0,   // [0:215] is the sub-list for field type_name
 }
 
 func init() { file_glpbuddy_v1_glpbuddy_proto_init() }
@@ -12866,42 +13167,46 @@ func file_glpbuddy_v1_glpbuddy_proto_init() {
 	if File_glpbuddy_v1_glpbuddy_proto != nil {
 		return
 	}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[5].OneofWrappers = []any{
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[4].OneofWrappers = []any{
+		(*BandWidthInput_Grams)(nil),
+		(*BandWidthInput_CentiPounds)(nil),
+	}
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[8].OneofWrappers = []any{
 		(*MassInput_Grams)(nil),
 		(*MassInput_CentiPounds)(nil),
 	}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[7].OneofWrappers = []any{
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[10].OneofWrappers = []any{
 		(*LengthInput_Millimetres)(nil),
 		(*LengthInput_CentiInches)(nil),
 	}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[22].OneofWrappers = []any{}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[23].OneofWrappers = []any{}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[24].OneofWrappers = []any{
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[25].OneofWrappers = []any{}
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[26].OneofWrappers = []any{}
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[27].OneofWrappers = []any{
 		(*CreateMedicationRequest_CatalogId)(nil),
 		(*CreateMedicationRequest_Custom)(nil),
 	}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[28].OneofWrappers = []any{}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[53].OneofWrappers = []any{
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[31].OneofWrappers = []any{}
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[56].OneofWrappers = []any{
 		(*TimelineEntry_Dose)(nil),
 		(*TimelineEntry_Skipped)(nil),
 		(*TimelineEntry_Weight)(nil),
 		(*TimelineEntry_SideEffect)(nil),
 		(*TimelineEntry_Intake)(nil),
 	}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[111].OneofWrappers = []any{
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[114].OneofWrappers = []any{
 		(*EffectRef_Builtin)(nil),
 		(*EffectRef_TypeId)(nil),
 	}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[133].OneofWrappers = []any{
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[136].OneofWrappers = []any{
 		(*VolumeInput_Millilitres)(nil),
 		(*VolumeInput_CentiFluidOunces)(nil),
 	}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[134].OneofWrappers = []any{
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[137].OneofWrappers = []any{
 		(*IntakeFields_ProteinGrams)(nil),
 		(*IntakeFields_CaloriesKcal)(nil),
 		(*IntakeFields_Water)(nil),
 	}
-	file_glpbuddy_v1_glpbuddy_proto_msgTypes[135].OneofWrappers = []any{
+	file_glpbuddy_v1_glpbuddy_proto_msgTypes[138].OneofWrappers = []any{
 		(*Intake_ProteinGrams)(nil),
 		(*Intake_CaloriesKcal)(nil),
 		(*Intake_Water)(nil),
@@ -12912,7 +13217,7 @@ func file_glpbuddy_v1_glpbuddy_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_glpbuddy_v1_glpbuddy_proto_rawDesc), len(file_glpbuddy_v1_glpbuddy_proto_rawDesc)),
 			NumEnums:      16,
-			NumMessages:   174,
+			NumMessages:   177,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

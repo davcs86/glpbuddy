@@ -62,7 +62,7 @@ export function readKept(form: FormData, name: string): Kept | null {
 }
 
 /** Whether fields still hold the text drawn for kept. */
-const untouched = (fields: PairFields, kept: Kept | null | undefined): kept is Kept =>
+export const untouched = (fields: PairFields, kept: Kept | null | undefined): kept is Kept =>
 	!!kept && fields.main === kept.main && fields.minor === kept.minor;
 
 /** A weight as lists show it, in unit. */

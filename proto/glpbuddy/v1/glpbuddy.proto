@@ -368,6 +368,9 @@ message Profile {
   WeightUnit goal_typed_unit = 9;
   // The daily targets; always set, each none when 0 or unset.
   IntakeTargets targets = 10;
+  // Unset while maintenance mode is off.
+  Maintenance maintenance = 11;
+  bool maintenance_offer_dismissed = 12;
 }
 
 // The settings a person writes; the same shape for creating and replacing.
@@ -398,6 +401,42 @@ message ProfileSettings {
   MassInput goal_weight = 7;
   // Unset for no targets at all.
   IntakeTargetsInput targets = 8;
+  // Unset turns maintenance mode off; set keeps it on, or turns it on today in the caller's time zone.
+  MaintenanceInput maintenance = 9;
+  // Whether the offer of maintenance mode was dismissed; true keeps the first dismissal.
+  bool maintenance_offer_dismissed = 10;
+}
+
+// A band's half-width as typed: kilograms as grams, or pounds as hundredths; from 0.1 to 20 kg.
+message BandWidthInput {
+  oneof value {
+    option (buf.validate.oneof).required = true;
+    int64 grams = 1 [(buf.validate.field).int64 = {
+      gte: 100
+      lte: 20000
+    }];
+    int64 centi_pounds = 2 [(buf.validate.field).int64 = {
+      gte: 22
+      lte: 4409
+    }];
+  }
+}
+
+// Maintenance mode as written (design spec 9.4): the band's centre and half-width, each as typed.
+message MaintenanceInput {
+  MassInput centre = 1 [(buf.validate.field).required = true];
+  BandWidthInput half_width = 2 [(buf.validate.field).required = true];
+}
+
+// Maintenance mode as stored: the local day it was turned on, the band as typed, and its edges, computed now.
+message Maintenance {
+  string since_date = 1;
+  Mass centre = 2;
+  WeightUnit centre_typed_unit = 3;
+  Mass half_width = 4;
+  WeightUnit half_width_typed_unit = 5;
+  Mass low = 6;
+  Mass high = 7;
 }
 
 // A weight stored both ways (design spec 6.2); a change may be negative.

@@ -139,6 +139,19 @@ for (const theme of ['light', 'dark'] as const) {
 			await check(['/weight', weight ?? '', '/profile', '/timeline', '/']);
 		});
 
+		test(`the maintenance pages pass axe`, async ({ browser, context, page }) => {
+			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);
+			await freshMember(browser, page);
+			const check = (paths: string[]) => checkPages(page, theme, paths);
+			// Off, then on.
+			await check(['/profile', '/profile/maintenance']);
+			await page.goto('/profile/maintenance');
+			await page.getByLabel('Centre (kg)').fill('80');
+			await page.getByRole('button', { name: 'Turn on' }).click();
+			await expect(page).toHaveURL('/profile');
+			await check(['/profile', '/profile/maintenance', '/profile/maintenance/off']);
+		});
+
 		test(`the side-effect pages pass axe`, async ({ browser, context, page }) => {
 			test.setTimeout(60_000);
 			await context.addCookies([{ name: 'tenantkit_theme', value: theme, url: origin }]);

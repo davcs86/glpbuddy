@@ -20,5 +20,8 @@ export const PUSH_DEVICE_COOKIE_DAYS = 400;
 /** How long an export call may take; the kit's 5 s default is too short for a PDF. */
 export const EXPORT_TIMEOUT_MS = 30_000;
 
+/** The maintenance band's half-width the sheet offers, as typed: 2 kg, or 5 lb (stones are a display of pounds). */
+export const BAND_HALF_DEFAULT = { kg: '2', lb: '5' } as const;
+
 /** The days a PDF covers by default, ending today. */
 export const PDF_DEFAULT_DAYS = 90;

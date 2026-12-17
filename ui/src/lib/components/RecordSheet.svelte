@@ -15,6 +15,8 @@
 	import EditSideEffect from '../../routes/(app)/side-effects/[entry]/+page.svelte';
 	import NewIntake from '../../routes/(app)/intake/new/+page.svelte';
 	import EditIntake from '../../routes/(app)/intake/[entry]/+page.svelte';
+	import Maintenance from '../../routes/(app)/profile/maintenance/+page.svelte';
+	import MaintenanceOff from '../../routes/(app)/profile/maintenance/off/+page.svelte';
 	import Skip from '../../routes/(app)/medications/[medication]/schedule/occurrences/[occurrence]/skip/+page.svelte';
 
 	// The record form a page opened with inSheet, drawn over it; a fixed path wins over a parameter.
@@ -31,7 +33,9 @@
 		[/^\/side-effects\/new$/, NewSideEffect],
 		[/^\/side-effects\/[^/]+$/, EditSideEffect],
 		[/^\/intake\/new$/, NewIntake],
-		[/^\/intake\/[^/]+$/, EditIntake]
+		[/^\/intake\/[^/]+$/, EditIntake],
+		[/^\/profile\/maintenance$/, Maintenance],
+		[/^\/profile\/maintenance\/off$/, MaintenanceOff]
 	];
 
 	const open = $derived(openSheet());

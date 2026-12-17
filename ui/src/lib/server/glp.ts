@@ -1,3 +1,4 @@
+import type { MessageInitShape } from '@bufbuild/protobuf';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code, ConnectError } from '@connectrpc/connect';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
@@ -6,13 +7,26 @@ import {
 	HeightUnit,
 	WaterUnit,
 	WeightUnit,
-	type Profile
+	type Mass,
+	type Profile,
+	type ProfileSettings,
+	type ProfileSettingsSchema
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { MAX_DISPLAY_NAME } from '../glp.js';
 import { waterUnitName } from '../intake.js';
-import { heightUnitName, lengthFields, massFields, weightUnitName, type Kept, type PairFields } from '../weight.js';
+import {
+	formatBand,
+	heightUnitName,
+	lengthFields,
+	massFields,
+	weightUnitName,
+	type Kept,
+	type MassView,
+	type PairFields
+} from '../weight.js';
 import { server } from './api.js';
 import { readTargets, targetValues, type TargetValues } from './intakes.js';
+import { formatDate } from './records.js';
 import { keptLength, keptMass, lengthView, massView, pairOf, readKept, readLength, readMass } from './weights.js';
 
 /** glpbuddy's API as the signed-in person. */
@@ -25,8 +39,8 @@ export const codeOf = (err: unknown): Code | undefined =>
 /** Pages that show a record are never cached. */
 export const noStore = (event: RequestEvent) => event.setHeaders({ 'cache-control': 'no-store' });
 
-/** The plain profile a page shows. */
-export type ProfileView = {
+/** The profile form's own fields: everything a profile page shows except maintenance mode, which its sheets write. */
+export type ProfileFormValues = {
 	displayName: string;
 	timeZone: string;
 	weightUnit: string;
@@ -44,10 +58,32 @@ export type ProfileView = {
 	targets: TargetValues;
 };
 
+/** The plain profile a page shows. */
+export type ProfileView = ProfileFormValues & {
+	/** Maintenance mode as the Maintenance group says it; null while off. */
+	maintenance: { sinceDate: string; since: string; band: string; low: MassView; high: MassView } | null;
+};
+
 const weight: Record<string, WeightUnit> = { kg: WeightUnit.KG, lb: WeightUnit.LB, st_lb: WeightUnit.ST_LB };
 const height: Record<string, HeightUnit> = { cm: HeightUnit.CM, ft_in: HeightUnit.FT_IN };
 const water: Record<string, WaterUnit> = { ml: WaterUnit.ML, floz: WaterUnit.FLOZ };
 const nameOf = <T>(m: Record<string, T>, v: T) => Object.keys(m).find((k) => m[k] === v) ?? '';
+
+/** The maintenance mode a profile stores, as a page says it. */
+function maintenanceView(p: Profile | undefined, unit: string): ProfileView['maintenance'] {
+	const m = p?.maintenance;
+	const low = massView(m?.low);
+	const high = massView(m?.high);
+	if (!m || !low || !high) return null;
+	const shown = weightUnitName(unit);
+	return {
+		sinceDate: m.sinceDate,
+		since: formatDate(Date.parse(`${m.sinceDate}T12:00:00Z`), 'UTC'),
+		band: formatBand(low, high, shown),
+		low,
+		high
+	};
+}
 
 export function profileView(p: Profile | undefined): ProfileView {
 	const weightUnit = nameOf(weight, p?.weightUnit);
@@ -64,7 +100,52 @@ export function profileView(p: Profile | undefined): ProfileView {
 		goalShown: weightUnitName(weightUnit),
 		heightKept: keptLength(p?.height, p?.heightTypedUnit ?? HeightUnit.CM, heightUnitName(heightUnit)),
 		goalKept: keptMass(p?.goalWeight, p?.goalTypedUnit ?? WeightUnit.KG, weightUnitName(weightUnit)),
-		targets: targetValues(p?.targets, waterUnitName(nameOf(water, p?.waterUnit)))
+		targets: targetValues(p?.targets, waterUnitName(nameOf(water, p?.waterUnit))),
+		maintenance: maintenanceView(p, weightUnit)
+	};
+}
+
+/** The plain-object form of the settings, so that a spread of it keeps its shape. */
+export type ProfileSettingsInit = Exclude<MessageInitShape<typeof ProfileSettingsSchema>, ProfileSettings>;
+
+/** Every setting of p as it was typed, to be sent again unchanged: the column of each typed unit, the band, the dismissal. */
+export function settingsOf(p: Profile): ProfileSettingsInit {
+	const kg = (m: Mass | undefined, typed: WeightUnit) =>
+		m && { value: typed === WeightUnit.LB ? { case: 'centiPounds' as const, value: m.centiPounds } : { case: 'grams' as const, value: m.grams } };
+	const t = p.targets;
+	return {
+		displayName: p.displayName,
+		timeZone: p.timeZone,
+		weightUnit: p.weightUnit,
+		heightUnit: p.heightUnit,
+		waterUnit: p.waterUnit,
+		height: p.height && {
+			value:
+				p.heightTypedUnit === HeightUnit.FT_IN
+					? { case: 'centiInches' as const, value: p.height.centiInches }
+					: { case: 'millimetres' as const, value: p.height.millimetres }
+		},
+		goalWeight: kg(p.goalWeight, p.goalTypedUnit),
+		targets: {
+			proteinGrams: t?.proteinGrams ?? 0n,
+			caloriesKcal: t?.caloriesKcal ?? 0n,
+			water: t?.water && {
+				value:
+					t.waterTypedUnit === WaterUnit.FLOZ
+						? { case: 'centiFluidOunces' as const, value: t.water.centiFluidOunces }
+						: { case: 'millilitres' as const, value: t.water.millilitres }
+			}
+		},
+		maintenance: p.maintenance && {
+			centre: kg(p.maintenance.centre, p.maintenance.centreTypedUnit),
+			halfWidth: {
+				value:
+					p.maintenance.halfWidthTypedUnit === WeightUnit.LB
+						? { case: 'centiPounds' as const, value: p.maintenance.halfWidth?.centiPounds ?? 0n }
+						: { case: 'grams' as const, value: p.maintenance.halfWidth?.grams ?? 0n }
+			}
+		},
+		maintenanceOfferDismissed: p.maintenanceOfferDismissed
 	};
 }
 
@@ -79,13 +160,20 @@ export async function profileOrRedirect(event: RequestEvent): Promise<ProfileVie
 
 /** profileOrRedirect for a form action: the page's load, which runs after it without JavaScript, sets no-store. */
 export async function profileOf(event: RequestEvent): Promise<ProfileView> {
+	return profileView(await freshProfile(event));
+}
+
+/** The profile as the API holds it, read now; a person without one goes to Home. */
+export async function freshProfile(event: RequestEvent): Promise<Profile> {
+	let profile: Profile | undefined;
 	try {
-		const res = await glp(event).getProfile({});
-		return profileView(res.profile);
+		profile = (await glp(event).getProfile({})).profile;
 	} catch (err) {
 		if (codeOf(err) === Code.NotFound || codeOf(err) === Code.PermissionDenied) redirect(303, '/');
 		throw toHttpError(err);
 	}
+	if (!profile) redirect(303, '/');
+	return profile;
 }
 
 /** Every IANA time zone this server knows, for the time zone list. */
@@ -96,7 +184,7 @@ export function readProfileForm(form: FormData) {
 	const heightShown = heightUnitName(String(form.get('height_shown') ?? ''));
 	const goalShown = weightUnitName(String(form.get('goal_shown') ?? ''));
 	const targets = readTargets(form);
-	const values: ProfileView = {
+	const values: ProfileFormValues = {
 		displayName: String(form.get('display_name') ?? '').trim(),
 		timeZone: String(form.get('time_zone') ?? ''),
 		weightUnit: String(form.get('weight_unit') ?? ''),
@@ -139,4 +227,4 @@ export function readProfileForm(form: FormData) {
 }
 
 /** The answer to a refused profile form: 400 with every value. */
-export const refused = (values: ProfileView, errors: Record<string, string>) => fail(400, { values, errors });
+export const refused = (values: ProfileFormValues, errors: Record<string, string>) => fail(400, { values, errors });
