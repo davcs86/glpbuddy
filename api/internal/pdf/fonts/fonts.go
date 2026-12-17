@@ -24,7 +24,10 @@ var (
 	loadErr    error
 	regularSet *set
 	boldSet    *set
-	loader     = load
+	// regularZero and boldZero are the covered code points whose glyph has no advance.
+	regularZero *set
+	boldZero    *set
+	loader      = load
 )
 
 // Regular returns a copy of the embedded Noto Sans Regular file.
@@ -33,7 +36,7 @@ func Regular() []byte { return slices.Clone(regular) }
 // Bold returns a copy of the embedded Noto Sans Bold file.
 func Bold() []byte { return slices.Clone(bold) }
 
-// Load parses both fonts' cmaps once; a failure is returned on this and every later call.
+// Load parses both fonts' cmaps and advances once; a failure is returned on this and every later call.
 func Load() error {
 	once.Do(func() {
 		defer func() {
@@ -49,14 +52,14 @@ func Load() error {
 }
 
 func load() error {
-	r, err := parseCmap(regular)
+	r, rz, err := parseCmap(regular)
 	if err != nil {
 		return fmt.Errorf("regular: %w", err)
 	}
-	b, err := parseCmap(bold)
+	b, bz, err := parseCmap(bold)
 	if err != nil {
 		return fmt.Errorf("bold: %w", err)
 	}
-	regularSet, boldSet = r, b
+	regularSet, boldSet, regularZero, boldZero = r, b, rz, bz
 	return nil
 }

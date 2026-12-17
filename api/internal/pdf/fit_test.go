@@ -47,3 +47,32 @@ func TestShortenedTextTakesOneLine(t *testing.T) {
 		t.Fatalf("texts %q, want each on one line", pages)
 	}
 }
+
+// TestEveryPrintedRuneHasAWidth: what Encode lets through, fpdf measures and wraps alike, never as its 65535 width.
+func TestEveryPrintedRuneHasAWidth(t *testing.T) {
+	d := New(made, "t", footer)
+	for _, style := range []string{"", "B"} {
+		d.setFont(style, sizeBody)
+		for r := rune(0x20); r <= 0xffff; r++ {
+			s := d.enc(string(r))
+			if s != string(r) {
+				continue
+			}
+			if lines := d.f.SplitText("a"+s+"b", d.LineWidth()); len(lines) != 1 {
+				t.Fatalf("%U in style %q wraps alone: %q", r, style, lines)
+			}
+		}
+	}
+}
+
+func TestDecomposedNameTakesOneLine(t *testing.T) {
+	d := New(made, "t", footer)
+	d.setFont("", sizeBody)
+	nfd := "Jose\u0301 Mari\u0301a Nu\u0301n\u0303ez Garci\u0301a"
+	if lines := d.wrap(nfd, d.LineWidth()); len(lines) != 1 || lines[0][0] != "José María Núñez García" {
+		t.Fatalf("wrap = %q, want one line, composed", lines)
+	}
+	if got := d.Shorten(nfd, d.LineWidth()); got != nfd {
+		t.Fatalf("Shorten = %q, want it whole", got)
+	}
+}

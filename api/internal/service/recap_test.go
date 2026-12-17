@@ -314,7 +314,9 @@ func bulkEffects(t *testing.T, e env, userID, typeID string, at time.Time, n int
 // TestRecapPdfIsOnePage draws the longest recap a valid record makes: 60-character names of wide glyphs, the widest
 // amounts, 1095 doses over 156 weeks, five 40-character effects logged 1000 times, a st_lb profile and maintenance.
 func TestRecapPdfIsOnePage(t *testing.T) {
-	for _, glyph := range []string{"Mw", "Щ", "Ǆ", "—", "W"} {
+	// Decomposed Latin, Vietnamese with stacked marks, and an emoji joined by U+200D, as well as wide glyphs.
+	for _, glyph := range []string{"Mw", "Щ", "Ǆ", "—", "W", "Jose\u0301 Garci\u0301a ",
+		"Thuo\u0302\u0301c tie\u0302m Nguye\u0302\u0303n Thi\u0323 Ho\u0302\u0300ng ", "Sam \U0001F469\u200d\u2695\ufe0f "} {
 		t.Run(glyph, func(t *testing.T) {
 			e, c, tk := recapEnv(t)
 			userID := userNamed(t, e, "sam")

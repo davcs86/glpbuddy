@@ -99,8 +99,10 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
 7. **One page** (12.3: "a one-page PDF"). **Recommended:** at most `MaxRecapMedications = 3` medications (beyond
    that, those whose last dose is most recent, in first-dose order, and "and {n} more") and `MaxRecapSteps = 12`
    steps per medication (the last twelve, after "… →"); a test pins one page at those caps with 60-character names
-   and the widest valid amounts. 3 is what guarantees one page for any valid record (measured in Task 4). The PDF
-   alone shortens a person-typed name with "…" where its line would wrap; the page shows it whole. (Tasks 4, 5.)
+   and the widest valid amounts. The PDF alone shortens a person-typed name with "…" where its line would wrap (the
+   page shows it whole), and every PDF text is composed (NFC) with the characters the fonts give no width dropped, so
+   no name breaks a line; with those, 3 is what guarantees one page for any valid record (measured in Task 4).
+   (Tasks 4, 5.)
 8. **Where the recap is reached.** Spec 17's navigation lists no Recap entry. **Recommended:** a non-primary entry
    "Recap" after "Export". `/recap?pdf=<reason>` carries a refused download back (plan 10's pattern); no other
    parameter. (Task 5.)
@@ -469,11 +471,12 @@ The design and the page specs are silent or disagree on the items below (AGENTS 
 - Constants: `MaxRecapMedications`, `MaxRecapSteps`, `RecapTopEffects`.
 - Service: `(*Service) recapFacts(ctx context.Context) (*apiv1.GetRecapResponse, store.Profile, error)` (open
   question 6; maintenance days from `WeightsBetween` over the local days from the date to today, each day's last
-  entry); `recapLines(r *apiv1.GetRecapResponse, unit string) []recapLine` with `type recapLine struct{ Label string;
-  Lines []string }` — the page's words in `words`' formatting, the one source of the PDF's text;
+  entry); `recapLines(r *apiv1.GetRecapResponse, unit string, fit fitNames) []recapLine` with `type recapLine
+  struct{ Label string; Lines []string }` and `type fitNames func(names []string, rest string) []string` (the PDF's
+  `Shorten` of the names a line holds) — the page's words in `words`' formatting, the one source of the PDF's text;
   `recapPdf(r *apiv1.GetRecapResponse, p store.Profile, made time.Time) *pdf.Doc` — `pdf.New(made, "glpbuddy recap",
-  pdfFooter)`, `Header(flat(display name), "Recap", "Made {date}")`, a paragraph "Since {date} · {n} weeks", then a
-  `Heading` and `Paragraph`s per `recapLine`; `ExportRecapPdf` under the guard as `ExportPdf`, logging kind `recap`.
+  pdfFooter)`, `Header(d.ShortenTitle(flat(display name)), "Recap", "Made {date}")`, a paragraph "Since {date} · {n}
+  weeks", then a `Heading` and `Paragraph`s per `recapLine`; `ExportRecapPdf` under the guard as `ExportPdf`, logging kind `recap`.
 
 - [ ] **Step 1: write the failing tests.**
   - `recap_test.go` (pure): `TestSteps` ([250 250 500 500 1000] → [250 500 1000], false; [250 500 250] → [250 500
