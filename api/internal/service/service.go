@@ -35,6 +35,11 @@ type Service struct {
 	insightsMax int
 
 	notifications Notifications
+
+	exports        exportGuard
+	exportMaxBytes int
+	exportMaxRows  int
+	exportHook     func(ctx context.Context)
 }
 
 // Option configures a Service beyond what the kit's main passes.
@@ -49,11 +54,21 @@ func WithAuthMode(mode string) Option { return func(s *Service) { s.authMode = m
 // WithInsightsMaxEntries replaces the entry cap of an insights call (tests set a small one).
 func WithInsightsMaxEntries(n int) Option { return func(s *Service) { s.insightsMax = n } }
 
+// WithExportMaxBytes replaces the size cap of an export file (tests set a small one).
+func WithExportMaxBytes(n int) Option { return func(s *Service) { s.exportMaxBytes = n } }
+
+// WithExportMaxRows replaces the row cap of the data export (tests set a small one).
+func WithExportMaxRows(n int) Option { return func(s *Service) { s.exportMaxRows = n } }
+
+// WithExportHook runs f while an export holds its guard, before any read (tests hold an export open).
+func WithExportHook(f func(ctx context.Context)) Option { return func(s *Service) { s.exportHook = f } }
+
 var _ apiv1connect.GlpbuddyServiceHandler = (*Service)(nil)
 
 // New returns the service over db; log receives the causes of internal errors.
 func New(db *kitstore.DB, log *slog.Logger, opts ...Option) *Service {
-	s := &Service{db: db, log: log, now: time.Now, insightsMax: constants.MaxInsightsEntries, authMode: cmp.Or(os.Getenv("AUTH_MODE"), "both")}
+	s := &Service{db: db, log: log, now: time.Now, insightsMax: constants.MaxInsightsEntries,
+		exportMaxBytes: constants.MaxExportBytes, exportMaxRows: constants.MaxExportRows, authMode: cmp.Or(os.Getenv("AUTH_MODE"), "both")}
 	for _, o := range opts {
 		o(s)
 	}

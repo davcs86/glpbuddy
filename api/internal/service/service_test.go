@@ -246,6 +246,10 @@ func recordCalls(c apiv1connect.GlpbuddyServiceClient) map[string]func(ctx conte
 			_, err := c.EraseMyRecord(ctx, as(tk, &apiv1.EraseMyRecordRequest{}))
 			return err
 		},
+		"/glpbuddy.v1.GlpbuddyService/ExportRecord": func(ctx context.Context, tk string) error {
+			_, err := c.ExportRecord(ctx, as(tk, &apiv1.ExportRecordRequest{Format: apiv1.RecordFormat_RECORD_FORMAT_JSON}))
+			return err
+		},
 		"/glpbuddy.v1.GlpbuddyService/CreateMedication": func(ctx context.Context, tk string) error {
 			_, err := c.CreateMedication(ctx, as(tk, customMed("Matrix", apiv1.Route_ROUTE_ORAL, "mg")))
 			return err

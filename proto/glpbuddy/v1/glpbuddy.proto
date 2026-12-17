@@ -298,6 +298,11 @@ service GlpbuddyService {
   rpc GetInsights(GetInsightsRequest) returns (GetInsightsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:read"};
   }
+  // Returns the caller's whole record as one JSON document or a ZIP of one CSV per table; made now, never stored;
+  // resource_exhausted export_running while another export of the caller's is being made.
+  rpc ExportRecord(ExportRecordRequest) returns (ExportRecordResponse) {
+    option (tenantkit.auth.v1.access) = {permission: "record:read"};
+  }
 }
 
 message GetStatusRequest {}
@@ -1928,4 +1933,21 @@ message GetInsightsResponse {
   repeated MonthEffects side_effects_by_month = 8;
   repeated WeekIntake intake_by_week = 9;
   IntakeTargets targets = 10;
+}
+
+enum RecordFormat {
+  RECORD_FORMAT_UNSPECIFIED = 0;
+  RECORD_FORMAT_JSON = 1;
+  RECORD_FORMAT_CSV_ZIP = 2;
+}
+
+message ExportRecordRequest {
+  RecordFormat format = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+message ExportRecordResponse {
+  bytes content = 1;
 }

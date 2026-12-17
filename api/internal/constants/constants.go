@@ -50,6 +50,16 @@ const MaxInsightsDays = 3660
 // more is refused, never cut short.
 const MaxInsightsEntries = 100_000
 
+// MaxExportBytes caps any one export file; MaxExportRows the rows the data export reads. A record over either is
+// refused, never cut short.
+const (
+	MaxExportBytes = 8 << 20
+	MaxExportRows  = 100_000
+)
+
+// ExportSchemaVersion is the schema_version of the data export.
+const ExportSchemaVersion = 1
+
 // HomeWeightChangeDays is the window of Home's second weight change (design spec 7.4, row 4).
 const HomeWeightChangeDays = 30
 
