@@ -1359,10 +1359,12 @@ type isMassInput_Value interface {
 }
 
 type MassInput_Grams struct {
+	// Kilograms as grams (80.5 kg is 80500).
 	Grams int64 `protobuf:"varint,1,opt,name=grams,proto3,oneof"`
 }
 
 type MassInput_CentiPounds struct {
+	// Pounds as hundredths (177.5 lb is 17750); stones are typed as pounds.
 	CentiPounds int64 `protobuf:"varint,2,opt,name=centi_pounds,json=centiPounds,proto3,oneof"`
 }
 
@@ -3109,13 +3111,16 @@ func (x *Dose) GetSource() EntrySource {
 
 // A dose as the person writes it.
 type DoseFields struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
-	MedicationId string                 `protobuf:"bytes,1,opt,name=medication_id,json=medicationId,proto3" json:"medication_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The id of one of the caller's medications.
+	MedicationId string `protobuf:"bytes,1,opt,name=medication_id,json=medicationId,proto3" json:"medication_id,omitempty"`
 	// From 2000-01-01, and at most a day ahead.
-	TakenAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=taken_at,json=takenAt,proto3" json:"taken_at,omitempty"`
-	AmountMinor int64                  `protobuf:"varint,3,opt,name=amount_minor,json=amountMinor,proto3" json:"amount_minor,omitempty"`
+	TakenAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=taken_at,json=takenAt,proto3" json:"taken_at,omitempty"`
+	// In the medication unit's minor unit: micrograms for mg and mcg (0.25 mg is 250), thousandths for units and ml.
+	AmountMinor int64 `protobuf:"varint,3,opt,name=amount_minor,json=amountMinor,proto3" json:"amount_minor,omitempty"`
 	// Injections only, and optional there.
-	Site Site   `protobuf:"varint,4,opt,name=site,proto3,enum=glpbuddy.v1.Site" json:"site,omitempty"`
+	Site Site `protobuf:"varint,4,opt,name=site,proto3,enum=glpbuddy.v1.Site" json:"site,omitempty"`
+	// Optional; at most 500 characters.
 	Note string `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
 	// "Don't link": the dose settles no scheduled dose.
 	Unlinked      bool `protobuf:"varint,6,opt,name=unlinked,proto3" json:"unlinked,omitempty"`
@@ -3196,8 +3201,9 @@ func (x *DoseFields) GetUnlinked() bool {
 }
 
 type LogDoseRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Dose          *DoseFields            `protobuf:"bytes,1,opt,name=dose,proto3" json:"dose,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The dose taken.
+	Dose          *DoseFields `protobuf:"bytes,1,opt,name=dose,proto3" json:"dose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5320,8 +5326,9 @@ func (*ResumeScheduleResponse) Descriptor() ([]byte, []int) {
 }
 
 type SkipOccurrenceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The id of a pending scheduled dose.
+	Id            string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5833,9 +5840,11 @@ func (x *Weight) GetSource() EntrySource {
 type WeightFields struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// From 2000-01-01, and at most a day ahead.
-	MeasuredAt    *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=measured_at,json=measuredAt,proto3" json:"measured_at,omitempty"`
-	Weight        *MassInput             `protobuf:"bytes,2,opt,name=weight,proto3" json:"weight,omitempty"`
-	Note          string                 `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
+	MeasuredAt *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=measured_at,json=measuredAt,proto3" json:"measured_at,omitempty"`
+	// The value, in one of its two units.
+	Weight *MassInput `protobuf:"bytes,2,opt,name=weight,proto3" json:"weight,omitempty"`
+	// Optional; at most 500 characters.
+	Note          string `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5892,8 +5901,9 @@ func (x *WeightFields) GetNote() string {
 }
 
 type LogWeightRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Weight        *WeightFields          `protobuf:"bytes,1,opt,name=weight,proto3" json:"weight,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The weight measured.
+	Weight        *WeightFields `protobuf:"bytes,1,opt,name=weight,proto3" json:"weight,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7945,13 +7955,17 @@ func (x *SideEffectFields) GetNote() string {
 }
 
 type LogSideEffectsRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Builtin []BuiltinEffect        `protobuf:"varint,1,rep,packed,name=builtin,proto3,enum=glpbuddy.v1.BuiltinEffect" json:"builtin,omitempty"`
-	TypeIds []string               `protobuf:"bytes,2,rep,name=type_ids,json=typeIds,proto3" json:"type_ids,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Built-in effects felt.
+	Builtin []BuiltinEffect `protobuf:"varint,1,rep,packed,name=builtin,proto3,enum=glpbuddy.v1.BuiltinEffect" json:"builtin,omitempty"`
+	// Ids of the caller's own effect names.
+	TypeIds []string `protobuf:"bytes,2,rep,name=type_ids,json=typeIds,proto3" json:"type_ids,omitempty"`
 	// From 2000-01-01, and at most a day ahead.
-	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
-	Severity      Severity               `protobuf:"varint,4,opt,name=severity,proto3,enum=glpbuddy.v1.Severity" json:"severity,omitempty"`
-	Note          string                 `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	OccurredAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	// Optional; unspecified for none.
+	Severity Severity `protobuf:"varint,4,opt,name=severity,proto3,enum=glpbuddy.v1.Severity" json:"severity,omitempty"`
+	// Optional; at most 500 characters.
+	Note          string `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8927,10 +8941,12 @@ type isVolumeInput_Value interface {
 }
 
 type VolumeInput_Millilitres struct {
+	// Millilitres.
 	Millilitres int64 `protobuf:"varint,1,opt,name=millilitres,proto3,oneof"`
 }
 
 type VolumeInput_CentiFluidOunces struct {
+	// US fluid ounces as hundredths (8 fl oz is 800).
 	CentiFluidOunces int64 `protobuf:"varint,2,opt,name=centi_fluid_ounces,json=centiFluidOunces,proto3,oneof"`
 }
 
@@ -8948,8 +8964,9 @@ type IntakeFields struct {
 	//	*IntakeFields_Water
 	Amount isIntakeFields_Amount `protobuf_oneof:"amount"`
 	// From 2000-01-01, and at most a day ahead.
-	At            *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=at,proto3" json:"at,omitempty"`
-	Note          string                 `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	At *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=at,proto3" json:"at,omitempty"`
+	// Optional; at most 500 characters.
+	Note          string `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9047,6 +9064,7 @@ type IntakeFields_CaloriesKcal struct {
 }
 
 type IntakeFields_Water struct {
+	// Water, in one of its two units.
 	Water *VolumeInput `protobuf:"bytes,3,opt,name=water,proto3,oneof"`
 }
 
@@ -9197,8 +9215,9 @@ func (*Intake_CaloriesKcal) isIntake_Amount() {}
 func (*Intake_Water) isIntake_Amount() {}
 
 type LogIntakeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Intake        *IntakeFields          `protobuf:"bytes,1,opt,name=intake,proto3" json:"intake,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The intake.
+	Intake        *IntakeFields `protobuf:"bytes,1,opt,name=intake,proto3" json:"intake,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -12163,7 +12182,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x12PDF_SECTION_WEIGHT\x10\x03\x12\x1c\n" +
 	"\x18PDF_SECTION_SIDE_EFFECTS\x10\x04\x12\x16\n" +
 	"\x12PDF_SECTION_INTAKE\x10\x05\x12\x15\n" +
-	"\x11PDF_SECTION_LEVEL\x10\x062\x8dL\n" +
+	"\x11PDF_SECTION_LEVEL\x10\x062\xfdU\n" +
 	"\x0fGlpbuddyService\x12R\n" +
 	"\tGetStatus\x12\x1d.glpbuddy.v1.GetStatusRequest\x1a\x1e.glpbuddy.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12`\n" +
 	"\n" +
@@ -12192,9 +12211,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x11RestoreMedication\x12%.glpbuddy.v1.RestoreMedicationRequest\x1a&.glpbuddy.v1.RestoreMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12s\n" +
 	"\x10DeleteMedication\x12$.glpbuddy.v1.DeleteMedicationRequest\x1a%.glpbuddy.v1.DeleteMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12X\n" +
-	"\aLogDose\x12\x1b.glpbuddy.v1.LogDoseRequest\x1a\x1c.glpbuddy.v1.LogDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12a\n" +
+	"\frecord:write\x12\xa7\x04\n" +
+	"\aLogDose\x12\x1b.glpbuddy.v1.LogDoseRequest\x1a\x1c.glpbuddy.v1.LogDoseResponse\"\xe0\x03\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xc9\x03\n" +
+	"\xc6\x03Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy.\x12a\n" +
 	"\n" +
 	"UpdateDose\x12\x1e.glpbuddy.v1.UpdateDoseRequest\x1a\x1f.glpbuddy.v1.UpdateDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12W\n" +
@@ -12223,18 +12243,20 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\rPauseSchedule\x12!.glpbuddy.v1.PauseScheduleRequest\x1a\".glpbuddy.v1.PauseScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12m\n" +
 	"\x0eResumeSchedule\x12\".glpbuddy.v1.ResumeScheduleRequest\x1a#.glpbuddy.v1.ResumeScheduleResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12m\n" +
-	"\x0eSkipOccurrence\x12\".glpbuddy.v1.SkipOccurrenceRequest\x1a#.glpbuddy.v1.SkipOccurrenceResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12\xec\x02\n" +
+	"\frecord:write\x12\xbc\x02\n" +
+	"\x0eSkipOccurrence\x12\".glpbuddy.v1.SkipOccurrenceRequest\x1a#.glpbuddy.v1.SkipOccurrenceResponse\"\xe0\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xc9\x01\n" +
+	"\xc6\x01Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder.\x12\xec\x02\n" +
 	"\fListUpcoming\x12 .glpbuddy.v1.ListUpcomingRequest\x1a!.glpbuddy.v1.ListUpcomingResponse\"\x96\x02\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x92\xb5\x18\x80\x02\n" +
 	"\xfd\x01Lists the pending scheduled doses in the caller's own health record, soonest first, a page at a time, for one medication or every one, optionally between two instants. Each has its id, medication id, due time and planned amount in the unit's minor unit.\x12m\n" +
 	"\x0eAnswerLateDose\x12\".glpbuddy.v1.AnswerLateDoseRequest\x1a#.glpbuddy.v1.AnswerLateDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12]\n" +
 	"\tMatchDose\x12\x1d.glpbuddy.v1.MatchDoseRequest\x1a\x1e.glpbuddy.v1.MatchDoseResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12^\n" +
-	"\tLogWeight\x12\x1d.glpbuddy.v1.LogWeightRequest\x1a\x1e.glpbuddy.v1.LogWeightResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12]\n" +
+	"\vrecord:read\x12\x83\x02\n" +
+	"\tLogWeight\x12\x1d.glpbuddy.v1.LogWeightRequest\x1a\x1e.glpbuddy.v1.LogWeightResponse\"\xb6\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\x9f\x01\n" +
+	"\x9c\x01Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note.\x12]\n" +
 	"\tGetWeight\x12\x1d.glpbuddy.v1.GetWeightRequest\x1a\x1e.glpbuddy.v1.GetWeightResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12g\n" +
 	"\fUpdateWeight\x12 .glpbuddy.v1.UpdateWeightRequest\x1a!.glpbuddy.v1.UpdateWeightResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12249,9 +12271,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\xb3\x02Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, and BMI in tenths when a height is set.\x12\x9c\x04\n" +
 	"\tGetLevels\x12\x1d.glpbuddy.v1.GetLevelsRequest\x1a\x1e.glpbuddy.v1.GetLevelsResponse\"\xcf\x03\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x92\xb5\x18\xb9\x03\n" +
-	"\xb6\x03Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves.\x12m\n" +
-	"\x0eLogSideEffects\x12\".glpbuddy.v1.LogSideEffectsRequest\x1a#.glpbuddy.v1.LogSideEffectsResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12i\n" +
+	"\xb6\x03Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves.\x12\xc0\x02\n" +
+	"\x0eLogSideEffects\x12\".glpbuddy.v1.LogSideEffectsRequest\x1a#.glpbuddy.v1.LogSideEffectsResponse\"\xe4\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xcd\x01\n" +
+	"\xca\x01Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note.\x12i\n" +
 	"\rGetSideEffect\x12!.glpbuddy.v1.GetSideEffectRequest\x1a\".glpbuddy.v1.GetSideEffectResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12s\n" +
 	"\x10UpdateSideEffect\x12$.glpbuddy.v1.UpdateSideEffectRequest\x1a%.glpbuddy.v1.UpdateSideEffectResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -12264,9 +12287,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x13ListSideEffectTypes\x12'.glpbuddy.v1.ListSideEffectTypesRequest\x1a(.glpbuddy.v1.ListSideEffectTypesResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12y\n" +
 	"\x12PutSideEffectTypes\x12&.glpbuddy.v1.PutSideEffectTypesRequest\x1a'.glpbuddy.v1.PutSideEffectTypesResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12^\n" +
-	"\tLogIntake\x12\x1d.glpbuddy.v1.LogIntakeRequest\x1a\x1e.glpbuddy.v1.LogIntakeResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12]\n" +
+	"\frecord:write\x12\xb3\x02\n" +
+	"\tLogIntake\x12\x1d.glpbuddy.v1.LogIntakeRequest\x1a\x1e.glpbuddy.v1.LogIntakeResponse\"\xe6\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x92\xb5\x18\xcf\x01\n" +
+	"\xcc\x01Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note.\x12]\n" +
 	"\tGetIntake\x12\x1d.glpbuddy.v1.GetIntakeRequest\x1a\x1e.glpbuddy.v1.GetIntakeResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12g\n" +
 	"\fUpdateIntake\x12 .glpbuddy.v1.UpdateIntakeRequest\x1a!.glpbuddy.v1.UpdateIntakeResponse\"\x12\x8a\xb5\x18\x0e\n" +

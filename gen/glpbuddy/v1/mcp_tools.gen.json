@@ -25,6 +25,74 @@
     }
   },
   {
+    "name": "log_dose",
+    "description": "Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy.",
+    "method": "/glpbuddy.v1.GlpbuddyService/LogDose",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "dose": {
+          "additionalProperties": false,
+          "description": "The dose taken.",
+          "properties": {
+            "amountMinor": {
+              "description": "In the medication unit's minor unit: micrograms for mg and mcg (0.25 mg is 250), thousandths for units and ml.",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000,
+              "minimum": -9223372036854775808,
+              "type": "integer"
+            },
+            "medicationId": {
+              "description": "The id of one of the caller's medications.",
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "note": {
+              "description": "Optional; at most 500 characters.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "site": {
+              "description": "Injections only, and optional there.",
+              "enum": [
+                "SITE_UNSPECIFIED",
+                "SITE_ABDOMEN_UPPER_LEFT",
+                "SITE_ABDOMEN_UPPER_RIGHT",
+                "SITE_ABDOMEN_LOWER_LEFT",
+                "SITE_ABDOMEN_LOWER_RIGHT",
+                "SITE_THIGH_LEFT",
+                "SITE_THIGH_RIGHT",
+                "SITE_ARM_LEFT_BACK",
+                "SITE_ARM_RIGHT_BACK"
+              ],
+              "type": "string"
+            },
+            "takenAt": {
+              "description": "From 2000-01-01, and at most a day ahead.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "unlinked": {
+              "description": "\"Don't link\": the dose settles no scheduled dose.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "medicationId",
+            "takenAt",
+            "amountMinor"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "dose"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "list_doses",
     "description": "Lists the doses in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has its medication id, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), the injection site, the note and the scheduled dose it settles.",
     "method": "/glpbuddy.v1.GlpbuddyService/ListDoses",
@@ -77,6 +145,26 @@
     }
   },
   {
+    "name": "skip_occurrence",
+    "description": "Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder.",
+    "method": "/glpbuddy.v1.GlpbuddyService/SkipOccurrence",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The id of a pending scheduled dose.",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "list_upcoming",
     "description": "Lists the pending scheduled doses in the caller's own health record, soonest first, a page at a time, for one medication or every one, optionally between two instants. Each has its id, medication id, due time and planned amount in the unit's minor unit.",
     "method": "/glpbuddy.v1.GlpbuddyService/ListUpcoming",
@@ -110,6 +198,88 @@
           "type": "string"
         }
       },
+      "type": "object"
+    }
+  },
+  {
+    "name": "log_weight",
+    "description": "Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note.",
+    "method": "/glpbuddy.v1.GlpbuddyService/LogWeight",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "weight": {
+          "additionalProperties": false,
+          "description": "The weight measured.",
+          "properties": {
+            "measuredAt": {
+              "description": "From 2000-01-01, and at most a day ahead.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "note": {
+              "description": "Optional; at most 500 characters.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "weight": {
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "grams",
+                          "centiPounds"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "grams"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "centiPounds"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "description": "The value, in one of its two units.",
+              "properties": {
+                "centiPounds": {
+                  "description": "Pounds as hundredths (177.5 lb is 17750); stones are typed as pounds.",
+                  "maximum": 110231,
+                  "minimum": 4410,
+                  "type": "integer"
+                },
+                "grams": {
+                  "description": "Kilograms as grams (80.5 kg is 80500).",
+                  "maximum": 500000,
+                  "minimum": 20000,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "measuredAt",
+            "weight"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "weight"
+      ],
       "type": "object"
     }
   },
@@ -205,6 +375,76 @@
     }
   },
   {
+    "name": "log_side_effects",
+    "description": "Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note.",
+    "method": "/glpbuddy.v1.GlpbuddyService/LogSideEffects",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "builtin": {
+          "description": "Built-in effects felt.",
+          "items": {
+            "enum": [
+              "BUILTIN_EFFECT_NAUSEA",
+              "BUILTIN_EFFECT_VOMITING",
+              "BUILTIN_EFFECT_DIARRHOEA",
+              "BUILTIN_EFFECT_CONSTIPATION",
+              "BUILTIN_EFFECT_HEARTBURN_OR_REFLUX",
+              "BUILTIN_EFFECT_STOMACH_PAIN",
+              "BUILTIN_EFFECT_BLOATING",
+              "BUILTIN_EFFECT_BURPING",
+              "BUILTIN_EFFECT_REDUCED_APPETITE",
+              "BUILTIN_EFFECT_FATIGUE",
+              "BUILTIN_EFFECT_HEADACHE",
+              "BUILTIN_EFFECT_DIZZINESS",
+              "BUILTIN_EFFECT_INJECTION_SITE_REACTION",
+              "BUILTIN_EFFECT_HAIR_THINNING"
+            ],
+            "type": "string"
+          },
+          "maxItems": 14,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "note": {
+          "description": "Optional; at most 500 characters.",
+          "maxLength": 500,
+          "type": "string"
+        },
+        "occurredAt": {
+          "description": "From 2000-01-01, and at most a day ahead.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "severity": {
+          "description": "Optional; unspecified for none.",
+          "enum": [
+            "SEVERITY_UNSPECIFIED",
+            "SEVERITY_MILD",
+            "SEVERITY_MODERATE",
+            "SEVERITY_SEVERE"
+          ],
+          "type": "string"
+        },
+        "typeIds": {
+          "description": "Ids of the caller's own effect names.",
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "occurredAt"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "list_side_effects",
     "description": "Lists the side effects in the caller's own health record, newest first, a page at a time, optionally between two instants. Each has the effect, the time, the severity, the note and the dose taken within 7 days before it; every page also counts each effect over the whole range.",
     "method": "/glpbuddy.v1.GlpbuddyService/ListSideEffects",
@@ -233,6 +473,144 @@
           "type": "string"
         }
       },
+      "type": "object"
+    }
+  },
+  {
+    "name": "log_intake",
+    "description": "Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note.",
+    "method": "/glpbuddy.v1.GlpbuddyService/LogIntake",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "intake": {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "proteinGrams",
+                      "caloriesKcal"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "proteinGrams",
+                      "water"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "caloriesKcal",
+                      "water"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "anyOf": [
+                {
+                  "required": [
+                    "proteinGrams"
+                  ]
+                },
+                {
+                  "required": [
+                    "caloriesKcal"
+                  ]
+                },
+                {
+                  "required": [
+                    "water"
+                  ]
+                }
+              ]
+            }
+          ],
+          "description": "The intake.",
+          "properties": {
+            "at": {
+              "description": "From 2000-01-01, and at most a day ahead.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "caloriesKcal": {
+              "description": "Whole kilocalories.",
+              "maximum": 20000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "note": {
+              "description": "Optional; at most 500 characters.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "proteinGrams": {
+              "description": "Whole grams.",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "water": {
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "millilitres",
+                          "centiFluidOunces"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "millilitres"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "centiFluidOunces"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "description": "Water, in one of its two units.",
+              "properties": {
+                "centiFluidOunces": {
+                  "description": "US fluid ounces as hundredths (8 fl oz is 800).",
+                  "maximum": 33814,
+                  "minimum": 4,
+                  "type": "integer"
+                },
+                "millilitres": {
+                  "description": "Millilitres.",
+                  "maximum": 10000,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "at"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "intake"
+      ],
       "type": "object"
     }
   },

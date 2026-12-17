@@ -81,6 +81,7 @@ service GlpbuddyService {
   // Records a dose taken.
   rpc LogDose(LogDoseRequest) returns (LogDoseResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy."};
   }
 
   // Replaces a dose's fields.
@@ -148,6 +149,7 @@ service GlpbuddyService {
   // Marks a pending scheduled dose skipped; the dose plan does not move on.
   rpc SkipOccurrence(SkipOccurrenceRequest) returns (SkipOccurrenceResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Marks a pending scheduled dose in the caller's own health record as skipped, by its id as list_upcoming gives it, and returns it. A skipped dose does not advance the dose plan and sends no reminder."};
   }
 
   // Lists the caller's pending scheduled doses in a range, soonest first, a page at a time.
@@ -169,6 +171,7 @@ service GlpbuddyService {
   // Records a weight.
   rpc LogWeight(LogWeightRequest) returns (LogWeightResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note."};
   }
 
   // Returns one of the caller's weights.
@@ -209,6 +212,7 @@ service GlpbuddyService {
   // Records side effects: one entry per effect picked, all at one moment, with one severity and note.
   rpc LogSideEffects(LogSideEffectsRequest) returns (LogSideEffectsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note."};
   }
 
   // Returns one of the caller's side effects, with the dose it came after when that dose was within 7 days.
@@ -246,6 +250,7 @@ service GlpbuddyService {
   // Records an intake: protein, calories or water.
   rpc LogIntake(LogIntakeRequest) returns (LogIntakeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.mcp_tool) = {description: "Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note."};
   }
 
   // Returns one of the caller's intakes.
@@ -406,10 +411,12 @@ message Mass {
 message MassInput {
   oneof value {
     option (buf.validate.oneof).required = true;
+    // Kilograms as grams (80.5 kg is 80500).
     int64 grams = 1 [(buf.validate.field).int64 = {
       gte: 20000
       lte: 500000
     }];
+    // Pounds as hundredths (177.5 lb is 17750); stones are typed as pounds.
     int64 centi_pounds = 2 [(buf.validate.field).int64 = {
       gte: 4410
       lte: 110231
@@ -674,6 +681,7 @@ message Dose {
 
 // A dose as the person writes it.
 message DoseFields {
+  // The id of one of the caller's medications.
   string medication_id = 1 [(buf.validate.field).string = {
     min_len: 1
     max_len: 64
@@ -688,18 +696,21 @@ message DoseFields {
       expression: "this <= now + duration('86400s')"
     }
   ];
+  // In the medication unit's minor unit: micrograms for mg and mcg (0.25 mg is 250), thousandths for units and ml.
   int64 amount_minor = 3 [(buf.validate.field).int64 = {
     gt: 0
     lte: 1000000000
   }];
   // Injections only, and optional there.
   Site site = 4 [(buf.validate.field).enum.defined_only = true];
+  // Optional; at most 500 characters.
   string note = 5 [(buf.validate.field).string.max_len = 500];
   // "Don't link": the dose settles no scheduled dose.
   bool unlinked = 6;
 }
 
 message LogDoseRequest {
+  // The dose taken.
   DoseFields dose = 1 [(buf.validate.field).required = true];
 }
 
@@ -1057,6 +1068,7 @@ message ResumeScheduleRequest {
 message ResumeScheduleResponse {}
 
 message SkipOccurrenceRequest {
+  // The id of a pending scheduled dose.
   string id = 1 [(buf.validate.field).string = {
     min_len: 1
     max_len: 64
@@ -1152,11 +1164,14 @@ message WeightFields {
       expression: "this <= now + duration('86400s')"
     }
   ];
+  // The value, in one of its two units.
   MassInput weight = 2 [(buf.validate.field).required = true];
+  // Optional; at most 500 characters.
   string note = 3 [(buf.validate.field).string.max_len = 500];
 }
 
 message LogWeightRequest {
+  // The weight measured.
   WeightFields weight = 1 [(buf.validate.field).required = true];
 }
 
@@ -1500,6 +1515,7 @@ message LogSideEffectsRequest {
     message: "pick at least one effect"
     expression: "size(this.builtin) + size(this.type_ids) > 0"
   };
+  // Built-in effects felt.
   repeated BuiltinEffect builtin = 1 [(buf.validate.field).repeated = {
     max_items: 14
     unique: true
@@ -1510,6 +1526,7 @@ message LogSideEffectsRequest {
       }
     }
   }];
+  // Ids of the caller's own effect names.
   repeated string type_ids = 2 [(buf.validate.field).repeated = {
     max_items: 30
     unique: true
@@ -1530,7 +1547,9 @@ message LogSideEffectsRequest {
       expression: "this <= now + duration('86400s')"
     }
   ];
+  // Optional; unspecified for none.
   Severity severity = 4 [(buf.validate.field).enum.defined_only = true];
+  // Optional; at most 500 characters.
   string note = 5 [(buf.validate.field).string.max_len = 500];
 }
 
@@ -1643,10 +1662,12 @@ message Volume {
 message VolumeInput {
   oneof value {
     option (buf.validate.oneof).required = true;
+    // Millilitres.
     int64 millilitres = 1 [(buf.validate.field).int64 = {
       gte: 1
       lte: 10000
     }];
+    // US fluid ounces as hundredths (8 fl oz is 800).
     int64 centi_fluid_ounces = 2 [(buf.validate.field).int64 = {
       gte: 4
       lte: 33814
@@ -1668,6 +1689,7 @@ message IntakeFields {
       gte: 1
       lte: 20000
     }];
+    // Water, in one of its two units.
     VolumeInput water = 3;
   }
   // From 2000-01-01, and at most a day ahead.
@@ -1680,6 +1702,7 @@ message IntakeFields {
       expression: "this <= now + duration('86400s')"
     }
   ];
+  // Optional; at most 500 characters.
   string note = 5 [(buf.validate.field).string.max_len = 500];
 }
 
@@ -1699,6 +1722,7 @@ message Intake {
 }
 
 message LogIntakeRequest {
+  // The intake.
   IntakeFields intake = 1 [(buf.validate.field).required = true];
 }
 
