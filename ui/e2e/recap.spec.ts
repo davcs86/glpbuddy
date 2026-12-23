@@ -19,7 +19,10 @@ async function doseOn(page: Page, amount: string, days: number, site?: string) {
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('09:00');
-	if (site) await page.getByRole('radio', { name: new RegExp(`^${site},`) }).check();
+	if (site) {
+		await page.getByText('All sites as a list').click();
+		await page.getByRole('radio', { name: new RegExp(`^${site},`) }).check();
+	}
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 }

@@ -42,6 +42,7 @@ test('sites are switched off, the next one follows, and the last one stays on', 
 
 	// The dose form offers the sites that are on.
 	await hydrated(page, '/doses/new');
+	await page.getByText('All sites as a list').click();
 	await expect(page.getByRole('radio', { name: 'Left thigh, not used yet, Next' })).toBeChecked();
 	await expect(page.getByRole('radio', { name: /Abdomen/ })).toHaveCount(0);
 });

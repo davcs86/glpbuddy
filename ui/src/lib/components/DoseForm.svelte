@@ -56,6 +56,7 @@
 
 <FormErrorSummary errors={summary} title="Check the fields with a message." />
 {#if medications.length === 1}
+	<p class="wrap-anywhere"><span class="font-semibold">{medications[0].name}</span> · {medications[0].routeWord}</p>
 	<input type="hidden" name="medication" value={medications[0].id} />
 {:else}
 	<RadioGroup.Root
