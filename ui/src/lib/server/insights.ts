@@ -20,6 +20,8 @@ export const INSIGHTS_SENTENCE =
 const onDate = (date: string, opts: Intl.DateTimeFormatOptions) =>
 	new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...opts }).format(Date.parse(`${date}T12:00:00Z`));
 const short = (date: string) => onDate(date, { day: 'numeric', month: 'short' });
+/** A count with its word: "1 dose", "8 doses". */
+const some = (n: number | string, one: string) => `${n} ${String(n) === '1' ? one : `${one}s`}`;
 const full = (date: string) => onDate(date, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** "2026-09" as "September 2026". */
@@ -49,6 +51,7 @@ export function insightsView(
 			dates: `${short(p.fromDate)} – ${p.toDate === o.today ? '…' : short(p.toDate)}`,
 			doses: p.doses,
 			weeks: weeksOf(p.days),
+			count: `${some(p.doses, 'dose')} in ${some(weeksOf(p.days), 'week')}`,
 			weights: start && end ? `${formatMass(start, o.weightUnit, false)} → ${formatMass(end, o.weightUnit, false)}` : null,
 			change: change ? formatChange(change, o.weightUnit) : null,
 			perWeek: perWeek ? formatChange(perWeek, o.weightUnit) : null,
@@ -63,6 +66,7 @@ export function insightsView(
 				label: SITES[s.site - 1]?.label ?? '',
 				injections: s.injections,
 				last: full(s.lastDate),
+				count: `${some(s.injections, 'injection')} · last ${s.lastDate.slice(0, 4) === o.today.slice(0, 4) ? short(s.lastDate) : full(s.lastDate)}`,
 				effects: counts(s.sideEffects) || 'none logged',
 				bar: s.injections / most
 			}))

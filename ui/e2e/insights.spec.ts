@@ -14,8 +14,10 @@ async function doseOn(page: Page, amount: string, days: number, site?: string, m
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('09:00');
 	if (site) {
-		await page.getByText('All sites as a list').click();
-		await page.getByRole('radio', { name: new RegExp(`^${site},`) }).check();
+		// Folded once JavaScript runs, open without it.
+		const choice = page.getByRole('radio', { name: new RegExp(`^${site},`) });
+		if (!(await choice.isVisible())) await page.getByText('All sites as a list').click();
+		await choice.check();
 	}
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
@@ -81,7 +83,7 @@ test('progress by dose and by site', async ({ browser, page }) => {
 	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} – …$/);
 	await expect(rows.nth(2).getByRole('cell').nth(1)).toHaveText('4');
 	await expect(rows.nth(2).getByRole('cell').nth(3)).toContainText('→');
-	await expect(dose.locator('svg[aria-hidden="true"]')).toHaveCount(2);
+	await expect(dose.getByRole('table').locator('svg[aria-hidden="true"]')).toHaveCount(2);
 
 	const sites = block(page, 'By injection site');
 	await expect(sites.getByRole('row')).toHaveCount(3);
@@ -95,6 +97,31 @@ test('progress by dose and by site', async ({ browser, page }) => {
 	await expect(months.getByRole('listitem')).toHaveCount(1);
 	await expect(months.getByRole('listitem')).toHaveText(/^\w+ \d{4}: Nausea 1$/);
 	await expect(page.getByText('No doses in this range.')).toHaveCount(0);
+
+	// Below 1024 px every row is a block with all of its figures; from there the table has the room for them.
+	for (const width of [360, 768, 1023]) {
+		await page.setViewportSize({ width, height: 900 });
+		await expect(page.getByRole('table')).toHaveCount(0);
+		const periods = dose.getByRole('listitem');
+		await expect(periods).toHaveCount(2);
+		await expect(periods.nth(0).getByRole('heading', { level: 3 })).toHaveText(/^0\.25 mg \d+ \w{3,4} – \d+ \w{3,4}$/);
+		await expect(periods.nth(0)).toContainText('4 doses in 4 weeks');
+		await expect(periods.nth(0)).toContainText('82 kg → 81 kg');
+		await expect(periods.nth(0)).toContainText(/−1 kg · −[\d.]+ kg per week/);
+		const used = sites.getByRole('listitem');
+		await expect(used).toHaveCount(2);
+		await expect(used.nth(1).getByRole('heading', { level: 3 })).toHaveText('Left thigh');
+		await expect(used.nth(1)).toContainText(/4 injections · last \d+ \w{3,4}/);
+		await expect(used.nth(1)).toContainText('Side effects within 7 days after: Nausea 1');
+		await expect(used.nth(0)).toContainText('Side effects within 7 days after: none logged');
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+	}
+	await page.setViewportSize({ width: 1024, height: 900 });
+	await expect(dose.getByRole('listitem')).toHaveCount(0);
+	for (const name of ['By dose', 'By injection site']) {
+		const table = page.getByRole('region', { name });
+		expect(await table.evaluate((e) => e.scrollWidth - e.clientWidth), name).toBe(0);
+	}
 });
 
 test('ranges', async ({ browser, page }) => {
