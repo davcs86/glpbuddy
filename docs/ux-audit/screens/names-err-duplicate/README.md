@@ -1,0 +1,41 @@
+# Your own names, a name used twice
+
+`/side-effects/names` · sutton, a member
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** Says that the name is already there.
+
+**Verdict:** Clear.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented
+
+<img src="before/phone-390-light.webp" width="260" alt="Your own names, a name used twice, phone-390-light">
+
+### phone-390-dark
+
+- **minor:** [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented
+
+<img src="before/phone-390-dark.webp" width="260" alt="Your own names, a name used twice, phone-390-dark">
+
+### tablet-768-light
+
+No finding in this capture.
+
+<img src="before/tablet-768-light.webp" width="720" alt="Your own names, a name used twice, tablet-768-light">
+
+### desktop-1280-light
+
+No finding in this capture.
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Your own names, a name used twice, desktop-1280-light">

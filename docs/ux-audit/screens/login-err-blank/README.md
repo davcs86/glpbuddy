@@ -1,0 +1,41 @@
+# Sign in, nothing typed
+
+`/login` · signed out · kit-owned screen
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** Nothing is sent.
+
+**Verdict:** The browser's bubble answers instead of the page.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble
+
+<img src="before/phone-390-light.webp" width="260" alt="Sign in, nothing typed, phone-390-light">
+
+### phone-390-dark
+
+- **minor:** [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble
+
+<img src="before/phone-390-dark.webp" width="260" alt="Sign in, nothing typed, phone-390-dark">
+
+### tablet-768-light
+
+- **minor:** [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble
+
+<img src="before/tablet-768-light.webp" width="720" alt="Sign in, nothing typed, tablet-768-light">
+
+### desktop-1280-light
+
+- **minor:** [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Sign in, nothing typed, desktop-1280-light">

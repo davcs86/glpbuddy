@@ -1,0 +1,42 @@
+# Intake, a quick add of water while the API is down
+
+`/intake` · riley, a member with six months of entries
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** Plain words. The API was down.
+
+**Verdict:** One tap on +250 ml loses the page.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| major | [GB-02](../../README.md#gb-02) When the service or the connection fails, a form on a page takes the page and the typing with it | open |
+| major | [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **major:** [GB-02](../../README.md#gb-02) When the service or the connection fails, a form on a page takes the page and the typing with it; [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
+
+<img src="before/phone-390-light.webp" width="260" alt="Intake, a quick add of water while the API is down, phone-390-light">
+
+### phone-390-dark
+
+- **major:** [GB-02](../../README.md#gb-02) When the service or the connection fails, a form on a page takes the page and the typing with it; [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
+
+<img src="before/phone-390-dark.webp" width="260" alt="Intake, a quick add of water while the API is down, phone-390-dark">
+
+### tablet-768-light
+
+- **major:** [GB-02](../../README.md#gb-02) When the service or the connection fails, a form on a page takes the page and the typing with it; [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
+
+<img src="before/tablet-768-light.webp" width="720" alt="Intake, a quick add of water while the API is down, tablet-768-light">
+
+### desktop-1280-light
+
+- **major:** [GB-02](../../README.md#gb-02) When the service or the connection fails, a form on a page takes the page and the typing with it; [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Intake, a quick add of water while the API is down, desktop-1280-light">

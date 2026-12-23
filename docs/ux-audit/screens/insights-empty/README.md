@@ -1,0 +1,77 @@
+# Insights, nothing logged
+
+`/insights` · quinn, a member with an empty record
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** Each card says that there is nothing in this range.
+
+**Verdict:** Clear.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone
+
+<img src="before/phone-390-light.webp" width="260" alt="Insights, nothing logged, phone-390-light">
+
+### phone-390-dark
+
+- **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone
+
+<img src="before/phone-390-dark.webp" width="260" alt="Insights, nothing logged, phone-390-dark">
+
+### phone-360-light
+
+- **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone
+
+<img src="before/phone-360-light.webp" width="260" alt="Insights, nothing logged, phone-360-light">
+
+### reflow-320-light
+
+No finding in this capture.
+
+<img src="before/reflow-320-light.webp" width="260" alt="Insights, nothing logged, reflow-320-light">
+
+### landscape-844-light
+
+No finding in this capture.
+
+<img src="before/landscape-844-light.webp" width="720" alt="Insights, nothing logged, landscape-844-light">
+
+### tablet-768-light
+
+No finding in this capture.
+
+<img src="before/tablet-768-light.webp" width="720" alt="Insights, nothing logged, tablet-768-light">
+
+### tablet-1024-light
+
+No finding in this capture.
+
+<img src="before/tablet-1024-light.webp" width="720" alt="Insights, nothing logged, tablet-1024-light">
+
+### desktop-1280-light
+
+No finding in this capture.
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Insights, nothing logged, desktop-1280-light">
+
+### desktop-1280-dark
+
+No finding in this capture.
+
+<img src="before/desktop-1280-dark.webp" width="720" alt="Insights, nothing logged, desktop-1280-dark">
+
+### desktop-1920-light
+
+No finding in this capture.
+
+<img src="before/desktop-1920-light.webp" width="720" alt="Insights, nothing logged, desktop-1920-light">

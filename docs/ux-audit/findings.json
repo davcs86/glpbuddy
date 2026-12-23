@@ -1,0 +1,4074 @@
+{
+ "repo": "glpbuddy",
+ "title": "glpbuddy UX audit",
+ "views": [
+  {
+   "id": "login",
+   "title": "Sign in",
+   "route": "/login",
+   "who": "signed out",
+   "kit": true,
+   "works": "Two labelled fields, one filled button and the app's name; nothing else competes.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "login-refused",
+   "title": "Sign in, wrong password",
+   "route": "/login",
+   "who": "signed out",
+   "kit": true,
+   "works": "The username is kept and the refusal stands above the fields without saying which of the two was wrong.",
+   "verdict": "The sentence is not the fixed one."
+  },
+  {
+   "id": "login-err-blank",
+   "title": "Sign in, nothing typed",
+   "route": "/login",
+   "who": "signed out",
+   "kit": true,
+   "works": "Nothing is sent.",
+   "verdict": "The browser's bubble answers instead of the page."
+  },
+  {
+   "id": "login-err-limit",
+   "title": "Sign in, too many attempts (the answer made in the browser)",
+   "route": "/login",
+   "who": "signed out",
+   "kit": true,
+   "works": "Says that there were too many attempts. The answer was made in the browser: the real limit is shared with the other jobs on this bench.",
+   "verdict": "The sentence has no time in it."
+  },
+  {
+   "id": "login-err-server",
+   "title": "Sign in, the API is down",
+   "route": "/login",
+   "who": "signed out",
+   "kit": true,
+   "works": "Stays on the page and says the service is not responding. The UI ran against an API that was down.",
+   "verdict": "The password is cleared although it was not the problem."
+  },
+  {
+   "id": "not-found",
+   "title": "Unknown page, signed in",
+   "route": "/no-such-page",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "Answers 404 and says the page was not found.",
+   "verdict": "A bare page with no way back."
+  },
+  {
+   "id": "entry-not-found",
+   "title": "An entry that does not exist",
+   "route": "/weight/no-such-entry",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "An entry that is not the person's reads the same as one that does not exist, as the rule asks.",
+   "verdict": "A bare page with no way back."
+  },
+  {
+   "id": "medication-err-not-found",
+   "title": "A medication that does not exist",
+   "route": "/medications/no-such-medication",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "Reads the same as another person's medication, as the rule asks.",
+   "verdict": "A bare page with no way back."
+  },
+  {
+   "id": "no-access-admin",
+   "title": "A member opens the users page",
+   "route": "/admin/users",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "A member is refused and nothing about users is shown.",
+   "verdict": "A bare page with no way back."
+  },
+  {
+   "id": "no-access-record",
+   "title": "An administrator without a record opens Weight",
+   "route": "/",
+   "who": "morgan, administrator",
+   "kit": false,
+   "works": "An administrator without a record is sent to a page of the app that says why there is nothing to see.",
+   "verdict": "Works; the kindest refusal in the app."
+  },
+  {
+   "id": "no-access-role",
+   "title": "An account with no role opens Timeline",
+   "route": "/",
+   "who": "jordan, no role",
+   "kit": false,
+   "works": "The person is not shown an error code.",
+   "verdict": "The sentence is wrong for them, and its button leads to a refusal."
+  },
+  {
+   "id": "api-down",
+   "title": "The API cannot be reached",
+   "route": "/",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "Says that the service is not responding and to try again, in plain words.",
+   "verdict": "A bare page with no navigation and no Try again."
+  },
+  {
+   "id": "load-err-home",
+   "title": "Home, loaded while the API is down",
+   "route": "/",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "Plain words, no code from the server.",
+   "verdict": "A bare page with no Try again."
+  },
+  {
+   "id": "nav-err-timeline",
+   "title": "Timeline, opened from the menu while the API is down",
+   "route": "/timeline",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "The address stays that of the page asked for, so a reload is enough.",
+   "verdict": "The navigation is gone, so the person leaves the app to come back."
+  },
+  {
+   "id": "account",
+   "title": "Account",
+   "route": "/account",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "Roles, single sign-on, password and devices each have a card; this device is marked.",
+   "verdict": "Complete, and long once there are many devices."
+  },
+  {
+   "id": "account-err-mismatch",
+   "title": "Account, the two new passwords differ",
+   "route": "/account",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "The refusal is on the field that has to change.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "account-err-wrong",
+   "title": "Account, the current password is wrong",
+   "route": "/account",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "Nothing is changed and the form stays.",
+   "verdict": "Does not say which password is wrong."
+  },
+  {
+   "id": "more-sheet",
+   "title": "More sheet",
+   "route": "/account",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Every page is one tap away, targets are 48 px and the sheet scrolls.",
+   "verdict": "A list of 13 equal lines to read through."
+  },
+  {
+   "id": "more-sheet-both",
+   "title": "More sheet, a person with both roles",
+   "route": "/",
+   "who": "marlowe, both roles",
+   "kit": false,
+   "works": "Everything an administrator who also keeps a record needs is here.",
+   "verdict": "Two jobs mixed in one list of 16."
+  },
+  {
+   "id": "more-sheet-admin",
+   "title": "More sheet, an administrator without a record",
+   "route": "/",
+   "who": "morgan, administrator",
+   "kit": false,
+   "works": "Short: only what the role allows.",
+   "verdict": "Home is missing, so there is no way back to it."
+  },
+  {
+   "id": "side-nav-both",
+   "title": "Side navigation, a person with both roles",
+   "route": "/sites",
+   "who": "marlowe, both roles",
+   "kit": false,
+   "works": "Primary pages stand first, above a rule.",
+   "verdict": "The last entries, Sign out among them, are below the fold."
+  },
+  {
+   "id": "theme-sheet",
+   "title": "Change theme sheet",
+   "route": "/account",
+   "who": "riley, a member with six months of entries",
+   "kit": true,
+   "works": "Three choices with the current one marked; applied at once.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "admin-users",
+   "title": "Users",
+   "route": "/admin/users",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "State and roles are chips with words, not colours alone.",
+   "verdict": "On a phone the actions are out of sight."
+  },
+  {
+   "id": "admin-users-add",
+   "title": "Add user sheet",
+   "route": "/admin/users/new",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Four fields and the roles, one filled button.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "admin-users-add-page",
+   "title": "Add user, as a page (no-JS route)",
+   "route": "/admin/users/new",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "The same form works as a page without JavaScript.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "admin-users-add-refused",
+   "title": "Add user sheet, refused",
+   "route": "/admin/users/new",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "The sheet stays open with what was typed.",
+   "verdict": "Tells one problem at a time."
+  },
+  {
+   "id": "admin-users-roles",
+   "title": "Roles sheet of a user",
+   "route": "/admin/users",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Both roles are listed with the current ones ticked.",
+   "verdict": "Clear, but nothing says what a role allows."
+  },
+  {
+   "id": "admin-users-password",
+   "title": "Reset password sheet",
+   "route": "/admin/users/[id]/password",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Names the person in the title and asks for one thing.",
+   "verdict": "The buttons are laid out unlike those of every other sheet."
+  },
+  {
+   "id": "admin-users-relink",
+   "title": "Change single sign-on sheet",
+   "route": "/admin/users/[id]/relink",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Names the person and says what the value is.",
+   "verdict": "The button's label touches its edges, and the words are the program's."
+  },
+  {
+   "id": "admin-users-unlink",
+   "title": "Unlink single sign-on dialog",
+   "route": "/admin/users",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Says what will happen before it does.",
+   "verdict": "Clear words; from a tablet up the buttons stand the other way round than in a sheet."
+  },
+  {
+   "id": "admin-roles",
+   "title": "Roles",
+   "route": "/admin/roles",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Each role with what it allows.",
+   "verdict": "Correct, drawn as cards inside a table, in the program's words."
+  },
+  {
+   "id": "users-err-duplicate",
+   "title": "Add user sheet, the username is taken",
+   "route": "/admin/users/new",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "The sheet and every value stay.",
+   "verdict": "The message is at the top, away from the username."
+  },
+  {
+   "id": "users-err-password",
+   "title": "Reset password sheet, too short",
+   "route": "/admin/users/[id]/password",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Says the shortest length allowed.",
+   "verdict": "Says the rule twice."
+  },
+  {
+   "id": "users-err-last-admin",
+   "title": "Users, the last administrator cannot be disabled",
+   "route": "/admin/users",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "The server refuses, so the app cannot lock itself out.",
+   "verdict": "The refusal is off screen in a long list."
+  },
+  {
+   "id": "users-toast-disabled",
+   "title": "Toast: a user disabled, with Undo",
+   "route": "/admin/users",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Names the person and offers Undo; the row changes at once.",
+   "verdict": "The model for the app's own toasts."
+  },
+  {
+   "id": "users-toast-undone",
+   "title": "Toast: after Undo",
+   "route": "/admin/users",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Undo works in one tap and says so.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "users-toast-added",
+   "title": "Toast: User added",
+   "route": "/admin/users",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Short, and the new person is in the list.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "users-toast-password",
+   "title": "Toast: Password reset",
+   "route": "/admin/users",
+   "who": "morgan, administrator",
+   "kit": true,
+   "works": "Names the person whose password was reset.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "home",
+   "title": "Home",
+   "route": "/",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The next dose and its button come first; the estimate carries its sentence; no judgement of the weight.",
+   "verdict": "The right order; long on a phone and half empty on a desktop."
+  },
+  {
+   "id": "home-first-view",
+   "title": "Home, what the first screen holds",
+   "route": "/",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Next dose, the suggested site and the start of the level fit the first screen.",
+   "verdict": "Does its main job without scrolling."
+  },
+  {
+   "id": "home-busy",
+   "title": "Home, several medications, a dose due and a question",
+   "route": "/",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "The question comes first, a late dose says \"Due since\", and only the first Log dose is filled.",
+   "verdict": "Holds up with three medications, except for the chart and the dates of the latest entries."
+  },
+  {
+   "id": "home-welcome",
+   "title": "Home, first sign-in: the welcome form",
+   "route": "/",
+   "who": "casey, a new member",
+   "kit": false,
+   "works": "Says who can read the record before it asks for anything; guesses the time zone.",
+   "verdict": "Honest and complete; the units take most of the page."
+  },
+  {
+   "id": "home-welcome-refused",
+   "title": "Home, welcome form refused",
+   "route": "/",
+   "who": "casey, a new member",
+   "kit": false,
+   "works": "The message is on the field and every choice is kept.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "home-no-medication",
+   "title": "Home, no medication yet",
+   "route": "/",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "One clear next step, Add medication, before anything else.",
+   "verdict": "A good first run."
+  },
+  {
+   "id": "home-no-schedule",
+   "title": "Home, a medication without a schedule",
+   "route": "/",
+   "who": "reese, a member without a schedule",
+   "kit": false,
+   "works": "Offers both Log dose and Set a schedule, so a schedule is not forced.",
+   "verdict": "Clear, but it does not say when the last dose was."
+  },
+  {
+   "id": "home-manager",
+   "title": "Home, an account that manages people",
+   "route": "/",
+   "who": "morgan, administrator",
+   "kit": false,
+   "works": "Says that the account has no record of its own and leads to the users.",
+   "verdict": "The page is clear; the tab bar holds one tab."
+  },
+  {
+   "id": "home-no-role",
+   "title": "Home, an account with no role",
+   "route": "/",
+   "who": "jordan, no role",
+   "kit": false,
+   "works": "Signing in works and the person is not shown an error.",
+   "verdict": "Says something untrue: this account manages nobody."
+  },
+  {
+   "id": "timeline",
+   "title": "Timeline",
+   "route": "/timeline",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Grouped by day with a day total; an entry that came through MCP says so.",
+   "verdict": "Easy to read once past the controls."
+  },
+  {
+   "id": "timeline-first-view",
+   "title": "Timeline, what the first screen holds",
+   "route": "/timeline",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The range is one tap and the current one is marked.",
+   "verdict": "Controls fill almost half of the screen."
+  },
+  {
+   "id": "timeline-custom",
+   "title": "Timeline, custom range",
+   "route": "/timeline?range=custom&from=2026-12-03&to=2026-12-09",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The typed dates stay in the fields and in the address.",
+   "verdict": "Two buttons with the same name."
+  },
+  {
+   "id": "timeline-nothing",
+   "title": "Timeline, nothing in the range",
+   "route": "/timeline?range=custom&from=2020-01-01&to=2020-01-05",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says \"Nothing in this range\", which differs from never having logged.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "timeline-empty",
+   "title": "Timeline, nothing logged yet",
+   "route": "/timeline",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says \"Nothing logged yet\" without blame.",
+   "verdict": "Offers no next step."
+  },
+  {
+   "id": "dose-log",
+   "title": "Log dose sheet",
+   "route": "/doses/new?medication=[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Amount, date, time and site are filled in, so Save alone is often enough.",
+   "verdict": "Correct defaults, but Save is a screen and a half away."
+  },
+  {
+   "id": "dose-log-end",
+   "title": "Log dose sheet, scrolled to Save",
+   "route": "/doses/new?medication=[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Save and Cancel are 56 px and sit together.",
+   "verdict": "Only reached after the whole list of sites."
+  },
+  {
+   "id": "dose-log-refused",
+   "title": "Log dose from Home, refused: the sheet is gone",
+   "route": "/doses/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The typed values are kept and the message is on the field.",
+   "verdict": "The sheet is gone and Home with it."
+  },
+  {
+   "id": "dose-log-refused-sheet",
+   "title": "Log dose from Timeline, refused in the sheet",
+   "route": "/doses/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The sheet, every value and the message on the field.",
+   "verdict": "How every refusal should look."
+  },
+  {
+   "id": "dose-log-several",
+   "title": "Log dose sheet, several medications",
+   "route": "/doses/new",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "Each choice names the medication, how it is taken and its unit; the amount follows the choice.",
+   "verdict": "Clear, and longer still."
+  },
+  {
+   "id": "dose-log-page",
+   "title": "Log dose, as a page (no-JS route)",
+   "route": "/doses/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The same form works as a page without JavaScript.",
+   "verdict": "Works; fields stretch across a desktop."
+  },
+  {
+   "id": "dose-edit",
+   "title": "Edit dose sheet",
+   "route": "/doses/[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Everything can be corrected in the same form that recorded it.",
+   "verdict": "Complete."
+  },
+  {
+   "id": "dose-edit-delete",
+   "title": "Edit dose sheet, delete confirm",
+   "route": "/doses/[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Delete takes a second press that names what goes.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "dose-skip",
+   "title": "Skip this dose sheet",
+   "route": "/medications/[id]/schedule/occurrences/[id]/skip",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says what skipping does to the timeline and to the plan before asking.",
+   "verdict": "Clear words; there is no way back afterwards."
+  },
+  {
+   "id": "dose-question",
+   "title": "Late or early question sheet",
+   "route": "/doses/[id]/question",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "Both answers show the date they lead to, neither is chosen for the person, and it can wait.",
+   "verdict": "The clearest question in the app."
+  },
+  {
+   "id": "dose-question-refused",
+   "title": "Late or early question sheet, refused",
+   "route": "/doses/[id]/question",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "Asks for a choice and keeps the sheet.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "question-err-lapsed",
+   "title": "Question sheet, answered elsewhere in the meantime",
+   "route": "/doses/[id]/question",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Says that the question has lapsed.",
+   "verdict": "Under a title that talks about fields, with a form that can no longer work."
+  },
+  {
+   "id": "skip-err-gone",
+   "title": "Skip sheet, the dose is no longer due",
+   "route": "/medications/[id]/schedule/occurrences/[id]/skip",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Says why the dose can no longer be skipped.",
+   "verdict": "The button that cannot work stays."
+  },
+  {
+   "id": "dose-logged-toast",
+   "title": "Home after logging a dose, with the toast",
+   "route": "/",
+   "who": "reese, a member without a schedule",
+   "kit": false,
+   "works": "The sheet closes, Home is up to date and the toast is clear of the tabs.",
+   "verdict": "Home does not say that a dose was just taken, and draws a plan that does not exist."
+  },
+  {
+   "id": "dose-toast-saved",
+   "title": "Toast: Dose saved",
+   "route": "/timeline",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Short, readable, clear of the tabs; the timeline already shows the change.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "dose-toast-deleted",
+   "title": "Toast: Dose deleted",
+   "route": "/timeline",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The row is gone and the toast says so.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "dose-toast-skipped",
+   "title": "Toast: Dose skipped",
+   "route": "/",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Home moves on to the next dose at once.",
+   "verdict": "No way back is offered, and the new date is hard to place."
+  },
+  {
+   "id": "dose-toast-answer",
+   "title": "Toast: Answer saved",
+   "route": "/",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The question disappears from Home and the next dose follows the answer.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "dose-err-blank",
+   "title": "Log dose sheet, no amount and a date in the future",
+   "route": "/doses/new",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Both problems are told at once, above the form and on the fields.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "dose-err-server",
+   "title": "Log dose sheet from Home, saved while the API is down, seen from Save",
+   "route": "/doses/new?medication=[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The sheet and every value stay, and a message above the first field says that nothing was saved. The API was down.",
+   "verdict": "From Save the message cannot be seen: the tap looks as if it did nothing."
+  },
+  {
+   "id": "dose-lost-answer",
+   "title": "Log dose: the dose is stored, but the answer is lost",
+   "route": "/doses/new?medication=[id]",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The sheet and every value stay. The service stored the dose and the connection was dropped before the answer; the sheet is scrolled up to the message.",
+   "verdict": "Untrue: the dose is in the record, and saving again, as it says, stores a second one."
+  },
+  {
+   "id": "session-ended-toast",
+   "title": "Toast: Dose logged, after signing in again, though no dose was stored",
+   "route": "/",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The person lands on Home after signing in. The cookie was dropped while Log dose was open.",
+   "verdict": "Untrue: no dose was stored."
+  },
+  {
+   "id": "medications",
+   "title": "Medications",
+   "route": "/medications",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Name, route, amount and interval in one line; the two actions are real buttons.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "medications-several",
+   "title": "Medications, several and an archived one",
+   "route": "/medications",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "Long names wrap without breaking the row; archived ones stand apart.",
+   "verdict": "Clear, apart from a past \"Next dose\"."
+  },
+  {
+   "id": "medications-full",
+   "title": "Medications, eight active",
+   "route": "/medications",
+   "who": "blake, a member with eight medications",
+   "kit": false,
+   "works": "Add medication gives way to the reason why it is not there.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "medications-empty",
+   "title": "Medications, none yet",
+   "route": "/medications",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says there are none and offers the one next step.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "medication-add",
+   "title": "Add medication sheet",
+   "route": "/medications/new",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Search and list in one step; brand, substance and route in each line.",
+   "verdict": "Works; the list is long before anything is typed."
+  },
+  {
+   "id": "medication-add-chosen",
+   "title": "Add medication sheet, one chosen",
+   "route": "/medications/new",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Typing three letters leaves one line; the strengths of that medication open below it.",
+   "verdict": "A good flow."
+  },
+  {
+   "id": "medication-add-custom-refused",
+   "title": "Add medication sheet, something else, refused",
+   "route": "/medications/new",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "All problems are told at once and every value is kept.",
+   "verdict": "The messages are two screens apart."
+  },
+  {
+   "id": "medication-add-page",
+   "title": "Add medication, as a page (no-JS route)",
+   "route": "/medications/new",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "The same form works as a page without JavaScript.",
+   "verdict": "Works."
+  },
+  {
+   "id": "medication-edit",
+   "title": "Edit medication sheet, from the catalogue",
+   "route": "/medications/[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Archive says what it keeps: the doses stay on the timeline.",
+   "verdict": "Called Edit, with nothing to edit."
+  },
+  {
+   "id": "medication-edit-custom",
+   "title": "Edit medication sheet, your own",
+   "route": "/medications/[id]",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "The two values that make an estimate possible can be added later.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "medication-toast-added",
+   "title": "Toast: Medication added",
+   "route": "/medications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The new medication is in the list with Set a schedule beside it.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "medication-toast-saved",
+   "title": "Toast: Medication saved",
+   "route": "/medications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Short, and the row is up to date.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "medication-toast-archived",
+   "title": "Toast: Medication archived",
+   "route": "/medications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "It moves to Archived at once, with Restore beside it.",
+   "verdict": "The page says there are no medications above one that is listed."
+  },
+  {
+   "id": "medication-toast-deleted",
+   "title": "Toast: Medication deleted",
+   "route": "/medications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Only offered for a medication without doses.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "medication-toast-restored",
+   "title": "Toast: Medication restored",
+   "route": "/medications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Back in the list at once, and the row says \"Paused\".",
+   "verdict": "The toast does not say that the reminders stay off."
+  },
+  {
+   "id": "medication-err-limit",
+   "title": "Add medication, a ninth one, refused by the server",
+   "route": "/medications/new",
+   "who": "blake, a member with eight medications",
+   "kit": false,
+   "works": "Nothing typed is lost.",
+   "verdict": "The refusal is 1,488 px above the button that caused it."
+  },
+  {
+   "id": "medication-err-restore",
+   "title": "Medications, restoring a ninth one, refused",
+   "route": "/medications",
+   "who": "blake, a member with eight medications",
+   "kit": false,
+   "works": "The refusal stands beside the list it is about and says what to do.",
+   "verdict": "The sentence is on the page twice: above the list and in place of Add medication."
+  },
+  {
+   "id": "medication-err-none",
+   "title": "Add medication sheet, nothing chosen",
+   "route": "/medications/new",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says that a medication has to be chosen.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "schedule-edit",
+   "title": "Schedule sheet",
+   "route": "/medications/[id]/schedule",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The plan reads as steps, and the page says that the app suggests no dose.",
+   "verdict": "Complete; units are under the fields."
+  },
+  {
+   "id": "schedule-edit-end",
+   "title": "Schedule sheet, scrolled to Save",
+   "route": "/medications/[id]/schedule",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Shows the next dates before saving and says that only future doses change.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "schedule-new",
+   "title": "Schedule sheet, a new schedule",
+   "route": "/medications/[id]/schedule",
+   "who": "reese, a member without a schedule",
+   "kit": false,
+   "works": "Starts with a weekly interval and one open step.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "schedule-refused",
+   "title": "Schedule sheet, refused",
+   "route": "/medications/[id]/schedule",
+   "who": "reese, a member without a schedule",
+   "kit": false,
+   "works": "Every wrong step has its own message and nothing is lost.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "schedule-page",
+   "title": "Schedule, as a page (no-JS route)",
+   "route": "/medications/[id]/schedule",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The same form works as a page without JavaScript.",
+   "verdict": "Works; fields stretch across a desktop."
+  },
+  {
+   "id": "schedule-toast-saved",
+   "title": "Toast: Schedule saved",
+   "route": "/medications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Short, and the row shows the new plan.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "schedule-toast-paused",
+   "title": "Toast: Schedule paused",
+   "route": "/medications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The row says Paused at once.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "schedule-toast-resumed",
+   "title": "Toast: Schedule resumed",
+   "route": "/medications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The row shows the next date again.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight",
+   "title": "Weight",
+   "route": "/weight",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Points, trend and goal differ by shape, not by a colour that judges; the change is a plain number.",
+   "verdict": "A sound chart."
+  },
+  {
+   "id": "weight-six-months",
+   "title": "Weight, six months",
+   "route": "/weight?range=6m",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Each change of dose is a labelled line.",
+   "verdict": "The labels run into each other or stand over the wrong period, and the tones are hard to tell apart."
+  },
+  {
+   "id": "weight-data",
+   "title": "Weight, chart data open",
+   "route": "/weight",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The chart's numbers as a table on the same page, trend and dose included.",
+   "verdict": "Right to have it; the last column is cut on a phone."
+  },
+  {
+   "id": "weight-maintenance",
+   "title": "Weight, in maintenance, stones and pounds",
+   "route": "/weight?range=6m",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "The band has words as well as a shape, and stones and pounds are written as people say them.",
+   "verdict": "Good words; two dose labels stand over the wrong period."
+  },
+  {
+   "id": "weight-offer",
+   "title": "Weight, the goal is reached: the maintenance offer",
+   "route": "/weight?range=3m",
+   "who": "blake, a member with eight medications",
+   "kit": false,
+   "works": "A plain offer with a plain refusal; no congratulation.",
+   "verdict": "The goal label is crossed by the line, and the distance reads as if the goal were still ahead."
+  },
+  {
+   "id": "weight-one",
+   "title": "Weight, one entry in the range",
+   "route": "/weight?range=week",
+   "who": "blake, a member with eight medications",
+   "kit": false,
+   "works": "One entry in the range: it says that there is no line to draw and claims no change.",
+   "verdict": "Honest about the line; the distance to the goal reads as if the goal were still ahead."
+  },
+  {
+   "id": "weight-empty",
+   "title": "Weight, none yet",
+   "route": "/weight",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says there is none yet and offers the one next step.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight-add",
+   "title": "Add weight sheet",
+   "route": "/weight/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Three fields, now filled in, and the unit in the label.",
+   "verdict": "The quickest form in the app."
+  },
+  {
+   "id": "weight-add-refused",
+   "title": "Add weight sheet, refused",
+   "route": "/weight/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The message says what a weight looks like, above and on the field.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight-add-offline",
+   "title": "Add weight sheet, no connection",
+   "route": "/weight/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The sheet and every value stay, and the message says that nothing was saved and why. Made with the browser offline.",
+   "verdict": "Right here, because the form is short. On Log dose the same message is out of sight (dose-err-server)."
+  },
+  {
+   "id": "weight-edit",
+   "title": "Edit weight sheet, delete confirm",
+   "route": "/weight/[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Delete takes a second press that names what goes.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight-added-toast",
+   "title": "Weight after adding one, with the toast",
+   "route": "/weight",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "The entry and the chart are up to date behind the toast.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight-toast-saved",
+   "title": "Toast: Weight saved",
+   "route": "/weight",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Short and clear of the tabs.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight-toast-deleted",
+   "title": "Toast: Weight deleted",
+   "route": "/weight",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The entry is gone and the toast says so.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight-toast-failed",
+   "title": "Toast: a failed save on the full-page form, the API is down",
+   "route": "/weight/new",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The full-page form keeps its values, and the toast says that nothing was saved. The API was down.",
+   "verdict": "The toast leaves after 6 seconds and nothing on the page says it any more."
+  },
+  {
+   "id": "weight-err-early",
+   "title": "Add weight sheet, a date before 2000",
+   "route": "/weight/new",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Says which dates are allowed, on the field.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight-err-range",
+   "title": "Add weight sheet, a weight out of range",
+   "route": "/weight/new",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Says the range in the person's own unit.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "weight-err-server",
+   "title": "Add weight sheet, saved while the API is down",
+   "route": "/weight/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The sheet and every value stay; the message says that nothing was saved. The API was down.",
+   "verdict": "Right here, because the form is short. On Log dose the same message is out of sight (dose-err-server)."
+  },
+  {
+   "id": "sheet-err-open",
+   "title": "Add weight, opened while the API is down",
+   "route": "/weight/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The words say that the service is not responding. The API was down.",
+   "verdict": "The page behind is lost for a sheet that did not open."
+  },
+  {
+   "id": "sheet-err-offline",
+   "title": "Add weight, opened with no connection",
+   "route": "/weight/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "None of the person's data is lost: nothing had been typed. Made with the browser offline.",
+   "verdict": "\"500 Internal Error\" for a missing connection."
+  },
+  {
+   "id": "level",
+   "title": "Estimated level",
+   "route": "/level",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The sentence that it is an estimate comes before the chart; the planned part is dashed and labelled.",
+   "verdict": "Careful and honest."
+  },
+  {
+   "id": "level-side-effects",
+   "title": "Estimated level, three months with side effects",
+   "route": "/level?range=3m&effects=1",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Side effects are rings on the line and also a list in words.",
+   "verdict": "Two of the labels do not fit."
+  },
+  {
+   "id": "level-worked-out",
+   "title": "Estimated level, how it is worked out and the chart data",
+   "route": "/level",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says which half-life and which source each figure comes from.",
+   "verdict": "The best explanation in the app."
+  },
+  {
+   "id": "level-several",
+   "title": "Estimated level, several medications",
+   "route": "/level?range=1m",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "Different units become % of each peak, and the axis says so.",
+   "verdict": "The two lines cannot be told apart, and the planned lines name no medication."
+  },
+  {
+   "id": "level-empty",
+   "title": "Estimated level, no medication",
+   "route": "/level",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says why there is nothing and offers the one next step.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "level-no-dose",
+   "title": "Estimated level, no dose yet",
+   "route": "/level",
+   "who": "reese, a member without a schedule",
+   "kit": false,
+   "works": "Says that a dose is needed first and offers Log dose.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "side-effects",
+   "title": "Side effects",
+   "route": "/side-effects",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Counts first, then the entries with how long after which dose, and the sentence that it is no cause.",
+   "verdict": "Clear and careful."
+  },
+  {
+   "id": "side-effects-all",
+   "title": "Side effects, all",
+   "route": "/side-effects?range=all",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Six months stay readable, 50 to a page.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "side-effects-empty",
+   "title": "Side effects, none yet",
+   "route": "/side-effects",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says there are none and offers the one next step.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "side-effect-log",
+   "title": "Log side effect sheet",
+   "route": "/side-effects/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Several effects can be ticked at once.",
+   "verdict": "Long, and quick for the common ones at the top."
+  },
+  {
+   "id": "side-effect-log-end",
+   "title": "Log side effect sheet, scrolled to Save",
+   "route": "/side-effects/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "\"Not sure\" is a real answer, and one strength serves for all that is ticked.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "side-effect-log-refused",
+   "title": "Log side effect sheet, refused",
+   "route": "/side-effects/new",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says that at least one is needed, and keeps the rest.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "side-effect-edit",
+   "title": "Edit side effect sheet",
+   "route": "/side-effects/[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Short: one effect, how strong, when, a note.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "side-effect-names",
+   "title": "Your own names",
+   "route": "/side-effects/names",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Own names are renamed in place, so old entries follow.",
+   "verdict": "Works; Remove looks lost on a phone."
+  },
+  {
+   "id": "side-effect-names-refused",
+   "title": "Your own names, removal refused",
+   "route": "/side-effects/names",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "A name with entries is safe.",
+   "verdict": "Says why, not what to do."
+  },
+  {
+   "id": "side-effect-names-empty",
+   "title": "Your own names, none yet",
+   "route": "/side-effects/names",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Shows the one field and Add.",
+   "verdict": "Does not say that there are none yet."
+  },
+  {
+   "id": "side-effect-toast-logged",
+   "title": "Toast: Side effect saved, after logging one",
+   "route": "/side-effects",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Short, and the entry is in the list.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "side-effect-toast-several",
+   "title": "Toast: Side effects saved, after logging two",
+   "route": "/side-effects",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "One toast for several entries, in the plural.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "side-effect-toast-deleted",
+   "title": "Toast: Side effect deleted",
+   "route": "/side-effects",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The entry is gone and the toast says so.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "names-toast-added",
+   "title": "Toast: Name added",
+   "route": "/side-effects/names",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The name is in the list at once.",
+   "verdict": "The field still holds the name just added."
+  },
+  {
+   "id": "names-toast-renamed",
+   "title": "Toast: Name renamed",
+   "route": "/side-effects/names",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Short and clear of the tabs.",
+   "verdict": "\"Name renamed\" says one word twice."
+  },
+  {
+   "id": "names-toast-removed",
+   "title": "Toast: Name removed",
+   "route": "/side-effects/names",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The row is gone and the toast says so.",
+   "verdict": "One tap removes, with no way back."
+  },
+  {
+   "id": "names-err-blank",
+   "title": "Your own names, a blank name",
+   "route": "/side-effects/names",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The message is on the field.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "names-err-duplicate",
+   "title": "Your own names, a name used twice",
+   "route": "/side-effects/names",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Says that the name is already there.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "names-err-limit",
+   "title": "Your own names, thirty names, the most allowed",
+   "route": "/side-effects/names",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Add is off and the reason stands beside it.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "names-err-server",
+   "title": "Your own names, added while the API is down",
+   "route": "/side-effects/names",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Plain words. The API was down.",
+   "verdict": "The page and the typed name are gone."
+  },
+  {
+   "id": "intake",
+   "title": "Intake",
+   "route": "/intake",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Today against the target as plain numbers, with a button on each line and two for water.",
+   "verdict": "Quick; the week is cramped on a phone."
+  },
+  {
+   "id": "intake-empty",
+   "title": "Intake, nothing logged and no targets",
+   "route": "/intake",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Works without targets and offers to set them.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "intake-add",
+   "title": "Add protein sheet",
+   "route": "/intake/new?kind=protein",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "One field and the time.",
+   "verdict": "The quickest way to add one."
+  },
+  {
+   "id": "intake-add-refused",
+   "title": "Add water sheet, refused",
+   "route": "/intake/new?kind=water",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The message says what the amount looks like.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "intake-edit",
+   "title": "Edit intake sheet",
+   "route": "/intake/[id]",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The same short form, with Delete behind a second press.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "intake-water-toast",
+   "title": "Intake after a quick add of water",
+   "route": "/intake",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "One tap adds water and the total follows at once.",
+   "verdict": "Quick; taps in a row pile up toasts."
+  },
+  {
+   "id": "intake-toast-added",
+   "title": "Toast: Protein added",
+   "route": "/intake",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Names what was added.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "intake-toast-saved",
+   "title": "Toast: Protein saved",
+   "route": "/intake",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Names what was changed.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "intake-toast-deleted",
+   "title": "Toast: Protein deleted",
+   "route": "/intake",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Names what was deleted.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "intake-err-server",
+   "title": "Intake, a quick add of water while the API is down",
+   "route": "/intake",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Plain words. The API was down.",
+   "verdict": "One tap on +250 ml loses the page."
+  },
+  {
+   "id": "sites",
+   "title": "Injection sites",
+   "route": "/sites",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The next site is named in words above the drawing, and the list gives the same facts as text.",
+   "verdict": "The right content; the drawing is untidy."
+  },
+  {
+   "id": "sites-unused",
+   "title": "Injection sites, none used yet",
+   "route": "/sites",
+   "who": "reese, a member without a schedule",
+   "kit": false,
+   "works": "Says \"not used yet\" for each site.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "sites-no-injection",
+   "title": "Injection sites, no injections",
+   "route": "/sites",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Does not draw a body for someone who takes pills.",
+   "verdict": "One bare line with no next step."
+  },
+  {
+   "id": "sites-refused",
+   "title": "Injection sites, all switched off, refused",
+   "route": "/sites",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says that one site has to stay.",
+   "verdict": "The refusal looks like a note."
+  },
+  {
+   "id": "sites-err-server",
+   "title": "Injection sites, saved while the API is down",
+   "route": "/sites",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Plain words. The API was down.",
+   "verdict": "The page and the ticks are gone."
+  },
+  {
+   "id": "sites-err-offline",
+   "title": "Injection sites, saved with no connection",
+   "route": "/sites",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Nothing was saved, and nothing pretends otherwise. Made with the browser offline.",
+   "verdict": "\"500 Internal Error\" for a missing connection; the ticks are gone."
+  },
+  {
+   "id": "insights",
+   "title": "Insights",
+   "route": "/insights",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says that the counts do not show that one dose or site works better.",
+   "verdict": "Careful words; on a phone the figures that matter are out of sight."
+  },
+  {
+   "id": "insights-since-start",
+   "title": "Insights, since the start",
+   "route": "/insights?range=start",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The same tables for the whole record.",
+   "verdict": "As Insights."
+  },
+  {
+   "id": "insights-refused",
+   "title": "Insights, custom range refused",
+   "route": "/insights?range=custom&from=2026-05-01&to=2026-01-01",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says what a range may be and keeps the dates.",
+   "verdict": "Clear words in a look of its own."
+  },
+  {
+   "id": "insights-several",
+   "title": "Insights, several medications",
+   "route": "/insights",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "One medication at a time, so doses are not mixed.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "insights-empty",
+   "title": "Insights, nothing logged",
+   "route": "/insights",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Each card says that there is nothing in this range.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "recap",
+   "title": "Recap",
+   "route": "/recap",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Facts in a fixed order, with no praise and no comparison.",
+   "verdict": "The calmest page of the app."
+  },
+  {
+   "id": "recap-several",
+   "title": "Recap, several medications and maintenance",
+   "route": "/recap",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "Maintenance is told as a share of days, not as a score.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "recap-empty",
+   "title": "Recap, too little to recap",
+   "route": "/recap",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says exactly what is missing.",
+   "verdict": "Names two actions and offers neither."
+  },
+  {
+   "id": "export",
+   "title": "Export",
+   "route": "/export",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Two separate jobs in two cards: a PDF for the care team and a copy of everything.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "export-refused",
+   "title": "Export, nothing ticked, refused",
+   "route": "/export?pdf=no_sections",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says what to do, at the top of the right card.",
+   "verdict": "Every tick is gone, as the person left it."
+  },
+  {
+   "id": "export-err-long",
+   "title": "Export, a range over 366 days",
+   "route": "/export?pdf=too_long",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says the longest range and keeps the dates and the ticks.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "export-err-busy",
+   "title": "Export, another export is running (the reason word opened directly)",
+   "route": "/export?data=running&format=json",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says that another export is running. Reached by opening the address with its reason word.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "export-err-server",
+   "title": "Export, the PDF asked for while the API is down",
+   "route": "/export/pdf",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Plain words. The API was down.",
+   "verdict": "The page and its choices are gone."
+  },
+  {
+   "id": "notifications-off",
+   "title": "Notifications, off on this device",
+   "route": "/notifications",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says exactly what a reminder shows, so it can be trusted on a lock screen.",
+   "verdict": "Two filled buttons for two channels."
+  },
+  {
+   "id": "notifications-on",
+   "title": "Notifications, just turned on",
+   "route": "/notifications",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Names the browser and the system, and the change shows without the toast.",
+   "verdict": "Does not mark which row is this device."
+  },
+  {
+   "id": "notifications-blocked",
+   "title": "Notifications, blocked by the browser",
+   "route": "/notifications",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says that the browser blocks it and where to change that.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "notifications-iphone",
+   "title": "Notifications, an iPhone without the app installed",
+   "route": "/notifications",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says that the app has to be on the Home Screen first.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "notifications-ntfy",
+   "title": "Notifications, ntfy on",
+   "route": "/notifications",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "Copy, New topic and Turn off stand together under the state.",
+   "verdict": "Does not say what the topic is for."
+  },
+  {
+   "id": "notifications-toast-off",
+   "title": "Toast: Reminders off for this device",
+   "route": "/notifications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The state on the page changes with the toast.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "notifications-toast-removed",
+   "title": "Toast: Device removed",
+   "route": "/notifications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The device is gone from the list.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "ntfy-toast-on",
+   "title": "Toast: ntfy on",
+   "route": "/notifications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The topic is shown at once with Copy beside it.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "ntfy-toast-topic",
+   "title": "Toast: New topic made",
+   "route": "/notifications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The new topic is on the page.",
+   "verdict": "Nothing says that the phone has to subscribe to the new topic."
+  },
+  {
+   "id": "ntfy-toast-copied",
+   "title": "Toast: Topic copied",
+   "route": "/notifications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The only sign that a copy worked, so the toast is needed.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "ntfy-toast-off",
+   "title": "Toast: ntfy off",
+   "route": "/notifications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "The state on the page changes with the toast.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "notifications-err-limit",
+   "title": "Notifications, an eleventh device, refused by the server",
+   "route": "/notifications",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Says the most devices allowed.",
+   "verdict": "The refusal looks like a note."
+  },
+  {
+   "id": "notifications-err-subscribe",
+   "title": "Notifications, the browser cannot subscribe",
+   "route": "/notifications",
+   "who": "quinn, a member with an empty record",
+   "kit": false,
+   "works": "Says that it did not work, and the button stays.",
+   "verdict": "Does not say what to try."
+  },
+  {
+   "id": "notifications-err-server",
+   "title": "Notifications, a device removed while the API is down",
+   "route": "/notifications",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Plain words. The API was down.",
+   "verdict": "The page is gone."
+  },
+  {
+   "id": "profile",
+   "title": "Profile",
+   "route": "/profile",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Optional fields say so, and every target can stay empty.",
+   "verdict": "One long form for five subjects."
+  },
+  {
+   "id": "profile-maintenance",
+   "title": "Profile, maintenance on, other units",
+   "route": "/profile",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "The band is written in the person's own unit.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "profile-refused",
+   "title": "Profile, refused",
+   "route": "/profile",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Each wrong field has its own message and the values stay.",
+   "verdict": "The messages are far above the button."
+  },
+  {
+   "id": "profile-saved",
+   "title": "Profile, right after Save",
+   "route": "/profile",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "The values stay as typed.",
+   "verdict": "Nothing on the screen says that it was saved."
+  },
+  {
+   "id": "profile-err-server",
+   "title": "Profile, saved while the API is down",
+   "route": "/profile",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Plain words. The API was down.",
+   "verdict": "Ten fields of typing are gone."
+  },
+  {
+   "id": "profile-err-offline",
+   "title": "Profile, saved with no connection",
+   "route": "/profile",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Nothing was saved, and nothing pretends otherwise. Made with the browser offline.",
+   "verdict": "\"500 Internal Error\" for a missing connection; the typing is gone."
+  },
+  {
+   "id": "maintenance-on",
+   "title": "Turn on maintenance sheet",
+   "route": "/profile/maintenance",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Two numbers and what they do to the chart.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "maintenance-edit",
+   "title": "Edit maintenance sheet",
+   "route": "/profile/maintenance",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "The current band is filled in.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "maintenance-off",
+   "title": "Turn off maintenance sheet",
+   "route": "/profile/maintenance/off",
+   "who": "avery, a member with several medications",
+   "kit": false,
+   "works": "Says what comes back before asking.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "maintenance-err-blank",
+   "title": "Turn on maintenance sheet, nothing typed",
+   "route": "/profile/maintenance",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Both fields have a message.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "maintenance-toast-on",
+   "title": "Toast: Maintenance on",
+   "route": "/profile",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Profile shows the band behind the toast.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "maintenance-toast-saved",
+   "title": "Toast: Maintenance saved",
+   "route": "/profile",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Profile shows the new band behind the toast.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "maintenance-toast-off",
+   "title": "Toast: Maintenance off",
+   "route": "/profile",
+   "who": "sutton, a member",
+   "kit": false,
+   "works": "Profile says Off behind the toast.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "erase",
+   "title": "Erase everything I recorded",
+   "route": "/profile/erase",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says what goes, what stays and that it cannot be undone, and asks for the username.",
+   "verdict": "Careful, but the offer of a copy is missing."
+  },
+  {
+   "id": "erase-refused",
+   "title": "Erase everything I recorded, wrong username",
+   "route": "/profile/erase",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Nothing is erased, what was typed is kept and the message is on the field.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "erase-sso-failed",
+   "title": "Erase everything I recorded, single sign-on did not confirm",
+   "route": "/profile/erase?sso=1",
+   "who": "riley, a member with six months of entries",
+   "kit": false,
+   "works": "Says that single sign-on did not confirm and offers it again. Opened by its address.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "erase-done",
+   "title": "After Erase everything I recorded: the sign-in page",
+   "route": "/login",
+   "who": "signed out",
+   "kit": false,
+   "works": "The person is signed out, as the page said.",
+   "verdict": "Nothing says that the record is gone."
+  },
+  {
+   "id": "manage-erase",
+   "title": "Erase a record",
+   "route": "/manage/erase",
+   "who": "morgan, administrator",
+   "kit": false,
+   "works": "Says that the administrator will not see what is erased; only disabled people are listed.",
+   "verdict": "Careful."
+  },
+  {
+   "id": "manage-erase-confirm",
+   "title": "Erase a record, confirm",
+   "route": "/manage/erase/[id]",
+   "who": "morgan, administrator",
+   "kit": false,
+   "works": "Names the person and asks for the username.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "manage-erase-refused",
+   "title": "Erase a record, confirm refused",
+   "route": "/manage/erase/[id]",
+   "who": "morgan, administrator",
+   "kit": false,
+   "works": "Nothing is erased and the message is on the field.",
+   "verdict": "Clear."
+  },
+  {
+   "id": "manage-erase-done",
+   "title": "Erase a record, done",
+   "route": "/manage/erase?erased=1",
+   "who": "morgan, administrator",
+   "kit": false,
+   "works": "Says \"Erased.\" and nothing about the record. Opened by its address.",
+   "verdict": "Clear."
+  }
+ ],
+ "findings": [
+  {
+   "id": "GB-01",
+   "severity": "critical",
+   "category": "state",
+   "owner": "tenant",
+   "title": "A second tap on Save stores the entry twice, and a dose whose answer was lost is told as not saved",
+   "evidence": "While a save is on its way the button stays enabled, has no aria-busy and looks as before. With the answer held back by 1.5 s, two taps on Save stored two doses and two weights in the real service. With the answer dropped after the dose was stored, the sheet says \"Something went wrong on our side and this wasn't saved. Try again in a moment.\" (dose-lost-answer); Save again, as it says, stored a second dose. The same comes when the API does not answer within 5 s (read in the code). Without JavaScript two presses are two posts.",
+   "why": "A dose recorded twice is a false health record: it raises the estimated level, uses up a step of the plan and goes into the PDF for the care team. On a slow phone connection a second tap is normal. DESIGN 8.2: \"the control shows its busy state until the server answers\".",
+   "fix": "The kit's release and the upgrade come first. 1. savedInSheet uses the kit's once(submit) (KIT-61) and saveFailure(result, online) (KIT-67), with navigator.onLine read at the press and signed out (GB-69) checked first. The forms with a submit of their own do the same: Profile, Injection sites, Your own names, Notifications, Restore on Medications, Not now on Weight, the water buttons, and Welcome, which gets a use:enhance. 2. Loading again goes through the kit's loadAgain() (KIT-67). Called by the actions whose success refreshes their page: the water buttons, Restore, Not now, Notifications, and adding or removing a name. Called for the page under a sheet, Profile too, when the sheet closes, by Back as well, and any save in it got no answer or entry_already_saved, whatever its alert says by then. Not called by a form of RecordSheet's list that is open as a page, nor by Profile's own Save, Injection sites, Welcome and renaming a name: their values and their key stay. 3. The four Log methods are marked own_idempotency_key = {}; no message changes. The handler reads Idempotency-Key: without it the entry is stored as today; a key outside ^[A-Za-z0-9_-]{22,64}$ (constants.go) is invalid_argument. 4. A migration adds a nullable submission_key to doses, weights, side_effects and intakes, unique per person. The effects of one save share a key, so that index also holds coalesce(effect, type_id). export.go leaves the column out; kitTables lists the kit's idempotency_keys. 5. The write's transaction (LogWeight and LogIntake need inTx) first reads the rows with the key. None: it stores. The same values, and the same set of effects: it answers with those rows and writes nothing. Else rpc.Refuse(failed_precondition, \"entry_already_saved\"), and the form keeps its values and says, from DESIGN 8.2, \"This was already saved, with the values from before your change. You can change it in the list.\" 6. load makes the key, a hidden field carries it; the action sends it as the header and gives it back with every refusal and failure; for that the four actions return fail(status, …) with the values and the key where they throw today, so that the form comes back without JavaScript too. A form with typed values keeps it until its save is stored, also when its data loads again. A stored save brings a new key at once. 7. Each water button has a form and a key of its own, kept only until the page has loaded again and shows what is stored. It sends no time; its action treats entry_already_saved as saved. MCP clients send no key, so a retry there can store twice.",
+   "code": "ui/src/lib/sheet.ts (savedInSheet, OFFLINE, SERVER_ERROR); ui/src/lib/server/doses.ts:186; ui/src/lib/components/RecordSheet.svelte (onClose); proto/glpbuddy/v1/glpbuddy.proto:82,172,213,251; api/internal/store/doses.go:54, weights.go:56, sideeffects.go:91, intakes.go:36, export.go:104 (exportColumns), migrations/; api/internal/constants/constants.go; api/internal/service/service_test.go:607 (kitTables); ui/src/routes/(app)/doses/new, weight/new, side-effects/new, intake/new (+page.server.ts, +page.svelte); ui/src/routes/(app)/intake/+page.server.ts:50 (quick), +page.svelte:42; ui/src/routes/(app)/medications/+page.svelte:82, weight/+page.svelte:44, +page.svelte:35",
+   "where": {
+    "dose-log-end": "all",
+    "dose-log-page": "all",
+    "weight-add": "all",
+    "intake-add": "all",
+    "side-effect-log-end": "all",
+    "medication-add-chosen": "all",
+    "maintenance-on": "all",
+    "schedule-edit-end": "all",
+    "dose-edit": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "dose-lost-answer": "all"
+   },
+   "same_as": [
+    "KIT-61",
+    "KIT-67"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-02",
+   "severity": "major",
+   "category": "state",
+   "owner": "tenant",
+   "title": "When the service or the connection fails, a form on a page takes the page and the typing with it",
+   "evidence": "Save on Profile, Injection sites and Your own names, +250 ml on Intake, Remove on Notifications and Download PDF on Export replace the app with a bare \"503 The service is not responding, try again soon\". Offline, Profile and Injection sites become \"500 Internal Error\". Profile loses ten fields of typing. The same failure in a sheet keeps the sheet and every value (weight-err-server, weight-add-offline).",
+   "why": "DESIGN 8.2: offline and server error keep the typed values. The person cannot tell whether anything was saved, and has to type it all again.",
+   "fix": "Handle result.type \"error\" in these forms: the page and every value stay, and an Alert with role=\"alert\" stands beside the pressed button until the next submit. Not a toast: outside a sheet failedSave is a plain toast that leaves after 6 s, and these pages do not use FormFrame, so KIT-38 does not reach them. A save takes its sentence from saveFailure, as in GB-01. Download PDF and Download my data save nothing and say the two sentences of KIT-11; Export fetches the file and shows them in its card when the answer is not a file. A 404 is not a failed service: a device that is gone already counts as removed, and a name that is gone leaves the list.",
+   "code": "ui/src/routes/(app)/profile/+page.svelte:26; ui/src/routes/(app)/sites/+page.svelte:39; ui/src/routes/(app)/side-effects/names/+page.svelte:34,62; ui/src/routes/(app)/intake/+page.svelte:42; ui/src/routes/(app)/notifications/+page.svelte (after); ui/src/routes/(app)/export/+page.svelte:17,49",
+   "where": {
+    "profile-err-server": "all",
+    "profile-err-offline": "all",
+    "sites-err-server": "all",
+    "sites-err-offline": "all",
+    "names-err-server": "all",
+    "intake-err-server": "all",
+    "notifications-err-server": "all",
+    "export-err-server": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-03",
+   "severity": "major",
+   "category": "state",
+   "owner": "tenant",
+   "title": "A refused Log dose from Home closes its sheet and leaves Home",
+   "evidence": "Log dose on Home opens /doses/new?medication=… in a sheet. When the server refuses the amount, the sheet disappears and the form comes back as a page of its own at /doses/new. From Timeline the same refusal stays in the sheet (dose-log-refused-sheet). The cause is in the app's own helper: update() goes to the address the form was posted to when it differs from the one shown, and /doses/new differs from /doses/new?medication=….",
+   "why": "It happens on the main job of the app, from its first button. DESIGN 4.3: a refused save stays in the sheet with its values. The person looks for Home and finds a form with \"‹ Timeline\" above it.",
+   "fix": "While a sheet is open, savedInSheet applies a refusal with update({ reset: false, navigate: false }): it stays in the sheet, whatever the address is. That covers every sheet of the app; the kit cures the same fault in savedAs (KIT-65). One end-to-end test: refuse from Home, the dialog is still there.",
+   "code": "ui/src/lib/sheet.ts (savedInSheet: update({ reset: false })); ui/src/routes/(app)/doses/new/+page.svelte:16",
+   "where": {
+    "dose-log-refused": "all"
+   },
+   "same_as": [
+    "KIT-65"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-04",
+   "severity": "major",
+   "category": "state",
+   "owner": "tenant",
+   "title": "A sheet that cannot open replaces the page with an error",
+   "evidence": "Add weight tapped with no connection gives \"500 Internal Error\" in place of the whole app; with the service down, a bare 503. Nothing was typed and the page behind was fine. An entry that was deleted on another device ends in the same way when its row is tapped, and when it is saved from an open sheet the alert says \"Something went wrong on our side\" (both read in the code).",
+   "why": "A phone loses its connection often. The words blame the server for a missing connection, and the page the person was reading is gone.",
+   "fix": "When preloadData answers with an error, inSheet keeps the page and an Alert with role=\"alert\" stands beside the pressed button or row until the next try, with the two sentences of KIT-11 (GB-02). A 404 is told apart before that, on opening and on saving: \"This entry was deleted on another device.\" and \"This entry was deleted on another device, so it can't be saved.\", and the list is read again. DESIGN 8.2 has \"Someone deleted this entry\" for this, which would frighten the only person who can open the record. A redirect is still followed. Owner question: may the app say these two sentences about an entry deleted on another device in place of DESIGN 8.2's \"Someone deleted this entry\"?",
+   "code": "ui/src/lib/sheet.ts (inSheet, openInSheet: goto(href); savedInSheet: SERVER_ERROR)",
+   "where": {
+    "sheet-err-offline": "all",
+    "sheet-err-open": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-05",
+   "severity": "major",
+   "category": "content",
+   "owner": "tenant",
+   "title": "An account with no role is told that it manages people",
+   "evidence": "jordan has no role. Home says \"This account manages people. It has no record of its own.\" and offers Manage people, which answers 403. Every account without the member role gets the administrator's text.",
+   "why": "The first screen of a new person whose role was forgotten says something untrue and leads to a refusal. Nothing tells them to ask the administrator.",
+   "fix": "A third mode for an account that is neither member nor admin: \"This account has no role yet. Ask an administrator to give you one.\" and no button. The manager text shows only to an account that can read users (tenantkit_users:read). Owner question: may Home say \"This account has no role yet. Ask an administrator to give you one.\"?",
+   "code": "ui/src/routes/(app)/+page.server.ts:42; ui/src/routes/(app)/+page.svelte:18-27",
+   "where": {
+    "home-no-role": "all",
+    "no-access-role": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-06",
+   "severity": "major",
+   "category": "state",
+   "owner": "tenant",
+   "title": "On a long form the answer to Save appears out of sight",
+   "evidence": "On a phone Save on Profile is 1,835 px down the page. After a save the word \"Saved\" stands 1,353 px above the screen. A blank name puts \"Enter your name\" 1,201 px above it, and the focus stays on Save. On Add medication as a page the refusal \"Archive one to add another\" is 1,488 px above.",
+   "why": "A refused save looks like a tap that did nothing, or like a save. The person leaves with the time zone or the goal unchanged, and due times follow the time zone.",
+   "fix": "Success on Profile and Injection sites becomes a toast, \"Profile saved\" and \"Sites saved\", as every other save. A refusal moves the focus to the first field with a message, which scrolls it into view (PATTERNS P1). This follows KIT-50: today FormErrorSummary takes the focus itself, and from the kit's next release it leaves it to the first refused field, so the summary is added to Profile with that release and not before. A refusal without a field stands beside the button and takes the focus.",
+   "code": "ui/src/routes/(app)/profile/+page.svelte:20-40; ui/src/routes/(app)/medications/new/+page.svelte:61-64",
+   "where": {
+    "profile-saved": "all",
+    "profile-refused": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "medication-err-limit": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-07",
+   "severity": "major",
+   "category": "usability",
+   "owner": "tenant",
+   "title": "Log dose asks for the site twice, and Save is a screen and a half away",
+   "evidence": "The form is 1,537 px high in a 775 px sheet: a 400 px drawing, then \"Not sure\", then the same sites as a list of 60 px rows, then \"Not sure\" again. With several medications it is 2,044 px. The drawing itself never says in words which site is chosen.",
+   "why": "This is the most frequent job, and amount, date, time and site are already filled in, so most people need only Save. They scroll past eight choices they have just seen.",
+   "fix": "Under the drawing one line names the choice: \"Abdomen, upper left · last used 13 Nov 2026 · Next\". Once JavaScript runs the radio list folds into a disclosure \"All sites as a list\"; without it the list stays open and is the control. \"Not sure\" stays beside the drawing and in the list, as dose.md asks. That takes about 500 px out.",
+   "code": "ui/src/lib/components/BodyMap.svelte (select mode); ui/src/lib/components/DoseForm.svelte",
+   "where": {
+    "dose-log": "all",
+    "dose-log-end": "all",
+    "dose-log-several": "all",
+    "dose-log-page": "all",
+    "dose-edit": "all",
+    "dose-log-refused-sheet": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-08",
+   "severity": "major",
+   "category": "visual",
+   "owner": "tenant",
+   "title": "The circles of the body drawing run into each other",
+   "evidence": "With the arms shown, the circle of each upper arm covers the edge of the abdomen circle beside it, and on Injection sites it cuts the word \"Next\" to \"Nex\". \"Next\" fills its own circle from edge to edge. In the 300 px drawing the arm site is at (88, 125) and the abdomen site at (122, 135): 35 px apart for two circles of 44 px. In the form the drawing hangs on the left of a 358 px column, on a desktop page at the left of 920 px, while on Injection sites it is centred.",
+   "why": "The drawing is the one picture of the app, and the word it exists for is the one that is cut. Where two targets overlap, a tap near the edge picks the wrong arm or side.",
+   "fix": "Moving the circles on the present outline is not enough: no point of the drawn upper arm is 52 px from both abdomen sites. Redraw the outline with the arms held away from the body, then place the sites so that no two are closer than 52 px (circles of 44 px, 8 px between them), for example arms at x 66 and 234, abdomen and thighs at x 124 and 176. Mark the suggested site with a filled ring and write \"Next\" outside its circle: above it, for the lower abdomen and the thighs below it. Centre the drawing in both places (it needs justify-self-center inside the radio group's grid).",
+   "code": "ui/src/lib/components/BodyMap.svelte (drawing, sites positions); ui/src/lib/dose.ts (positions)",
+   "where": {
+    "sites": "all",
+    "sites-unused": "all",
+    "sites-refused": "all",
+    "dose-log": "all",
+    "dose-log-several": "all",
+    "dose-log-page": "all",
+    "dose-err-blank": "all",
+    "dose-edit": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-09",
+   "severity": "major",
+   "category": "visual",
+   "owner": "tenant",
+   "title": "Two medications share one black in the level chart",
+   "evidence": "Zepbound and the compounded semaglutide are two solid black lines with two identical black dots in the legend. The colour of slot 1 is 100 % of the text colour, of slot 2 it is 92 %.",
+   "why": "The chart cannot be read: nobody can say which line is which medication. Spec 8.3 asks for one series per medication, in its colour slot and with its name.",
+   "fix": "Dashes stay for the planned part (spec 8.2). Each series gets three marks. A tone, spread over the series drawn and not over eight fixed slots. A filled marker shape at its logged doses, at most one per 40 units of width so that daily doses do not fill the line; the ring stays for side effects. A number, 12 px, at the end of its curve and before its name in the legend, under Now and under Planned. One series has no number. The number stands 4 units right of the end. A curve with a plan ends at the right edge, where the margin R grows from 6 to 24 units. A curve without one ends at now (GB-74): its number stands inside the plot, right of the now line, on a backing in the card's colour. Numbers closer than 12 units are pushed apart in the order of their curves, and a hairline joins a moved number to its end. Eight take 96 of the 162 units of the plot; Home's small chart has 92 and grows by 12 when there are eight. With eight the greys are too close in either theme: the number tells the lines apart, the shape helps to follow one, and the table under the chart has the figures by name. A long name does not fit at the line's end at 390 px. Without an answer the colours stay as they are, and the number and the markers are not built. Owner question: may the curves of Level be told apart in this way in place of the eight colour slots of spec 7.1 and 8.3?",
+   "code": "ui/src/lib/components/LevelChart.svelte:61-63 (colour), the legend; ui/src/routes/(app)/level/+page.svelte (Now, Planned)",
+   "where": {
+    "level-several": "all",
+    "home-busy": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-10",
+   "severity": "major",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "Home is one column on a desktop, against its page spec",
+   "evidence": "At 1280 and 1920 px Home is a 720 px column against the side navigation with nothing to its right, 1,795 px high at 1280 px. home.md: \"Wide layout: left = Next dose, Suggested site, Latest entries; right = Estimated level, Weight, Today\". The level chart uses about half of its card.",
+   "why": "The page made for one look needs two and a half screens of scrolling beside an empty half. DESIGN 2.1 (owner decision) sets two 448 px columns from 1280 px, as Weight, Level and Timeline have.",
+   "fix": "The block of Weight on Home: xl:mx-auto xl:w-230 and a two-column grid. Estimated level, Weight and Today stand in one wrapper that takes column 2 and spans the rows of column 1; the last of those rows is 1fr, so the taller column opens no gap in the other. The source order stays that of home.md, so a phone and a screen reader get Next dose, Suggested site, the wrapper, Latest entries. One column below 1280 px. The welcome form keeps the left column.",
+   "code": "ui/src/routes/(app)/+page.svelte:17",
+   "where": {
+    "home": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "home-busy": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "home-no-medication": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "home-no-schedule": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "home-first-view": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "dose-logged-toast": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "dose-toast-skipped": [
+     "desktop-1280-light"
+    ],
+    "dose-toast-answer": [
+     "desktop-1280-light"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-11",
+   "severity": "major",
+   "category": "usability",
+   "owner": "tenant",
+   "title": "The menu is one flat list of up to nineteen entries",
+   "evidence": "A member has 14 pages, someone with both roles 17, each with Change theme and Sign out after them. After the first three they stand in no visible order: Account, then eight record pages, then Notifications and Profile, so the three settings pages are apart. No tenant entry has an icon. The More sheet is 886 px high in 775, with both roles 1,066. In the side navigation at 1280 × 800 a person with both roles does not see Profile whole, Erase a record, Change theme or Sign out.",
+   "why": "Everything but Home, Timeline and Insights is reached through this list, on a phone always. It has to be read from the top each time.",
+   "fix": "Give each tenant entry its icon in nav.ts (possible today). Order the list by subject: Medications, Sites, Weight, Estimated level, Side effects, Intake; then Recap, Export; then Notifications, Profile. For headings (\"Your record\", \"Reports\", \"You\", \"People\") the kit's NavEntry needs a group name: propose it to the kit together with KIT-25. Owner question: may the menu follow this order in place of the list in spec 17?",
+   "code": "ui/src/lib/nav.ts",
+   "where": {
+    "more-sheet": "all",
+    "more-sheet-both": "all",
+    "side-nav-both": "all",
+    "home": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "timeline": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "weight": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ]
+   },
+   "same_as": [
+    "KIT-05",
+    "KIT-25"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-12",
+   "severity": "major",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "On a phone and a tablet the tables of Insights hide the figures they are for",
+   "evidence": "By dose shows 328 of 716 px: Amount, Dates, Doses, Weeks and the first letters of Weight. Change, Per week and the bars are off screen; By injection site shows 328 of 687 px and hides the side effects. At 768 px 481 of 716 px show and Change is cut. Nothing shows that the tables scroll. Dates breaks into four lines, \"24 / Sept / – 22 / Oct\".",
+   "why": "What changed on which dose is the question Insights answers. On a phone, the main device, the answer looks missing.",
+   "fix": "Below 1024 px draw each row as a block: \"1.7 mg\" and its dates as the heading, then \"8 doses in 8.9 weeks\", \"92.6 kg → 88.2 kg\", \"−4.4 kg · −0.5 kg per week\". By injection site: the name, \"2 injections · last 13 Nov\", then the side effects. The table stays from 1024 px, where it fits.",
+   "code": "ui/src/routes/(app)/insights/+page.svelte:85-150",
+   "where": {
+    "insights": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ],
+    "insights-since-start": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ],
+    "insights-several": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-13",
+   "severity": "major",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Erase does not offer a copy first",
+   "evidence": "erase.md sets \"Want a copy first? [ Export my data ]\" between the text and the username. The page goes from \"Ask an administrator to disable it\" straight to the username field.",
+   "why": "Everything a person recorded goes for good, and this line is the only safeguard the design planned for someone who still needs it.",
+   "fix": "Add the line as the page spec words it, the button as an outline link to /export.",
+   "code": "ui/src/routes/(app)/profile/erase/+page.svelte (before the form)",
+   "where": {
+    "erase": "all",
+    "erase-refused": "all",
+    "erase-sso-failed": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-14",
+   "severity": "minor",
+   "category": "consistency",
+   "owner": "tenant",
+   "title": "Pages start at two different left edges on a desktop",
+   "evidence": "At 1280 px Home, Medications, Intake, Injection sites, Notifications, Profile and Erase start at 241 px; Timeline, Weight, Estimated level, Insights, Side effects, Recap and Export at 293 px. At 1920 px the step is 372 px. Inside a page the widths differ too: on Export the fields end at 720 px in a card of 920, on Side effects the entries are 720 px wide and the button above them ends at 920.",
+   "why": "The title jumps sideways with almost every click in the navigation, and the app looks like two.",
+   "fix": "One block for every page: 920 px centred from 1280 px (DESIGN 2.1). Lists and forms take its left column or 720 px of it.",
+   "code": "max-w-180 without xl:mx-auto xl:w-230 in ui/src/routes/(app)/+page.svelte, medications, intake, sites, notifications, profile, side-effects/names, manage/erase; max-w-180 inside ui/src/routes/(app)/export and side-effects",
+   "where": {
+    "home": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "medications": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "intake": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "sites": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "notifications-off": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "profile": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "erase": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "side-effect-names": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "manage-erase": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "export": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "side-effects": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-15",
+   "severity": "minor",
+   "category": "consistency",
+   "owner": "tenant",
+   "title": "Menu names and page titles differ",
+   "evidence": "\"Level\" opens \"Estimated level\", \"Sites\" opens \"Injection sites\", \"Recap\" opens \"Your recap\". Spec 17 lists the first entry as \"Estimated level\".",
+   "why": "The level is always called an estimate, and the menu is the one place where it is not. DESIGN 9.2: a thing keeps one name.",
+   "fix": "The titles are fixed by the page specs, so the entries follow them: Estimated level, Injection sites, Your recap. The end-to-end tests that use the names change with them. Owner question: may the menu say \"Injection sites\" and \"Your recap\", where spec 17 has \"Sites\" and no recap?",
+   "code": "ui/src/lib/nav.ts",
+   "where": {
+    "more-sheet": "all",
+    "more-sheet-both": "all",
+    "side-nav-both": "all",
+    "level": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "sites": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "recap": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-16",
+   "severity": "minor",
+   "category": "usability",
+   "owner": "tenant",
+   "title": "Filters need a second press, on a button with the name of the filter",
+   "evidence": "On Timeline the group is called Show and so is the button under it; in a custom range there are two Show buttons. Level has a tick box with its own Show button, Weight and Insights a list with one. On a phone the first entry of Timeline starts at 406 px of 844.",
+   "why": "A tick that changes nothing looks broken. The controls take the place of the entries on the page people open to look something up.",
+   "fix": "Draw the four kinds as chips in one row that wraps: a label around a visible checkbox in the GET form, which is what the kit's ToggleGroup prescribes for a page that works without JavaScript; ToggleGroup itself sends nothing there. Once JavaScript runs, a tick or a choice submits the form at once (goto with the new address, keepFocus and noScroll) and the button is left out. Without JavaScript the button stays. The button of the custom range is called \"Show these dates\", because its dates are typed in two steps.",
+   "code": "ui/src/routes/(app)/timeline/+page.svelte:43-80; ui/src/routes/(app)/level/+page.svelte; ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/insights/+page.svelte:58-80",
+   "where": {
+    "timeline": "all",
+    "timeline-first-view": "all",
+    "timeline-custom": "all",
+    "timeline-empty": "all",
+    "level": "all",
+    "level-side-effects": "all",
+    "weight-maintenance": "all",
+    "insights-several": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-17",
+   "severity": "minor",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "The range control breaks into two and three lines on a phone",
+   "evidence": "On Weight five ranges share 358 px, 67 px each: \"Since the start\" takes three lines and \"1 month\" two, so the control is 68 px high. Level and Insights wrap in the same way, and \"Since the start\" on Weight takes two lines at every other width. At 320 px the control is 100 px high.",
+   "why": "It is the first thing under the title on three pages, and the words have to be put together from pieces.",
+   "fix": "\"All\" in place of \"Since the start\", as on Level and Side effects, and segments as wide as their words: flex 1 1 auto, min-width 44 px, 4 px at each side, no wrap inside a segment; the gap stays 4 px. Tried in the browser: Weight stands on one line from 355 px up, Level from 365 px, Insights at every width from 320 px. Below that \"All\" goes to a second line as a whole segment, on Level also at 360 px. COMPONENTS 7 gives the segments equal widths (flex: 1); with those the words wrap. Owner question: may \"Since the start\" become \"All\" on Weight and Insights, and may the segments be as wide as their words, against COMPONENTS 7?",
+   "code": "ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/level/+page.svelte; ui/src/routes/(app)/insights/+page.svelte:20-32",
+   "where": {
+    "weight": "all",
+    "weight-six-months": "all",
+    "weight-data": "all",
+    "weight-maintenance": "all",
+    "weight-offer": "all",
+    "level": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "level-side-effects": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "level-several": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "insights": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "insights-empty": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "insights-several": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "weight-one": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-18",
+   "severity": "minor",
+   "category": "visual",
+   "owner": "tenant",
+   "title": "Chart labels run into each other and out of the chart",
+   "evidence": "On Weight over six months \"0.25 mg\" and \"0.5 mg\" are printed over each other. \"Goal 82 kg\" is crossed by the weight line. On Level over three months \"Planned\" is cut to \"Plar\" at every width. The dose steps differ only by shades of grey that are close to each other.",
+   "why": "The labels carry the meaning, because colour alone must not (spec 9.2). A label that cannot be read leaves only the grey.",
+   "fix": "Leave out a dose label that would touch the one before it and let the legend carry it, or put it on a second line. Give the goal label a card-coloured backing and place it on the side where the line is not. End-align \"Planned\" when less than its width is left.",
+   "code": "ui/src/lib/components/WeightChart.svelte:52-57,95-135; ui/src/lib/components/LevelChart.svelte",
+   "where": {
+    "weight-six-months": "all",
+    "weight-offer": "all",
+    "level-side-effects": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-19",
+   "severity": "minor",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "Small tables wrap or cut their last column on a phone",
+   "evidence": "Chart data on Weight shows 328 of 394 px and cuts \"1.7 mg\"; \"89.2 kg\" wraps, so rows change height. Last 7 days on Intake writes \"580 of 2200 ml\" in four lines, 97 px a row, and scrolls sideways at 360 px.",
+   "why": "These tables are the charts' numbers as text, which the product promises on the same page.",
+   "fix": "Put the unit and the target in the column heading (\"Weight, kg\", \"Water, of 2200 ml\"), dates without the year when it is this year, and cells that do not wrap. All four columns then fit 328 px.",
+   "code": "ui/src/routes/(app)/weight/+page.svelte (Chart data); ui/src/routes/(app)/intake/+page.svelte (Last 7 days); ui/src/routes/(app)/level/+page.svelte (Chart data)",
+   "where": {
+    "weight-data": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "intake": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "level-worked-out": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-20",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "The bars of Insights have no heading, and an open period ends in \"…\"",
+   "evidence": "The last column of By dose and By injection site is a black bar with no visible heading. In By dose it stands beside \"Per week\" and draws the length of the period; for the sites it draws the injections, and all six bars are the same length. The current dose has the dates \"23 Oct – …\".",
+   "why": "Beside \"Per week\" the bar reads as the loss per week, so the dose taken for longest looks like the one that did most. The page says in words that it does not show this.",
+   "fix": "Leave the bars out: the number each one draws stands in the same row. Write \"23 Oct to today\". insights.md draws both the other way. Owner question: may the bars leave Insights, and may an open period end in \"to today\"?",
+   "code": "ui/src/routes/(app)/insights/+page.svelte:101,116,138,148; ui/src/lib/server/insights.ts:55,67",
+   "where": {
+    "insights": "all",
+    "insights-since-start": "all",
+    "insights-several": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-21",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Every row carries the full date with the year",
+   "evidence": "Latest entries on Home reads \"23 Dec 2026 09:25\" five times, for today. Weight and Side effects do the same for every entry, and because the dates differ in length the values do not line up. Beside a long medication the date breaks into three lines, \"22 Dec / 2026 / 19:00\" (home-busy).",
+   "why": "The part that differs is at the end of the longest text in the row. On Home the question is whether today's dose is in.",
+   "fix": "Today and Yesterday as words with the time, \"18 Dec 17:07\" within this year, the year only for older entries. A fixed width with tabular figures for the date, so that values start on one line. The date does not wrap and does not shrink.",
+   "code": "ui/src/routes/(app)/+page.svelte (Latest entries); ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/side-effects/+page.svelte",
+   "where": {
+    "home": "all",
+    "weight": "all",
+    "weight-maintenance": "all",
+    "side-effects": "all",
+    "side-effects-all": "all",
+    "home-busy": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-22",
+   "severity": "minor",
+   "category": "usability",
+   "owner": "tenant",
+   "title": "Rows that open an entry do not look as if they did",
+   "evidence": "Entries on Timeline, Home, Weight, Side effects and Intake are plain lines of text. They are links to the edit form, but only an underline on hover says so. weight.md and side-effects.md draw a \"›\" at the end of each row.",
+   "why": "This is the only way to correct or delete an entry, and a phone has no hover. Someone who recorded a wrong dose finds no Edit anywhere.",
+   "fix": "A muted chevron at the end of each row, one shared row component for the five lists, and the hover fill of --accent in place of the underline.",
+   "code": "ui/src/routes/(app)/timeline/+page.svelte:92-140; ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/side-effects/+page.svelte; ui/src/routes/(app)/intake/+page.svelte; ui/src/routes/(app)/+page.svelte",
+   "where": {
+    "timeline": "all",
+    "home": "all",
+    "weight": "all",
+    "side-effects": "all",
+    "intake": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-23",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "A late dose is called \"Next dose\" with a date in the past",
+   "evidence": "On 23 December Medications says \"Next dose 22 Dec 2026\" for Zepbound. Home says \"Due since Tuesday 08:00\" for the same dose.",
+   "why": "Two pages answer the same question differently, and here the late dose looks planned.",
+   "fix": "Use the words of Home on Medications: \"Due since Tuesday 08:00\", with the date when it is a week ago or more (GB-29). Owner question: may Medications say \"Due since …\" for a late dose?",
+   "code": "ui/src/routes/(app)/medications/+page.svelte; ui/src/lib/server/schedules.ts:29-32",
+   "where": {
+    "medications-several": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-24",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "\"No medications yet.\" stands above a list of archived ones",
+   "evidence": "After the only medication is archived the page says \"No medications yet.\" and, right below, \"Archived: Mounjaro · 2 doses\".",
+   "why": "\"Yet\" is untrue for someone who has taken one for months.",
+   "fix": "With an archive the card says \"No active medications.\"",
+   "code": "ui/src/routes/(app)/medications/+page.svelte (empty card)",
+   "where": {
+    "medication-toast-archived": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-25",
+   "severity": "minor",
+   "category": "usability",
+   "owner": "tenant",
+   "title": "Edit opens a sheet with nothing to edit",
+   "evidence": "For a medication from the catalogue Edit opens \"Edit medication\" with its name, a fold \"Archive this medication\" and Cancel. No field and no Save.",
+   "why": "Someone who wants to change the strength looks here first, and nothing says that it is done in Schedule.",
+   "fix": "The button and the sheet are named by what they offer: Archive for a medication with doses, Delete for one without, which medications.md allows to be deleted instead. The sheet starts with \"Change the amount in its schedule.\" and a link to it. A medication of one's own keeps Edit. The colour that medications.md lists here is not built. Owner question: may a medication from the catalogue show Archive or Delete in place of Edit, and may its colour leave medications.md, now that the palette is neutral?",
+   "code": "ui/src/routes/(app)/medications/[medication]/+page.svelte:33; ui/src/routes/(app)/medications/+page.svelte",
+   "where": {
+    "medication-edit": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-26",
+   "severity": "minor",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "Units and limits stand under the fields instead of beside them",
+   "evidence": "Log dose: \"Amount\", the field, then \"In mg\" below. Schedule: \"Every\", 7, \"Days\". Export: \"(at most 366 days)\" in brackets under From. The page specs draw \"[ 0.5 ] mg\" and \"[ 7 ] days\".",
+   "why": "\"Every 7\" and \"Amount 1.7\" are half a sentence until the eye finds the small grey line. For a dose the unit is half of the number.",
+   "fix": "Put the unit in the label, as Weight does: \"Amount (mg)\", \"Every (days)\", and in the plan \"Step 1 (mg)\". Export: \"A range of at most 366 days.\" The accessible names change, so the tests do too. Without an answer the labels stay and the unit stands beside its field, as dose.md and schedule.md draw it. Owner question: may the labels carry the unit: \"Amount (mg)\", \"Every (days)\", \"Step 1 (mg)\"?",
+   "code": "ui/src/lib/components/DoseForm.svelte:75; ui/src/routes/(app)/medications/[medication]/schedule/+page.svelte; ui/src/routes/(app)/export/+page.svelte",
+   "where": {
+    "dose-log": "all",
+    "dose-edit": "all",
+    "dose-log-page": "all",
+    "schedule-edit": "all",
+    "schedule-new": "all",
+    "schedule-page": "all",
+    "export": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-27",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Log dose does not say of what",
+   "evidence": "With one medication its field is hidden, as dose.md asks, and the form shows \"Log dose, Amount 1.7, In mg\". The name appears nowhere in the sheet or on the page.",
+   "why": "The form records a drug and an amount, and shows only the amount. After a change of medication there is nothing to check it against.",
+   "fix": "One line under the title: \"Wegovy · injection\", the look Edit medication already has.",
+   "code": "ui/src/lib/components/DoseForm.svelte:58-60",
+   "where": {
+    "dose-log": "all",
+    "dose-log-page": "all",
+    "dose-edit": "all",
+    "dose-err-blank": "all",
+    "dose-log-refused-sheet": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-28",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Past the goal, the distance still reads as if the goal were ahead",
+   "evidence": "With a goal of 82 kg and a last weight of 81.6 kg, Weight says \"0.4 kg to your goal of 82 kg\", with the offer of maintenance (weight-offer) and with a single entry in the range (weight-one). The service sends the distance without its direction.",
+   "why": "The sentence is wrong for everyone who has reached the goal, on the page that offers maintenance for that very reason.",
+   "fix": "\"0.4 kg below your goal of 82 kg\", or \"above\" for a goal of gaining, in the plain words the band uses (\"Below the band by …\"). No praise. Owner question: may Weight say \"0.4 kg below your goal of 82 kg\" once the goal is passed?",
+   "code": "ui/src/routes/(app)/weight/+page.server.ts:133; api/internal/service/weights.go:274",
+   "where": {
+    "weight-offer": "all",
+    "weight-one": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-29",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "A due day a week away or a week late is only a weekday",
+   "evidence": "After a skip on Wednesday 23 December, Home says \"Due Saturday 08:00 · in 9 days 21 hours\". This Saturday is the 26th; the dose is due on 2 January. A late dose has no such second half: \"Due since Tuesday 08:00\" reads the same one day and eight days late (home-busy shows it one day late; read in dueLine).",
+   "why": "Read quickly, it is this Saturday, and that is a dose taken a week early. For a late dose the person cannot tell whether one or two were missed.",
+   "fix": "From seven days on, ahead or behind, add the date: \"Due Saturday 2 January 08:00 · in 9 days 21 hours\", \"Due since Tuesday 15 December 08:00\". Owner question: may the date be added to a due day that is a week or more away?",
+   "code": "ui/src/lib/server/schedules.ts:29-32",
+   "where": {
+    "dose-toast-skipped": "all",
+    "home-busy": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-30",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Profile explains the time zone and the units after the daily targets",
+   "evidence": "\"Future doses keep their clock time in the new time zone.\" and \"Your entries are kept exactly as you typed them and shown in the new unit.\" stand under Water (ml). On a phone the first is 1,420 px below the time zone, the second 800 px below the units. Under the time zone Profile says \"You can change it later in Profile.\"",
+   "why": "Someone who changes the time zone decides without the one sentence that matters. profile.md puts each beside its change.",
+   "fix": "Move each sentence under its field, and drop \"You can change it later in Profile.\" on Profile itself; Welcome keeps it.",
+   "code": "ui/src/routes/(app)/profile/+page.svelte; ui/src/lib/components/ProfileFields.svelte",
+   "where": {
+    "profile": "all",
+    "profile-maintenance": "all",
+    "profile-saved": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-31",
+   "severity": "minor",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "Three choices of unit take seven rows",
+   "evidence": "kg, lb, st and lb, cm, ft and in, ml, US fl oz: seven 60 px rows under the grey captions Weight, Height and Water, 565 px in all, on Welcome and on Profile.",
+   "why": "Half of the first form a new person sees is about units with sensible defaults, and Start is below the fold.",
+   "fix": "Lay the options of each group side by side (three columns for weight, two for the others; the rows stay 48 px or more). The captions stay as they are.",
+   "code": "ui/src/lib/components/ProfileFields.svelte",
+   "where": {
+    "home-welcome": "all",
+    "home-welcome-refused": "all",
+    "profile": "all",
+    "profile-refused": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-32",
+   "severity": "minor",
+   "category": "usability",
+   "owner": "tenant",
+   "title": "Before the profile exists, every menu entry leads back to Welcome",
+   "evidence": "On first sign-in the navigation shows all 13 pages of the app. The twelve besides Home send the person back to the same form without a word (read in the code: a page without a profile redirects to Home).",
+   "why": "Twelve links that seem broken are the first thing a new person can try.",
+   "fix": "Until the profile exists the navigation holds Home, Account, Change theme and Sign out. The app's Layout slot can do it without the kit: page from $app/state carries Home's load, which says mode \"welcome\". What Home said last is kept in the state of the component, because Account's data has no mode; never in a module, which on the server is shared by everyone. After a reload of Account the slot knows nothing and shows the full list, as today. Home stays in the list: from Account it is the only way back to Welcome.",
+   "code": "ui/src/lib/slots/Layout.svelte (shown); ui/src/routes/(app)/+page.server.ts (mode); ui/src/lib/server/glp.ts:156-175",
+   "where": {
+    "home-welcome": "all",
+    "home-welcome-refused": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-33",
+   "severity": "minor",
+   "category": "state",
+   "owner": "tenant",
+   "title": "After erasing everything, nothing says that it worked",
+   "evidence": "The person lands on the plain sign-in page. erase.md lists the state \"Everything you recorded was erased.\"",
+   "why": "After the one step that cannot be undone, being signed out looks like an error as much as a success.",
+   "fix": "A public page of the app, /erased, outside the signed-in layout: it says what happened and has one button, Sign in, and nothing about the person. The path goes into ui.public_paths in tenantkit.yaml, and tenantkit upgrade writes it into hooks.server.ts. Both ways to erase redirect there in place of /login: the one with the username and the one that comes back from single sign-on. Owner question: may the page say \"Everything you recorded was erased. Your account is still there; signing in again starts an empty record.\"?",
+   "code": "ui/src/routes/(app)/profile/erase/+page.server.ts:33; ui/src/routes/(app)/profile/erase/confirm/+page.server.ts:22; tenantkit.yaml (ui)",
+   "where": {
+    "erase-done": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-34",
+   "severity": "minor",
+   "category": "consistency",
+   "owner": "tenant",
+   "title": "Refusals are drawn in four ways",
+   "evidence": "A red box with a title and a list (forms in sheets); a thin grey box like a note (Injection sites, Notifications, Skip); a black-edged box (Export); bare red text (Insights). On Injection sites \"Keep at least one site\" has the same look as \"Saved\".",
+   "why": "The grey box does not read as a refusal, and a person has to learn four signs for one thing.",
+   "fix": "One look, the destructive variant of the kit's Alert, for each refusal that belongs to no field; the summary only where fields have messages. The red box becomes that look with KIT-10 (GB-79).",
+   "code": "ui/src/routes/(app)/sites/+page.svelte:50; ui/src/routes/(app)/notifications/+page.svelte:79; ui/src/routes/(app)/medications/+page.svelte:71; ui/src/routes/(app)/insights/+page.svelte:53; the skip page",
+   "where": {
+    "sites-refused": "all",
+    "notifications-err-limit": "all",
+    "notifications-err-subscribe": "all",
+    "skip-err-gone": "all",
+    "medication-err-restore": "all",
+    "medication-err-limit": "all",
+    "insights-refused": "all",
+    "export-refused": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-35",
+   "severity": "minor",
+   "category": "state",
+   "owner": "tenant",
+   "title": "A dose that was settled elsewhere keeps a form that cannot work",
+   "evidence": "\"This question has lapsed, so your usual day stays.\" stands under \"Check the fields with a message.\", with both answers and Continue still there. \"This dose is no longer due, so it can't be skipped.\" leaves Skip this dose active. Home behind still shows the old state.",
+   "why": "The sentence says it is over and the buttons say it is not. Pressing again gives the same refusal.",
+   "fix": "Show only the sentence and Close, and refresh the page behind when the sheet closes.",
+   "code": "ui/src/routes/(app)/doses/[dose]/question/+page.svelte; ui/src/routes/(app)/medications/[medication]/schedule/occurrences/[occurrence]/skip/+page.server.ts:40",
+   "where": {
+    "question-err-lapsed": "all",
+    "skip-err-gone": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-36",
+   "severity": "minor",
+   "category": "usability",
+   "owner": "tenant",
+   "title": "Water and names offer no Undo, and Restore does not say that the schedule stays paused",
+   "evidence": "Water added and Name removed (one tap, no question) are toasts without an action. Archive also pauses the schedule and Restore does not resume it: the toast says \"Medication restored\", the row \"Paused\". The timeline row of a skipped dose is not a link, so a skip cannot be taken back at all, and the sheet does not say so.",
+   "why": "DESIGN 4.5 asks for Undo on reversible edits. +500 ml tapped for +250 ml now takes three steps to mend. Someone who restores a medication expects its reminders back.",
+   "fix": "Undo only where it brings the former state back: water (delete the entry; ?/quick has to return its id) and a removed name, which has no entries (add it again). Archive and Pause get none, because Resume starts from today and an overdue dose would be lost. The toast after Restore says \"Medication restored. Its schedule is paused.\" and has a link Schedule, which opens its sheet. The sheet of Skip says \"You cannot take this back.\", until the contract has a method for it. Owner question: may Restore and Skip say these two sentences, and is a method that takes back a skip wanted later?",
+   "code": "ui/src/routes/(app)/intake/+page.svelte (quickAdd); ui/src/routes/(app)/intake/+page.server.ts (quick); ui/src/routes/(app)/side-effects/names/+page.svelte; ui/src/routes/(app)/medications/+page.svelte:82; api/internal/store/medications.go:221-262",
+   "where": {
+    "intake-water-toast": "all",
+    "names-toast-removed": "all",
+    "dose-toast-skipped": "all",
+    "dose-skip": "all",
+    "medication-toast-restored": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-37",
+   "severity": "minor",
+   "category": "state",
+   "owner": "tenant",
+   "title": "Toasts pile up on Intake and Notifications",
+   "evidence": "Two taps on +250 ml show two \"Water added\" toasts, one over the other. On Notifications \"Reminders on\" stays behind \"Device removed\". savedInSheet clears the old toast first; these pages do not.",
+   "why": "The stack grows with each tap and covers the lower entries for six seconds after the last one.",
+   "fix": "toast.dismiss() before the toast in both handlers, best in one helper that all the app's toasts use.",
+   "code": "ui/src/routes/(app)/intake/+page.svelte:13 (quickAdd); ui/src/routes/(app)/notifications/+page.svelte (after)",
+   "where": {
+    "intake-water-toast": "all",
+    "notifications-toast-removed": "all",
+    "notifications-toast-off": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-38",
+   "severity": "minor",
+   "category": "state",
+   "owner": "tenant",
+   "title": "After Add, the field still holds the name just added",
+   "evidence": "Your own names: \"Dry mouth\" is in the list, the toast says \"Name added\", and New name still reads \"Dry mouth\".",
+   "why": "It looks as if it had not been taken; a second tap answers \"You already have this name.\"",
+   "fix": "Reset the form after a successful Add and leave the focus in the field.",
+   "code": "ui/src/routes/(app)/side-effects/names/+page.svelte (after)",
+   "where": {
+    "names-toast-added": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-39",
+   "severity": "minor",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "Remove falls onto a line of its own, indented",
+   "evidence": "On a phone Remove stands under the name on Your own names, and on Notifications under \"Safari on iPhone\" but beside \"Firefox on Linux\". Without a border it looks like stray text, 17 px in from the edge.",
+   "why": "The row changes shape with the length of a word, and it is not plain what Remove belongs to.",
+   "fix": "Remove keeps its word, as DESIGN 4.5 asks for a destructive action, and becomes an outline button in a fixed place. On Notifications each row is a grid of 1fr and auto: the device on the left, Remove at the end of the row at every width. On Your own names the field and Rename share a line and Remove stands under them at the left edge, in every row.",
+   "code": "ui/src/routes/(app)/side-effects/names/+page.svelte:30-60; ui/src/routes/(app)/notifications/+page.svelte:108-118",
+   "where": {
+    "side-effect-names": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "names-toast-added": [
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "names-err-limit": [
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "names-err-duplicate": [
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "notifications-off": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "notifications-err-limit": [
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "notifications-blocked": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "notifications-on": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-40",
+   "severity": "minor",
+   "category": "hierarchy",
+   "owner": "tenant",
+   "title": "Notifications has two filled buttons and never says what ntfy is",
+   "evidence": "\"Turn on reminders on this device\" and \"Turn on\" under the heading \"ntfy\" are both filled. The section holds the word ntfy, Off and the button; when it is on, a server address and a topic with no explanation.",
+   "why": "The second button competes with the one almost everyone wants, and offers something without saying what it does. Whoever knows the topic can read the reminders, and nothing says so.",
+   "fix": "Turn on under ntfy becomes outline. One sentence under the heading: \"ntfy is a separate app that can show the same reminder. Anyone who has the topic can see it.\" Owner question: may Notifications say this about ntfy?",
+   "code": "ui/src/routes/(app)/notifications/+page.svelte:128-150",
+   "where": {
+    "notifications-off": "all",
+    "notifications-err-subscribe": "all",
+    "notifications-err-limit": "all",
+    "notifications-ntfy": "all",
+    "notifications-on": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-41",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Four empty pages stop without a next step or a word",
+   "evidence": "Timeline says \"Nothing logged yet\" under a full set of filters, Recap \"Log a dose and a weight to see your recap.\" without a button, Injection sites \"You have no injections\" as one bare line. Weight, Side effects, Medications and Level each offer the next step. Your own names shows the field New name and nothing above it.",
+   "why": "A new person arrives here by looking around, and the pages lead nowhere.",
+   "fix": "Timeline: Log dose, or Add medication when there is none, and no filters until something is logged. Recap: Log dose and Add weight. Injection sites: the dashed card of the others with Add medication. Your own names: \"No names of your own yet.\" above the field.",
+   "code": "ui/src/routes/(app)/timeline/+page.svelte:86-90; ui/src/routes/(app)/recap/+page.svelte:33; ui/src/routes/(app)/sites/+page.svelte; ui/src/routes/(app)/side-effects/names/+page.svelte:27",
+   "where": {
+    "timeline-empty": "all",
+    "recap-empty": "all",
+    "sites-no-injection": "all",
+    "side-effect-names-empty": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-42",
+   "severity": "minor",
+   "category": "accessibility",
+   "owner": "tenant",
+   "title": "The messages at the top of a form do not lead to their fields",
+   "evidence": "The summary lists the messages as plain text. For a medication of your own the summary is at the top of a 2,445 px form and the fields with the messages are at its end; in Schedule and Log dose they are a screen apart.",
+   "why": "The person reads \"Enter a name\" and has to find where. A summary is there to take people to the field, by keyboard and screen reader above all.",
+   "fix": "Pass the id of each field to FormErrorSummary (its errors take a field, and it then draws a link). It comes with the kit's next release, which moves the focus to the first refused field (KIT-50), makes each link 44 px high (KIT-09) and gives the box its look (KIT-10); before that the summary takes the focus itself.",
+   "code": "ui/src/lib/components/DoseForm.svelte:54; ui/src/routes/(app)/medications/new/+page.svelte (summary); the other forms alike",
+   "where": {
+    "medication-add-custom-refused": "all",
+    "schedule-refused": "all",
+    "dose-err-blank": "all",
+    "dose-log-refused-sheet": "all",
+    "weight-add-refused": "all",
+    "maintenance-err-blank": "all"
+   },
+   "same_as": [
+    "KIT-50",
+    "KIT-09"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-43",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Level asks for a half-life without saying for which medication",
+   "evidence": "\"Add a half-life and a time to peak to see an estimate\" is an underlined line in a card above the chart. The name of the medication is there for screen readers only.",
+   "why": "With several medications the reader has to open the link to learn what it is about.",
+   "fix": "Show what the screen reader hears: \"Metformin: add a half-life and a time to peak to see an estimate\", with an outline button \"Edit Metformin\". Owner question: may this line, which level.md has without a name, start with the medication?",
+   "code": "ui/src/routes/(app)/level/+page.svelte:24-35",
+   "where": {
+    "level-several": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-44",
+   "severity": "polish",
+   "category": "content",
+   "owner": "tenant",
+   "title": "A toast does not always repeat the name of the action",
+   "evidence": "Log dose answers \"Dose logged\" and Add weight \"Weight added\", but Log side effect answers \"Side effect saved\". Rename answers \"Name renamed\".",
+   "why": "DESIGN 9.2: an action keeps one name through the flow.",
+   "fix": "\"Side effect logged\" (and \"Side effects logged\"), and \"Name changed\".",
+   "code": "ui/src/routes/(app)/side-effects/new/+page.svelte:19; ui/src/routes/(app)/side-effects/names/+page.svelte (messageOf)",
+   "where": {
+    "side-effect-toast-logged": "all",
+    "side-effect-toast-several": "all",
+    "names-toast-renamed": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-45",
+   "severity": "polish",
+   "category": "visual",
+   "owner": "tenant",
+   "title": "Dots are left over where a row wraps",
+   "evidence": "On a phone the second line of each site starts with \"· last used\", and each side effect leaves a \"·\" at the end of its date.",
+   "why": "The dot parts two things on one line. At the start or the end of a line it looks like a mistake, in every row of two pages.",
+   "fix": "Below 768 px put the parts in two blocks without a dot between them; keep the dot within a block.",
+   "code": "ui/src/routes/(app)/sites/+page.svelte (list); ui/src/routes/(app)/side-effects/+page.svelte (entries)",
+   "where": {
+    "sites": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "sites-refused": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "side-effects": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ],
+    "side-effects-all": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-46",
+   "severity": "polish",
+   "category": "content",
+   "owner": "tenant",
+   "title": "\"0 days after a dose\" for the same day",
+   "evidence": "Side effects and Level write \"0 days after a dose of Wegovy\".",
+   "why": "It reads like a gap in the data.",
+   "fix": "\"the same day as a dose of Wegovy\". It says nothing about a cause, as rule 7 asks. Owner question: may both pages say \"the same day as a dose of …\" for 0 days?",
+   "code": "ui/src/routes/(app)/side-effects/+page.svelte and ui/src/routes/(app)/level/+page.svelte (the \"after\" words)",
+   "where": {
+    "side-effects": "all",
+    "side-effects-all": "all",
+    "level-side-effects": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-47",
+   "severity": "polish",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Straight and typographic apostrophes are mixed",
+   "evidence": "Two sentences use ’ (\"This dose is no longer due, so it can’t be skipped.\"), about 25 use ' (\"The date can't be before 2000.\"), and A reminder says \"Dose due\" has straight quotes.",
+   "why": "DESIGN 9.6 asks for typographic ones.",
+   "fix": "Replace them in the app's copy in one change, with a test that finds a straight one in visible text.",
+   "code": "visible strings in ui/src/",
+   "where": {
+    "skip-err-gone": "all",
+    "weight-err-early": "all",
+    "dose-err-blank": "all",
+    "notifications-off": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-48",
+   "severity": "polish",
+   "category": "content",
+   "owner": "tenant",
+   "title": "The list of medications mixes brands with lower-case substances",
+   "evidence": "Between \"Wegovy (semaglutide, injection)\" and \"Mounjaro (tirzepatide, injection)\" stands \"semaglutide (injection)\", and so for the other substances. Nothing says when to pick that line.",
+   "why": "It looks like a slip in the list, and someone with a generic or compounded product cannot tell that it is meant for them.",
+   "fix": "\"Semaglutide, no brand (injection)\", after the brands of the same substance.",
+   "code": "the choices of ui/src/routes/(app)/medications/new/+page.server.ts",
+   "where": {
+    "medication-add": "all",
+    "medication-add-page": "all",
+    "medication-err-none": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-49",
+   "severity": "critical",
+   "category": "usability",
+   "owner": "kit",
+   "title": "On a phone and a tablet no action of a user row is on screen",
+   "evidence": "Users shows 358 of 610 px at 390 px and 511 of 610 at 768. Roles, Reset password and Disable are to the right of the edge; scrolled there, the name is gone.",
+   "why": "The administrator cannot see that the actions exist, and then cannot see whom they act on.",
+   "fix": "Rows in one card (COMPONENTS 15 already asks for it), one native disclosure per user, so it works without JavaScript. Closed: username 15/600, a muted line with the roles and \"Single sign-on\" where it applies, a Disabled badge only when disabled. Open: Roles, Reset password, Change single sign-on, Unlink single sign-on and Disable or Enable as a wrapping row of 48 px sm buttons under the name. The same at every width: one more click on a desktop, in exchange for a list that can be read. Roles, passwords and Unlink keep their sheets and dialog, and focus returns to the button in the open row; Disable keeps its toast with Undo. Collapsible gets a row form without border, radius or fill of its own, with a hairline between rows (adds to COMPONENTS 5), so that no card stands in a card.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte",
+   "where": {
+    "admin-users": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ],
+    "users-toast-disabled": [
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ],
+    "users-toast-undone": [
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ],
+    "users-toast-added": [
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ],
+    "users-toast-password": [
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light"
+    ]
+   },
+   "same_as": [
+    "KIT-01"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-50",
+   "severity": "critical",
+   "category": "state",
+   "owner": "kit",
+   "title": "A refused Disable of the last administrator is not seen",
+   "evidence": "morgan is far down the list. The refusal is drawn at the top of the page, outside the screen, and the row does not change.",
+   "why": "The administrator believes that it worked, or that the button is broken.",
+   "fix": "With KIT-01 the action is in the open row, so the refusal is an alert in that row, above the buttons, and the row is scrolled into view if it is not. Without JavaScript the page returns with that row open.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte:336",
+   "where": {
+    "users-err-last-admin": "all"
+   },
+   "same_as": [
+    "KIT-33"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-51",
+   "severity": "major",
+   "category": "state",
+   "owner": "kit",
+   "title": "There is no error page: 404, 403, 500 and 503 are bare text",
+   "evidence": "Two lines in the corner of a white or black page, without the app's name, navigation, a title or a way back. The automatic check reports the missing title and landmark.",
+   "why": "A mistyped address or a short outage puts the person out of the app. DESIGN 3.4 describes these pages.",
+   "fix": "Two pages, because two things fail. (1) One generated +error.svelte at the root, drawing a new ErrorScreen (one centred card outside the shell, as DESIGN 3.4 asks: h1, one sentence, one action). 404 and 403: \"Page not found\", \"It may have moved, or you may not have access to it.\", \"Go to the home page\". 503: \"Can't reach the server\", \"You are still signed in. Try again in a moment.\", \"Try again\". Any other status: \"Something went wrong\", the kit's message for it, \"Try again\". Without a connection (navigator.onLine is false, also when SvelteKit reports a status of its own): \"No connection\", \"Try again when you're back online.\", \"Try again\", which loads the data again and not the page. A tenant with offline screens lists them there, as KIT-56 does. (2) With the API down the session check fails before any route is chosen, and it must keep failing there (letting the request through would serve pages without a check). SvelteKit answers that with the static error.html, so the kit generates one: the same card and words that hold for every status it can carry (\"This page can't be shown\", the message, \"Try again\"), in the device's own system colours, because the app's stylesheet and theme do not reach that file. Both files are the tenant's own, written once like app.html: an upgrade refuses to write a kit file where a tenant has its own, and one tenant has both already. A tenant with its own pages keeps them; the others get these. ErrorScreen stays in the package. In glpbuddy: that a failed save or a sheet reaches this page at all is GB-02 and GB-04.",
+   "code": "go/scaffold/templates/ui/tenant/ui/src/routes (no +error.svelte), go/scaffold/templates/ui/tenant/ui/src (no error.html), go/scaffold/repo.go (tenantFilesSince)",
+   "where": {
+    "not-found": "all",
+    "entry-not-found": "all",
+    "medication-err-not-found": "all",
+    "no-access-admin": "all",
+    "api-down": "all",
+    "load-err-home": "all",
+    "nav-err-timeline": "all",
+    "export-err-server": "all",
+    "names-err-server": "all",
+    "sites-err-server": "all",
+    "sites-err-offline": "all",
+    "intake-err-server": "all",
+    "notifications-err-server": "all",
+    "profile-err-server": "all",
+    "profile-err-offline": "all",
+    "sheet-err-open": "all",
+    "sheet-err-offline": "all"
+   },
+   "same_as": [
+    "KIT-03"
+   ],
+   "status": "open",
+   "here": "In glpbuddy: that a failed save or a sheet reaches this page at all is GB-02 and GB-04."
+  },
+  {
+   "id": "GB-52",
+   "severity": "major",
+   "category": "usability",
+   "owner": "kit",
+   "title": "In the light theme the current page is not marked in the side navigation",
+   "evidence": "On Timeline, Weight or Profile all entries look the same in light; dark has a fill. With 13 equal words nothing says where one is.",
+   "why": "With this many pages the mark matters more here than in the other tenants.",
+   "fix": "Use the selected look the kit already has for a radio row and a pressed chip: --accent fill and a 1 px --primary border, in the side navigation and in More. The border, not the fill, carries it (--accent on --card is 1.09:1); hover stays the fill alone. Changes COMPONENTS 10.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/app-shell/app-shell.svelte:101",
+   "where": {
+    "home": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1920-light"
+    ],
+    "timeline": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1920-light"
+    ],
+    "weight": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1920-light"
+    ],
+    "insights": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1920-light"
+    ],
+    "profile": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1920-light"
+    ],
+    "admin-users": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1920-light"
+    ]
+   },
+   "same_as": [
+    "KIT-04"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-53",
+   "severity": "major",
+   "category": "visual",
+   "owner": "kit",
+   "title": "Navigation entries without an icon leave a hole",
+   "evidence": "Only Change theme, Sign out and More have an icon. All other words are indented by the space of a missing one, in the side navigation, the More sheet and above the tab labels.",
+   "why": "It looks unfinished on every page.",
+   "fix": "The package exports the icons of the kit's own entries and of Home (navIcons), the generated layout passes them, and an entry without an icon gets a small dot, so the column never has a hole. The layout cannot import an icon library itself: ui/package.json is the tenant's and need not have one. nav.ts is typed NavEntry[], so a tenant can give an icon and mark an entry primary, which its type forbids today; a tenant with entries of its own adds @lucide/svelte at the kit's version, as one already does. In glpbuddy: the 13 entries of nav.ts can have their icons today (GB-11).",
+   "code": "go/scaffold/templates/ui/kit/ui/src/routes/(app)/+layout.svelte.tmpl",
+   "where": {
+    "more-sheet": "all",
+    "more-sheet-both": "all",
+    "more-sheet-admin": "all",
+    "home": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "timeline": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark",
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ]
+   },
+   "same_as": [
+    "KIT-05"
+   ],
+   "status": "open",
+   "here": "In glpbuddy: the 13 entries of nav.ts can have their icons today (GB-11)."
+  },
+  {
+   "id": "GB-54",
+   "severity": "major",
+   "category": "layout",
+   "owner": "kit",
+   "title": "Kit pages and form pages do not use the design's page widths",
+   "evidence": "Account and Users run from 241 px to the right edge at 1280 and 1920 px. The page form of Log dose, Schedule and Add medication stretches each field to 920 px.",
+   "why": "A 920 px field for \"1.7\" hides how short the answer is, and the pages do not match the app's own.",
+   "fix": "A Page component with the block built in: one column to 1279 px (720, or 448 for a form), then 448 + 24 + 448 centred, with Page.Main and Page.Aside; the title row spans both, and so does any other child of Page: controls, an alert, a table. FormFrame keeps its 920 px block and offers the same two columns: a form without optional fields uses the left one only, one with its own grid keeps it. Column map: Users, Roles and Access tokens left, their note right; Account: roles and password left, single sign-on and the tenant's sections right; Add user: username and passwords left, Roles right, buttons last on the left. A right column with little in it is accepted by 2.1. A tenant's section may name its column (`column: 'main'` in account-sections; right without it), because an approved design can have it on the left. In glpbuddy: Log dose, Schedule and Add medication split their own fields into the two groups of DESIGN 2.1, what is needed on the left, the optional fields and the note on the right, in that source order.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/app-shell/app-shell.svelte:153; ui/packages/tenant-kit-ui/src/lib/patterns/FormFrame.svelte",
+   "where": {
+    "account": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "admin-users": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "admin-roles": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "dose-log-page": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "schedule-page": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ],
+    "medication-add-page": [
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ]
+   },
+   "same_as": [
+    "KIT-06"
+   ],
+   "status": "open",
+   "here": "In glpbuddy: Log dose, Schedule and Add medication split their own fields into the two groups of DESIGN 2.1, what is needed on the left, the optional fields and the note on the right, in that source order."
+  },
+  {
+   "id": "GB-55",
+   "severity": "major",
+   "category": "visual",
+   "owner": "kit",
+   "title": "The submit label of Change single sign-on overflows its button",
+   "evidence": "In the sheet on a phone the label fills the button from edge to edge.",
+   "why": "It looks broken next to Cancel.",
+   "fix": "One FormActions component for the footer of every form, in place of the copied grid class, and the same row inside AlertDialog.Footer: a wrapping row; each button flex 1 1 9.375rem, min-width fit-content, white-space normal. Tried in Chromium: two short labels stay side by side from 326 px up, a long one puts the buttons on two lines, and at 200 % text a label that is wider than the sheet wraps inside its button.",
+   "code": "go/scaffold/templates/ui-sso/kit/ui/src/routes/(app)/admin/users/[id]/relink/+page.svelte.tmpl; ui/packages/tenant-kit-ui/src/lib/components/alert-dialog/alert-dialog-footer.svelte",
+   "where": {
+    "admin-users-relink": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ]
+   },
+   "same_as": [
+    "KIT-07"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-56",
+   "severity": "minor",
+   "category": "content",
+   "owner": "kit",
+   "title": "Sign-in and rate limit do not use the fixed sentences",
+   "evidence": "A wrong password answers \"The username or password is not right\"; the design fixes \"Incorrect username or password\". Too many attempts answers \"Too many attempts, try again later\"; the design says \"try again in a minute\".",
+   "why": "\"Later\" leaves the person guessing whether to wait a minute or a day.",
+   "fix": "The kit exports them once and the screens, the generated pages and errors.ts use them, telling offline from a server that fails as savedAs does. Where nothing was being saved (Sign in, Revoke, Disable): \"No connection. Try again when you're back online.\" and \"Something went wrong on our side. Try again in a moment.\" Adds these two to DESIGN 8.2. In glpbuddy: exports and sheets that cannot open use the same two sentences (GB-02, GB-04).",
+   "code": "ui/packages/tenant-kit-server/src/errors.ts:13; go/scaffold/templates/ui/kit/ui/src/routes/login/+page.server.ts.tmpl:74; ui/packages/tenant-kit-ui/src/lib/screens/AccountScreen.svelte:52",
+   "where": {
+    "login-refused": "all",
+    "login-err-limit": "all"
+   },
+   "same_as": [
+    "KIT-11"
+   ],
+   "status": "open",
+   "here": "In glpbuddy: exports and sheets that cannot open use the same two sentences (GB-02, GB-04)."
+  },
+  {
+   "id": "GB-57",
+   "severity": "minor",
+   "category": "state",
+   "owner": "kit",
+   "title": "Sign in clears the password when the service was the problem",
+   "evidence": "With the service down the page says so and empties the password.",
+   "why": "The person has to type it again for each try and may think that it was wrong.",
+   "fix": "LoginScreen takes keepPassword, which the generated page sets for every status but a wrong password.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/screens/LoginScreen.svelte; go/scaffold/templates/ui/kit/ui/src/routes/login/+page.svelte.tmpl",
+   "where": {
+    "login-err-server": "all"
+   },
+   "same_as": [
+    "KIT-49"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-58",
+   "severity": "minor",
+   "category": "consistency",
+   "owner": "kit",
+   "title": "A blank sign-in is refused by the browser's bubble",
+   "evidence": "Sign in with nothing typed shows the browser's own message, in the browser's language and look; the page itself does not change.",
+   "why": "DESIGN 8.4: blank fields are refused on the field.",
+   "fix": "novalidate on the three forms, each blank field refused under itself (\"Enter your username\", \"Enter your password\", \"Enter a name\").",
+   "code": "ui/packages/tenant-kit-ui/src/lib/screens/LoginScreen.svelte; ui/packages/tenant-kit-ui/src/lib/screens/AccountScreen.svelte; go/scaffold/templates/ui/kit/ui/src/routes/(app)/account/tokens/new/+page.svelte.tmpl",
+   "where": {
+    "login-err-blank": "all"
+   },
+   "same_as": [
+    "KIT-48"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-59",
+   "severity": "minor",
+   "category": "usability",
+   "owner": "kit",
+   "title": "Add user tells one problem at a time, and the action changes its name",
+   "evidence": "An empty form marks only the password; the blank username is not mentioned. The button on Users and the title say Add user, the button in the sheet Create user.",
+   "why": "Each try finds the next mistake.",
+   "fix": "Check every field before sending, on the client and on the server; show every message and focus the first refused field, as PATTERNS P1 has it. One name each. \"Add user\" opens \"Add user\" and submits \"Add user\". \"Create token\" opens \"Create token\" and submits \"Create token\". \"Reset password\" submits \"Reset password\" (SetPasswordForm takes the label). Listed in the release notes as deliberate renames. The default label of SetPasswordForm stays \"Set password\", which is right under \"Set your password\"; only the Reset password page passes its own.",
+   "code": "go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.svelte.tmpl; go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.svelte.tmpl; ui/packages/tenant-kit-ui/src/lib/patterns/SetPasswordForm.svelte",
+   "where": {
+    "admin-users-add-refused": "all",
+    "admin-users-add": "all"
+   },
+   "same_as": [
+    "KIT-22",
+    "KIT-12"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-60",
+   "severity": "minor",
+   "category": "state",
+   "owner": "kit",
+   "title": "A username that is taken is refused at the top of the form",
+   "evidence": "\"That name is already taken\" stands in a box above the fields; the username field is not marked.",
+   "why": "The message is away from the field that has to change.",
+   "fix": "The three pages return the field with the message. \"That username is already taken\" under Username; the subject message under New subject; \"Choose at least one scope\" under the boxes of Scopes, in a new Fieldset component (legend, controls, hint and message, aria-describedby on the fieldset). An alert stays for what no field caused. A fieldset cannot take focus, so for Scopes the focus and the link of the summary go to its first checkbox. The package gets a NativeSelect in the same step, with the refused state of Input: COMPONENTS 2 leaves it to its first user, and all four tenants have styled one by hand, one of them without that state (happybabytracker HB-63).",
+   "code": "go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.server.ts.tmpl:62; tokens/new; relink",
+   "where": {
+    "users-err-duplicate": "all"
+   },
+   "same_as": [
+    "KIT-35"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-61",
+   "severity": "minor",
+   "category": "content",
+   "owner": "kit",
+   "title": "Change password does not say which password is wrong",
+   "evidence": "\"The current password is wrong, or the new one is not allowed\" covers two problems, and the form gives no rule for the new password.",
+   "why": "The person has to guess which of the two to change.",
+   "fix": "Show the hint and check the length first with passwordProblem, as Reset password does. The refusal left is then the current password: \"The current password is wrong\", at that field. The hint goes while the field has the message that says the same (KIT-43).",
+   "code": "ui/packages/tenant-kit-ui/src/lib/screens/AccountScreen.svelte; go/scaffold/templates/ui/kit/ui/src/routes/(app)/account/+page.server.ts.tmpl:76",
+   "where": {
+    "account-err-wrong": "all"
+   },
+   "same_as": [
+    "KIT-36"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-62",
+   "severity": "minor",
+   "category": "usability",
+   "owner": "kit",
+   "title": "The signed-in devices cannot be told apart",
+   "evidence": "Account lists each session as \"Chrome on Linux, Last used 2026-12-23\" with a Sign out button. The date is written as in a file and has no time, so sessions of one day are the same three lines. The number of rows comes from the test bench; the sameness does not. The list is the app's own (SessionsSection.svelte), because the kit has none yet.",
+   "why": "Someone who wants to sign out a lost phone cannot find it.",
+   "fix": "A `DevicesSection` in the package, taken from happybabytracker, whose page spec fixes its words: the title \"Signed-in devices\"; \"Each row is a device or browser where you’re signed in. Signing one out ends that session only.\"; a row per session with the device, the Badge \"This device\" with \"Active now\", or \"Last active 3 hours ago\" and Sign out; \"Sign out all other devices\", which opens a second step that names the number, says that this device stays signed in, and works without JavaScript; \"No other devices are signed in.\"; the toasts \"Signed out {device}\" and \"Signed out of all other devices\". One line is added: the API moves last_seen_at only for a sliding session, so when it equals created_at the row says \"Signed in 3 hours ago\". When the list cannot be read the section says so and the rest of Account stays. A generated file exports it as an account section with its load and its two actions; the starter slots/account.ts lists it. An app adds one line; the two that have a list of their own replace it with that line, and for the others it stays their choice. In glpbuddy: the kit's section replaces lib/components/SessionsSection.svelte, its entry in lib/slots/account.ts and the route /sessions/revoke.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/patterns/ (new); go/scaffold/templates/ui/kit/ui/src/lib/devices-section.ts.tmpl (new); ui/tenant/ui/src/lib/slots/account.ts.tmpl; proto/tenantkit/identity/v1/session.proto:39,45",
+   "where": {
+    "account": "all"
+   },
+   "same_as": [
+    "KIT-63"
+   ],
+   "status": "open",
+   "here": "In glpbuddy: the kit's section replaces lib/components/SessionsSection.svelte, its entry in lib/slots/account.ts and the route /sessions/revoke."
+  },
+  {
+   "id": "GB-63",
+   "severity": "minor",
+   "category": "layout",
+   "owner": "kit",
+   "title": "Titles stand at two heights, with a wide gap under them",
+   "evidence": "The title starts at 64 px on Home and Insights and at 75 px on Weight and Medications, where a button is beside it. From the title to the first card there are 42 px; the cards are 18 px apart. From 768 px an empty row stands above the title.",
+   "why": "The title moves up and down from page to page, and a phone loses a card line on each.",
+   "fix": "Draw the header row from 768 px only when it has something in it (a header or actions snippet). Title and action share a row, centred on each other; the description goes under both, over the full width. The action drops below only when the two do not fit on one line (Access tokens at 360 px). The header gives 18 px to what follows, once: screens add no gap of their own. With a rule: 18 px above it and 18 px below.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/app-shell/app-shell.svelte:158; ui/packages/tenant-kit-ui/src/lib/components/page-header/page-header.svelte; ui/packages/tenant-kit-ui/src/lib/components/page-header/page-header.svelte",
+   "where": {
+    "home": "all",
+    "weight": "all",
+    "medications": "all",
+    "insights": "all",
+    "timeline": "all"
+   },
+   "same_as": [
+    "KIT-14",
+    "KIT-15",
+    "KIT-16"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-64",
+   "severity": "minor",
+   "category": "visual",
+   "owner": "kit",
+   "title": "The title of a sheet and its Close button are not on one line",
+   "evidence": "In every sheet the title is centred 20 px lower than the ✕ beside it.",
+   "why": "It is the first line of every sheet, and it looks misaligned.",
+   "fix": "Close is centred on the 48 px header block: level with a one-line title, and between the lines of a title with a second line.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/sheet/sheet-content.svelte",
+   "where": {
+    "dose-log": "all",
+    "weight-add": "all",
+    "more-sheet": "all",
+    "schedule-edit": "all",
+    "side-effect-log": "all",
+    "intake-add": "all",
+    "maintenance-on": "all"
+   },
+   "same_as": [
+    "KIT-13"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-65",
+   "severity": "minor",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "An administrator has a tab bar with one tab and no way back to Home",
+   "evidence": "morgan sees only More in the bar on Home, Users and Erase a record. Home is not in the More sheet either: the app's own Layout slot counts it among the record pages. Spec 5.1 leaves the app's entries out for an account without the member role.",
+   "why": "A whole bar for one button, and Users, the only job of the role, is two taps away. The page that explains why there is no record cannot be reached again.",
+   "fix": "In the slot Home stays for everyone, and for an administrator without the member role Users is marked primary, so the bar holds Home, Users and More. The kit changes only what a new app starts with (KIT-24). Owner question: may an administrator keep Home in the navigation, against spec 5.1, and have Users as a tab?",
+   "code": "ui/src/lib/slots/Layout.svelte (own, shown); ui/src/lib/nav.ts",
+   "where": {
+    "home-manager": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "admin-users": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "manage-erase": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "no-access-record": [
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "more-sheet-admin": "all"
+   },
+   "same_as": [
+    "KIT-24"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-66",
+   "severity": "minor",
+   "category": "layout",
+   "owner": "kit",
+   "title": "Roles draws cards inside a table",
+   "evidence": "Each role is a bordered card in a table cell, so the lines double and the names do not line up.",
+   "why": "Two frames for one short list.",
+   "fix": "One card with a row per role, as on Users (KIT-01): each row is a native disclosure whose summary is the name (15/600) with the count as a muted note, and the permissions are inside.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/screens/RolesScreen.svelte",
+   "where": {
+    "admin-roles": "all"
+   },
+   "same_as": [
+    "KIT-19"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-67",
+   "severity": "polish",
+   "category": "consistency",
+   "owner": "kit",
+   "title": "Toasts differ in height and in their full stop",
+   "evidence": "The app's toasts are 33 px high and end without a full stop (\"Dose saved\"); \"drew disabled.\", with Undo, is 56 px high and ends with one.",
+   "why": "Two styles for one element.",
+   "fix": "A toast of one phrase has no full stop; the fixed failure sentences keep theirs. One minimum height, 48 px. One toast at a time: the package exports a toast that clears the one before, which the kit's own code does by hand and two tenants forget.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte; ui/packages/tenant-kit-ui/src/lib/components/toaster/toaster.svelte",
+   "where": {
+    "users-toast-disabled": "all",
+    "users-toast-undone": "all",
+    "dose-toast-saved": "all"
+   },
+   "same_as": [
+    "KIT-40"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-68",
+   "severity": "polish",
+   "category": "layout",
+   "owner": "kit",
+   "title": "From 768 px a toast is centred on the window, not on the page",
+   "evidence": "At 768 px the toast runs from about 206 to 562 px and lies across the border of the side navigation, which ends at 225 px.",
+   "why": "It belongs to the page, and at this width it looks misplaced.",
+   "fix": "From 768 px the toaster is moved by half the width of the side navigation, to the middle of the main column. svelte-sonner fixes `left: 50%` above 600 px and ignores the offset there, so the shell sets it in CSS on the container. While a sheet or a dialog is open, with `bare` (KIT-58) and on a phone it stays in the middle of the window, where the sheet is. COMPONENTS 8 says so.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/toaster; app-shell/app-shell.svelte; ui/design-system/COMPONENTS.md 8",
+   "where": {
+    "dose-toast-saved": [
+     "tablet-768-light"
+    ],
+    "schedule-toast-saved": [
+     "tablet-768-light"
+    ],
+    "medication-toast-archived": [
+     "tablet-768-light"
+    ],
+    "weight-toast-saved": [
+     "tablet-768-light"
+    ],
+    "intake-toast-added": [
+     "tablet-768-light"
+    ]
+   },
+   "same_as": [
+    "KIT-62"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-69",
+   "severity": "critical",
+   "category": "state",
+   "owner": "tenant",
+   "title": "After the session has ended, a save that was lost is announced as \"Dose logged\"",
+   "evidence": "Log dose is open and the session ends. Save sends the person to the sign-in page, and after signing in Home says \"Dose logged\". No dose was stored: the newest one in Timeline is still that of 19 December. The same with Add weight: \"Weight added\", and no entry. Tried against the real service; the picture is the moment after signing in.",
+   "why": "The person has a confirmation for a dose that is not in the record, and the typing is gone. The estimate, the plan and the PDF for the care team go on without it, or the dose is taken again. A session ends after 30 days without use, on an account with the administrator's role 12 hours after signing in, and when the device is signed out from another one.",
+   "fix": "savedInSheet takes every redirect for a success. It and the forms on pages (GB-02) use the kit's saveFailure and its check before the next Save (KIT-66) in place of their own sentences. A redirect to /login or a 401: the sheet and every value stay, and the alert says \"You've been signed out, so this wasn't saved. Sign in, then save again.\", with Sign in in a new tab. The next Save first asks GET /api/session who is signed in. Nobody: the same alert. The same person: the save goes on. Somebody else: nothing is sent, and the alert says \"Someone else is signed in on this device.\" with Reload; without that check one person's dose would go into another person's record. Two end-to-end tests: drop the cookie, save, no toast and the sheet still open; sign in as somebody else, save, nothing sent.",
+   "code": "ui/src/lib/sheet.ts (savedInSheet: history.back() for any result that is not a failure)",
+   "where": {
+    "session-ended-toast": "all"
+   },
+   "same_as": [
+    "KIT-66"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-70",
+   "severity": "major",
+   "category": "content",
+   "owner": "tenant",
+   "title": "Nothing beside Log dose says when the last dose was",
+   "evidence": "Right after a dose is logged for a medication without a schedule, Home shows \"Ozempic · No schedule\" and the same filled Log dose as before. The entry is only in Latest entries, the last card of the page, below the first screen on a phone. The form does not name a last dose either.",
+   "why": "Someone who comes back unsure whether the dose is in logs it again, and the record has it twice, with everything GB-01 names. With a schedule the next due date answers the question; without one nothing does.",
+   "fix": "One line under the medication on Home and at the top of the form: \"Last dose today 09:54 · 0.25 mg\", then yesterday, then the date. Time and amount come from listDoses, which the form already reads for the amount it fills in (doseFormData): the newest dose of each medication. Not from Medication, which has no amount, and not from NextDose, whose amount is the planned one. The contract does not change. The line does not say whether another dose is due, and in the form it follows the medication chosen. Owner question: may Home and Log dose show the line \"Last dose today 09:54 · 0.25 mg\"?",
+   "code": "ui/src/routes/(app)/+page.server.ts; ui/src/routes/(app)/+page.svelte (Next dose); ui/src/lib/components/DoseForm.svelte; ui/src/lib/server/doses.ts (doseFormData)",
+   "where": {
+    "dose-logged-toast": "all",
+    "home-no-schedule": "all",
+    "dose-log": "all",
+    "dose-log-several": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-71",
+   "severity": "major",
+   "category": "state",
+   "owner": "kit",
+   "title": "A failed save on a long form is told out of sight",
+   "evidence": "Log dose with the service down: after Save nothing changes on the screen. The message stands above the first field, 649 px above the screen on a phone, and the focus stays on Save. The form is 1,722 px high in a sheet of 775 px, in landscape 1,710 in 358, and it is out of sight at 768 and 1280 px too.",
+   "why": "It looks like a tap that did nothing, on the main job of the app. The person taps again or leaves, believing that the dose is in.",
+   "fix": "The alert sticks to the top of what scrolls: in the sheet at a negative `top` as large as the sheet's own padding, or the form shows in a gap of 10 px above it; in FormFrame as a page (KIT-38) at 0. Its background is opaque. Save stays under the finger as the retry: FormSheet and FormFrame measure the pressed button before and after the alert appears and scroll by the difference, with the browser's own scroll anchoring off for that moment (Safari has none, Chrome would correct twice). Focus does not move. While the alert stands, the scroller gets a scroll-padding of its height, so that a focused field is never under it. It goes at the next `submit` event of the form, which FormSheet listens to itself. PATTERNS P1 says so. A refusal is not touched: there the focus goes to the first refused field, or to the summary when no field was refused (KIT-50).",
+   "code": "ui/packages/tenant-kit-ui/src/lib/patterns/FormSheet.svelte, FormFrame.svelte; ui/design-system/PATTERNS.md P1",
+   "where": {
+    "dose-err-server": [
+     "phone-390-light",
+     "phone-390-dark",
+     "landscape-844-light",
+     "tablet-768-light",
+     "desktop-1280-light"
+    ]
+   },
+   "same_as": [
+    "KIT-64"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-72",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "The planned lines of Level do not say which medication",
+   "evidence": "With two medications the card Planned reads \"29 Dec 2026: about 5.41 mg if you take 5 mg on time\", then \"27 Dec 2026: about 36.28 units if you take 20 units on time\". No name, and the later date first.",
+   "why": "Only the unit tells them apart. With two medications in mg nothing does.",
+   "fix": "With several medications each line starts with the name, after its number if GB-09 is built, and the lines follow the dates. Owner question: may the lines under Planned start with the medication's name when there are several?",
+   "code": "ui/src/lib/server/levels.ts (curveView); ui/src/routes/(app)/level/+page.svelte (Planned)",
+   "where": {
+    "level-several": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-73",
+   "severity": "minor",
+   "category": "content",
+   "owner": "tenant",
+   "title": "New topic stops the reminders on every phone that has the old one, and does not say so",
+   "evidence": "One tap on New topic changes the topic. The toast says \"New topic made\", and neither the toast nor the page says that the ntfy app has to subscribe to the new one. Without JavaScript the answer is a page without a redirect, so a reload makes a further topic (read in the code).",
+   "why": "Reminders stop, silently, and a dose is missed.",
+   "fix": "A line beside the button, before and after the change: \"After a new topic, subscribe to it in the ntfy app. The old one gets no more reminders.\" The actions of this page answer with a redirect, as the record forms do. Owner question: may Notifications say this beside New topic?",
+   "code": "ui/src/routes/(app)/notifications/+page.svelte:142; ui/src/routes/(app)/notifications/+page.server.ts (ntfy_new)",
+   "where": {
+    "ntfy-toast-topic": "all",
+    "notifications-ntfy": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-74",
+   "severity": "minor",
+   "category": "visual",
+   "owner": "tenant",
+   "title": "\"Planned\" is drawn for a medication that has no schedule",
+   "evidence": "Home says \"Ozempic · No schedule\" and right below draws a dashed curve to 30 December under the word \"Planned\". On Level a medication without a schedule gets the dashed part too as soon as another one has a schedule (read in the code).",
+   "why": "Nothing is planned. Spec 8.2 gives planned points to a curve with a schedule, level.md says that a paused one has no planned part.",
+   "fix": "Without an active schedule the curve ends at now, on Home and on Level. When no curve has a plan, the time axis ends at now too, so no half of the chart is empty, and the now line and the word \"Planned\" are left out.",
+   "code": "api/internal/service/levels.go:386-408 (homeLevel, usualIntervalDay) and level.Series; ui/src/lib/components/LevelChart.svelte",
+   "where": {
+    "dose-logged-toast": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-75",
+   "severity": "minor",
+   "category": "visual",
+   "owner": "tenant",
+   "title": "On the right half of the weight chart a dose label stands over the period before it",
+   "evidence": "A label right of the middle is written to the left of its line. \"2.5 mg\" stands over the points the legend calls \"Before the first dose\", \"5 mg\" over those of 2.5 mg, and over six months \"1.7 mg\" over those of 1 mg.",
+   "why": "The label names the wrong dose for the points under it, and which weight belongs to which dose is what the chart is for.",
+   "fix": "A label always starts at its line and runs to the right. Where the next label or the edge leaves no room, it is left out and the legend carries it (GB-18).",
+   "code": "ui/src/lib/components/WeightChart.svelte (the anchor of the dose labels, x > W / 2)",
+   "where": {
+    "weight-maintenance": "all",
+    "weight-six-months": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-76",
+   "severity": "polish",
+   "category": "layout",
+   "owner": "tenant",
+   "title": "Times break inside the number at 320 px",
+   "evidence": "On Timeline a long row squeezes its time: \"08:4 / 7\", \"18:2 / 0\". 320 px is also what a 1280 px window shows at 400 % zoom.",
+   "why": "A time in two pieces has to be put together again.",
+   "fix": "whitespace-nowrap and shrink-0 on the time.",
+   "code": "ui/src/routes/(app)/timeline/+page.svelte (the time of a row)",
+   "where": {
+    "timeline": [
+     "reflow-320-light"
+    ]
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-77",
+   "severity": "polish",
+   "category": "content",
+   "owner": "tenant",
+   "title": "The dates under the level chart can be a day off",
+   "evidence": "The chart writes the dates of its axis in UTC, while the figures of the page use the person's time zone. Read in the code; on this bench the two are close enough that no picture shows a difference.",
+   "why": "West or east of Greenwich the axis can name the day before or after the dose above it.",
+   "fix": "Pass the person's time zone to the chart. The dates of the weight chart are calendar days and stay as they are.",
+   "code": "ui/src/lib/components/LevelChart.svelte:76-77 (fmtDate)",
+   "where": {
+    "level": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-78",
+   "severity": "polish",
+   "category": "usability",
+   "owner": "tenant",
+   "title": "Your devices does not mark the device in the person's hand",
+   "evidence": "With reminders on, \"This device\" says On with Turn off, and the list below holds the same browser again with Remove, which does the same. Nothing says that the two are one.",
+   "why": "Someone who tidies the list turns off the reminders of the device in use.",
+   "fix": "The row says \"This device\", as the list on Account does, and its button is the Turn off above; Remove stands on the other rows only.",
+   "code": "ui/src/routes/(app)/notifications/+page.svelte:108-118",
+   "where": {
+    "notifications-on": "all"
+   },
+   "same_as": [],
+   "status": "open"
+  },
+  {
+   "id": "GB-79",
+   "severity": "minor",
+   "category": "consistency",
+   "owner": "kit",
+   "title": "The error summary is drawn unlike the design",
+   "evidence": "A red box with red text stands above the fields. The design's alert has a black edge and black text. The words are right: glpbuddy passes \"Check the fields with a message.\" itself.",
+   "why": "Red is the only colour of the app, and one refusal looks more serious than another.",
+   "fix": "Default title \"Check the fields with a message.\" and the Alert look; only the field messages stay --destructive.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/form-error-summary/form-error-summary.svelte",
+   "where": {
+    "dose-err-blank": "all",
+    "dose-log-refused": "all",
+    "dose-log-refused-sheet": "all",
+    "dose-question-refused": "all",
+    "intake-add-refused": "all",
+    "maintenance-err-blank": "all",
+    "medication-add-custom-refused": "all",
+    "medication-err-none": "all",
+    "question-err-lapsed": "all",
+    "schedule-refused": "all",
+    "side-effect-log-refused": "all",
+    "weight-add-refused": "all",
+    "weight-err-early": "all",
+    "weight-err-range": "all"
+   },
+   "same_as": [
+    "KIT-10"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-80",
+   "severity": "minor",
+   "category": "content",
+   "owner": "kit",
+   "title": "A user with no role shows an empty cell",
+   "evidence": "alexandra.montgomery has nothing under Roles, while Active is repeated on every row.",
+   "why": "It is the account whose Home says something untrue (GB-05), and the list does not show that a role is missing.",
+   "fix": "Say \"No roles\", and show a badge only for Disabled.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte",
+   "where": {
+    "admin-users": "all"
+   },
+   "same_as": [
+    "KIT-17"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-81",
+   "severity": "minor",
+   "category": "consistency",
+   "owner": "kit",
+   "title": "The names of groups are grey beside bold field names",
+   "evidence": "On Log dose \"Site\" and \"When\" are grey and light, \"Amount\", \"Date\" and \"Note\" black and bold.",
+   "why": "The name of a group looks less important than the name of a field inside it.",
+   "fix": "The Fieldset of KIT-35 draws every group's legend in the label style; RadioGroup uses it. ThemeSheet hides its legend, which repeats the title. Changes COMPONENTS section 3. In glpbuddy: \"When\", \"What did you feel?\", \"Include\", \"Show\" and \"Counts as\" are written by the app and take the same Fieldset.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/radio-group/radio-group.svelte",
+   "where": {
+    "dose-log": "all",
+    "dose-log-page": "all",
+    "dose-edit": "all",
+    "dose-err-blank": "all",
+    "weight-add": "all",
+    "side-effect-log": "all",
+    "export": "all",
+    "timeline": "all"
+   },
+   "same_as": [
+    "KIT-20"
+   ],
+   "status": "open",
+   "here": "In glpbuddy: \"When\", \"What did you feel?\", \"Include\", \"Show\" and \"Counts as\" are written by the app and take the same Fieldset."
+  },
+  {
+   "id": "GB-82",
+   "severity": "minor",
+   "category": "consistency",
+   "owner": "kit",
+   "title": "Reset password lays its buttons out unlike other sheets",
+   "evidence": "Set password stands over Cancel, both over the whole width. In every other sheet the two stand side by side.",
+   "why": "The same step looks different in one sheet.",
+   "fix": "SetPasswordForm takes the footer (submit label, cancel) and uses the shared FormActions.",
+   "code": "go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/[id]/password/+page.svelte.tmpl",
+   "where": {
+    "admin-users-password": "all",
+    "users-err-password": "all"
+   },
+   "same_as": [
+    "KIT-21"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-83",
+   "severity": "polish",
+   "category": "redundancy",
+   "owner": "tenant",
+   "title": "Home spends a line on \"Signed in as\", and an administrator's Home says the app's name twice",
+   "evidence": "Under the title every Home says \"Signed in as riley\", which Account says too. For an administrator and for an account without a role the title is \"glpbuddy\", under the same word in the bar.",
+   "why": "On a phone the line takes the place of the next dose; for the one person of a phone it says nothing new.",
+   "fix": "The page is the app's own. Its title is \"Home\" for everyone, and the line goes with the kit's release that takes it out of the generated tests, which welcome.md names as the reason for it. Welcome keeps it: there a new person checks the account.",
+   "code": "ui/src/routes/(app)/+page.svelte:14,19,46",
+   "where": {
+    "home": "all",
+    "home-first-view": "all",
+    "home-busy": "all",
+    "home-manager": "all",
+    "home-no-role": "all"
+   },
+   "same_as": [
+    "KIT-23"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-84",
+   "severity": "minor",
+   "category": "accessibility",
+   "owner": "kit",
+   "title": "The current tab is marked by colour alone, and More never",
+   "evidence": "On Home, Timeline and Insights the word of the current tab is black and the others are grey. On the other eleven pages no tab is marked.",
+   "why": "Most pages of this app are in More, so on a phone nothing says where one is but the title.",
+   "fix": "The icon of the current tab sits in a pill with the selected look of KIT-04 (56 by 28 px, --accent, 1 px --primary). More is marked in the same way when the current entry is in its sheet, and gets aria-current=\"true\"; its name stays \"More\". Changes the current item of DESIGN 3.1 and the Tab bar row of COMPONENTS 10.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/app-shell/app-shell.svelte:187",
+   "where": {
+    "home": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "timeline": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "insights": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "weight": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "medications": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "level": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ],
+    "profile": [
+     "phone-360-light",
+     "phone-390-light",
+     "phone-390-dark"
+    ]
+   },
+   "same_as": [
+    "KIT-31"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-85",
+   "severity": "minor",
+   "category": "content",
+   "owner": "kit",
+   "title": "One thing has several names",
+   "evidence": "The button on the sign-in page says \"Sign in with SSO\"; Users and Account say \"single sign-on\". The second password field is \"Repeat the password\" in one form and \"Repeat the new password\" in another.",
+   "why": "A person who is told to use single sign-on looks for those words.",
+   "fix": "\"Repeat the password\" where there is one password, \"Repeat the new password\" where there is a current one. \"Sign in with single sign-on\" on the sign-in button.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/patterns/SetPasswordForm.svelte; ui/packages/tenant-kit-ui/src/lib/screens/LoginScreen.svelte:75",
+   "where": {
+    "login": "all",
+    "admin-users-password": "all",
+    "admin-users-add": "all"
+   },
+   "same_as": [
+    "KIT-37"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-86",
+   "severity": "minor",
+   "category": "state",
+   "owner": "kit",
+   "title": "A failed save on a page is told in a toast that leaves",
+   "evidence": "Add weight as a page, with the service down: the values stay and a toast says that nothing was saved. After 6 s it is gone and the form looks as if all were well.",
+   "why": "Whoever looks up a moment later sees a filled form and no message.",
+   "fix": "FormFrame, as a page, registers itself the way FormSheet does and shows the same alert above the form, \"Couldn't save.\" and the reason; the submit button is the retry, and the alert goes at the next submit. That is what PATTERNS P1 has for the page. A failure that has a place on the page is said there (KIT-33 for Disable); only a failed Undo has none, and it moves to toast.failure, whose \"Try again\" posts the Undo again. DESIGN 4.3 gets that wording in place of \"only when no sheet is open\". When a sheet over such a page closes, the page is registered again: registerSheet holds one value today and lets it go with the sheet. In glpbuddy: the pages without FormFrame are GB-02.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/patterns/drawer.ts:182; ui/packages/tenant-kit-ui/src/lib/patterns/drawer.ts (registerSheet)",
+   "where": {
+    "weight-toast-failed": "all"
+   },
+   "same_as": [
+    "KIT-38"
+   ],
+   "status": "open",
+   "here": "In glpbuddy: the pages without FormFrame are GB-02."
+  },
+  {
+   "id": "GB-87",
+   "severity": "minor",
+   "category": "content",
+   "owner": "kit",
+   "title": "A field says its rule twice when it is broken",
+   "evidence": "\"At least 16 characters\" stands under the password and, below it, \"Use at least 16 characters\".",
+   "why": "Two lines for one rule, and the grey one reads as if it were still to come.",
+   "fix": "The kit's password fields leave their hint out while the field has the message that says the same rule: in SetPasswordForm, in Add user, and in Change password once it has the hint of KIT-36. Field itself stays as it is, with both lines: elsewhere the hint says something that the message does not, such as a unit or a time zone (glpbuddy), and must stay while a person corrects the value. The date of the sample loses its hint with KIT-44.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/patterns/SetPasswordForm.svelte:63; go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.svelte.tmpl:72",
+   "where": {
+    "users-err-password": "all",
+    "admin-users-add-refused": "all"
+   },
+   "same_as": [
+    "KIT-43"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-88",
+   "severity": "minor",
+   "category": "consistency",
+   "owner": "kit",
+   "title": "Buttons change sides between dialogs and sheets",
+   "evidence": "From 768 px the question Unlink has Cancel on the left and Unlink on the right. The sheets have their action on the left and Cancel on the right.",
+   "why": "The place that cancels in one confirms in the other.",
+   "fix": "The action first and Cancel second everywhere, in the source order too, as PATTERNS P2 lists them. The component puts the focus on Cancel when a destructive dialog opens; today it is on the dialog's box.",
+   "code": "ui/packages/tenant-kit-ui/src/lib/components/alert-dialog/alert-dialog-footer.svelte:16; ui/packages/tenant-kit-ui/src/lib/components/dialog/dialog-footer.svelte:16",
+   "where": {
+    "admin-users-unlink": [
+     "tablet-768-light",
+     "desktop-1280-light",
+     "desktop-1280-dark",
+     "desktop-1920-light"
+    ]
+   },
+   "same_as": [
+    "KIT-45"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-89",
+   "severity": "minor",
+   "category": "content",
+   "owner": "kit",
+   "title": "Words from the code on people's screens",
+   "evidence": "\"New subject\" and \"their sso-sub\" in Change single sign-on; \"defined in code\" and names such as \"tenantkit_users:manage\" on Roles.",
+   "why": "The administrator of a household app does not know these words.",
+   "fix": "\"The id your sign-in provider gives this person (its sso-sub claim)\" keeps the term an administrator needs to look up. Roles: \"Roles come with the app and cannot be changed here.\" Scopes keep their code, because a script needs it; a sentence beside it waits for KIT-32.",
+   "code": "go/scaffold/templates/ui-sso/kit/ui/src/routes/(app)/admin/users/[id]/relink/+page.svelte.tmpl; ui/packages/tenant-kit-ui/src/lib/screens/RolesScreen.svelte",
+   "where": {
+    "admin-users-relink": "all",
+    "admin-roles": "all"
+   },
+   "same_as": [
+    "KIT-46"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-90",
+   "severity": "minor",
+   "category": "state",
+   "owner": "kit",
+   "title": "The kit's refused forms have no summary",
+   "evidence": "Add user, Reset password and Change password show a message at the field and nothing above the form, while the app's own forms start with \"Check the fields with a message.\"",
+   "why": "The same refusal is told in two ways within one app.",
+   "fix": "FormErrorSummary above the fields of the kit's form pages and of Change password, with the wording and look of KIT-10. Focus goes to the first refused field (PATTERNS P1): the summary takes it only when none of its errors names a field, and role=\"alert\" announces it either way. COMPONENTS 2 (\"that takes focus\") changes with it. The fields of these forms get an id, which the summary links to. A new refusal clears an older \"Couldn't save\" alert, in FormSheet and FormFrame. The summary itself moves the focus, to the first field that its errors name, so a form that uses it gets this without code of its own.",
+   "code": "go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.svelte.tmpl; ui/packages/tenant-kit-ui/src/lib/patterns/SetPasswordForm.svelte; ui/packages/tenant-kit-ui/src/lib/screens/AccountScreen.svelte; ui/packages/tenant-kit-ui/src/lib/components/form-error-summary/form-error-summary.svelte",
+   "where": {
+    "admin-users-add-refused": "all",
+    "users-err-password": "all",
+    "account-err-mismatch": "all"
+   },
+   "same_as": [
+    "KIT-50"
+   ],
+   "status": "open"
+  },
+  {
+   "id": "GB-91",
+   "severity": "polish",
+   "category": "content",
+   "owner": "kit",
+   "title": "Nothing says what a role allows where it is given",
+   "evidence": "The Roles sheet and Add user offer \"admin\" and \"member\" without a word about them.",
+   "why": "An administrator who forgets \"member\" gives a person an app without a record (GB-05).",
+   "fix": "A role gets a description of one line in api/acl/roles.yaml, an additive field on tenantkit.identity.v1.Role, and it is shown under the name in the Roles sheet, in Add user and on the Roles page.",
+   "code": "go/acl/roles.go; proto/tenantkit/identity/v1/admin.proto; ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte",
+   "where": {
+    "admin-users-roles": "all",
+    "admin-users-add": "all"
+   },
+   "same_as": [
+    "KIT-32"
+   ],
+   "status": "deferred",
+   "resolution": "KIT-32 is put to the owner: a new input that every app has to write, and a new field in the contract, for a refinement."
+  }
+ ]
+}
