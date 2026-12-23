@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Button, Card, cn, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import EntryList from '../../../lib/components/EntryList.svelte';
+	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
 	import { inSheet } from '../../../lib/sheet.js';
 	import { SIDE_EFFECTS_SENTENCE } from '../../../lib/sideEffects.js';
@@ -53,19 +55,11 @@
 					{#if data.entries.length === 0}
 						<p>No side effects in this range.</p>
 					{/if}
-					<div class="flex flex-col divide-y">
+					<EntryList>
 						{#each data.entries as s (s.id)}
-							<a
-								href="/side-effects/{s.id}"
-								data-drawer="Edit side effect"
-								onclick={inSheet}
-								class="flex min-h-14 flex-wrap items-center gap-x-3 py-2 wrap-anywhere hover:underline"
-							>
-								<span class="tabular-nums text-muted-foreground">{s.when} ·</span>
-								<span>{s.text}</span>
-							</a>
+							<EntryRow href="/side-effects/{s.id}" title="Edit side effect" time={s.when} text={s.text} />
 						{/each}
-					</div>
+					</EntryList>
 					{#if data.older}
 						<Button href={data.older} variant="ghost">Older</Button>
 					{/if}

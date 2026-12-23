@@ -70,6 +70,19 @@ export const formatTime = (ms: number, zone: string) =>
 		ms
 	);
 
+/** When an entry was, for a row of a list: "Today 08:10", "Yesterday 08:10", "18 Dec 17:07"; another year is said. */
+export function formatWhen(ms: number, zone: string): string {
+	const { date, time } = localFields(ms, zone);
+	const today = localFields(Date.now(), zone).date;
+	if (date === today) return `Today ${time}`;
+	if (date === new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)) return `Yesterday ${time}`;
+	const day =
+		date.slice(0, 4) === today.slice(0, 4)
+			? new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms)
+			: formatDate(ms, zone);
+	return `${day} ${time}`;
+}
+
 export const formatDay = (ms: number, zone: string) =>
 	new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' }).format(ms);
 
@@ -138,7 +151,7 @@ export type DoseView = {
 	/** The day it belongs to in the person's zone ("2026-12-15"), and that day's heading. */
 	day: string;
 	dayLabel: string;
-	/** "15 Dec 2026 08:10". */
+	/** As formatWhen says it. */
 	when: string;
 	/** Added through MCP. */
 	mcp: boolean;
@@ -161,7 +174,7 @@ export function doseView(d: Dose, names: Map<string, string>, zone: string): Dos
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`,
+		when: formatWhen(ms, zone),
 		mcp: d.source === EntrySource.MCP
 	};
 }

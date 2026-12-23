@@ -6,7 +6,7 @@ import { MAX_NOTE } from '../glp.js';
 import { daysAfter, EFFECTS, effectLabel, SEVERITIES } from '../sideEffects.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
 import { glp } from './glp.js';
-import { formatDate, formatDay, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 
 /** The person's own names, in the order the API lists them. */
 export async function ownNames(event: RequestEvent): Promise<{ id: string; name: string }[]> {
@@ -35,7 +35,7 @@ export function sideEffectView(s: SideEffect, names: Map<string, string>, zone: 
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
 		time: local.time,
-		when: `${formatDate(ms, zone)} ${local.time}`,
+		when: formatWhen(ms, zone),
 		effect,
 		severity,
 		text: [effect, severity, after].filter(Boolean).join(' · '),

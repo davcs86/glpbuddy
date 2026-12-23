@@ -35,7 +35,7 @@ import {
 	type WeightUnitName
 } from '../weight.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
-import { formatDate, formatDay, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 
 export const massView = (m: Mass | undefined): MassView | undefined =>
 	m ? { grams: Number(m.grams), centiPounds: Number(m.centiPounds) } : undefined;
@@ -104,7 +104,7 @@ export function weightView(w: Weight, unit: WeightUnitName, zone: string) {
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`,
+		when: formatWhen(ms, zone),
 		mcp: w.source === EntrySource.MCP
 	};
 }

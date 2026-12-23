@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Button, Card, Checkbox, cn, Field, Input, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import EntryList from '../../../lib/components/EntryList.svelte';
+	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
 	import { inSheet } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
@@ -10,6 +12,7 @@
 		{ value: '30d', label: 'Last 30 days' },
 		{ value: 'custom', label: 'Custom' }
 	];
+	const mcp = (entry: { mcp: boolean }) => (entry.mcp ? ' · added through MCP' : '');
 </script>
 
 <svelte:head><title>Timeline · {appName}</title></svelte:head>
@@ -84,55 +87,42 @@
 				<section class="flex flex-col gap-2" aria-labelledby="day-{day.day}">
 					<h2 id="day-{day.day}" class="font-heading">{day.label}</h2>
 					<Card.Root>
-						<Card.Content class="flex flex-col divide-y">
-							{#each day.rows as d (d.id)}
-								{#if d.kind === 'dose'}
-									<a
-										href="/doses/{d.id}"
-										data-drawer="Edit dose"
-										onclick={inSheet}
-										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-									>
-										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}{d.mcp ? ' · added through MCP' : ''}</span>
-									</a>
-								{:else if d.kind === 'weight'}
-									<a
-										href="/weight/{d.id}"
-										data-drawer="Edit weight"
-										onclick={inSheet}
-										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-									>
-										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>Weight · {d.value}{d.mcp ? ' · added through MCP' : ''}</span>
-									</a>
-								{:else if d.kind === 'side_effect'}
-									<a
-										href="/side-effects/{d.id}"
-										data-drawer="Edit side effect"
-										onclick={inSheet}
-										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-									>
-										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}{d.mcp ? ' · added through MCP' : ''}</span>
-									</a>
-								{:else if d.kind === 'intake'}
-									<a
-										href="/intake/{d.id}"
-										data-drawer="Edit {d.label.toLowerCase()}"
-										onclick={inSheet}
-										class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-									>
-										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>{d.label} · {d.value}{d.mcp ? ' · added through MCP' : ''}</span>
-									</a>
-								{:else}
-									<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">
-										<span class="tabular-nums text-muted-foreground">{d.time}</span>
-										<span>Skipped · {d.medication} {d.amount}</span>
-									</p>
-								{/if}
-							{/each}
+						<Card.Content>
+							<EntryList>
+								{#each day.rows as d (d.id)}
+									{#if d.kind === 'dose'}
+										<EntryRow
+											href="/doses/{d.id}"
+											title="Edit dose"
+											time={d.time}
+											text="Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}{mcp(d)}"
+										/>
+									{:else if d.kind === 'weight'}
+										<EntryRow
+											href="/weight/{d.id}"
+											title="Edit weight"
+											time={d.time}
+											text="Weight · {d.value}{mcp(d)}"
+										/>
+									{:else if d.kind === 'side_effect'}
+										<EntryRow
+											href="/side-effects/{d.id}"
+											title="Edit side effect"
+											time={d.time}
+											text="Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}{mcp(d)}"
+										/>
+									{:else if d.kind === 'intake'}
+										<EntryRow
+											href="/intake/{d.id}"
+											title="Edit {d.label.toLowerCase()}"
+											time={d.time}
+											text="{d.label} · {d.value}{mcp(d)}"
+										/>
+									{:else}
+										<EntryRow time={d.time} text="Skipped · {d.medication} {d.amount}" />
+									{/if}
+								{/each}
+							</EntryList>
 						</Card.Content>
 					</Card.Root>
 					{#if day.total}

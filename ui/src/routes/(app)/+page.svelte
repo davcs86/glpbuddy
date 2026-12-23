@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import EntryList from '../../lib/components/EntryList.svelte';
+	import EntryRow from '../../lib/components/EntryRow.svelte';
 	import LevelChart from '../../lib/components/LevelChart.svelte';
 	import ProfileFields from '../../lib/components/ProfileFields.svelte';
 	import RecordSheet from '../../lib/components/RecordSheet.svelte';
@@ -195,56 +197,36 @@
 			<Card.Root>
 				<Card.Header><Card.Title level={2}>Latest entries</Card.Title></Card.Header>
 				<Card.Content class="flex flex-col gap-2">
-					<div class="flex flex-col divide-y">
+					<EntryList>
 						{#each data.latest as d (d.id)}
 							{#if d.kind === 'dose'}
-								<a
+								<EntryRow
 									href="/doses/{d.id}"
-									data-drawer="Edit dose"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
-								</a>
+									title="Edit dose"
+									time={d.when}
+									text="Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}"
+								/>
 							{:else if d.kind === 'weight'}
-								<a
-									href="/weight/{d.id}"
-									data-drawer="Edit weight"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>Weight · {d.value}</span>
-								</a>
+								<EntryRow href="/weight/{d.id}" title="Edit weight" time={d.when} text="Weight · {d.value}" />
 							{:else if d.kind === 'side_effect'}
-								<a
+								<EntryRow
 									href="/side-effects/{d.id}"
-									data-drawer="Edit side effect"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}</span>
-								</a>
+									title="Edit side effect"
+									time={d.when}
+									text="Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}"
+								/>
 							{:else if d.kind === 'intake'}
-								<a
+								<EntryRow
 									href="/intake/{d.id}"
-									data-drawer="Edit {d.label.toLowerCase()}"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>{d.label} · {d.value}</span>
-								</a>
+									title="Edit {d.label.toLowerCase()}"
+									time={d.when}
+									text="{d.label} · {d.value}"
+								/>
 							{:else}
-								<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>Skipped · {d.medication} {d.amount}</span>
-								</p>
+								<EntryRow time={d.when} text="Skipped · {d.medication} {d.amount}" />
 							{/if}
 						{/each}
-					</div>
+					</EntryList>
 					<Button href="/timeline" variant="outline">Timeline</Button>
 				</Card.Content>
 			</Card.Root>

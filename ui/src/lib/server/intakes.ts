@@ -34,7 +34,7 @@ import {
 } from '../intake.js';
 import type { Kept } from '../weight.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
-import { formatDate, formatDay, localFields, msOf, zonedToMs } from './records.js';
+import { formatDate, formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 import { hundredths, readKept } from './weights.js';
 
 export const volumeView = (v: Volume | undefined): VolumeView | undefined =>
@@ -88,7 +88,7 @@ export function intakeView(i: Intake, water: WaterUnitName, zone: string) {
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`,
+		when: formatWhen(ms, zone),
 		mcp: i.source === EntrySource.MCP
 	};
 }

@@ -8,7 +8,7 @@ import {
 	MAX_STEP_DOSES,
 	MIN_DATE
 } from '../glp.js';
-import { formatDate, formatDay, formatTime, localFields, msOf, zonedToMs } from './records.js';
+import { formatDate, formatDay, formatTime, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -96,7 +96,7 @@ export const skippedView = (o: Occurrence, names: Map<string, string>, zone: str
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`
+		when: formatWhen(ms, zone)
 	};
 };
 

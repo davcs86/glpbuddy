@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { Button, Card, PageHeader, Table, toast } from '@hom3lab/tenant-kit-ui';
+	import EntryList from '../../../lib/components/EntryList.svelte';
+	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
 	import { inSheet } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
@@ -78,19 +80,11 @@
 			{#if data.entries.length === 0}
 				<p>Nothing logged today.</p>
 			{/if}
-			<div class="flex flex-col divide-y">
+			<EntryList>
 				{#each data.entries as e (e.id)}
-					<a
-						href="/intake/{e.id}"
-						data-drawer="Edit {e.kind}"
-						onclick={inSheet}
-						class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-					>
-						<span class="tabular-nums text-muted-foreground">{e.time}</span>
-						<span>{e.text}</span>
-					</a>
+					<EntryRow href="/intake/{e.id}" title="Edit {e.kind}" time={e.time} text={e.text} />
 				{/each}
-			</div>
+			</EntryList>
 			{#if data.older}
 				<Button href={data.older} variant="ghost">Older</Button>
 			{/if}
