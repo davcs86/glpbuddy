@@ -1,0 +1,91 @@
+# Side effects
+
+`/side-effects` · riley, a member with six months of entries
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** Counts first, then the entries with how long after which dose, and the sentence that it is no cause.
+
+**Verdict:** Clear and careful.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
+| minor | [GB-21](../../README.md#gb-21) Every row carries the full date with the year | open |
+| minor | [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did | open |
+| polish | [GB-45](../../README.md#gb-45) Dots are left over where a row wraps | open |
+| polish | [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-45](../../README.md#gb-45) Dots are left over where a row wraps; [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/phone-390-light.webp" width="260" alt="Side effects, phone-390-light">
+
+### phone-390-dark
+
+- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-45](../../README.md#gb-45) Dots are left over where a row wraps; [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/phone-390-dark.webp" width="260" alt="Side effects, phone-390-dark">
+
+### phone-360-light
+
+- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-45](../../README.md#gb-45) Dots are left over where a row wraps; [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/phone-360-light.webp" width="260" alt="Side effects, phone-360-light">
+
+### reflow-320-light
+
+- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/reflow-320-light.webp" width="260" alt="Side effects, reflow-320-light">
+
+### landscape-844-light
+
+- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/landscape-844-light.webp" width="720" alt="Side effects, landscape-844-light">
+
+### tablet-768-light
+
+- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-45](../../README.md#gb-45) Dots are left over where a row wraps; [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/tablet-768-light.webp" width="720" alt="Side effects, tablet-768-light">
+
+### tablet-1024-light
+
+- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/tablet-1024-light.webp" width="720" alt="Side effects, tablet-1024-light">
+
+### desktop-1280-light
+
+- **minor:** [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop; [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Side effects, desktop-1280-light">
+
+### desktop-1280-dark
+
+- **minor:** [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop; [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/desktop-1280-dark.webp" width="720" alt="Side effects, desktop-1280-dark">
+
+### desktop-1920-light
+
+- **minor:** [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop; [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
+- **polish:** [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
+
+<img src="before/desktop-1920-light.webp" width="720" alt="Side effects, desktop-1920-light">

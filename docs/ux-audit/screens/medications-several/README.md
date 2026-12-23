@@ -1,0 +1,77 @@
+# Medications, several and an archived one
+
+`/medications` · avery, a member with several medications
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** Long names wrap without breaking the row; archived ones stand apart.
+
+**Verdict:** Clear, apart from a past "Next dose".
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/phone-390-light.webp" width="260" alt="Medications, several and an archived one, phone-390-light">
+
+### phone-390-dark
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/phone-390-dark.webp" width="260" alt="Medications, several and an archived one, phone-390-dark">
+
+### phone-360-light
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/phone-360-light.webp" width="260" alt="Medications, several and an archived one, phone-360-light">
+
+### reflow-320-light
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/reflow-320-light.webp" width="260" alt="Medications, several and an archived one, reflow-320-light">
+
+### landscape-844-light
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/landscape-844-light.webp" width="720" alt="Medications, several and an archived one, landscape-844-light">
+
+### tablet-768-light
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/tablet-768-light.webp" width="720" alt="Medications, several and an archived one, tablet-768-light">
+
+### tablet-1024-light
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/tablet-1024-light.webp" width="720" alt="Medications, several and an archived one, tablet-1024-light">
+
+### desktop-1280-light
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Medications, several and an archived one, desktop-1280-light">
+
+### desktop-1280-dark
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/desktop-1280-dark.webp" width="720" alt="Medications, several and an archived one, desktop-1280-dark">
+
+### desktop-1920-light
+
+- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
+
+<img src="before/desktop-1920-light.webp" width="720" alt="Medications, several and an archived one, desktop-1920-light">

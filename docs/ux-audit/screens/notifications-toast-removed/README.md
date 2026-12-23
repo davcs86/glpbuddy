@@ -1,0 +1,41 @@
+# Toast: Device removed
+
+`/notifications` · sutton, a member
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** The device is gone from the list.
+
+**Verdict:** Clear.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications
+
+<img src="before/phone-390-light.webp" width="260" alt="Toast: Device removed, phone-390-light">
+
+### phone-390-dark
+
+- **minor:** [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications
+
+<img src="before/phone-390-dark.webp" width="260" alt="Toast: Device removed, phone-390-dark">
+
+### tablet-768-light
+
+- **minor:** [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications
+
+<img src="before/tablet-768-light.webp" width="720" alt="Toast: Device removed, tablet-768-light">
+
+### desktop-1280-light
+
+- **minor:** [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Toast: Device removed, desktop-1280-light">

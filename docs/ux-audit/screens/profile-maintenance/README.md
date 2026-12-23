@@ -1,0 +1,77 @@
+# Profile, maintenance on, other units
+
+`/profile` · avery, a member with several medications
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** The band is written in the person's own unit.
+
+**Verdict:** Clear.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/phone-390-light.webp" width="260" alt="Profile, maintenance on, other units, phone-390-light">
+
+### phone-390-dark
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/phone-390-dark.webp" width="260" alt="Profile, maintenance on, other units, phone-390-dark">
+
+### phone-360-light
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/phone-360-light.webp" width="260" alt="Profile, maintenance on, other units, phone-360-light">
+
+### reflow-320-light
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/reflow-320-light.webp" width="260" alt="Profile, maintenance on, other units, reflow-320-light">
+
+### landscape-844-light
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/landscape-844-light.webp" width="720" alt="Profile, maintenance on, other units, landscape-844-light">
+
+### tablet-768-light
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/tablet-768-light.webp" width="720" alt="Profile, maintenance on, other units, tablet-768-light">
+
+### tablet-1024-light
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/tablet-1024-light.webp" width="720" alt="Profile, maintenance on, other units, tablet-1024-light">
+
+### desktop-1280-light
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/desktop-1280-light.webp" width="720" alt="Profile, maintenance on, other units, desktop-1280-light">
+
+### desktop-1280-dark
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/desktop-1280-dark.webp" width="720" alt="Profile, maintenance on, other units, desktop-1280-dark">
+
+### desktop-1920-light
+
+- **minor:** [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets
+
+<img src="before/desktop-1920-light.webp" width="720" alt="Profile, maintenance on, other units, desktop-1920-light">

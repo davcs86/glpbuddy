@@ -1,0 +1,41 @@
+# After Erase everything I recorded: the sign-in page
+
+`/login` · signed out
+
+[All findings of glpbuddy](../../README.md)
+
+**What works:** The person is signed out, as the page said.
+
+**Verdict:** Nothing says that the record is gone.
+
+## Findings on this screen
+
+| Severity | Finding | Status |
+|---|---|---|
+| minor | [GB-33](../../README.md#gb-33) After erasing everything, nothing says that it worked | open |
+
+## Screenshots
+
+### phone-390-light
+
+- **minor:** [GB-33](../../README.md#gb-33) After erasing everything, nothing says that it worked
+
+<img src="before/phone-390-light.webp" width="260" alt="After Erase everything I recorded: the sign-in page, phone-390-light">
+
+### phone-390-dark
+
+- **minor:** [GB-33](../../README.md#gb-33) After erasing everything, nothing says that it worked
+
+<img src="before/phone-390-dark.webp" width="260" alt="After Erase everything I recorded: the sign-in page, phone-390-dark">
+
+### tablet-768-light
+
+- **minor:** [GB-33](../../README.md#gb-33) After erasing everything, nothing says that it worked
+
+<img src="before/tablet-768-light.webp" width="720" alt="After Erase everything I recorded: the sign-in page, tablet-768-light">
+
+### desktop-1280-light
+
+- **minor:** [GB-33](../../README.md#gb-33) After erasing everything, nothing says that it worked
+
+<img src="before/desktop-1280-light.webp" width="720" alt="After Erase everything I recorded: the sign-in page, desktop-1280-light">
