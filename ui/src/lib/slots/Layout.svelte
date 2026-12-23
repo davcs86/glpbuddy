@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
+	import { page } from '$app/state';
 	import { AppShell, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
 	import { hasRecord } from '../glp.js';
 	import { manageNav, nav } from '../nav.js';
-	import { givenEarly } from '../sheet.js';
+	import { givenEarly, refresh } from '../sheet.js';
 
 	// The kit's AppShell, with glpbuddy's record entries shown only to someone who has a record (design spec 5.1),
 	// and the erase-a-record entry only to someone who manages people.
@@ -30,6 +31,20 @@
 	const giveBack = typeof document === 'undefined' ? undefined : givenEarly();
 	onMount(() => void giveBack?.());
 
+	// A page that says "Today" carries its person's zone. Shown again on another day there, it is loaded again.
+	const today = () =>
+		page.data.zone ? new Intl.DateTimeFormat('en-CA', { timeZone: page.data.zone }).format(Date.now()) : '';
+	let loaded = '';
+	$effect(() => {
+		loaded = today();
+	});
+	async function catchUp() {
+		if (document.visibilityState !== 'visible' || today() === loaded) return;
+		// A load that fails would put the error page in the place of this one.
+		const reached = await fetch('/healthz').then((r) => r.ok, () => false);
+		if (reached && today() !== loaded) await refresh();
+	}
+
 	const own = new Set(nav.map((e) => e.href));
 	const shown = $derived([
 		...entries.filter((e) => !own.has(e.href) || hasRecord(user.roles)),
@@ -37,6 +52,8 @@
 	]);
 </script>
 
+<svelte:document onvisibilitychange={catchUp} />
+<svelte:window ononline={catchUp} />
 <AppShell {appName} entries={shown} {drawer}>
 	{@render children()}
 </AppShell>

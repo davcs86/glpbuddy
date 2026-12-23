@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
+import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 // What a form's answer may do: one toast at a time, nobody moved, nothing typed since the submit lost. An answer is
 // held back until the test lets it go.
@@ -333,4 +333,59 @@ test('a refusal that comes late says why, whatever form it is of', async ({ brow
 	await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
 	restore.release();
 	await expect(toasts(page)).toHaveText(/^\s*Couldn’t save\. Archive one to add another\s*$/);
+});
+
+test('a page left open is loaded again when it is shown on another day in its person’s zone', async ({
+	browser,
+	context,
+	page
+}) => {
+	// 23:59 and 00:01 in Kiritimati, 14 hours ahead: one day in UTC, where the browser is.
+	const evening = Date.parse(`${new Date().toISOString().slice(0, 10)}T09:59:00Z`);
+	const minutes = (n: number) => page.clock.setFixedTime(evening + n * 60_000);
+	const show = () =>
+		page.evaluate(() => {
+			for (const state of ['hidden', 'visible']) {
+				Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+				document.dispatchEvent(new Event('visibilitychange'));
+			}
+		});
+	const who = await createMember(browser);
+	await signInMember(page, who);
+	await welcome(page, 'Pacific/Kiritimati');
+	const other = await context.newPage();
+	/** Adds a weight on another device. */
+	const add = async (kg: string) => {
+		await hydrated(other, '/weight/new');
+		await other.getByLabel('Weight (kg)').fill(kg);
+		await other.getByRole('button', { name: 'Save' }).click();
+		await expect(other).toHaveURL('/weight');
+	};
+	let loads = 0;
+	page.on('request', (r) => void (loads += Number(new URL(r.url()).pathname === '/weight/__data.json')));
+
+	await minutes(0);
+	await hydrated(page, '/weight');
+	await add('80');
+	await show();
+	await minutes(2);
+	await context.setOffline(true);
+	await show();
+	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
+	expect(loads, 'the same day, or no connection').toBe(0);
+	await context.setOffline(false);
+	await expect(page.getByRole('link', { name: /80 kg$/ })).toBeVisible();
+	expect(loads).toBe(1);
+
+	// Under an open sheet it waits, and what is typed there stays.
+	await add('81');
+	await page.getByRole('link', { name: 'Add weight' }).first().click();
+	const sheet = page.getByRole('dialog', { name: 'Add weight' });
+	await sheet.getByLabel('Weight (kg)').fill('82');
+	await minutes(24 * 60 + 2);
+	await show();
+	await expect(sheet.getByLabel('Weight (kg)')).toHaveValue('82');
+	expect(loads).toBe(1);
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByRole('link', { name: /81 kg$/ })).toBeVisible();
 });

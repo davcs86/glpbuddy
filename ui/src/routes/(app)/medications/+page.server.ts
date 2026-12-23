@@ -17,6 +17,7 @@ export const load: PageServerLoad = async (event) => {
 			nextDoseViews(home.nextDoses, namesOf(all), timeZone, Date.now()).map((n) => [n.medicationId, n])
 		);
 		return {
+			zone: timeZone,
 			active: active.map((m) => ({ ...m, schedule: next.get(m.id) ?? null })),
 			archived: all.filter((m) => m.archived),
 			full: active.length >= res.maxActive

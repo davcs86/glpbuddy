@@ -27,6 +27,7 @@ export const load: PageServerLoad = async (event) => {
 		]);
 		const now = daily.days[0] && dayTotalsView(daily.days[0], daily.targets, unit);
 		return {
+			zone,
 			unit,
 			quick: QUICK_ADDS[unit],
 			today: INTAKE_KINDS.map((k) => ({

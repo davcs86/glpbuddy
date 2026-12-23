@@ -106,6 +106,7 @@ export const load: PageServerLoad = async (event) => {
 			return `?${p}`;
 		};
 		return {
+			zone,
 			unit,
 			ranges: RANGES.map((r) => ({ value: r.value, label: r.label, href: `?${new URLSearchParams({ range: r.value, ...(asked ? { medication: asked } : {}) })}` })),
 			range: range.value,
