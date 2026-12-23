@@ -115,6 +115,35 @@ test('what is typed while a save runs stays, in a sheet and on a page', async ({
 	await expect(page.getByLabel('Display name')).toHaveValue('Robin B');
 });
 
+test('a number typed in the old unit while a save changes the unit is not read in the new one', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/profile');
+	await page.getByLabel('Goal weight (kg)').fill('80');
+	await page.getByLabel('Water (ml)').fill('2000');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+
+	await hydrated(page, '/profile');
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await page.getByRole('radio', { name: 'US fl oz' }).check();
+	await page.getByRole('radio', { name: 'ft and in' }).check();
+	const answer = await hold(page, '/profile');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await answer.asked;
+	await page.getByLabel('Goal weight (kg)').fill('78');
+	await page.getByLabel('Water (ml)').fill('1900');
+	await page.getByRole('radio', { name: 'cm', exact: true }).check();
+	answer.release();
+	await expect(page.getByLabel('Goal weight (lb)')).toBeVisible();
+	// The unit chosen meanwhile is given back, after the numbers.
+	await expect(page.getByRole('radio', { name: 'cm', exact: true })).toBeChecked();
+	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('176.37');
+	await expect(page.getByLabel('Water (US fl oz)')).toHaveValue('67.63');
+});
+
 const madridDate = (days: number) =>
 	new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 

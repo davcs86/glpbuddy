@@ -90,23 +90,31 @@ function reason({ result }: Answer): string {
 	return String(Object.values(errors ?? maintenance?.errors ?? {})[0] ?? message ?? error ?? restore ?? '');
 }
 
-type Given = Map<Control, { form: HTMLFormElement | null; value: string; checked?: boolean }>;
+type Given = Map<Control, { form: HTMLFormElement | null; value: string; checked?: boolean; unit?: string }>;
+
+/** The unit a typed number stands in: the form's hidden "goal_shown" beside "goal", "goal_st" or "goal_lb". */
+function unitOf({ form, name, type }: Control) {
+	if (type !== 'text') return undefined;
+	const shown = form?.querySelectorAll<HTMLInputElement>('input[type=hidden][name$=_shown]') ?? [];
+	return [...shown].find((s) => name.startsWith(s.name.replace(/_shown$/, '')))?.value;
+}
 
 /** Notes what a control holds, as the last one the person changed. */
 function note(given: Given, control: Control) {
 	given.delete(control);
 	const checked = 'checked' in control ? control.checked : undefined;
-	given.set(control, { form: control.form, value: control.value, checked });
+	given.set(control, { form: control.form, value: control.value, checked, unit: unitOf(control) });
 }
 
 /** Gives every control back what the person gave it, in their order: a choice may set the fields after it, or draw
  * them anew, so each is let through before the next. */
 async function giveBack(given: Given) {
-	for (const [noted, { form, value, checked }] of given) {
+	for (const [noted, { form, value, checked, unit }] of given) {
 		const same = (c: Control) =>
 			c.name === noted.name && c.type === noted.type && (checked === undefined || c.value === value);
 		const control = noted.isConnected ? noted : ([...(form?.elements ?? [])] as Control[]).find(same);
-		if (!control) continue;
+		// A number typed in another unit than its field has now would be misread.
+		if (!control || unitOf(control) !== unit) continue;
 		control.value = value;
 		if (checked !== undefined) (control as HTMLInputElement).checked = checked;
 		// Text is kept on input, a radio's or a checkbox's state on change.
