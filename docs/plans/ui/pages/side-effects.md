@@ -9,7 +9,7 @@ Side effects                               (h1)          [ Log side effect ]
 Range   Last 30 days | Last 3 months | All
 
 By effect     Nausea 6 · Fatigue 3 · Headache 1               (counts, most logged first)
-Entries       {date} {time} · Nausea · mild · 2 days after a dose of {medication}   ›
+Entries       {when} Nausea · mild · 2 days after a dose of {medication}   ›
 [ See them on the estimated level ]
 ```
 
@@ -26,10 +26,11 @@ Note                 [__________]
 [ Save ]
 ```
 
-"Not sure" is preselected and saves no severity; on edit it clears one.
+"Not sure" is preselected and saves no severity; on edit it clears one. The toast: "Side effect logged", for several
+"Side effects logged" (open, 2026-12-23).
 
 **Your own names** (form): add, rename, remove. Removing a name with entries is refused: "You have entries
-with this name."
+with this name." With none: "No names of your own yet." (owner, 2026-12-23).
 
 Fixed sentence under the list: "glpbuddy records what you felt and when. It cannot tell what caused it. If
 something worries you, contact your care team."

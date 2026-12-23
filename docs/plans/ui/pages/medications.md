@@ -19,7 +19,8 @@ Archived
 
 ```text
 Which medication?   [ search: brand or generic name ]
-   Ozempic (semaglutide, injection) … / Something else
+   Ozempic (semaglutide, injection) … / Semaglutide, no brand (injection) … / Something else
+                                       (the substance after its brands; open, 2026-12-23)
 — if from the list —
 Strength you take now   ( ) 0.25 mg ( ) 0.5 mg ( ) 1 mg …  ( ) Another amount [____]
 — if Something else —
@@ -33,5 +34,6 @@ Half-life [___] hours   Time to peak [___] hours        (both optional)
 ("Its schedule ends. Its doses stay on your timeline."). A medication with no doses can be deleted instead.
 
 ## States
-Empty; eight active medications (Add is replaced by "Archive one to add another"); catalogue search with no
-match (offers "Something else"); only one of the two custom values typed (asks for both or neither).
+Empty ("No medications yet."; with an archive "No active medications.", owner, 2026-12-23); eight active
+medications (Add is replaced by "Archive one to add another"); catalogue search with no match (offers
+"Something else"); only one of the two custom values typed (asks for both or neither).

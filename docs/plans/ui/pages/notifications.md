@@ -10,6 +10,7 @@ This device     Off  [ Turn on reminders on this device ]   |   On · {label}  [
 A reminder says "Dose due" and nothing more. It never shows a medication or an amount.
 
 Your devices    {label} · added {date}   [ Remove ]
+                {label} · added {date} · This device   [ Remove ]      (this browser's row; open, 2026-12-23)
 
 Which doses remind you is set on each medication's schedule.      [ Medications ]
 

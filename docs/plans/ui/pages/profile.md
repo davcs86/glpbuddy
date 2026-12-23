@@ -13,7 +13,7 @@ You            Display name [______]
 Time and units Time zone [Europe/Madrid ▾]
                Weight  (•) kg  ( ) lb  ( ) st and lb
                Height  (•) cm  ( ) ft and in
-               Water   (•) ml  ( ) US fl oz
+               Water   (•) ml  ( ) US fl oz        (the choices of a unit side by side; owner, 2026-12-23)
 Body           Height [____]  (optional; used only to show BMI)
                Goal weight [____]  (optional)
 Maintenance    Off  [ Turn on… ]        |  On since {date}. Band {low} to {high}.  [ Edit ] [ Turn off ]

@@ -22,4 +22,5 @@ Facts in a fixed order. No praise, no comparison with anyone, no "journey". Ther
 this page to someone who is not signed in as you.
 
 ## States
-Too little to recap ("Log a dose and a weight to see your recap."); no weight; maintenance on.
+Too little to recap ("Log a dose and a weight to see your recap." with [ Log dose ], or
+without a medication [ Add medication ], and [ Add weight ]; owner, 2026-12-23); no weight; maintenance on.
