@@ -3,9 +3,8 @@
 	import { cn, Collapsible, RadioGroup } from '@hom3lab/tenant-kit-ui';
 	import { NOT_SURE, siteLine, siteName, type SiteView } from '../dose.js';
 
-	// The front view with the eight sites (design spec 7.2). To choose a site: buttons on the drawing once JavaScript
-	// runs, with the radio list folded under them; without it the open list is the whole control. To show the sites: the
-	// drawing alone, its words being the page's list.
+	// The front view with the eight sites (design spec 7.2). `select` works without JavaScript through the open radio
+	// list, which folds once the buttons on the drawing do; `show` is the drawing alone, its words being the page's list.
 	let {
 		sites,
 		mode,
