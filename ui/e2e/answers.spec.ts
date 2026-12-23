@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 // What a form's answer may do: one toast at a time, nobody moved, nothing typed since the submit lost. An answer is
@@ -338,6 +338,18 @@ test('a late answer leaves a sheet opened meanwhile as it is, its refusal and it
 	await expect(page.getByRole('link', { name: /Weight · 80 kg$/ })).toBeVisible();
 });
 
+/** A fresh member whose next dose of Ozempic was due two days ago, so logging it now asks the late-dose question. */
+async function twoDaysLate(browser: Browser, page: Page) {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
+	const schedule = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
+	await schedule.getByLabel('Starting').fill(madridDate(-2));
+	await schedule.getByRole('button', { name: 'Save' }).click();
+	await expect(schedule).toBeHidden();
+}
+
 for (const [when, path] of [
 	['the page is loaded again', '/timeline/__data.json'],
 	['the question is loaded', /^\/doses\/[^/]+\/question\/__data\.json$/]
@@ -346,15 +358,7 @@ for (const [when, path] of [
 		browser,
 		page
 	}) => {
-		await freshMember(browser, page);
-		await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
-		await hydrated(page, '/medications');
-		await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
-		const schedule = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
-		await schedule.getByLabel('Starting').fill(madridDate(-2));
-		await schedule.getByRole('button', { name: 'Save' }).click();
-		await expect(schedule).toBeHidden();
-
+		await twoDaysLate(browser, page);
 		await hydrated(page, '/timeline');
 		const load = await hold(page, path, 'GET');
 		await page.getByRole('link', { name: 'Log dose' }).first().click();
@@ -373,6 +377,24 @@ for (const [when, path] of [
 		await hydrated(page, '/');
 		await expect(page.getByRole('link', { name: 'Answer' })).toBeVisible();
 	});
+
+test('the question about a late dose does not open over a page the person went on to', async ({ browser, page }) => {
+	await twoDaysLate(browser, page);
+	await hydrated(page, '/timeline');
+	const load = await hold(page, '/timeline/__data.json', 'GET');
+	await page.getByRole('link', { name: 'Log dose' }).first().click();
+	await page.getByRole('dialog', { name: 'Log dose' }).getByRole('button', { name: 'Save' }).click();
+	await load.asked;
+	await page.getByRole('link', { name: 'Weight', exact: true }).first().click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
+	load.release();
+	await expect(page.getByText('Dose logged')).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(page).toHaveURL('/weight');
+	await hydrated(page, '/');
+	await expect(page.getByRole('link', { name: 'Answer' })).toBeVisible();
+});
 
 test('a refusal that comes late says why, whatever form it is of', async ({ browser, page }) => {
 	await freshMember(browser, page);

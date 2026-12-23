@@ -39,10 +39,9 @@ export const QUESTION_TITLE = 'A question about a dose';
 
 const QUESTION = /^\/doses\/[^/]+\/question$/;
 
-/** Opens the question at path over the page, as a click on its link would, unless the person has opened a sheet or
- * gone on by then: it stays on Home. */
-async function ask(path: string) {
-	const under = location.pathname;
+/** Opens the question at path over the page at under, as a click on its link would, unless the person has opened a
+ * sheet or gone on by then: it stays on Home. */
+async function ask(path: string, under: string) {
 	const free = () => !openSheet() && navigating.to === null && location.pathname === under;
 	if (!free()) return;
 	const result = await preloadData(path);
@@ -208,10 +207,11 @@ export function savedInSheet(message: string): SubmitFunction {
 			}
 			history.back();
 			for (let i = 0; i < 100 && openSheet(); i++) await new Promise((r) => setTimeout(r, 20));
+			const under = location.pathname;
 			await refresh();
 			say(message);
 			// A dose that asks the late-or-early question: the question opens next, over the refreshed page.
-			if (result.type === 'redirect' && QUESTION.test(result.location)) await ask(result.location);
+			if (result.type === 'redirect' && QUESTION.test(result.location)) await ask(result.location, under);
 		};
 	};
 }
