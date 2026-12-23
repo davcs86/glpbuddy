@@ -46,6 +46,14 @@ async function openInSheet(path: string, title: string) {
 const OFFLINE = "No connection, so this wasn't saved. Try again when you're back online.";
 const SERVER_ERROR = "Something went wrong on our side and this wasn't saved. Try again in a moment.";
 
+/** Set by an answer that says the record has moved on (409): the page under the sheet shows what is no longer so. */
+let stale = false;
+export function refreshStale() {
+	if (!stale) return;
+	stale = false;
+	void refreshAll();
+}
+
 /** The app's one toast (PATTERNS P3): the one before it goes first. */
 export function say(message: string) {
 	toast.dismiss();
@@ -131,6 +139,7 @@ export function savedInSheet(message: string): SubmitFunction {
 				return;
 			}
 			if (!openSheet() || result.type === 'failure') {
+				if (result.type === 'failure' && result.status === 409) stale = true;
 				await apply(answer);
 				return;
 			}
