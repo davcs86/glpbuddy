@@ -432,7 +432,7 @@ test('a refusal that comes late says why, whatever form it is of', async ({ brow
 	await expect(toasts(page)).toHaveText(/^\s*Couldn’t save\. Archive one to add another\s*$/);
 });
 
-test('a page left open is loaded again when it is shown on another day in its person’s zone', async ({
+test('a page left open is loaded again when it is shown, or a sheet over it closes, on another day in its person’s zone', async ({
 	browser,
 	context,
 	page
@@ -461,10 +461,16 @@ test('a page left open is loaded again when it is shown on another day in its pe
 	let loads = 0;
 	page.on('request', (r) => void (loads += Number(new URL(r.url()).pathname === '/weight/__data.json')));
 
+	const sheet = page.getByRole('dialog', { name: 'Add weight' });
+	const cancel = () => sheet.getByRole('button', { name: 'Cancel' }).click();
+
 	await minutes(0);
 	await hydrated(page, '/weight');
 	await add('80');
 	await show();
+	await page.getByRole('link', { name: 'Add weight' }).first().click();
+	await cancel();
+	await expect(sheet).toBeHidden();
 	await minutes(2);
 	// Not context.setOffline: a browser on a machine without a network never hears "online".
 	await page.route('/healthz', (route) => route.abort());
@@ -481,12 +487,19 @@ test('a page left open is loaded again when it is shown on another day in its pe
 	// Under an open sheet it waits, and what is typed there stays.
 	await add('81');
 	await page.getByRole('link', { name: 'Add weight' }).first().click();
-	const sheet = page.getByRole('dialog', { name: 'Add weight' });
 	await sheet.getByLabel('Weight (kg)').fill('82');
 	await minutes(24 * 60 + 2);
 	await show();
 	await expect(sheet.getByLabel('Weight (kg)')).toHaveValue('82');
 	expect(loads).toBe(1);
-	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await cancel();
 	await expect(page.getByRole('link', { name: /81 kg$/ })).toBeVisible();
+
+	// In view all the time: the first sheet that closes on the new day loads it.
+	await page.waitForLoadState('networkidle');
+	await add('83');
+	await minutes(2 * 24 * 60 + 2);
+	await page.getByRole('link', { name: 'Add weight' }).first().click();
+	await cancel();
+	await expect(page.getByRole('link', { name: /83 kg$/ })).toBeVisible();
 });
