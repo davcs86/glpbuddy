@@ -174,6 +174,36 @@ test('a dose settled on another device leaves only the sentence and Close, and H
 	await expect(page.getByRole('link', { name: 'Answer' })).toHaveCount(0);
 });
 
+test('a skip refused after its sheet was closed is said, and Home catches up', async ({ browser, context, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await weekly(page, 'Ozempic', 1);
+	const other = await context.newPage();
+	await hydrated(page, '/');
+	const skip = page.getByRole('dialog', { name: 'Skip this dose' });
+	await nextDose(page).getByRole('link', { name: 'Skip this dose' }).click();
+	await expect(skip).toBeVisible();
+	await hydrated(other, '/');
+	await nextDose(other).getByRole('link', { name: 'Skip this dose' }).click();
+	await other.getByRole('dialog').getByRole('button', { name: 'Skip this dose' }).click();
+	await expect(other.getByText('Dose skipped')).toBeVisible();
+	let release = () => {};
+	const closed = new Promise<void>((resolve) => (release = resolve));
+	await page.route(/\/skip$/, async (route) => {
+		if (route.request().method() !== 'POST') return route.fallback();
+		const response = await route.fetch();
+		await closed;
+		await route.fulfill({ response });
+	});
+	await skip.getByRole('button', { name: 'Skip this dose' }).click();
+	await page.keyboard.press('Escape');
+	await expect(skip).toBeHidden();
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toHaveCount(0);
+	release();
+	await expect(page.getByText(/Couldn.t save\. This dose is no longer due, so it can.t be skipped\./)).toBeVisible();
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toBeVisible();
+});
+
 test('a schedule is paused and resumed', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');

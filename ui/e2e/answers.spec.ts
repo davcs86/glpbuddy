@@ -202,3 +202,135 @@ test('what is chosen and typed before the script runs is what the form shows and
 	await expect(page.getByRole('radio', { name: 'lb', exact: true })).toBeChecked();
 	await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Lisbon');
 });
+
+test('a sheet opened while the page under it is loaded again leaves nothing out once it closes', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/weight');
+	const load = await hold(page, '/weight/__data.json', 'GET');
+	await page.getByRole('link', { name: 'Add weight' }).first().click();
+	const sheet = page.getByRole('dialog', { name: 'Add weight' });
+	await sheet.getByLabel('Weight (kg)').fill('80');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await load.asked;
+	await page.getByRole('link', { name: 'Add weight' }).first().click();
+	await expect(sheet).toBeVisible();
+	load.release();
+	await expect(page.getByText('Weight added')).toBeVisible();
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByRole('link', { name: /80 kg$/ })).toBeVisible();
+
+	// The same for a form of the page itself.
+	await hydrated(page, '/intake');
+	const water = await hold(page, '/intake/__data.json', 'GET');
+	await page.getByRole('button', { name: '+250 ml' }).click();
+	await water.asked;
+	await page.getByRole('link', { name: 'Add protein' }).click();
+	const intake = page.getByRole('dialog', { name: 'Add protein' });
+	await expect(intake).toBeVisible();
+	water.release();
+	await expect(page.getByText('Water added')).toBeVisible();
+	await intake.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByText('Water 250 ml', { exact: true }).first()).toBeVisible();
+});
+
+test('a late answer leaves a sheet opened meanwhile as it is, its refusal and its fields', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/');
+	const answer = await hold(page, '/weight/new');
+	await page.getByRole('link', { name: 'Add weight' }).click();
+	const weight = page.getByRole('dialog', { name: 'Add weight' });
+	await weight.getByLabel('Weight (kg)').fill('80');
+	await weight.getByRole('button', { name: 'Save' }).click();
+	await answer.asked;
+	await weight.getByRole('button', { name: 'Cancel' }).click();
+	await expect(weight).toBeHidden();
+	await page.getByRole('link', { name: 'Add protein' }).click();
+	const protein = page.getByRole('dialog', { name: 'Add protein' });
+	const amount = protein.getByLabel('Amount (g)');
+	await amount.fill('1.5');
+	await protein.getByLabel('Note').fill('lunch');
+	await protein.getByRole('button', { name: 'Save' }).click();
+	await expect(amount).toHaveAttribute('aria-invalid', 'true');
+	answer.release();
+	await expect(page.getByText('Weight added')).toBeVisible();
+	await expect(amount).toHaveAttribute('aria-invalid', 'true');
+	await expect(amount).toHaveValue('1.5');
+	await expect(protein.getByLabel('Note')).toHaveValue('lunch');
+	await protein.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByRole('link', { name: /Weight · 80 kg$/ })).toBeVisible();
+});
+
+for (const [when, path] of [
+	['the page is loaded again', '/timeline/__data.json'],
+	['the question is loaded', /^\/doses\/[^/]+\/question\/__data\.json$/]
+] as const)
+	test(`the question about a late dose does not take the place of a sheet opened while ${when}`, async ({
+		browser,
+		page
+	}) => {
+		await freshMember(browser, page);
+		await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+		await hydrated(page, '/medications');
+		await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
+		const schedule = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
+		await schedule.getByLabel('Starting').fill(madridDate(-2));
+		await schedule.getByRole('button', { name: 'Save' }).click();
+		await expect(schedule).toBeHidden();
+
+		await hydrated(page, '/timeline');
+		const load = await hold(page, path, 'GET');
+		await page.getByRole('link', { name: 'Log dose' }).first().click();
+		const sheet = page.getByRole('dialog', { name: 'Log dose' });
+		await sheet.getByRole('button', { name: 'Save' }).click();
+		await load.asked;
+		await page.getByRole('link', { name: 'Log dose' }).first().click();
+		await sheet.getByLabel('Note').fill('the next one');
+		load.release();
+		await expect(page.getByText('Dose logged')).toBeVisible();
+		await page.waitForLoadState('networkidle');
+		await expect(page.getByRole('dialog', { name: 'A question about a dose' })).toHaveCount(0);
+		await expect(sheet.getByLabel('Note')).toHaveValue('the next one');
+		await sheet.getByRole('button', { name: 'Cancel' }).click();
+		await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.25 mg/ })).toBeVisible();
+		await hydrated(page, '/');
+		await expect(page.getByRole('link', { name: 'Answer' })).toBeVisible();
+	});
+
+test('a refusal that comes late says why, whatever form it is of', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/profile');
+	const maintenance = await hold(page, '/profile/maintenance');
+	await page.getByRole('link', { name: 'Turn on…' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Turn on maintenance' });
+	await sheet.getByRole('button', { name: 'Turn on' }).click();
+	await maintenance.asked;
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(sheet).toBeHidden();
+	maintenance.release();
+	await expect(toasts(page)).toHaveText(/^\s*Couldn’t save\. Enter a centre from 20 to 500 kg\s*$/);
+
+	// Restore, with as many active medications as there may be.
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await hydrated(page, '/doses/new');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Edit Mounjaro' }).click();
+	const edit = page.getByRole('dialog', { name: 'Edit medication' });
+	await edit.getByText('Archive this medication', { exact: true }).click();
+	await edit.getByRole('button', { name: 'Archive', exact: true }).click();
+	await expect(edit).toBeHidden();
+	for (let i = 0; i < 8; i++) await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/medications');
+	const restore = await hold(page, '/medications');
+	await page.getByText(/^Archived/).first().click();
+	await page.getByRole('button', { name: /Restore/ }).click();
+	await restore.asked;
+	await page.getByRole('link', { name: 'Home', exact: true }).first().click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+	restore.release();
+	await expect(toasts(page)).toHaveText(/^\s*Couldn’t save\. Archive one to add another\s*$/);
+});

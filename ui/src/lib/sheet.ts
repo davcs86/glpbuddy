@@ -25,9 +25,13 @@ export async function inSheet(e: MouseEvent) {
 	const href = a.pathname + a.search;
 	const result = await preloadData(href);
 	if (result.type !== 'loaded' || result.status !== 200) return goto(href);
+	await show(href, { href: a.pathname, title: a.dataset.drawer ?? '', data: result.data });
+}
+
+async function show(url: string, record: OpenSheet) {
 	earlier = page.form;
-	const record: OpenSheet = { href: a.pathname, title: a.dataset.drawer ?? '', data: result.data };
-	await goto(href, { state: { record } as App.PageState, shallow: true });
+	stale ||= refreshing > 0;
+	await goto(url, { state: { record } as App.PageState, shallow: true });
 }
 
 /** The late-or-early question's title (the home page spec's row heading). */
@@ -35,24 +39,37 @@ export const QUESTION_TITLE = 'A question about a dose';
 
 const QUESTION = /^\/doses\/[^/]+\/question$/;
 
-/** Opens path in the sheet over the page, as a click on its link would. */
-async function openInSheet(path: string, title: string) {
+/** Opens the question at path over the page, as a click on its link would, unless the person has opened a sheet or
+ * gone on by then: it stays on Home. */
+async function ask(path: string) {
+	const under = location.pathname;
+	const free = () => !openSheet() && navigating.to === null && location.pathname === under;
+	if (!free()) return;
 	const result = await preloadData(path);
+	if (!free()) return;
 	if (result.type !== 'loaded' || result.status !== 200) return goto(path);
-	earlier = page.form;
-	const record: OpenSheet = { href: path, title, data: result.data };
-	await goto(path, { state: { record } as App.PageState, shallow: true });
+	await show(path, { href: path, title: QUESTION_TITLE, data: result.data });
 }
 
 const OFFLINE = "No connection, so this wasn’t saved. Try again when you’re back online.";
 const SERVER_ERROR = "Something went wrong on our side and this wasn’t saved. Try again in a moment.";
 
-/** Set by an answer that says the record has moved on (409): the page under the sheet shows what is no longer so. */
+/** Set while the page under the sheet shows what is no longer so: it is loaded again when the sheet closes. */
 let stale = false;
+/** The loads of this page that run now; a sheet that opens cancels them. */
+let refreshing = 0;
+async function whileRefreshing(work: Promise<unknown>) {
+	refreshing++;
+	await work.finally(() => refreshing--);
+}
+
+/** Loads the page again; under an open sheet once that has closed, since it would lose the sheet's last answer. */
+export async function refresh() {
+	stale = openSheet() !== undefined;
+	if (!stale) await whileRefreshing(refreshAll());
+}
 export function refreshStale() {
-	if (!stale) return;
-	stale = false;
-	void refreshAll();
+	if (stale) void refresh();
 }
 
 /** The app's one toast (PATTERNS P3): the one before it goes first. */
@@ -69,8 +86,8 @@ const isSaved = ({ result }: Answer) => result.type === 'success' || result.type
 /** Why nothing was saved: the refusal's first message, or the fixed sentence of a failure. */
 function reason({ result }: Answer): string {
 	if (result.type !== 'failure') return navigator.onLine ? SERVER_ERROR : OFFLINE;
-	const { errors, message, error } = (result.data ?? {}) as Record<string, unknown>;
-	return String(Object.values(errors ?? {})[0] ?? message ?? error ?? '');
+	const { errors, maintenance, message, error, restore } = (result.data ?? {}) as Record<string, any>;
+	return String(Object.values(errors ?? maintenance?.errors ?? {})[0] ?? message ?? error ?? restore ?? '');
 }
 
 type Given = Map<Control, { form: HTMLFormElement | null; value: string; checked?: boolean }>;
@@ -127,8 +144,8 @@ function submitted(form: HTMLFormElement) {
 		apply: async (answer: Answer) => {
 			const { result } = answer;
 			if (result.type === 'redirect' && new URL(result.location, location.href).pathname === path)
-				await goto(result.location, { refreshAll: true, reset: false });
-			else await answer.update({ reset: false });
+				await whileRefreshing(goto(result.location, { refreshAll: true, reset: false }));
+			else await whileRefreshing(answer.update({ reset: false }));
 			form.removeEventListener('input', heard);
 			await giveBack(given);
 		}
@@ -138,9 +155,13 @@ function submitted(form: HTMLFormElement) {
 /** The answer to a form its person has left: it moves nobody. A save refreshes where they are now, and either way a
  * toast says what became of it. */
 async function late(answer: Answer, message: string) {
-	if (!isSaved(answer)) return say(`Couldn’t save. ${reason(answer)}`);
+	if (!isSaved(answer)) {
+		say(`Couldn’t save. ${reason(answer)}`.trimEnd());
+		if (answer.result.status === 409) await refresh();
+		return;
+	}
 	await navigating.complete?.catch(() => {});
-	await refreshAll();
+	await refresh();
 	if (message) say(message);
 }
 
@@ -179,11 +200,10 @@ export function savedInSheet(message: string): SubmitFunction {
 			}
 			history.back();
 			for (let i = 0; i < 100 && openSheet(); i++) await new Promise((r) => setTimeout(r, 20));
-			await refreshAll();
+			await refresh();
 			say(message);
 			// A dose that asks the late-or-early question: the question opens next, over the refreshed page.
-			if (result.type === 'redirect' && QUESTION.test(result.location))
-				await openInSheet(result.location, QUESTION_TITLE);
+			if (result.type === 'redirect' && QUESTION.test(result.location)) await ask(result.location);
 		};
 	};
 }
