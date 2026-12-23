@@ -20,7 +20,7 @@ Archived
 ```text
 Which medication?   [ search: brand or generic name ]
    Ozempic (semaglutide, injection) … / Semaglutide, no brand (injection) … / Something else
-                                       (the substance after its brands; open, 2026-12-23)
+                                       (the substance after its brands; owner, 2026-12-23)
 — if from the list —
 Strength you take now   ( ) 0.25 mg ( ) 0.5 mg ( ) 1 mg …  ( ) Another amount [____]
 — if Something else —

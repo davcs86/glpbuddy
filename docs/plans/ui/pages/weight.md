@@ -33,7 +33,7 @@ st and lb display; a range with no entries.
 
 
 The chart is an SVG rendered on the server; "Entries" is its table. Its "Chart data" (spec 17) has the unit in the
-headings ("Weight, kg"); st and lb stand in the cells (open, 2026-12-23).
+headings ("Weight, kg"); st and lb stand in the cells (owner, 2026-12-23).
 
 ## Must not appear
 Green for loss or red for gain; "great", "on track", "behind"; a projected goal date.

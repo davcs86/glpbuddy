@@ -3787,8 +3787,8 @@
     "notifications-on": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Built: the row of the device in the person’s hand says \"This device\". Open: Remove stays on it, because the page spec draws it there."
+   "status": "fixed",
+   "resolution": "Built, but Remove stays on the row of the device in the person’s hand, as its page spec draws it (owner, 2026-12-23)."
   },
   {
    "id": "GB-79",

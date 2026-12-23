@@ -45,9 +45,10 @@ fixed words are copied, not reworded.
 | A scheduled dose not yet taken | "due", then "due since" |
 | A side effect's link to a dose | "after", "within 7 days of" (never "caused by") |
 | The person | "you" |
-| When an entry was, `{when}` in a list | "Today 08:10", "Yesterday 08:10", else its date and time; no dot after it (owner, 2026-12-23) |
+| When an entry was, `{when}` in a list | "Today 08:10", "Yesterday 08:10", else its date and time, without the year when it is this year; no dot after it (owner, 2026-12-23) |
 | A row of a list that opens its edit form | ends with "›" (owner, 2026-12-23) |
-| A save refused after its form was closed | a toast, "Couldn't save. {reason}" (open, 2026-12-23) |
+| A save refused after its form was closed | a toast, "Couldn't save. {reason}" (owner, 2026-12-23) |
+| An apostrophe in a sentence on a page | curved (’), also where these files type it straight (owner, 2026-12-23) |
 
 ## Pages
 

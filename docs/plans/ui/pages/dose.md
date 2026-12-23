@@ -41,4 +41,4 @@ Delete this dose ›   [ Yes, delete this dose ]                      (edit only
 ## States
 New; new from a due occurrence (linked); new with nothing to link; edit; the late-or-early question; an
 amount that is not one of the catalogue's strengths (accepted, no warning); pill (no Site). The question answered
-too late: only "This question has lapsed, so your usual day stays." and [ Close ] (open, 2026-12-23).
+too late: only "This question has lapsed, so your usual day stays." and [ Close ] (owner, 2026-12-23).

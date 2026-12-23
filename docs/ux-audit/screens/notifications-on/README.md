@@ -14,7 +14,7 @@
 |---|---|---|
 | minor | [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented | fixed |
 | minor | [GB-40](../../README.md#gb-40) Notifications has two filled buttons and never says what ntfy is | open |
-| polish | [GB-78](../../README.md#gb-78) Your devices does not mark the device in the person's hand | open |
+| polish | [GB-78](../../README.md#gb-78) Your devices does not mark the device in the person's hand | fixed |
 
 ## Screenshots
 

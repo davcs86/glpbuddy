@@ -37,7 +37,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | critical | 4 | 0 | 0 | 0 | 0 | 4 |
 | major | 14 | 5 | 0 | 0 | 0 | 19 |
 | minor | 40 | 16 | 0 | 0 | 0 | 56 |
-| polish | 5 | 6 | 0 | 1 | 0 | 12 |
+| polish | 4 | 7 | 0 | 1 | 0 | 12 |
 
 ## Consolidated: one cause, several screens
 
@@ -1069,13 +1069,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-78
 
-**Your devices does not mark the device in the person's hand** · usability · this repository · **open**
+**Your devices does not mark the device in the person's hand** · usability · this repository · **fixed**
 
 - **Seen:** With reminders on, "This device" says On with Turn off, and the list below holds the same browser again with Remove, which does the same. Nothing says that the two are one.
 - **Why it matters:** Someone who tidies the list turns off the reminders of the device in use.
 - **Fix:** The row says "This device", as the list on Account does, and its button is the Turn off above; Remove stands on the other rows only.
 - **Code:** ui/src/routes/(app)/notifications/+page.svelte:108-118
-- **Resolution:** Built: the row of the device in the person’s hand says "This device". Open: Remove stays on it, because the page spec draws it there.
+- **Resolution:** Built, but Remove stays on the row of the device in the person’s hand, as its page spec draws it (owner, 2026-12-23).
 - **Screens:** [Notifications, just turned on](screens/notifications-on/README.md)
 
 ### GB-83

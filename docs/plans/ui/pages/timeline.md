@@ -23,5 +23,5 @@ Wide layout: controls left, entries right.
 
 ## States
 Empty range ("Nothing in this range"); filters exclude everything; first use ("Nothing logged yet" with
-[ Log dose ], or without a medication [ Add medication ]; owner, 2026-12-23; the page then shows neither Range nor
-Show; open, 2026-12-23).
+[ Log dose ], or without a medication [ Add medication ], and neither Range nor Show;
+owner, 2026-12-23).

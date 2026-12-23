@@ -12,8 +12,7 @@ a kit upgrade re-checks them.
 Items marked **(verify)** are the few statements that still depend on something the designer could not read:
 the platform's own behaviour. Plan 2 settles them with the platform's owner.
 Items marked **(open)** were open questions for the owner; all were decided under the owner's delegation on
-2026-12-16 and are listed, with the decision, in section 19; with a later date, asked on that
-day and not decided yet.
+2026-12-16 and are listed, with the decision, in section 19.
 
 Sources this design was written from:
 
@@ -679,7 +678,7 @@ elimination **(owner)**.
   logged **(call)**. They are drawn dashed and listed under the word "Planned"; this is the
   "predicted peaks and troughs" of the reference. A skipped occurrence contributes nothing.
 - A curve without a running schedule ends at now. When no curve has a planned part the chart ends at now too,
-  without the line at now and the word "Planned" **(open, 2026-12-23)**.
+  without the line at now and the word "Planned" **(owner, 2026-12-23)**.
 - Doses before `from` still contribute: the sum always runs over every dose of the medication within a
   look-back of 10 half-lives **(call)**, after which a dose's remainder is below 0.1 % of it.
 
@@ -1073,7 +1072,7 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
   `docs/plans/ui/` already follow its rules: forms open in sheets over their own pages, one primary action per
   screen, `Tabs` as the segmented control for ranges, `RadioGroup` rows for a single choice (the choices of a unit
   side by side **(owner, 2026-12-23)**), `ToggleGroup` chips for filters, text buttons for destructive actions
-  (Remove in a list has an outline **(open, 2026-12-23)**), 48 px controls, colour never the only signal, neutral
+  (Remove in a list has an outline **(owner, 2026-12-23)**), 48 px controls, colour never the only signal, neutral
   wording about a person's health. Its `AGENTS.md` and `VERIFICATION.md` define done: axe in light and dark at
   390, 980 and 1280 px, targets, the palette, the shell and the no-JS project.
 - **Width**: from 1280 px the content of a page is the kit's centred block of 920 px **(kit: DESIGN 2.1)**. A
@@ -1089,7 +1088,7 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
 - **Navigation**: the kit's shell draws a phone tab bar of up to three primary entries then More, and a side
   nav from 768 px **(kit)**; glpbuddy's entries come from `ui/src/lib/nav.ts`. Primary: Home, Timeline,
   Insights; then Medications, Weight, Estimated level, Side effects, Intake, Sites, Export, Notifications,
-  Profile **(call)**, each with an icon **(open, 2026-12-23)**. The kit appends Change theme and Sign out.
+  Profile **(call)**, each with an icon **(owner, 2026-12-23)**. The kit appends Change theme and Sign out.
   `ui/src/lib/slots/Layout.svelte` can replace the shell; glpbuddy keeps the kit's.
 - Screens are routes under `ui/src/routes/(app)/` that load on the server through the generated client with
   the person's session; the browser never calls the API **(kit)**. The kit owns `/login`, `/logout`,

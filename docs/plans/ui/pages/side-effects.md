@@ -27,7 +27,7 @@ Note                 [__________]
 ```
 
 "Not sure" is preselected and saves no severity; on edit it clears one. The toast: "Side effect logged", for several
-"Side effects logged" (open, 2026-12-23).
+"Side effects logged" (owner, 2026-12-23).
 
 **Your own names** (form): add, rename, remove. Removing a name with entries is refused: "You have entries
 with this name." With none: "No names of your own yet." (owner, 2026-12-23).
