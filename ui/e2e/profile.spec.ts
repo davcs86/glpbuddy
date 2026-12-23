@@ -50,6 +50,38 @@ test('profile edits persist, and the page is not cached', async ({ browser, page
 	}
 });
 
+test('units stand side by side, and each sentence stands under the field it is about', async ({ browser, page }) => {
+	const who = await createMember(browser);
+	await signInMember(page, who);
+	const later = page.getByText('You can change it later in Profile.');
+	const y = async (locator: import('@playwright/test').Locator) => (await locator.boundingBox())?.y ?? -1;
+	const sideBySide = async () => {
+		for (const width of [320, 360, 390, 1280]) {
+			await page.setViewportSize({ width, height: 844 });
+			for (const legend of ['Weight', 'Height', 'Water']) {
+				const rows = page.getByRole('group', { name: legend, exact: true }).locator('label');
+				const boxes = await Promise.all((await rows.all()).map((r) => r.boundingBox()));
+				expect(new Set(boxes.map((b) => b?.y)).size, `${legend} at ${width} px`).toBe(1);
+				for (const b of boxes) expect(b?.height, `${legend} at ${width} px`).toBeGreaterThanOrEqual(48);
+			}
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width} px`).toBe(0);
+		}
+	};
+	await expect(later).toBeVisible();
+	await sideBySide();
+	await welcome(page);
+
+	await page.goto('/profile');
+	await expect(later).toHaveCount(0);
+	await sideBySide();
+	const zone = await y(page.getByText('Future doses keep their clock time in the new time zone. Past entries do not move.'));
+	const units = await y(page.getByText('Your entries are kept exactly as you typed them and shown in the new unit.'));
+	expect(zone).toBeGreaterThan(await y(page.getByLabel('Time zone')));
+	expect(zone).toBeLessThan(await y(page.getByRole('radio', { name: 'kg', exact: true })));
+	expect(units).toBeGreaterThan(await y(page.getByRole('radio', { name: 'US fl oz' })));
+	expect(units).toBeLessThan(await y(page.getByLabel('Height (cm)')));
+});
+
 test('a time zone posted by hand that is not one is refused', async ({ browser, page }) => {
 	const who = await createMember(browser);
 	await signInMember(page, who);

@@ -35,7 +35,7 @@
 			</Card.Content>
 		</Card.Root>
 		<form method="POST" action="?/welcome" class="flex max-w-112 flex-col gap-3.5" novalidate>
-			<ProfileFields values={form?.values ?? empty} errors={form?.errors} zones={data.zones} guessZone />
+			<ProfileFields values={form?.values ?? empty} errors={form?.errors} zones={data.zones} welcome />
 			<Button type="submit" size="lg">Start</Button>
 		</form>
 	{:else}

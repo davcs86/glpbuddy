@@ -56,12 +56,6 @@
 			{/if}
 		</fieldset>
 		<TargetFields targets={values.targets} errors={form?.errors} />
-		<p class="text-muted-foreground">
-			Future doses keep their clock time in the new time zone. Past entries do not move.
-		</p>
-		<p class="text-muted-foreground">
-			Your entries are kept exactly as you typed them and shown in the new unit.
-		</p>
 		<Button type="submit" size="lg">Save</Button>
 	</form>
 	<Card.Root>

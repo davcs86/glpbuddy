@@ -14,8 +14,14 @@
 		values,
 		errors = {},
 		zones,
-		guessZone = false
-	}: { values: Values; errors?: Record<string, string>; zones: string[]; guessZone?: boolean } = $props();
+		welcome = false
+	}: {
+		values: Values;
+		errors?: Record<string, string>;
+		zones: string[];
+		/** The first form: it guesses the zone and says where to change it; Profile says what a change does. */
+		welcome?: boolean;
+	} = $props();
 
 	// svelte-ignore state_referenced_locally
 	let zone = $state(values.timeZone);
@@ -24,7 +30,7 @@
 	});
 	// Without JavaScript the list starts at the stored zone, or unselected.
 	onMount(() => {
-		if (!guessZone || zone) return;
+		if (!welcome || zone) return;
 		const guess = Intl.DateTimeFormat().resolvedOptions().timeZone;
 		if (zones.includes(guess)) zone = guess;
 	});
@@ -41,7 +47,9 @@
 </Field>
 <Field
 	label="Time zone"
-	hint="Due times and days follow this zone. You can change it later in Profile."
+	hint={welcome
+		? 'Due times and days follow this zone. You can change it later in Profile.'
+		: 'Due times and days follow this zone. Future doses keep their clock time in the new time zone. Past entries do not move.'}
 	error={errors.timeZone}
 >
 	{#snippet children(control)}
@@ -53,18 +61,23 @@
 		</select>
 	{/snippet}
 </Field>
-<RadioGroup.Root name="weight_unit" legend="Weight" value={values.weightUnit || 'kg'}>
+<RadioGroup.Root name="weight_unit" legend="Weight" value={values.weightUnit || 'kg'} class="grid-cols-[1fr_1fr_auto]">
 	{#each WEIGHT_UNITS as u (u.value)}
 		<RadioGroup.Item value={u.value}>{u.label}</RadioGroup.Item>
 	{/each}
 </RadioGroup.Root>
-<RadioGroup.Root name="height_unit" legend="Height" value={values.heightUnit || 'cm'}>
+<RadioGroup.Root name="height_unit" legend="Height" value={values.heightUnit || 'cm'} class="grid-cols-2">
 	{#each HEIGHT_UNITS as u (u.value)}
 		<RadioGroup.Item value={u.value}>{u.label}</RadioGroup.Item>
 	{/each}
 </RadioGroup.Root>
-<RadioGroup.Root name="water_unit" legend="Water" value={values.waterUnit || 'ml'}>
+<RadioGroup.Root name="water_unit" legend="Water" value={values.waterUnit || 'ml'} class="grid-cols-2">
 	{#each WATER_UNITS as u (u.value)}
 		<RadioGroup.Item value={u.value}>{u.label}</RadioGroup.Item>
 	{/each}
 </RadioGroup.Root>
+{#if !welcome}
+	<p class="text-(length:--font-size-meta) text-muted-foreground">
+		Your entries are kept exactly as you typed them and shown in the new unit.
+	</p>
+{/if}
