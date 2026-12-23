@@ -139,7 +139,7 @@
 </svg>
 {#if percent}
 	<p class="text-(length:--font-size-secondary-sm) text-muted-foreground">
-		% of each medication's peak in this range
+		% of each medication’s peak in this range
 	</p>
 {/if}
 <ul aria-label="Legend" class="flex flex-wrap gap-x-4 gap-y-1 text-(length:--font-size-secondary-sm)">

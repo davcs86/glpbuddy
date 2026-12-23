@@ -121,7 +121,7 @@
 			<fieldset class="grid min-w-0 gap-1">
 				<legend class="mb-2 font-semibold">Remind me</legend>
 				<Checkbox name="remind" checked={values.remind}>When a dose is due</Checkbox>
-				<Field label="Again after, in hours, if I haven't logged it" hint="Optional" error={errors.second}>
+				<Field label="Again after, in hours, if I haven’t logged it" hint="Optional" error={errors.second}>
 					{#snippet children(control)}
 						<Input {...control} name="second" inputmode="numeric" autocomplete="off" value={values.second} />
 					{/snippet}

@@ -100,7 +100,7 @@
 	<div class="flex flex-col gap-1">
 		<p class="text-(length:--font-size-secondary-sm) text-muted-foreground">Counts as</p>
 		<p>{match.label}</p>
-		<Checkbox name="unlinked" checked={values.unlinked}>Don't link</Checkbox>
+		<Checkbox name="unlinked" checked={values.unlinked}>Don’t link</Checkbox>
 	</div>
 {/if}
 <Field label="Note" hint="Optional" error={errors.note}>

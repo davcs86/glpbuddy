@@ -153,7 +153,7 @@ test('a refusal comes back to the page', async ({ browser, page }) => {
 	await page.goto('/recap?pdf=running');
 	await expect(page.getByText('Another export is being made. Try again in a moment.')).toBeVisible();
 	await page.goto('/recap?pdf=failed');
-	await expect(page.getByText("Couldn't make the PDF. Try again in a moment.")).toBeVisible();
+	await expect(page.getByText("Couldn’t make the PDF. Try again in a moment.")).toBeVisible();
 	for (const reason of ['anything', 'constructor', '__proto__']) {
 		const res = await page.goto(`/recap?pdf=${reason}`);
 		expect(res?.status()).toBe(200);

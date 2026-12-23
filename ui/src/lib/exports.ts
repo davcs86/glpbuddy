@@ -21,7 +21,7 @@ const refusals = {
 	no_sections: 'Choose at least one section.',
 	running: 'Another export is being made. Try again in a moment.',
 	too_large: 'This PDF is too large. Choose a shorter range or fewer sections.',
-	failed: "Couldn't make the export. Try again in a moment."
+	failed: "Couldn’t make the export. Try again in a moment."
 };
 
 /** What the person reads for each reason the PDF form comes back with. */

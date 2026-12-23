@@ -182,7 +182,7 @@ test.describe('without JavaScript', () => {
 		await page.getByLabel('Amount').fill('0.25');
 		await page.getByLabel('Date').fill('2099-01-01');
 		await page.getByRole('button', { name: 'Save' }).click();
-		await expect(page.getByText("The time can't be in the future.").first()).toBeVisible();
+		await expect(page.getByText("The time can’t be in the future.").first()).toBeVisible();
 		await expect(page.getByLabel('Amount')).toHaveValue('0.25');
 		await page.getByLabel('Date').fill('2026-01-02');
 		await page.getByRole('radio', { name: 'Right thigh, not used yet' }).check();

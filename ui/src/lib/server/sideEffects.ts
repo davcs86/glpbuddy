@@ -105,8 +105,8 @@ export function readSideEffectForm(form: FormData, zone: string, mode: 'log' | '
 	if (effects.length === 0 || (mode === 'edit' && effects.length !== 1)) errors.effect = 'Choose what you felt';
 	const at = zonedToMs(values.date, values.time, zone);
 	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can't be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can't be before 2000.";
+	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
+	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
 	const common = { occurredAt: timestampFromMs(at ?? 0), severity: severity?.severity ?? 0, note: values.note };

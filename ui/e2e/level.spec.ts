@@ -66,7 +66,7 @@ test('two medications draw as a percentage of each one’s peak', async ({ brows
 	await expect(page).toHaveURL('/medications');
 	await doseOn(page, '20', -1, 'My pen');
 	await page.goto('/level');
-	await expect(page.getByText("% of each medication's peak in this range")).toBeVisible();
+	await expect(page.getByText("% of each medication’s peak in this range")).toBeVisible();
 	const legend = page.getByRole('list', { name: 'Legend' });
 	await expect(legend.getByText('Ozempic')).toBeVisible();
 	await expect(legend.getByText('My pen')).toBeVisible();

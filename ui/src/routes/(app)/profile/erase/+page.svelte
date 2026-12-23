@@ -12,7 +12,7 @@
 	<PageHeader title="Erase everything I recorded" back={{ href: '/profile', label: 'Profile' }} />
 	<p>
 		This deletes everything you recorded: medications, doses, weights, side effects, intake, schedules, reminders
-		on your devices and your profile. It cannot be undone. Copies inside the server's backups disappear as those
+		on your devices and your profile. It cannot be undone. Copies inside the server’s backups disappear as those
 		backups expire.
 	</p>
 	<p>

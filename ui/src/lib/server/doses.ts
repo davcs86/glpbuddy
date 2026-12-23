@@ -151,8 +151,8 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 		errors.amount = med.unit === 'mcg' ? 'Enter a whole amount, like 250' : 'Enter an amount, like 0.25';
 	const at = zonedToMs(values.date, values.time, zone);
 	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can't be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can't be before 2000.";
+	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
+	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
 	// A pill takes no site; the form may still post the suggestion when JavaScript did not hide it.
 	if (med?.route !== 'injection') values.site = '';
 	if (values.site !== '' && values.site !== NOT_SURE && siteOf(values.site) === Site.UNSPECIFIED)

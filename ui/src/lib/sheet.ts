@@ -43,8 +43,8 @@ async function openInSheet(path: string, title: string) {
 	await goto(path, { state: { record } as App.PageState, shallow: true });
 }
 
-const OFFLINE = "No connection, so this wasn't saved. Try again when you're back online.";
-const SERVER_ERROR = "Something went wrong on our side and this wasn't saved. Try again in a moment.";
+const OFFLINE = "No connection, so this wasn’t saved. Try again when you’re back online.";
+const SERVER_ERROR = "Something went wrong on our side and this wasn’t saved. Try again in a moment.";
 
 /** Set by an answer that says the record has moved on (409): the page under the sheet shows what is no longer so. */
 let stale = false;
@@ -104,7 +104,7 @@ function submitted(form: HTMLFormElement) {
 /** The answer to a form its person has left: it moves nobody. A save refreshes where they are now, and either way a
  * toast says what became of it. */
 async function late(answer: Answer, message: string) {
-	if (!isSaved(answer)) return say(`Couldn't save. ${reason(answer)}`);
+	if (!isSaved(answer)) return say(`Couldn’t save. ${reason(answer)}`);
 	await navigating.complete?.catch(() => {});
 	await refreshAll();
 	if (message) say(message);
