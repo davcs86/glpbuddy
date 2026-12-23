@@ -8,7 +8,7 @@
 
 <svelte:head><title>Erase everything I recorded · {appName}</title></svelte:head>
 
-<div class="flex max-w-112 flex-col gap-4.5">
+<div class="flex max-w-112 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-118">
 	<PageHeader title="Erase everything I recorded" back={{ href: '/profile', label: 'Profile' }} />
 	<p>
 		This deletes everything you recorded: medications, doses, weights, side effects, intake, schedules, reminders
@@ -19,6 +19,10 @@
 		Your account stays, empty: glpbuddy cannot delete accounts. You are signed out everywhere. Ask an administrator
 		to disable it if you no longer want it.
 	</p>
+	<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+		<p>Want a copy first?</p>
+		<Button href="/export" variant="outline">Export my data</Button>
+	</div>
 	{#if needSso}
 		<Alert.Root variant="destructive">
 			<Alert.Description>

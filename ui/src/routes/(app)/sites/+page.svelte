@@ -2,7 +2,8 @@
 	import { enhance } from '$app/forms';
 	import { Alert, Button, Card, Checkbox, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import BodyMap from '../../../lib/components/BodyMap.svelte';
-	import { savedInPage } from '../../../lib/sheet.js';
+	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
+	import { inSheet, savedInPage } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data, form } = $props();
@@ -12,10 +13,15 @@
 
 <svelte:head><title>Injection sites · {appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Injection sites" />
 	{#if !data.hasInjection}
-		<p>You have no injections</p>
+		<Card.Root class="border-dashed">
+			<Card.Content class="flex flex-col gap-2">
+				<p>You have no injections</p>
+				<Button href="/medications/new" data-drawer="Add medication" onclick={inSheet}>Add medication</Button>
+			</Card.Content>
+		</Card.Root>
 	{:else}
 		{#if next}
 			<p class="text-lg font-semibold">Next: {next.label}</p>
@@ -25,11 +31,14 @@
 		<Card.Root>
 			<Card.Content class="flex flex-col divide-y">
 				{#each data.oldest as s (s.site)}
-					<p class="flex min-h-11 flex-wrap items-center gap-x-1 py-2">
+					<p class="flex min-h-11 flex-col justify-center py-2 md:flex-row md:items-center md:justify-start md:gap-x-1">
 						<span class="font-semibold">{s.label}</span>
-						<span>· {s.lastUsed ? `last used ${s.lastUsed} · ${times(s.timesUsed)}` : 'not used yet'}</span>
-						{#if s.next}<span>· Next</span>{/if}
-						{#if !s.enabled}<span>· Off</span>{/if}
+						<span class="hidden md:inline" aria-hidden="true">·</span>
+						<span>
+							{s.lastUsed ? `last used ${s.lastUsed} · ${times(s.timesUsed)}` : 'not used yet'}{s.next
+								? ' · Next'
+								: ''}{s.enabled ? '' : ' · Off'}
+						</span>
 					</p>
 				{/each}
 			</Card.Content>
@@ -55,3 +64,5 @@
 		</form>
 	{/if}
 </div>
+
+<RecordSheet />

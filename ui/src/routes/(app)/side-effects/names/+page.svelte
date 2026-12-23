@@ -27,7 +27,7 @@
 
 <svelte:head><title>Your own names · {appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Your own names" back={{ href: '/side-effects', label: 'Side effects' }} />
 	{#if data.names.length === 0}
 		<Card.Root class="border-dashed">

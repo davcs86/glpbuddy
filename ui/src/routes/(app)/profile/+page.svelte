@@ -17,7 +17,7 @@
 
 <svelte:head><title>Profile · {appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Profile" />
 	<form
 		method="POST"

@@ -1,0 +1,138 @@
+import { expect, test, type Page } from '@playwright/test';
+import { person, signIn } from './env';
+import { addMedication, freshMember, hydrated } from './glp-setup';
+
+// What the pages share: one block at a desktop width, and a next step where nothing is recorded yet.
+
+const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
+const edge = async (page: Page) => Math.round((await h1(page).boundingBox())?.x ?? -1);
+
+test('every page starts at one left edge from 1280 px', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)');
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/weight');
+	const at = await edge(page);
+	const paths = ['/', '/timeline', '/insights', '/medications', '/sites', '/level', '/side-effects', '/side-effects/names'];
+	for (const path of [...paths, '/intake', '/recap', '/export', '/notifications', '/profile', '/profile/erase']) {
+		await page.goto(path);
+		expect(await edge(page), path).toBe(at);
+	}
+});
+
+test('the pages of an administrator start there too', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await signIn(page, person);
+	const main = await page.getByRole('main').boundingBox();
+	const left = Math.round((main?.x ?? 0) + ((main?.width ?? 0) - 920) / 2);
+	for (const path of ['/', '/manage/erase']) {
+		await page.goto(path);
+		expect(await edge(page), path).toBe(left);
+	}
+});
+
+test('Home has two columns from 1280 px and one below, in the order of its page spec', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)');
+	await hydrated(page, '/intake');
+	await page.getByRole('button', { name: '+250 ml' }).click();
+	await expect(page.getByText('Water added')).toBeVisible();
+	await page.goto('/');
+	const names = ['Next dose', 'Suggested site', 'Weight', 'Today', 'Latest entries'];
+	await expect(page.getByRole('heading', { level: 2 })).toHaveText(names);
+	const box = async (name: string) => {
+		const card = page.getByRole('heading', { level: 2, name, exact: true }).locator('xpath=../..');
+		return (await card.boundingBox()) ?? { x: -1, y: -1, width: 0, height: 0 };
+	};
+
+	await page.setViewportSize({ width: 1280, height: 900 });
+	const [next, site, weight, today, latest] = [await box(names[0]), await box(names[1]), await box(names[2]), await box(names[3]), await box(names[4])];
+	for (const left of [site, latest]) expect(left.x).toBe(next.x);
+	expect(weight.x).toBe(next.x + next.width + 24);
+	expect(today.x).toBe(weight.x);
+	expect(weight.y).toBe(next.y);
+	// Neither column opens a hole in the other.
+	expect(Math.round(site.y - next.y - next.height)).toBe(18);
+	expect(Math.round(latest.y - site.y - site.height)).toBe(18);
+	expect(Math.round(today.y - weight.y - weight.height)).toBe(18);
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	let bottom = 0;
+	for (const name of names) {
+		const b = await box(name);
+		expect(b.x, name).toBe(16);
+		expect(b.y, name).toBeGreaterThan(bottom);
+		bottom = b.y;
+	}
+});
+
+test('an empty page names the next step', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	const main = page.getByRole('main');
+	await page.goto('/timeline');
+	await expect(main.getByText('Nothing logged yet')).toBeVisible();
+	await expect(main.getByRole('link', { name: 'Add medication' })).toHaveAttribute('href', '/medications/new');
+	await expect(main.getByRole('navigation', { name: 'Range' })).toHaveCount(0);
+	await expect(main.getByRole('group', { name: 'Show' })).toHaveCount(0);
+
+	await page.goto('/recap');
+	await expect(main.getByText('Log a dose and a weight to see your recap.')).toBeVisible();
+	await expect(main.getByRole('link', { name: 'Add medication' })).toBeVisible();
+	await expect(main.getByRole('link', { name: 'Add weight' })).toBeVisible();
+
+	await hydrated(page, '/sites');
+	await expect(main.getByText('You have no injections')).toBeVisible();
+	await main.getByRole('link', { name: 'Add medication' }).click();
+	await expect(page.getByRole('dialog', { name: 'Add medication' })).toBeVisible();
+
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)');
+	await page.goto('/timeline');
+	await expect(main.getByRole('link', { name: 'Log dose' })).toHaveCount(1);
+	await expect(main.getByRole('link', { name: 'Log dose' })).toHaveAttribute('href', '/doses/new');
+	await hydrated(page, '/recap');
+	await main.getByRole('link', { name: 'Log dose' }).click();
+	await expect(page.getByRole('dialog', { name: 'Log dose' })).toBeVisible();
+});
+
+test('with only archived medications the card does not say "yet"', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/medications');
+	await expect(page.getByText('No medications yet.')).toBeVisible();
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)');
+	await hydrated(page, '/doses/new');
+	await page.getByLabel('Amount').fill('2.5');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Edit Mounjaro' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Edit medication' });
+	await sheet.getByText('Archive this medication', { exact: true }).click();
+	await sheet.getByRole('button', { name: 'Archive', exact: true }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText('No active medications.')).toBeVisible();
+	await expect(page.getByText('No medications yet.')).toHaveCount(0);
+});
+
+test('erasing offers a copy first, in every state', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.goto('/profile/erase');
+	await expect(page.getByText('Want a copy first?')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Export my data' })).toHaveAttribute('href', '/export');
+	await page.getByLabel('Type your username to confirm').fill('somebody else');
+	await page.getByRole('button', { name: 'Erase everything I recorded' }).click();
+	await expect(page.getByRole('link', { name: 'Export my data' })).toBeVisible();
+});
+
+test('a dot on Injection sites never starts a line of its own', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)');
+	await page.goto('/sites');
+	const row = page.getByRole('paragraph').filter({ hasText: 'Back of left upper arm' });
+	const top = async (text: string) => (await row.getByText(text, { exact: true }).boundingBox())?.y ?? -1;
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(row.getByText('·', { exact: true })).toBeHidden();
+	expect(await top('not used yet')).toBeGreaterThan(await top('Back of left upper arm'));
+	await page.setViewportSize({ width: 768, height: 900 });
+	await expect(row.getByText('·', { exact: true })).toBeVisible();
+	expect(await top('not used yet')).toBe(await top('Back of left upper arm'));
+});

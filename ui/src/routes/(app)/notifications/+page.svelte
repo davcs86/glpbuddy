@@ -65,7 +65,7 @@
 
 <svelte:head><title>Notifications · {appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Notifications" />
 	{#if !data.push}
 		<p>Reminders by notification are not set up on this server. Due doses still show on Home.</p>

@@ -12,7 +12,7 @@
 
 <svelte:head><title>Side effects · {appName}</title></svelte:head>
 
-<div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Side effects">
 		{#snippet actions()}
 			{#if data.ever}
@@ -21,14 +21,14 @@
 		{/snippet}
 	</PageHeader>
 	{#if !data.ever}
-		<Card.Root class="max-w-180 border-dashed">
+		<Card.Root class="border-dashed">
 			<Card.Content class="flex flex-col gap-2">
 				<p>No side effects logged yet.</p>
 				<Button href="/side-effects/new" data-drawer="Log side effect" onclick={inSheet}>Log side effect</Button>
 			</Card.Content>
 		</Card.Root>
 	{:else}
-		<div class="flex max-w-180 flex-col gap-3.5">
+		<div class="flex flex-col gap-3.5">
 			<nav aria-label="Range" class="flex flex-wrap gap-1 rounded-(--radius-control) bg-muted p-1">
 				{#each data.ranges as r (r.value)}
 					<a
@@ -68,7 +68,7 @@
 			<Button href={data.levelHref} variant="outline" class="h-auto min-h-11 py-2 whitespace-normal">See them on the estimated level</Button>
 		</div>
 	{/if}
-	<p class="max-w-180 text-muted-foreground">{SIDE_EFFECTS_SENTENCE}</p>
+	<p class="text-muted-foreground">{SIDE_EFFECTS_SENTENCE}</p>
 </div>
 
 <RecordSheet />

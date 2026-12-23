@@ -11,7 +11,7 @@
 
 <svelte:head><title>Medications · {appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Medications">
 		{#snippet actions()}
 			{#if data.full}
@@ -25,7 +25,7 @@
 	</PageHeader>
 	{#if data.active.length === 0}
 		<Card.Root class="border-dashed">
-			<Card.Content><p>No medications yet.</p></Card.Content>
+			<Card.Content><p>{data.archived.length > 0 ? 'No active medications.' : 'No medications yet.'}</p></Card.Content>
 		</Card.Root>
 	{:else}
 		<Card.Root>

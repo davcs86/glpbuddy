@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Alert, Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
+	import { inSheet } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
@@ -31,7 +33,19 @@
 		<Button href="/recap/pdf" data-sveltekit-reload class="h-auto min-h-11 self-start py-2 whitespace-normal">Download as a one-page PDF</Button>
 	{:else}
 		<Card.Root class="max-w-180 border-dashed">
-			<Card.Content><p>Log a dose and a weight to see your recap.</p></Card.Content>
+			<Card.Content class="flex flex-col gap-2">
+				<p>Log a dose and a weight to see your recap.</p>
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+					{#if data.canLog}
+						<Button href="/doses/new" data-drawer="Log dose" onclick={inSheet}>Log dose</Button>
+					{:else}
+						<Button href="/medications/new" data-drawer="Add medication" onclick={inSheet}>Add medication</Button>
+					{/if}
+					<Button href="/weight/new" variant="outline" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
+				</div>
+			</Card.Content>
 		</Card.Root>
 	{/if}
 </div>
+
+<RecordSheet />
