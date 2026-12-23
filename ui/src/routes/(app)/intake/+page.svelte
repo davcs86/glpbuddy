@@ -1,19 +1,13 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from '$app/forms';
-	import { Button, Card, PageHeader, Table, toast } from '@hom3lab/tenant-kit-ui';
+	import { enhance } from '$app/forms';
+	import { Button, Card, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
-	import { inSheet } from '../../../lib/sheet.js';
+	import { inSheet, savedInPage } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
-
-	// A quick add redirects back here: with JavaScript the page refreshes and says what was done.
-	const quickAdd: SubmitFunction = () => async ({ result, update }) => {
-		await update();
-		if (result.type === 'redirect') toast('Water added');
-	};
 </script>
 
 <svelte:head><title>Intake · {appName}</title></svelte:head>
@@ -41,7 +35,7 @@
 					</Button>
 				</div>
 			{/each}
-			<form method="POST" action="?/quick" class="flex flex-wrap gap-2" use:enhance={quickAdd}>
+			<form method="POST" action="?/quick" class="flex flex-wrap gap-2" use:enhance={savedInPage('Water added')}>
 				<input type="hidden" name="water_shown" value={data.unit} />
 				{#each data.quick as q (q.value)}
 					<Button type="submit" variant="outline" name="amount" value={q.value}>{q.label}</Button>

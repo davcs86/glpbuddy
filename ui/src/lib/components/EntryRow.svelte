@@ -13,8 +13,7 @@
 
 {#if href}
 	<a {href} data-drawer={title} onclick={inSheet} class="{row} hover:bg-accent">
-		{@render cells()}
-		<svg
+		{@render cells()}<svg
 			viewBox="0 0 24 24"
 			fill="none"
 			stroke="currentColor"

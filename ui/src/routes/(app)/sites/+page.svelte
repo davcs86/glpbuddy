@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Alert, Button, Card, Checkbox, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import BodyMap from '../../../lib/components/BodyMap.svelte';
+	import { savedInPage } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data, form } = $props();
@@ -36,10 +37,7 @@
 		<form
 			method="POST"
 			class="flex flex-col gap-3.5"
-			use:enhance={() =>
-				async ({ update }) => {
-					await update({ reset: false });
-				}}
+			use:enhance={savedInPage()}
 		>
 			<fieldset class="grid min-w-0 gap-2">
 				<legend class="mb-2 font-heading text-lg">Sites you use</legend>

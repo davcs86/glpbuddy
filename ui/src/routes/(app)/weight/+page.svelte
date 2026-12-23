@@ -5,7 +5,7 @@
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
 	import WeightChart from '../../../lib/components/WeightChart.svelte';
-	import { inSheet } from '../../../lib/sheet.js';
+	import { inSheet, savedInPage } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
@@ -43,7 +43,7 @@
 									data-drawer="Turn on maintenance"
 									onclick={inSheet}>Set up maintenance</Button
 								>
-								<form method="POST" action={data.dismiss} use:enhance>
+								<form method="POST" action={data.dismiss} use:enhance={savedInPage()}>
 									<Button type="submit" variant="ghost">Not now</Button>
 								</form>
 							</div>

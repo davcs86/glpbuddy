@@ -1,41 +1,51 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { Button, Card, Field, Input, PageHeader, toast } from '@hom3lab/tenant-kit-ui';
+	import { Button, Card, Field, Input, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import { MAX_SIDE_EFFECT_TYPES } from '../../../../lib/glp.js';
+	import { savedInPage } from '../../../../lib/sheet.js';
 	import { appName } from '../../../../lib/app.js';
 
 	let { data, form } = $props();
 	const refusal = (id: string) => (form?.id === id && form?.action !== 'add' ? form.message : undefined);
 	const typedFor = (id: string, name: string) => (form?.id === id && form?.action === 'rename' ? form.name : name);
 
-	// A change redirects back here: with JavaScript the page refreshes and says what was done.
-	const after =
-		(message: string): SubmitFunction =>
-		() =>
-		async ({ result, update }) => {
-			await update();
-			if (result.type === 'redirect') toast(message);
+	const messageOf = (action: URL) => (action.search.includes('remove') ? 'Name removed' : 'Name changed');
+
+	// A name that was added leaves the field, which is ready for the next one; what was typed since stays.
+	const add: SubmitFunction = async (input) => {
+		const field = input.formElement.elements.namedItem('name') as HTMLInputElement;
+		const sent = field.value;
+		const saved = await savedInPage('Name added')(input);
+		return async (answer) => {
+			await saved?.(answer);
+			if (answer.result.type !== 'redirect') return;
+			if (field.value === sent) field.value = '';
+			if (document.activeElement === document.body || input.formElement.contains(document.activeElement)) field.focus();
 		};
-	const messageOf = (action: URL) => (action.search.includes('remove') ? 'Name removed' : 'Name renamed');
+	};
 </script>
 
 <svelte:head><title>Your own names · {appName}</title></svelte:head>
 
 <div class="flex max-w-180 flex-col gap-4.5">
 	<PageHeader title="Your own names" back={{ href: '/side-effects', label: 'Side effects' }} />
-	{#if data.names.length > 0}
+	{#if data.names.length === 0}
+		<Card.Root class="border-dashed">
+			<Card.Content><p>No names of your own yet.</p></Card.Content>
+		</Card.Root>
+	{:else}
 		<Card.Root>
 			<Card.Content class="flex flex-col divide-y">
 				{#each data.names as n (n.id)}
 					<form
 						method="POST"
 						action="?/rename"
-						class="flex flex-col gap-1 py-2"
-						use:enhance={(input) => after(messageOf(input.action))(input)}
+						class="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0"
+						use:enhance={(input) => savedInPage(messageOf(input.action))(input)}
 					>
 						<input type="hidden" name="id" value={n.id} />
-						<div class="flex flex-wrap items-center gap-2">
-							<div class="min-w-40 flex-1">
+						<div class="flex items-center gap-2">
+							<div class="min-w-0 flex-1">
 								<Input
 									name="name"
 									aria-label="Name: {n.name}"
@@ -45,21 +55,21 @@
 								/>
 							</div>
 							<Button type="submit" variant="outline">Rename<span class="sr-only"> {n.name}</span></Button>
-							<Button type="submit" variant="ghost" formaction="?/remove">
-								Remove<span class="sr-only"> {n.name}</span>
-							</Button>
 						</div>
 						{#if refusal(n.id)}
 							<p role="alert" class="text-(length:--font-size-secondary-sm) font-semibold text-destructive">
 								{refusal(n.id)}
 							</p>
 						{/if}
+						<Button type="submit" variant="outline" class="self-start" formaction="?/remove">
+							Remove<span class="sr-only"> {n.name}</span>
+						</Button>
 					</form>
 				{/each}
 			</Card.Content>
 		</Card.Root>
 	{/if}
-	<form method="POST" action="?/add" class="flex flex-col gap-3.5" use:enhance={(input) => after('Name added')(input)}>
+	<form method="POST" action="?/add" class="flex flex-col gap-3.5" use:enhance={add}>
 		<Field
 			label="New name"
 			hint={data.full ? `You can have up to ${MAX_SIDE_EFFECT_TYPES} names of your own.` : undefined}

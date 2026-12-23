@@ -8,7 +8,7 @@
 	import { heightUnitName, weightUnitName } from '../../../lib/weight.js';
 	import { OPERATOR_SENTENCE } from '../../../lib/glp.js';
 	import { appName } from '../../../lib/app.js';
-	import { inSheet } from '../../../lib/sheet.js';
+	import { inSheet, savedInPage } from '../../../lib/sheet.js';
 
 	let { data, form } = $props();
 	const values = $derived(form?.values ?? data.profile);
@@ -23,10 +23,7 @@
 		method="POST"
 		class="flex max-w-112 flex-col gap-3.5"
 		novalidate
-		use:enhance={() =>
-			async ({ update }) => {
-				await update({ reset: false });
-			}}
+		use:enhance={savedInPage()}
 	>
 		{#if form?.saved}
 			<Alert.Root><Alert.Description>Saved</Alert.Description></Alert.Root>

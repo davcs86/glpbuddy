@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fakePush, givenKey, heldKey, unsubscribed } from './fake-push';
-import { freshMember, hydrated } from './glp-setup';
+import { freshMember, hydrated, signInMember } from './glp-setup';
 
 // The Notifications page, with the browser's PushManager replaced by a fake (fake-push.ts).
 const FIXED = 'A reminder says "Dose due" and nothing more. It never shows a medication or an amount.';
@@ -11,6 +11,8 @@ const NO_DEVICE = 'No device has reminders on.';
 const SCHEDULE = "Which doses remind you is set on each medication's schedule.";
 const IPHONE_UA =
 	'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const MAC_UA =
+	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15';
 const TODAY = new Intl.DateTimeFormat('en-GB', {
 	timeZone: 'Europe/Madrid',
 	day: 'numeric',
@@ -77,6 +79,37 @@ test('Remove takes a device off the list', async ({ browser, context, page }) =>
 	await expect(page.getByText('Device removed')).toBeVisible();
 	await expect(region(page, 'Your devices').getByText(NO_DEVICE)).toBeVisible();
 	await expect(region(page, 'This device').getByText('Off', { exact: true })).toBeVisible();
+});
+
+test('the list marks this device, and Remove stands at the end of every row', async ({ browser, context, page }) => {
+	await fakePush(context);
+	const who = await freshMember(browser, page);
+	const other = await browser.newContext({ userAgent: MAC_UA });
+	await fakePush(other);
+	const second = await other.newPage();
+	await signInMember(second, who);
+	await expect(second.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+	await open(second);
+	await turnOn(second).click();
+	await expect(second.getByText('Reminders on for this device')).toBeVisible();
+	await other.close();
+
+	await open(page);
+	await turnOn(page).click();
+	const rows = region(page, 'Your devices').getByRole('listitem');
+	await expect(rows).toHaveCount(2);
+	await expect(rows.filter({ hasText: 'This device' })).toHaveText(/Chrome on Linux · added .* · This device/);
+	await expect(rows.filter({ hasText: 'Safari on Mac' })).not.toContainText('This device');
+	for (const width of [320, 390, 1280]) {
+		await page.setViewportSize({ width, height: 844 });
+		for (const row of await rows.all()) {
+			const box = await row.boundingBox();
+			const remove = await row.getByRole('button', { name: /^Remove/ }).boundingBox();
+			const text = await row.getByText('· added').boundingBox();
+			expect(Math.round((remove?.x ?? 0) + (remove?.width ?? 0)), `${width} px`).toBe(Math.round((box?.x ?? 0) + (box?.width ?? 0)));
+			expect((text?.x ?? 0) + (text?.width ?? 0), `${width} px`).toBeLessThanOrEqual(remove?.x ?? 0);
+		}
+	}
 });
 
 test.describe('an iPhone', () => {

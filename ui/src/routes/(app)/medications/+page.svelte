@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Alert, Button, Card, PageHeader, toast } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
-	import { inSheet } from '../../../lib/sheet.js';
+	import { inSheet, savedInPage } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data, form } = $props();
@@ -79,11 +79,7 @@
 							method="POST"
 							action="?/restore"
 							class="flex min-h-14 items-center justify-between gap-3 py-2"
-							use:enhance={() =>
-								async ({ result, update }) => {
-									await update();
-									if (result.type === 'success') toast('Medication restored');
-								}}
+							use:enhance={savedInPage('Medication restored')}
 						>
 							<input type="hidden" name="id" value={m.id} />
 							<p class="min-w-0 wrap-anywhere">

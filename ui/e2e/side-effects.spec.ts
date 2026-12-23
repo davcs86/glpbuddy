@@ -53,7 +53,7 @@ test('several effects saved at once are one entry each', async ({ browser, page 
 	await sheet.getByLabel('Time').fill('10:00');
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet).toBeHidden();
-	await expect(page.getByText('Side effects saved').last()).toBeVisible();
+	await expect(page.getByText('Side effects logged').last()).toBeVisible();
 	await expect(entries(page).getByRole('link')).toHaveCount(2);
 	await expect(entries(page).getByRole('link', { name: /Nausea · mild · 2 days after a dose of Ozempic$/ })).toBeVisible();
 	await expect(entries(page).getByRole('link', { name: /Fatigue · mild · 2 days after a dose of Ozempic$/ })).toBeVisible();
@@ -83,7 +83,7 @@ test('own names: add, rename, log, and a name with entries cannot be removed', a
 	await expect(page.getByText('Name added').last()).toBeVisible();
 	await page.getByRole('textbox', { name: 'Name: Brain fog' }).fill('Foggy');
 	await page.getByRole('button', { name: 'Rename Brain fog' }).click();
-	await expect(page.getByText('Name renamed').last()).toBeVisible();
+	await expect(page.getByText('Name changed').last()).toBeVisible();
 	await expect(page.getByRole('textbox', { name: 'Name: Foggy' })).toBeVisible();
 
 	await logOwn(page, ['Foggy']);
@@ -107,6 +107,41 @@ test('own names: add, rename, log, and a name with entries cannot be removed', a
 	await expect(page.getByRole('textbox', { name: 'Name: foggy' })).toBeVisible();
 	await addName(page, 'FOGGY ');
 	await expect(page.getByText('You already have this name.')).toBeVisible();
+});
+
+test('own names: none yet is said, and an added name leaves the field ready for the next', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/side-effects/names');
+	await expect(page.getByText('No names of your own yet.')).toBeVisible();
+	const field = page.getByLabel('New name');
+	await addName(page, 'Dry mouth');
+	await expect(page.getByRole('textbox', { name: 'Name: Dry mouth' })).toBeVisible();
+	await expect(page.getByText('No names of your own yet.')).toHaveCount(0);
+	await expect(field).toHaveValue('');
+	await expect(field).toBeFocused();
+
+	// What is typed while a name is being added belongs to the next one.
+	let release = () => {};
+	const free = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/side-effects/names?/add', async (route) => {
+		const response = await route.fetch();
+		await free;
+		await route.fulfill({ response });
+	});
+	const asked = page.waitForRequest('**/side-effects/names?/add');
+	await addName(page, 'Restless');
+	await asked;
+	await field.fill('Cold ha');
+	release();
+	await expect(page.getByRole('textbox', { name: 'Name: Restless' })).toBeVisible();
+	await expect(field).toHaveValue('Cold ha');
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	const left = async (name: string) =>
+		(await page.getByRole('button', { name, exact: true }).boundingBox())?.x ?? -1;
+	const name = page.getByRole('textbox', { name: 'Name: Dry mouth' });
+	expect(await left('Remove Dry mouth')).toBe((await name.boundingBox())?.x);
+	expect(await left('Remove Restless')).toBe(await left('Remove Dry mouth'));
 });
 
 test('thirty own names disable Add with the reason', async ({ browser, page }) => {

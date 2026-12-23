@@ -1,10 +1,10 @@
 import type { SubmitFunction } from '$app/forms';
-import { goto, invalidateAll, preloadData } from '$app/navigation';
-import { page } from '$app/state';
+import { goto, preloadData, refreshAll } from '$app/navigation';
+import { navigating, page } from '$app/state';
 import { failedSave, toast } from '@hom3lab/tenant-kit-ui';
 
-// The app's own record forms in a FormSheet over the page that links to them (the add-screen skill, step 4); the
-// shell's sheet keeps the kit's forms, under its own page.state key.
+// The app's own record forms in a FormSheet over the page that links to them (the add-screen skill, step 4), and the
+// answers of every form; the shell's sheet keeps the kit's forms, under its own page.state key.
 
 /** The open sheet: the form page's path, the sheet's title, the page's loaded data and the answer before it opened. */
 export type OpenSheet = { href: string; title: string; data: Record<string, unknown> };
@@ -46,26 +46,101 @@ async function openInSheet(path: string, title: string) {
 const OFFLINE = "No connection, so this wasn't saved. Try again when you're back online.";
 const SERVER_ERROR = "Something went wrong on our side and this wasn't saved. Try again in a moment.";
 
+/** The app's one toast (PATTERNS P3): the one before it goes first. */
+export function say(message: string) {
+	toast.dismiss();
+	toast(message);
+}
+
+type Answer = Parameters<Exclude<Awaited<ReturnType<SubmitFunction>>, void>>[0];
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+const isSaved = ({ result }: Answer) => result.type === 'success' || result.type === 'redirect';
+
+/** Why nothing was saved: the refusal's first message, or the fixed sentence of a failure. */
+function reason({ result }: Answer): string {
+	if (result.type !== 'failure') return navigator.onLine ? SERVER_ERROR : OFFLINE;
+	const { errors, message, error } = (result.data ?? {}) as Record<string, unknown>;
+	return String(Object.values(errors ?? {})[0] ?? message ?? error ?? '');
+}
+
+/** Called at a submit. `left` is true once the person has gone to another page or closed the sheet; `apply` applies the
+ * answer, keeps the focus on a page that redirects to itself and gives back what was typed while the save ran. */
+function submitted(form: HTMLFormElement) {
+	const path = location.pathname;
+	const sheet = openSheet();
+	const typed = new Map<Control, { value: string; checked?: boolean }>();
+	const note = ({ target }: Event) => {
+		const control = target as Control;
+		typed.set(control, { value: control.value, checked: 'checked' in control ? control.checked : undefined });
+	};
+	form.addEventListener('input', note);
+	return {
+		left: () => navigating.to !== null || location.pathname !== path || openSheet() !== sheet,
+		apply: async (answer: Answer) => {
+			const { result } = answer;
+			if (result.type === 'redirect' && new URL(result.location, location.href).pathname === path)
+				await goto(result.location, { refreshAll: true, reset: false });
+			else await answer.update({ reset: false });
+			form.removeEventListener('input', note);
+			for (const [control, { value, checked }] of typed) {
+				if (control.value === value && (checked === undefined || (control as HTMLInputElement).checked === checked)) continue;
+				control.value = value;
+				if (checked !== undefined) (control as HTMLInputElement).checked = checked;
+				control.dispatchEvent(new Event('input', { bubbles: true }));
+			}
+		}
+	};
+}
+
+/** The answer to a form its person has left: it moves nobody. A save refreshes where they are now, and either way a
+ * toast says what became of it. */
+async function late(answer: Answer, message: string) {
+	if (!isSaved(answer)) return say(`Couldn't save. ${reason(answer)}`);
+	await navigating.complete?.catch(() => {});
+	await refreshAll();
+	if (message) say(message);
+}
+
+/** The submit function of a form that stays on its page: the answer is applied there, and a save toasts message; with
+ * none the page says it itself. */
+export function savedInPage(message: string | ((data: Record<string, unknown>) => unknown) = ''): SubmitFunction {
+	return ({ formElement }) => {
+		const { left, apply } = submitted(formElement);
+		return async (answer) => {
+			const { result } = answer;
+			const text =
+				typeof message === 'string' ? message : String((result.type === 'success' && message(result.data ?? {})) || '');
+			if (left()) return late(answer, text);
+			await apply(answer);
+			if (isSaved(answer) && text) say(text);
+		};
+	};
+}
+
 /** In the sheet, a save closes it, refreshes the page under it and toasts message; a refusal stays in the sheet; a
  * failure keeps the sheet and every value. As a page, SvelteKit applies the answer. */
 export function savedInSheet(message: string): SubmitFunction {
-	return () =>
-		async ({ result, update }) => {
+	return ({ formElement }) => {
+		const { left, apply } = submitted(formElement);
+		return async (answer) => {
+			const { result } = answer;
+			if (left()) return late(answer, message);
 			if (result.type === 'error') {
-				failedSave(!navigator.onLine ? OFFLINE : SERVER_ERROR);
+				failedSave(reason(answer));
 				return;
 			}
 			if (!openSheet() || result.type === 'failure') {
-				await update({ reset: false });
+				await apply(answer);
 				return;
 			}
 			history.back();
 			for (let i = 0; i < 100 && openSheet(); i++) await new Promise((r) => setTimeout(r, 20));
-			await invalidateAll();
-			toast.dismiss();
-			toast(message);
+			await refreshAll();
+			say(message);
 			// A dose that asks the late-or-early question: the question opens next, over the refreshed page.
 			if (result.type === 'redirect' && QUESTION.test(result.location))
 				await openInSheet(result.location, QUESTION_TITLE);
 		};
+	};
 }
