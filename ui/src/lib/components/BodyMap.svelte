@@ -21,7 +21,7 @@
 	const chosen = $derived(sites.find((s) => s.site === value));
 	const choice = $derived(chosen ? siteLine(chosen) : value === NOT_SURE ? 'Not sure' : '');
 	const circle =
-		'absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-primary bg-card text-foreground';
+		'absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-primary bg-card text-foreground';
 </script>
 
 {#snippet drawing()}
@@ -49,7 +49,7 @@
 
 {#snippet marker(s: SiteView, pressed: boolean)}
 	{#if pressed}
-		<svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current" stroke-width="3" aria-hidden="true">
+		<svg viewBox="0 0 24 24" width="20" height="20" class="fill-none stroke-current" stroke-width="3" aria-hidden="true">
 			<path d="M5 12.5 L10 17.5 L19 7" stroke-linecap="round" stroke-linejoin="round" />
 		</svg>
 	{/if}
@@ -57,7 +57,7 @@
 		<span
 			class={cn(
 				'absolute rounded-sm bg-card px-1 text-xs font-semibold text-foreground',
-				/^(abdomen_lower|thigh)/.test(s.site) ? 'top-full mt-3' : 'bottom-full mb-3'
+				!/^(abdomen_lower|thigh)/.test(s.site) ? 'bottom-full mb-3' : s.site.endsWith('left') ? 'left-full ml-3' : 'right-full mr-3'
 			)}>Next</span
 		>
 	{/if}
@@ -130,6 +130,8 @@
 {/if}
 
 <style>
+	/* Not in rem: larger text moves the centres no further apart. */
+	[data-site] { width: 44px; height: 44px; }
 	/* Marker centres on the 300 × 400 drawing, at least 52 apart; the person's left is on the viewer's right. */
 	[data-site='abdomen_upper_right'] { left: 41.33%; top: 33.75%; }
 	[data-site='abdomen_upper_left'] { left: 58.67%; top: 33.75%; }

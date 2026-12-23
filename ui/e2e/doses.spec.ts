@@ -88,6 +88,42 @@ test('the form names its medication and the site chosen, and the list of sites i
 	await expect(latest(page).getByRole('link', { name: /Ozempic 0\.25 mg · Left thigh/ })).toBeVisible();
 });
 
+test('at 200 % text no two site circles touch, and the word "Next" lies on none', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	const circles = async (path: string, width: number, next: string) => {
+		await page.setViewportSize({ width, height: 844 });
+		await hydrated(page, path);
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+		const found = await page.locator('[data-site]').evaluateAll((all) => {
+			const word = [...document.querySelectorAll('[data-site] span')].map((e) => e.getBoundingClientRect())[0];
+			const boxes = all.map((e) => ({ site: (e as HTMLElement).dataset.site, box: e.getBoundingClientRect() }));
+			return {
+				count: boxes.length,
+				small: boxes.filter(({ box }) => box.width < 43.99 || box.height < 43.99).map((b) => b.site),
+				touching: boxes.flatMap((a, i) =>
+					boxes
+						.slice(i + 1)
+						.filter((b) => Math.hypot(a.box.x - b.box.x, a.box.y - b.box.y) < (a.box.width + b.box.width) / 2)
+						.map((b) => `${a.site} ${b.site}`)
+				),
+				covered: boxes
+					.filter(({ box: b }) => word.right > b.left && word.left < b.right && word.bottom > b.top && word.top < b.bottom)
+					.map((b) => b.site),
+				next: all.filter((e) => e.textContent?.trim() === 'Next').map((e) => (e as HTMLElement).dataset.site)
+			};
+		});
+		expect.soft(found, `${path} at ${width} px`).toEqual({ count: 8, small: [], touching: [], covered: [], next: [next] });
+	};
+	for (const width of [390, 320]) for (const path of ['/doses/new', '/sites']) await circles(path, width, 'abdomen_upper_left');
+	// Next on the belly's lower row, whose word is beside the circle.
+	await page.getByRole('checkbox', { name: /^Abdomen, upper/ }).first().uncheck();
+	await page.getByRole('checkbox', { name: /^Abdomen, upper/ }).last().uncheck();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved')).toBeVisible();
+	for (const width of [390, 320]) await circles('/sites', width, 'abdomen_lower_left');
+});
+
 test('a dose is edited and deleted from the timeline', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
