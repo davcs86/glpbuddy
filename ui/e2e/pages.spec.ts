@@ -29,6 +29,22 @@ test('the pages of an administrator start there too', async ({ page }) => {
 		await page.goto(path);
 		expect(await edge(page), path).toBe(left);
 	}
+	const erase = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Erase a record' });
+	await expect(erase.locator('svg')).toBeVisible();
+});
+
+test('every entry of the menu has its icon, and the level is an estimate there too', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/');
+	const nav = page.getByRole('navigation', { name: 'Primary' });
+	const own = ['Home', 'Timeline', 'Insights', 'Medications', 'Weight', 'Estimated level', 'Side effects', 'Intake'];
+	for (const name of [...own, 'Sites', 'Export', 'Recap', 'Notifications', 'Profile'])
+		await expect(nav.getByRole('link', { name, exact: true }).locator('svg'), name).toBeVisible();
+	await expect(nav.getByRole('link', { name: 'Level', exact: true })).toHaveCount(0);
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(nav.getByRole('link', { name: 'Home', exact: true }).locator('svg')).toBeVisible();
 });
 
 test('Home has two columns from 1280 px and one below, in the order of its page spec', async ({ browser, page }) => {
