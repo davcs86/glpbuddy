@@ -209,7 +209,8 @@ func third(elapsed time.Duration, intervalDays int) (int, bool) {
 	return 2, true
 }
 
-// levelSeries samples [from, to] for every curve with a dose or a planned dose, at a step that fits cap.
+// levelSeries samples [from, to] for every curve with a dose or a planned dose, at a step that fits cap; a curve
+// with no running schedule ends at now, since nothing is planned for it (design spec 8.2).
 func (s *Service) levelSeries(ctx context.Context, curves []levelCurve, without []string, from, to, now time.Time, cap int) (*apiv1.LevelSeries, error) {
 	userID := caller(ctx)
 	step := level.Step(to.Sub(from), cap)
@@ -228,7 +229,11 @@ func (s *Service) levelSeries(ctx context.Context, curves []levelCurve, without 
 		if len(recorded) == 0 && len(planned) == 0 {
 			continue
 		}
-		samples, ok := level.Series(recorded, planned, c.halfLife, c.tmax, from, to, now, step)
+		end := to
+		if c.intervalDays == 0 {
+			end = earlier(now, to)
+		}
+		samples, ok := level.Series(recorded, planned, c.halfLife, c.tmax, from, end, now, step)
 		if !ok {
 			continue
 		}
@@ -383,8 +388,8 @@ func (s *Service) GetLevels(ctx context.Context, req *connect.Request[apiv1.GetL
 	return connect.NewResponse(res), nil
 }
 
-// homeLevel is Home's estimated level now (design spec 7.4, row 3): the last interval and the next, or nil when no
-// curve has a dose.
+// homeLevel is Home's estimated level now (design spec 7.4, row 3): the last interval and the next scheduled one, or
+// nil when no curve has a dose.
 func (s *Service) homeLevel(ctx context.Context) (*apiv1.LevelSeries, error) {
 	curves, _, err := s.levelCurves(ctx)
 	if err != nil {
@@ -402,7 +407,7 @@ func (s *Service) homeLevel(ctx context.Context) (*apiv1.LevelSeries, error) {
 		longest = max(longest, interval)
 	}
 	now := s.now().UTC().Truncate(time.Second)
-	msg, err := s.levelSeries(ctx, curves, nil, now.Add(-days(longest)), now.Add(days(longest)), now,
+	msg, err := s.levelSeries(ctx, curves, nil, now.Add(-days(longest)), now.Add(plannedHorizon(curves)), now,
 		constants.HomeLevelSamples)
 	if err != nil {
 		return nil, err
