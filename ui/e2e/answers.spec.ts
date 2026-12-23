@@ -232,6 +232,52 @@ test('what is chosen and typed before the script runs is what the form shows and
 	await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Lisbon');
 });
 
+test('a medication chosen before its page was left is there on Back, with its own amount', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await hydrated(page, '/doses/new');
+	await page.getByRole('radio', { name: 'Mounjaro' }).check();
+	await page.getByRole('button', { name: 'Left thigh, not used yet' }).click();
+	await page.getByLabel('Note').fill('typed before');
+	await page.goto('/weight');
+	await page.goBack();
+	await expect(page.getByLabel('Note')).toHaveValue('typed before');
+	await expect(page.locator('[data-choice]')).toHaveText('Left thigh · not used yet');
+	await expect(page.getByRole('radio', { name: 'Mounjaro' })).toBeChecked();
+	// The browser gives back no field with autocomplete="off": the amount is served as the first medication’s.
+	await expect(page.getByLabel('Amount')).toHaveValue('2.5');
+});
+
+test('a site chosen before a pill is still there when the injection is chosen again; the pill stores none', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
+	await hydrated(page, '/timeline');
+	await page.getByRole('link', { name: 'Log dose' }).first().click();
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await sheet.getByRole('button', { name: 'Left thigh, not used yet' }).click();
+	await sheet.getByRole('radio', { name: 'Rybelsus' }).check();
+	await sheet.getByLabel('Date').fill('2099-01-01');
+	const answer = await hold(page, '/doses/new');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await answer.asked;
+	await sheet.getByRole('radio', { name: 'Ozempic' }).check();
+	answer.release();
+	await expect(sheet.getByText('The time can’t be in the future').first()).toBeVisible();
+	await expect(sheet.getByRole('radio', { name: 'Ozempic' })).toBeChecked();
+	await expect(sheet.locator('[data-choice]')).toHaveText('Left thigh · not used yet');
+
+	await sheet.getByRole('radio', { name: 'Rybelsus' }).check();
+	await sheet.getByLabel('Date').fill(madridDate(-1));
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByRole('link', { name: /Dose · Rybelsus 3 mg$/ })).toBeVisible();
+});
+
 test('a sheet opened while the page under it is loaded again leaves nothing out once it closes', async ({
 	browser,
 	page
