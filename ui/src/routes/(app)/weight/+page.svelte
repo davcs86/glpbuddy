@@ -118,7 +118,7 @@
 					<Collapsible.Root>
 						<Collapsible.Trigger>Chart data</Collapsible.Trigger>
 						<Collapsible.Content>
-							<Table.Root label="Chart data" class="[&_td]:px-2 [&_td]:whitespace-nowrap [&_th]:px-2 [&_thead_th]:py-2 [&_thead_th]:align-bottom [&_thead_th]:whitespace-normal">
+							<Table.Root label="Chart data" class="[&_td]:px-1.5 [&_td]:whitespace-nowrap [&_th]:px-1.5 [&_thead_th]:py-2 [&_thead_th]:align-bottom [&_thead_th]:whitespace-normal">
 								<Table.Header>
 									<Table.Row>
 										<Table.Head>Date</Table.Head>

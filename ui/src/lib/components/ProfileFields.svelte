@@ -61,7 +61,7 @@
 		</select>
 	{/snippet}
 </Field>
-<RadioGroup.Root name="weight_unit" legend="Weight" value={values.weightUnit || 'kg'} class="grid-cols-[1fr_1fr_auto]">
+<RadioGroup.Root name="weight_unit" legend="Weight" value={values.weightUnit || 'kg'} class="flex flex-wrap *:flex-auto">
 	{#each WEIGHT_UNITS as u (u.value)}
 		<RadioGroup.Item value={u.value}>{u.label}</RadioGroup.Item>
 	{/each}
