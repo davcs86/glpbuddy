@@ -36,7 +36,7 @@ export const load: PageServerLoad = async (event) => {
 				add: `Add ${k.value}`,
 				href: `/intake/new?kind=${k.value}`
 			})),
-			days: daysTable(daily.days, daily.targets, unit),
+			days: daysTable(daily.days, daily.targets, unit, zone),
 			entries: list.intakes.map((i) => intakeView(i, unit, zone)),
 			older: list.nextPageToken ? `?page=${encodeURIComponent(list.nextPageToken)}` : ''
 		};

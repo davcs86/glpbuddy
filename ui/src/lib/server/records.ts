@@ -9,6 +9,7 @@ import {
 	type GetSitesResponse,
 	type Medication
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { formatShortDay } from '../dates.js';
 import { formatAmount, formatNumber, routeWord, SITES, siteLabel, type SiteView } from '../dose.js';
 import { glp } from './glp.js';
 
@@ -71,10 +72,7 @@ export const formatTime = (ms: number, zone: string) =>
 	);
 
 /** A day without its year when that is this year's: "18 Dec", "18 Dec 2025". */
-export const formatShortDate = (ms: number, zone: string) =>
-	localFields(ms, zone).date.slice(0, 4) === localFields(Date.now(), zone).date.slice(0, 4)
-		? new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms)
-		: formatDate(ms, zone);
+export const formatShortDate = (ms: number, zone: string) => formatShortDay(localFields(ms, zone).date, zone);
 
 /** When an entry was, for a row of a list: "Today 08:10", "Yesterday 08:10", "18 Dec 17:07"; another year is said. */
 export function formatWhen(ms: number, zone: string): string {

@@ -1,10 +1,11 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { WeightRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
+import { formatShortDay } from '../../../lib/dates.js';
 import { formatAmount } from '../../../lib/dose.js';
 import { formatBand, formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
 import { freshProfile, glp, profileOrRedirect, settingsOf } from '../../../lib/server/glp.js';
-import { formatDate, formatShortDate, msOf, zonedToMs } from '../../../lib/server/records.js';
+import { formatDate, msOf, zonedToMs } from '../../../lib/server/records.js';
 import { massView, standing, weightView } from '../../../lib/server/weights.js';
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
@@ -79,7 +80,7 @@ export const load: PageServerLoad = async (event) => {
 			const trend = massView(d.trend) ?? { grams: 0, centiPounds: 0 };
 			return {
 				date: d.date,
-				label: formatShortDate(Date.parse(`${d.date}T12:00:00Z`), 'UTC'),
+				label: formatShortDay(d.date, zone),
 				weight: inTable(formatMass(weight, unit)),
 				trend: inTable(formatMass(trend, unit, false)),
 				dose: d.doseAmountMinor > 0n ? amountOf(d.doseAmountMinor) : '',

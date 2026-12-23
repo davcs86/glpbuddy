@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { formatShortDay } from '../src/lib/dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
@@ -58,6 +59,20 @@ test('a row says when as people do, its texts start on one line, and it looks li
 	await expect(latest.first()).toHaveText(/^\s*Today 00:00\s+Weight · 83 kg\s*$/);
 	expect(new Set(await textEdges(latest)).size).toBe(1);
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test('this year, which a day leaves out, is the one in the person’s zone', () => {
+	const now = Date.now;
+	try {
+		Date.now = () => Date.parse('2026-12-31T23:30:00Z');
+		expect([formatShortDay('2026-12-31', 'Europe/Madrid'), formatShortDay('2027-01-01', 'Europe/Madrid')]).toEqual([
+			'31 Dec 2026',
+			'1 Jan'
+		]);
+		expect(formatShortDay('2026-12-31', 'Europe/London')).toBe('31 Dec');
+	} finally {
+		Date.now = now;
+	}
 });
 
 test('a time stays in one piece beside a long name at 320 px', async ({ browser, page }) => {

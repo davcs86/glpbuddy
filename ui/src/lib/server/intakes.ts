@@ -21,6 +21,7 @@ import {
 	MIN_WATER_CENTI_FLOZ,
 	MIN_WATER_ML
 } from '../glp.js';
+import { formatShortDay } from '../dates.js';
 import {
 	againstTarget,
 	centiText,
@@ -34,7 +35,7 @@ import {
 } from '../intake.js';
 import type { Kept } from '../weight.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
-import { formatDay, formatShortDate, formatWhen, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 import { hundredths, readKept } from './weights.js';
 
 export const volumeView = (v: Volume | undefined): VolumeView | undefined =>
@@ -100,7 +101,7 @@ const waterTargetOf = (t: IntakeTargets | undefined, unit: WaterUnitName) => {
 };
 
 /** The last days as a table: each heading carries its unit and target ("Water, of 2200 ml"), the cells the numbers. */
-export function daysTable(days: DailyIntake[], t: IntakeTargets | undefined, water: WaterUnitName) {
+export function daysTable(days: DailyIntake[], t: IntakeTargets | undefined, water: WaterUnitName, zone: string) {
 	const head = (kind: IntakeKind, target: string | null) =>
 		`${labelOf(kind)}, ${target === null ? '' : `of ${target} `}${unitWord(kind, water)}`;
 	return {
@@ -111,7 +112,7 @@ export function daysTable(days: DailyIntake[], t: IntakeTargets | undefined, wat
 		],
 		rows: days.map((d) => ({
 			date: d.date,
-			label: formatShortDate(Date.parse(`${d.date}T12:00:00Z`), 'UTC'),
+			label: formatShortDay(d.date, zone),
 			cells: [
 				String(d.proteinGrams),
 				String(d.caloriesKcal),
