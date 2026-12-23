@@ -24,6 +24,12 @@ test('Home invites a new person to add a medication; a catalogue one with a pres
 	await page.getByRole('link', { name: 'Add medication' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Add medication' });
 	await expect(sheet).toBeVisible();
+	// The line without a brand says so, after the brands of its substance.
+	await sheet.getByLabel('Search brand or generic name').fill('semaglutide');
+	const shown = await sheet.getByRole('radio', { name: /, injection\)$|\(injection\)$/ }).evaluateAll((all) =>
+		all.map((e) => (e as HTMLInputElement).labels?.[0]?.textContent?.trim())
+	);
+	expect(shown).toEqual(['Ozempic (semaglutide, injection)', 'Wegovy (semaglutide, injection)', 'Semaglutide, no brand (injection)']);
 	await sheet.getByLabel('Search brand or generic name').fill('ozem');
 	await expect(sheet.getByRole('radio', { name: 'Mounjaro (tirzepatide, injection)' })).toHaveCount(0);
 	await sheet.getByRole('radio', { name: 'Ozempic (semaglutide, injection)' }).check();

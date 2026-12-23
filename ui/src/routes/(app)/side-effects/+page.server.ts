@@ -42,6 +42,7 @@ export const load: PageServerLoad = async (event) => {
 		]);
 		const older = new URLSearchParams({ range: range.value, page: list.nextPageToken });
 		return {
+			zone,
 			range: range.value,
 			ranges: RANGES.map((r) => ({ value: r.value, label: r.label, href: `?range=${r.value}` })),
 			counts: list.counts.map((c) => `${effectLabel(c.effect, c.name)} ${c.count}`).join(' · '),

@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
-| minor | [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone | open |
-| minor | [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did | open |
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
+| minor | [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone | fixed |
+| minor | [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did | fixed |
 
 ## Screenshots
 

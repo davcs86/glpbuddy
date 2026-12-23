@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
 | minor | [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home | open |
 
 ## Screenshots

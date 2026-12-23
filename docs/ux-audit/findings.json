@@ -2045,7 +2045,8 @@
     "dose-log-refused-sheet": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built. The list of sites folds once JavaScript runs and stays open without it. The line under the drawing names the chosen site."
   },
   {
    "id": "GB-08",
@@ -2068,7 +2069,8 @@
     "dose-edit": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built. The circles keep 44 px at 200 % text, so they do not touch there either."
   },
   {
    "id": "GB-09",
@@ -2136,7 +2138,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-11",
@@ -2208,7 +2211,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built, with a block per row below 1024 px and the table from there."
   },
   {
    "id": "GB-13",
@@ -2226,7 +2230,8 @@
     "erase-sso-failed": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-14",
@@ -2296,7 +2301,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-15",
@@ -2424,7 +2430,8 @@
     "level-side-effects": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built the other way that the fix names: every dose change keeps its label (spec 9.2), and one that would touch another goes a line down. The chart grows by those lines."
   },
   {
    "id": "GB-19",
@@ -2454,7 +2461,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built, with the unit in the headings. Stones and pounds stand in the cells. The table of the level chart still scrolls sideways on a phone."
   },
   {
    "id": "GB-20",
@@ -2497,7 +2505,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-22",
@@ -2517,7 +2526,8 @@
     "intake": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built. At 200 % text the time stands above what was logged."
   },
   {
    "id": "GB-23",
@@ -2549,7 +2559,8 @@
     "medication-toast-archived": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-25",
@@ -2607,7 +2618,8 @@
     "dose-log-refused-sheet": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-28",
@@ -2659,7 +2671,8 @@
     "profile-saved": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-31",
@@ -2678,7 +2691,8 @@
     "profile-refused": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-32",
@@ -2751,7 +2765,8 @@
     "skip-err-gone": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built: the sentence and Close are all that is left. Without JavaScript the page is still a 404."
   },
   {
    "id": "GB-36",
@@ -2789,7 +2804,8 @@
     "notifications-toast-off": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-38",
@@ -2805,7 +2821,8 @@
     "names-toast-added": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-39",
@@ -2856,7 +2873,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-40",
@@ -2895,7 +2913,8 @@
     "side-effect-names-empty": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-42",
@@ -2953,7 +2972,8 @@
     "names-toast-renamed": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-45",
@@ -2990,7 +3010,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-46",
@@ -3027,7 +3048,8 @@
     "notifications-off": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built in the app’s pages. No word of a fixed sentence changes. \"Dose due\" keeps the straight quotation marks of its page spec, and the text of the PDF is unchanged."
   },
   {
    "id": "GB-48",
@@ -3045,7 +3067,8 @@
     "medication-err-none": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-49",
@@ -3693,7 +3716,8 @@
     "dose-logged-toast": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built in the API: the curve of a medication without a running schedule ends at now."
   },
   {
    "id": "GB-75",
@@ -3710,7 +3734,8 @@
     "weight-six-months": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-76",
@@ -3728,7 +3753,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-77",
@@ -3744,7 +3770,8 @@
     "level": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built as written."
   },
   {
    "id": "GB-78",
@@ -3760,7 +3787,8 @@
     "notifications-on": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built, but Remove stays on the row of the device in the person’s hand, as its page spec draws it (owner, 2026-12-23)."
   },
   {
    "id": "GB-79",

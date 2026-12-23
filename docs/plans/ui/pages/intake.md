@@ -9,7 +9,8 @@ Intake                                     (h1)
 Today      Protein {n} of {target} g   [ + ]
            Calories {n} of {target} kcal   [ + ]
            Water {n} of {target} {ml|fl oz}   [ + ]   quick add: [ +250 ml ] [ +500 ml ]
-Last 7 days   {a row per day: protein · calories · water, each against its target}
+Last 7 days   {a row per day; target and unit in the headings: "Protein, of {target} g" ·
+               "Calories, of {target} kcal" · "Water, of {target} ml"}   (owner, 2026-12-23)
 Entries today   {time} Protein 30 g  ›
 [ Set daily targets ]                       (links to Profile)
 ```

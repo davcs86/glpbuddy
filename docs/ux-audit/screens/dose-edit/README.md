@@ -13,10 +13,10 @@
 | Severity | Finding | Status |
 |---|---|---|
 | critical | [GB-01](../../README.md#gb-01) A second tap on Save stores the entry twice, and a dose whose answer was lost is told as not saved | open |
-| major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | open |
-| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | open |
+| major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | fixed |
+| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | fixed |
 | minor | [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them | open |
-| minor | [GB-27](../../README.md#gb-27) Log dose does not say of what | open |
+| minor | [GB-27](../../README.md#gb-27) Log dose does not say of what | fixed |
 | minor | [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names | open |
 
 ## Screenshots

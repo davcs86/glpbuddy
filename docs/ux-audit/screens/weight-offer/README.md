@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
-| minor | [GB-18](../../README.md#gb-18) Chart labels run into each other and out of the chart | open |
+| minor | [GB-18](../../README.md#gb-18) Chart labels run into each other and out of the chart | fixed |
 | minor | [GB-28](../../README.md#gb-28) Past the goal, the distance still reads as if the goal were ahead | open |
 
 ## Screenshots

@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { Button, Card, cn, Collapsible, Field, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
 	import { enhance } from '$app/forms';
+	import EntryList from '../../../lib/components/EntryList.svelte';
+	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
 	import WeightChart from '../../../lib/components/WeightChart.svelte';
-	import { inSheet } from '../../../lib/sheet.js';
+	import { inSheet, savedInPage } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
@@ -41,7 +43,7 @@
 									data-drawer="Turn on maintenance"
 									onclick={inSheet}>Set up maintenance</Button
 								>
-								<form method="POST" action={data.dismiss} use:enhance>
+								<form method="POST" action={data.dismiss} use:enhance={savedInPage()}>
 									<Button type="submit" variant="ghost">Not now</Button>
 								</form>
 							</div>
@@ -116,12 +118,12 @@
 					<Collapsible.Root>
 						<Collapsible.Trigger>Chart data</Collapsible.Trigger>
 						<Collapsible.Content>
-							<Table.Root label="Chart data">
+							<Table.Root label="Chart data" class="[&_td]:px-1.5 [&_td]:whitespace-nowrap [&_th]:px-1.5 [&_thead_th]:py-2 [&_thead_th]:align-bottom [&_thead_th]:whitespace-normal">
 								<Table.Header>
 									<Table.Row>
 										<Table.Head>Date</Table.Head>
-										<Table.Head>Weight</Table.Head>
-										<Table.Head>7-day trend</Table.Head>
+										<Table.Head>Weight{data.tableUnit && `, ${data.tableUnit}`}</Table.Head>
+										<Table.Head>7-day trend{data.tableUnit && `, ${data.tableUnit}`}</Table.Head>
 										<Table.Head>Dose in effect</Table.Head>
 									</Table.Row>
 								</Table.Header>
@@ -147,19 +149,11 @@
 						{#if data.entries.length === 0}
 							<p>No weights in this range.</p>
 						{/if}
-						<div class="flex flex-col divide-y">
+						<EntryList>
 							{#each data.entries as w (w.id)}
-								<a
-									href="/weight/{w.id}"
-									data-drawer="Edit weight"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{w.when}</span>
-									<span>{w.value}</span>
-								</a>
+								<EntryRow href="/weight/{w.id}" title="Edit weight" time={w.when} text={w.value} />
 							{/each}
-						</div>
+						</EntryList>
 						{#if data.older}
 							<Button href={data.older} variant="ghost">Older</Button>
 						{/if}

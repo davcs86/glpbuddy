@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented | open |
+| minor | [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented | fixed |
 
 ## Screenshots
 

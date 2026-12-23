@@ -12,12 +12,12 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | open |
-| minor | [GB-27](../../README.md#gb-27) Log dose does not say of what | open |
+| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | fixed |
+| minor | [GB-27](../../README.md#gb-27) Log dose does not say of what | fixed |
 | minor | [GB-42](../../README.md#gb-42) The messages at the top of a form do not lead to their fields | open |
 | minor | [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design | open |
 | minor | [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names | open |
-| polish | [GB-47](../../README.md#gb-47) Straight and typographic apostrophes are mixed | open |
+| polish | [GB-47](../../README.md#gb-47) Straight and typographic apostrophes are mixed | fixed |
 
 ## Screenshots
 

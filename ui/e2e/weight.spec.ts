@@ -18,13 +18,15 @@ async function addWeight(page: Page, kg: string, days: number) {
 	await expect(page.getByText('Weight added').last()).toBeVisible();
 }
 
-/** Logs a dose of the only (or the named) medication on its own page, days from today at 09:00. */
+/** Logs a dose of the only (or the named) medication on its own page: now for 0 days, else days from today at 09:00. */
 async function doseOn(page: Page, amount: string, days: number, medication?: string) {
 	await hydrated(page, '/doses/new');
 	if (medication) await page.getByRole('radio', { name: medication }).check();
 	await page.getByLabel('Amount').fill(amount);
-	await page.getByLabel('Date').fill(madridDate(days));
-	await page.getByLabel('Time').fill('09:00');
+	if (days < 0) {
+		await page.getByLabel('Date').fill(madridDate(days));
+		await page.getByLabel('Time').fill('09:00');
+	}
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 }
@@ -53,10 +55,9 @@ test('weights added from the Weight page draw the chart, its table and the chang
 	await expect(page.getByRole('list', { name: 'Legend' }).getByText('7-day trend')).toBeVisible();
 	await page.getByText('Chart data').click();
 	const table = page.getByRole('table');
-	await expect(table.getByRole('columnheader', { name: 'Dose in effect' })).toBeVisible();
+	await expect(table.getByRole('columnheader')).toHaveText(['Date', 'Weight, kg', '7-day trend, kg', 'Dose in effect']);
 	await expect(table.getByRole('row')).toHaveCount(4);
-	await expect(table.getByRole('row').nth(3)).toContainText('79.6 kg');
-	await expect(table.getByRole('row').nth(3)).toContainText('80 kg');
+	await expect(table.getByRole('row').nth(3).getByRole('cell')).toHaveText(['79.6', '80', '—']);
 	await expect(entries(page).getByRole('link')).toHaveCount(3);
 
 	await entries(page).getByRole('link', { name: /80\.4 kg$/ }).click();
@@ -165,6 +166,59 @@ test('a note-only edit keeps a weight typed in pounds exactly as typed', async (
 	await expect(page.getByLabel('Note')).toHaveValue('after breakfast');
 });
 
+test('every dose change has its label, beside its line and touching no other; the goal keeps clear of the weights', async ({
+	browser,
+	page
+}) => {
+	test.setTimeout(60_000);
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	// Three within a week, then three on the last days, the last one after the last weight.
+	const doses = [['0.25', -20], ['0.5', -17], ['1', -14], ['1.7', -2], ['2', -1], ['2.4', 0]] as const;
+	for (const [amount, day] of doses) await doseOn(page, amount, day);
+	await hydrated(page, '/weight');
+	for (const [kg, day] of [['84', -25], ['83.4', -15], ['82.6', -8], ['82.2', -1]] as const) await addWeight(page, kg, day);
+	await page.goto('/profile');
+	await page.getByLabel('Goal weight (kg)').fill('82');
+	await save(page);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hydrated(page, '/weight');
+
+	await expect(page.locator('svg [data-dose]')).toHaveText(doses.map(([amount]) => `${amount} mg`));
+	const chart = page.getByRole('img', { name: /^Weight from/ });
+	const found = await chart.evaluate((node) => {
+		const svg = node as SVGSVGElement;
+		const box = (e: Element) => (e as SVGGraphicsElement).getBBox();
+		const labels = [...svg.querySelectorAll('[data-dose]')].map(box);
+		const lines = [...svg.querySelectorAll('line')]
+			.map((l) => ({ x: l.x1.baseVal.value, x2: l.x2.baseVal.value, top: l.y1.baseVal.value, bottom: l.y2.baseVal.value }))
+			.filter((l) => l.x === l.x2);
+		const goal = box(svg.querySelector('[data-goal]') as Element);
+		const backing = box((svg.querySelector('[data-goal]') as Element).previousElementSibling as Element);
+		const trend = svg.querySelector('polyline') as SVGPolylineElement;
+		const crossed = Array.from({ length: 200 }, (_, i) => trend.getPointAtLength((trend.getTotalLength() * i) / 199)).some(
+			(p) => p.x >= goal.x && p.x <= goal.x + goal.width && p.y >= goal.y && p.y <= goal.y + goal.height
+		);
+		return {
+			apart: labels.every((a, i) => labels.every((b, j) => i === j || a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y)),
+			lines: lines.length,
+			atLine: labels.every((l, i) => Math.min(Math.abs(l.x - 3 - lines[i].x), Math.abs(l.x + l.width + 3 - lines[i].x)) < 1),
+			clear: labels.every((l) => !lines.some((v) => v.x > l.x && v.x < l.x + l.width && v.top < l.y + l.height && v.bottom > l.y)),
+			inside: [...labels, goal].every((l) => l.x >= 0 && l.x + l.width <= 320),
+			backed: backing.x <= goal.x && backing.x + backing.width >= goal.x + goal.width,
+			crossed
+		};
+	});
+	expect(found).toEqual({ apart: true, lines: 6, atLine: true, clear: true, inside: true, backed: true, crossed: false });
+
+	// The table is the chart's numbers as text: all of it stands on a phone, a line to a row.
+	await page.getByText('Chart data').click();
+	const table = page.getByRole('region', { name: 'Chart data' });
+	expect(await table.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+	const heights = await table.locator('tbody tr').evaluateAll((rows) => rows.map((e) => e.getBoundingClientRect().height));
+	expect(Math.max(...heights)).toBeLessThan(50);
+});
+
 test('the chart is coloured by the dose in effect, and two medications offer a choice', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
@@ -178,7 +232,7 @@ test('the chart is coloured by the dose in effect, and two medications offer a c
 	await expect(legend.getByText('0.25 mg', { exact: true })).toBeVisible();
 	await expect(legend.getByText('0.5 mg', { exact: true })).toBeVisible();
 	await expect(page.getByRole('img', { name: /coloured by the dose of Ozempic/ })).toBeVisible();
-	await expect(page.locator('svg text', { hasText: '0.5 mg' })).toHaveCount(1);
+	await expect(page.locator('svg [data-dose]')).toHaveText(['0.25 mg', '0.5 mg']);
 	await expect(page.getByLabel('Colour by dose of')).toHaveCount(0);
 
 	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');

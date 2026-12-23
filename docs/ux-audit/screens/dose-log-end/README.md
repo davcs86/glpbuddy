@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | critical | [GB-01](../../README.md#gb-01) A second tap on Save stores the entry twice, and a dose whose answer was lost is told as not saved | open |
-| major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | open |
+| major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | fixed |
 
 ## Screenshots
 

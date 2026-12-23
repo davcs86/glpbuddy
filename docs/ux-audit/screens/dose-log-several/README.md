@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | open |
-| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | open |
+| major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | fixed |
+| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | fixed |
 | major | [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was | open |
 
 ## Screenshots

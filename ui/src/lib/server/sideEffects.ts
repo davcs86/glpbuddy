@@ -6,7 +6,7 @@ import { MAX_NOTE } from '../glp.js';
 import { daysAfter, EFFECTS, effectLabel, SEVERITIES } from '../sideEffects.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
 import { glp } from './glp.js';
-import { formatDate, formatDay, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 
 /** The person's own names, in the order the API lists them. */
 export async function ownNames(event: RequestEvent): Promise<{ id: string; name: string }[]> {
@@ -35,7 +35,7 @@ export function sideEffectView(s: SideEffect, names: Map<string, string>, zone: 
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
 		time: local.time,
-		when: `${formatDate(ms, zone)} ${local.time}`,
+		when: formatWhen(ms, zone),
 		effect,
 		severity,
 		text: [effect, severity, after].filter(Boolean).join(' · '),
@@ -105,8 +105,8 @@ export function readSideEffectForm(form: FormData, zone: string, mode: 'log' | '
 	if (effects.length === 0 || (mode === 'edit' && effects.length !== 1)) errors.effect = 'Choose what you felt';
 	const at = zonedToMs(values.date, values.time, zone);
 	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can't be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can't be before 2000.";
+	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
+	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
 	const common = { occurredAt: timestampFromMs(at ?? 0), severity: severity?.severity ?? 0, note: values.note };

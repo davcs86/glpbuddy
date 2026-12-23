@@ -33,6 +33,7 @@ Pause this schedule ›
 - A step counts doses you logged; a skipped dose does not use one up. Said once, under the plan.
 - Skip (from Home): "Skip the dose due {date}? It stays in your timeline as skipped and your plan does not
   move on."
+  Refused, only: "This dose is no longer due, so it can't be skipped." and [ Close ] (owner, 2026-12-23).
 
 ## States
 New; edit (the preview shows where in the plan you are: "Step 2, dose 3 of 4"); paused; one open-ended step;

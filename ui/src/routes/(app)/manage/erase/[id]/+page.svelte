@@ -7,11 +7,11 @@
 
 <svelte:head><title>Erase a record · {appName}</title></svelte:head>
 
-<div class="flex max-w-112 flex-col gap-4.5">
+<div class="flex max-w-112 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-118">
 	<PageHeader title="Erase a record" back={{ href: '/manage/erase', label: 'Erase a record' }} />
 	<p>
 		Erase everything <span class="font-mono">{data.who.username}</span> recorded? It cannot be undone. Copies in the
-		server's backups disappear as those backups expire.
+		server’s backups disappear as those backups expire.
 	</p>
 	<form method="POST" class="flex flex-col gap-3.5" novalidate>
 		<Field label="Type the username to confirm" error={form?.error}>

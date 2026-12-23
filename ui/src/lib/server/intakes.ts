@@ -21,6 +21,7 @@ import {
 	MIN_WATER_CENTI_FLOZ,
 	MIN_WATER_ML
 } from '../glp.js';
+import { formatShortDay } from '../dates.js';
 import {
 	againstTarget,
 	centiText,
@@ -34,7 +35,7 @@ import {
 } from '../intake.js';
 import type { Kept } from '../weight.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
-import { formatDate, formatDay, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 import { hundredths, readKept } from './weights.js';
 
 export const volumeView = (v: Volume | undefined): VolumeView | undefined =>
@@ -66,9 +67,6 @@ export const addDays = (date: string, days: number) => {
 	return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 };
 
-/** A date as the Day column shows it ("15 Dec 2026"). */
-export const dateLabel = (date: string) => formatDate(Date.parse(`${date}T12:00:00Z`), 'UTC');
-
 /** An intake as lists show it, with water in unit. */
 export function intakeView(i: Intake, water: WaterUnitName, zone: string) {
 	const kind = kindOfIntake(i);
@@ -88,7 +86,7 @@ export function intakeView(i: Intake, water: WaterUnitName, zone: string) {
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`,
+		when: formatWhen(ms, zone),
 		mcp: i.source === EntrySource.MCP
 	};
 }
@@ -101,6 +99,28 @@ const waterTargetOf = (t: IntakeTargets | undefined, unit: WaterUnitName) => {
 	const v = volumeView(t?.water);
 	return v && v.millilitres > 0 ? waterNumber(v, unit) : null;
 };
+
+/** The last days as a table: each heading carries its unit and target ("Water, of 2200 ml"), the cells the numbers. */
+export function daysTable(days: DailyIntake[], t: IntakeTargets | undefined, water: WaterUnitName, zone: string) {
+	const head = (kind: IntakeKind, target: string | null) =>
+		`${labelOf(kind)}, ${target === null ? '' : `of ${target} `}${unitWord(kind, water)}`;
+	return {
+		heads: [
+			head('protein', targetOf(t?.proteinGrams)),
+			head('calories', targetOf(t?.caloriesKcal)),
+			head('water', waterTargetOf(t, water))
+		],
+		rows: days.map((d) => ({
+			date: d.date,
+			label: formatShortDay(d.date, zone),
+			cells: [
+				String(d.proteinGrams),
+				String(d.caloriesKcal),
+				waterNumber(volumeView(d.water) ?? { millilitres: 0, centiFluidOunces: 0 }, water)
+			]
+		}))
+	};
+}
 
 /** A day's totals each against its target ("30 of 120 g"), water in unit. */
 export function dayTotalsView(d: DailyIntake, t: IntakeTargets | undefined, water: WaterUnitName) {
@@ -201,8 +221,8 @@ export function readIntakeForm(form: FormData, kind: IntakeKind, water: WaterUni
 	}
 	const at = zonedToMs(values.date, values.time, zone);
 	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can't be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can't be before 2000.";
+	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
+	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
 	const fields: IntakeFieldsInit | undefined =

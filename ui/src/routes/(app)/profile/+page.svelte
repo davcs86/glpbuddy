@@ -8,7 +8,7 @@
 	import { heightUnitName, weightUnitName } from '../../../lib/weight.js';
 	import { OPERATOR_SENTENCE } from '../../../lib/glp.js';
 	import { appName } from '../../../lib/app.js';
-	import { inSheet } from '../../../lib/sheet.js';
+	import { inSheet, savedInPage } from '../../../lib/sheet.js';
 
 	let { data, form } = $props();
 	const values = $derived(form?.values ?? data.profile);
@@ -17,16 +17,13 @@
 
 <svelte:head><title>Profile · {appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Profile" />
 	<form
 		method="POST"
 		class="flex max-w-112 flex-col gap-3.5"
 		novalidate
-		use:enhance={() =>
-			async ({ update }) => {
-				await update({ reset: false });
-			}}
+		use:enhance={savedInPage()}
 	>
 		{#if form?.saved}
 			<Alert.Root><Alert.Description>Saved</Alert.Description></Alert.Root>
@@ -59,12 +56,6 @@
 			{/if}
 		</fieldset>
 		<TargetFields targets={values.targets} errors={form?.errors} />
-		<p class="text-muted-foreground">
-			Future doses keep their clock time in the new time zone. Past entries do not move.
-		</p>
-		<p class="text-muted-foreground">
-			Your entries are kept exactly as you typed them and shown in the new unit.
-		</p>
 		<Button type="submit" size="lg">Save</Button>
 	</form>
 	<Card.Root>

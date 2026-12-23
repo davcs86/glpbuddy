@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-13](../../README.md#gb-13) Erase does not offer a copy first | open |
+| major | [GB-13](../../README.md#gb-13) Erase does not offer a copy first | fixed |
 
 ## Screenshots
 

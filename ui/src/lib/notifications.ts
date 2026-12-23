@@ -1,11 +1,11 @@
 import { MAX_PUSH_DEVICES } from './glp.js';
 
 /** The Notifications page's sentences that its page spec does not give. */
-export const BLOCKED = "Notifications are blocked for this site. Allow them in your browser's site settings, then reload this page.";
-export const NO_BROWSER = "This browser can't show reminders. Due doses still show on Home.";
+export const BLOCKED = "Notifications are blocked for this site. Allow them in your browser’s site settings, then reload this page.";
+export const NO_BROWSER = "This browser can’t show reminders. Due doses still show on Home.";
 export const NO_DEVICE = 'No device has reminders on.';
 export const TOO_MANY = `You can turn reminders on for up to ${MAX_PUSH_DEVICES} devices. Remove one first.`;
-export const NOT_ON = "Couldn't turn on reminders on this device.";
+export const NOT_ON = "Couldn’t turn on reminders on this device.";
 export const IOS = 'Add glpbuddy to your Home Screen first, then open it from there and turn reminders on.';
 
 /** The bytes of a base64url string, as pushManager.subscribe takes the server's key. */

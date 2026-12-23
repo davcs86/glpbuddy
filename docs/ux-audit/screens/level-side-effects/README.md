@@ -14,7 +14,7 @@
 |---|---|---|
 | minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | open |
 | minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
-| minor | [GB-18](../../README.md#gb-18) Chart labels run into each other and out of the chart | open |
+| minor | [GB-18](../../README.md#gb-18) Chart labels run into each other and out of the chart | fixed |
 | polish | [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day | open |
 
 ## Screenshots

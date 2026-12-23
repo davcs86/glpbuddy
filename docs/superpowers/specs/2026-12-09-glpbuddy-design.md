@@ -5,7 +5,7 @@ Status: **merged by the owner** (2026-12-09, PR #1). **Revised 2026-12-16 agains
 tree generated from this design's `tenantkit.yaml` (13.1). Nothing is built and the tenant is not generated in
 this repository yet. Plans follow in `docs/superpowers/plans/`.
 
-Items marked **(owner)** were decided by the owner in the design conversation.
+Items marked **(owner)** were decided by the owner in the design conversation; with a date, on that day.
 Items marked **(call)** are the designer's choices, not owner decisions — correct any of them.
 Items marked **(kit)** are facts of tenantkit v1.4.1, read in its source or its generated tree on 2026-12-16;
 a kit upgrade re-checks them.
@@ -578,6 +578,9 @@ and are not re-derived.
   medication, since the skin is shared. The dose form preselects it and the person can pick any other.
 - **The body map** is a front-view outline with the eight sites as labelled buttons. Each shows when it was
   last used; the suggested one says "Next". Colour is never the only signal (3.2, item 3).
+- **On the dose form** the same sites as a list are folded under the drawing once JavaScript runs, and one line
+  names the chosen site, when it was last used, and "Next"; without JavaScript the list is open and is the
+  control **(owner, 2026-12-23)**.
 - The suggestion is a rotation aid. The app says nothing about why to rotate or where is better.
 
 ### 7.3 Schedules and occurrences
@@ -631,11 +634,14 @@ In this order **(call)**:
    says "Due since" and the time. This row is what Shotsy's countdown widget shows.
 2. **Suggested site** for the next injection, with a link to the body map.
 3. **Estimated level now**: one line per medication with a curve, and a small chart of the last and next
-   interval, with the disclaimer of 8.4. This is what Shotsy's level widget shows.
+   interval (8.2 says when there is no next), with the disclaimer of 8.4. This is what Shotsy's level widget shows.
 4. **Weight**: the latest value, the change since the start, and the change in the last 30 days; in
    maintenance mode, the latest value and the band (9.4).
 5. **Today**: protein, calories and water against the targets, each with an add button.
 6. **Latest entries**, newest first, linking to the timeline.
+
+From 1280 px Next dose, Suggested site and Latest entries stand on the left, and Estimated level, Weight and
+Today on the right; the source order, and with it the tab order, stays the one above **(owner, 2026-12-23)**.
 
 A person with no medication yet sees a welcome card with one action, "Add your medication".
 
@@ -667,10 +673,12 @@ elimination **(owner)**.
   range (finer for a short range; the step and a cap on samples are constants), the catalogue version, and
   for each sample whether it is **recorded** (from doses taken) or **planned**.
 - **Planned** samples extend the series from now to one dosing interval past now, for each curve with a
-  schedule, assuming every `pending` occurrence due after now is taken on time at its planned amount. An
+  running schedule, assuming every `pending` occurrence due after now is taken on time at its planned amount. An
   overdue occurrence, `pending` but due before now, contributes nothing: the level never holds a dose nobody
   logged **(call)**. They are drawn dashed and listed under the word "Planned"; this is the
   "predicted peaks and troughs" of the reference. A skipped occurrence contributes nothing.
+- A curve without a running schedule ends at now. When no curve has a planned part the chart ends at now too,
+  without the line at now and the word "Planned" **(owner, 2026-12-23)**.
 - Doses before `from` still contribute: the sum always runs over every dose of the medication within a
   look-back of 10 half-lives **(call)**, after which a dose's remainder is below 0.1 % of it.
 
@@ -723,7 +731,8 @@ high or enough.
 
 ### 9.3 Progress by dose and by site
 
-Both are tables with a bar per row, on the Insights page (12.1).
+Both have a bar per row, on the Insights page (12.1): from 1024 px a table, below that a block per row
+**(owner, 2026-12-23)**.
 
 - **By dose**: for each period during which one amount of a medication was in effect, in time order
   (an amount that recurs after another is a new row) **(call)**: the dates it was in effect,
@@ -1061,10 +1070,13 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
 - **The design system is the kit's**, vendored at `.agents/design-system/` and implemented by
   `@hom3lab/tenant-kit-ui` **(kit)**. It is HBT's design system made product-neutral, so the page specs of
   `docs/plans/ui/` already follow its rules: forms open in sheets over their own pages, one primary action per
-  screen, `Tabs` as the segmented control for ranges, `RadioGroup` rows for a single choice, `ToggleGroup` chips
-  for filters, text buttons for destructive actions, 48 px controls, colour never the only signal, neutral
+  screen, `Tabs` as the segmented control for ranges, `RadioGroup` rows for a single choice (the choices of a unit
+  side by side **(owner, 2026-12-23)**), `ToggleGroup` chips for filters, text buttons for destructive actions
+  (Remove in a list has an outline **(owner, 2026-12-23)**), 48 px controls, colour never the only signal, neutral
   wording about a person's health. Its `AGENTS.md` and `VERIFICATION.md` define done: axe in light and dark at
   390, 980 and 1280 px, targets, the palette, the shell and the no-JS project.
+- **Width**: from 1280 px the content of a page is the kit's centred block of 920 px **(kit: DESIGN 2.1)**. A
+  page with one column of forms or lists uses up to 720 px of it, from its left edge **(owner, 2026-12-23)**.
 - **Charts** are not kit components: each is the tenant's SVG with `role="img"`, a text summary and a "Chart
   data" `Collapsible` holding a real table; tick labels at 11 px are the only text under 12 px **(kit:
   COMPONENTS 12)**. glpbuddy draws the level, weight and insight charts on the server.
@@ -1076,8 +1088,8 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
 - **Navigation**: the kit's shell draws a phone tab bar of up to three primary entries then More, and a side
   nav from 768 px **(kit)**; glpbuddy's entries come from `ui/src/lib/nav.ts`. Primary: Home, Timeline,
   Insights; then Medications, Weight, Estimated level, Side effects, Intake, Sites, Export, Notifications,
-  Profile **(call)**. The kit appends Change theme and Sign out. `ui/src/lib/slots/Layout.svelte` can replace the
-  shell; glpbuddy keeps the kit's.
+  Profile **(call)**, each with an icon **(owner, 2026-12-23)**. The kit appends Change theme and Sign out.
+  `ui/src/lib/slots/Layout.svelte` can replace the shell; glpbuddy keeps the kit's.
 - Screens are routes under `ui/src/routes/(app)/` that load on the server through the generated client with
   the person's session; the browser never calls the API **(kit)**. The kit owns `/login`, `/logout`,
   `(app)/account/` and `(app)/admin/`; glpbuddy's profile is `/profile`, and its sessions list is a section of

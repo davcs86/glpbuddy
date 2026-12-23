@@ -9,6 +9,7 @@ import {
 	type GetSitesResponse,
 	type Medication
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { formatShortDay } from '../dates.js';
 import { formatAmount, formatNumber, routeWord, SITES, siteLabel, type SiteView } from '../dose.js';
 import { glp } from './glp.js';
 
@@ -69,6 +70,18 @@ export const formatTime = (ms: number, zone: string) =>
 	new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
 		ms
 	);
+
+/** A day without its year when that is this year's: "18 Dec", "18 Dec 2025". */
+export const formatShortDate = (ms: number, zone: string) => formatShortDay(localFields(ms, zone).date, zone);
+
+/** When an entry was, for a row of a list: "Today 08:10", "Yesterday 08:10", "18 Dec 17:07"; another year is said. */
+export function formatWhen(ms: number, zone: string): string {
+	const { date, time } = localFields(ms, zone);
+	const today = localFields(Date.now(), zone).date;
+	if (date === today) return `Today ${time}`;
+	if (date === new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)) return `Yesterday ${time}`;
+	return `${formatShortDate(ms, zone)} ${time}`;
+}
 
 export const formatDay = (ms: number, zone: string) =>
 	new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' }).format(ms);
@@ -138,7 +151,7 @@ export type DoseView = {
 	/** The day it belongs to in the person's zone ("2026-12-15"), and that day's heading. */
 	day: string;
 	dayLabel: string;
-	/** "15 Dec 2026 08:10". */
+	/** As formatWhen says it. */
 	when: string;
 	/** Added through MCP. */
 	mcp: boolean;
@@ -161,7 +174,7 @@ export function doseView(d: Dose, names: Map<string, string>, zone: string): Dos
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`,
+		when: formatWhen(ms, zone),
 		mcp: d.source === EntrySource.MCP
 	};
 }

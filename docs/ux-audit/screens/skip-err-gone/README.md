@@ -13,8 +13,8 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-34](../../README.md#gb-34) Refusals are drawn in four ways | open |
-| minor | [GB-35](../../README.md#gb-35) A dose that was settled elsewhere keeps a form that cannot work | open |
-| polish | [GB-47](../../README.md#gb-47) Straight and typographic apostrophes are mixed | open |
+| minor | [GB-35](../../README.md#gb-35) A dose that was settled elsewhere keeps a form that cannot work | fixed |
+| polish | [GB-47](../../README.md#gb-47) Straight and typographic apostrophes are mixed | fixed |
 
 ## Screenshots
 

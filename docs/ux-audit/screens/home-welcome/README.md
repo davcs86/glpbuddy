@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-31](../../README.md#gb-31) Three choices of unit take seven rows | open |
+| minor | [GB-31](../../README.md#gb-31) Three choices of unit take seven rows | fixed |
 | minor | [GB-32](../../README.md#gb-32) Before the profile exists, every menu entry leads back to Welcome | open |
 
 ## Screenshots

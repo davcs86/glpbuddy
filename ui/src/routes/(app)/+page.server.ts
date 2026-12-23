@@ -63,6 +63,7 @@ export const load: PageServerLoad = async (event) => {
 		const used = home.suggestedLastUsed ? timestampDate(home.suggestedLastUsed).getTime() : undefined;
 		return {
 			mode: 'home' as const,
+			zone,
 			profile,
 			hasMedication: home.hasMedication,
 			suggested:

@@ -17,9 +17,9 @@ plan 3 (spec 17 and 19).
 The kit's design system, vendored at `.agents/design-system/` once the tenant is generated, and implemented by
 `@hom3lab/tenant-kit-ui`; `@hom3lab/tenant-kit-server` for everything server-side (the `add-screen` skill). It is
 HBT's design system made product-neutral, so these pages follow it already: forms in sheets over their own pages,
-`Tabs` for ranges, `RadioGroup` rows for one choice, `ToggleGroup` chips for filters, a phone tab bar of three
-primary entries then More, and charts as the tenant's own SVG with a "Chart data" collapsible table. That fixes,
-for every page here:
+`Tabs` for ranges, `RadioGroup` rows for one choice (units side by side, spec 17), `ToggleGroup` chips for filters,
+a phone tab bar of three primary entries then More, and charts as the tenant's own SVG with a "Chart data"
+collapsible table. That fixes, for every page here:
 
 - a route under `ui/src/routes/(app)/`, outside the kit's `account/` and `admin/`;
 - data loaded on the server through the generated client with the person's session; the browser never calls
@@ -45,6 +45,10 @@ fixed words are copied, not reworded.
 | A scheduled dose not yet taken | "due", then "due since" |
 | A side effect's link to a dose | "after", "within 7 days of" (never "caused by") |
 | The person | "you" |
+| When an entry was, `{when}` in a list | "Today 08:10", "Yesterday 08:10", else its date and time, without the year when it is this year; no dot after it (owner, 2026-12-23) |
+| A row of a list that opens its edit form | ends with "›" (owner, 2026-12-23) |
+| A save refused after its form was closed | a toast, "Couldn't save. {reason}" (owner, 2026-12-23) |
+| An apostrophe in a sentence on a page | curved (’), also where these files type it straight (owner, 2026-12-23) |
 
 ## Pages
 

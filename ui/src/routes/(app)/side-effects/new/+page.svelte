@@ -17,7 +17,7 @@
 		class="flex flex-col gap-3.5"
 		novalidate
 		use:enhance={(input) =>
-			savedInSheet(input.formData.getAll('effect').length > 1 ? 'Side effects saved' : 'Side effect saved')(input)}
+			savedInSheet(input.formData.getAll('effect').length > 1 ? 'Side effects logged' : 'Side effect logged')(input)}
 	>
 		<SideEffectForm mode="log" own={data.own} values={form?.values ?? data.values} errors={form?.errors}>
 			{#snippet actions()}

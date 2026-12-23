@@ -19,12 +19,13 @@ export async function catalogGroups(event: RequestEvent): Promise<CatalogGroup[]
 		const res = await glp(event).listCatalog({});
 		return res.entries.map((e) => {
 			const word = routeWord(e.route === Route.ORAL ? 'oral' : 'injection');
+			const generic = e.genericName.charAt(0).toUpperCase() + e.genericName.slice(1);
 			return {
 				id: e.id,
 				unit: e.unit,
 				choices: [
 					...e.brands.map((b) => ({ value: `${e.id}|${b}`, label: `${b} (${e.genericName}, ${word})` })),
-					{ value: `${e.id}|`, label: `${e.genericName} (${word})` }
+					{ value: `${e.id}|`, label: `${generic}, no brand (${word})` }
 				],
 				strengths: e.strengthsMinor.map((s) => ({ value: String(s), label: formatAmount(s, e.unit) }))
 			};

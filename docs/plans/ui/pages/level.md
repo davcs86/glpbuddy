@@ -13,7 +13,8 @@ Range   2 weeks | 1 month | 3 months | 6 months | All
 [ ] Show side effects
 
 {chart: one line per medication in its colour; a tick for each dose on the time axis;
- the part from now to one dosing interval ahead dashed and labelled "Planned";
+ the part from now to one dosing interval ahead dashed and labelled "Planned"; the line of a medication
+ without a running schedule ends at now (spec 8.2; owner, 2026-12-23);
  a dose that is due but not logged adds nothing;
  one medication: axis in its unit
  several: axis "% of each medication's peak in this range"}

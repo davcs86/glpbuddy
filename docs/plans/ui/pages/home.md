@@ -24,7 +24,7 @@ Suggested site
 
 Estimated level now
   {medication}: about {amount} {unit}
-  {small chart: last interval and next, planned part dashed}
+  {small chart: last interval and next, planned part dashed; without a running schedule it ends at now}
   Estimated from the doses you logged and published averages for this medication.
   It is not a measurement of your body and not medical advice.
 
@@ -38,10 +38,12 @@ Today
   Protein {n} of {target} g  [ + ]     Calories {n} of {target} kcal  [ + ]     Water {n} of {target}  [ + ]
 
 Latest entries
-  {time} {what}            (five rows)       [ Timeline ]
+  {when} {what}  ›         (five rows)       [ Timeline ]
 ```
 
-Wide layout: left = Next dose, Suggested site, Latest entries; right = Estimated level, Weight, Today.
+Wide layout: left = Next dose, Suggested site, Latest entries; right = Estimated level, Weight, Today. The source
+order stays the one above (spec 7.4): on this page the kit's "source order = reading order" (DESIGN 2.1) does not
+hold (owner, 2026-12-23).
 
 ## States
 - **An account that only manages people**: one card, "This account manages people. It has no record of its

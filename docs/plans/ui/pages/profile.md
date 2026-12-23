@@ -13,7 +13,7 @@ You            Display name [______]
 Time and units Time zone [Europe/Madrid ▾]
                Weight  (•) kg  ( ) lb  ( ) st and lb
                Height  (•) cm  ( ) ft and in
-               Water   (•) ml  ( ) US fl oz
+               Water   (•) ml  ( ) US fl oz        (the choices of a unit side by side; owner, 2026-12-23)
 Body           Height [____]  (optional; used only to show BMI)
                Goal weight [____]  (optional)
 Maintenance    Off  [ Turn on… ]        |  On since {date}. Band {low} to {high}.  [ Edit ] [ Turn off ]
@@ -32,7 +32,8 @@ Who can see what you record
 The last block is also shown once on the welcome page (`welcome.md`).
 
 ## Fixed words
-- Changing the time zone: "Future doses keep their clock time in the new time zone. Past entries do not move."
+- Under the time zone: "Due times and days follow this zone. Future doses keep their clock time in the new time zone.
+  Past entries do not move." (owner, 2026-12-23)
 - Turning maintenance on: "The weight chart will show a band instead of the distance to your goal. Nothing
   about your medications or reminders changes."
 - Changing units: "Your entries are kept exactly as you typed them and shown in the new unit."

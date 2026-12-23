@@ -22,6 +22,9 @@ Side effects by month     {month}: Nausea 4 · Headache 1
 Intake, weekly averages   {week}: protein {n} g · calories {n} kcal · water {n}, against your targets
 ```
 
+By dose and By injection site are tables where they fit; below that width each row is a block with the same facts, the
+amount or the site as its heading (spec 9.3; owner, 2026-12-23).
+
 Fixed sentence above the tables: "These are counts and differences from what you logged. They do not show
 that one dose or site works better than another."
 

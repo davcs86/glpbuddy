@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | open |
+| major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | fixed |
 | minor | [GB-29](../../README.md#gb-29) A due day a week away or a week late is only a weekday | open |
 | minor | [GB-36](../../README.md#gb-36) Water and names offer no Undo, and Restore does not say that the schedule stays paused | open |
 

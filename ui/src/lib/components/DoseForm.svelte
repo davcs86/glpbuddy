@@ -56,6 +56,7 @@
 
 <FormErrorSummary errors={summary} title="Check the fields with a message." />
 {#if medications.length === 1}
+	<p class="wrap-anywhere"><span class="font-semibold">{medications[0].name}</span> · {medications[0].routeWord}</p>
 	<input type="hidden" name="medication" value={medications[0].id} />
 {:else}
 	<RadioGroup.Root
@@ -99,7 +100,7 @@
 	<div class="flex flex-col gap-1">
 		<p class="text-(length:--font-size-secondary-sm) text-muted-foreground">Counts as</p>
 		<p>{match.label}</p>
-		<Checkbox name="unlinked" checked={values.unlinked}>Don't link</Checkbox>
+		<Checkbox name="unlinked" checked={values.unlinked}>Don’t link</Checkbox>
 	</div>
 {/if}
 <Field label="Note" hint="Optional" error={errors.note}>

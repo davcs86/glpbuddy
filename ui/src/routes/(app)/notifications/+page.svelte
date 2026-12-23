@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { Alert, Button, PageHeader, toast } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import { savedInPage, say } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 	import { BLOCKED, deviceState, IOS, keyBytes, NO_BROWSER, NO_DEVICE, NOT_ON } from '../../../lib/notifications.js';
 
@@ -20,12 +21,10 @@
 		if (mode === 'ready') held = (await (await registration()).pushManager.getSubscription()) !== null;
 	});
 
-	const after: SubmitFunction = () => async ({ result, update }) => {
-		await update({ reset: false });
-		if (result.type === 'success' && typeof result.data?.toast === 'string') toast(result.data.toast);
-	};
+	const after = savedInPage((data) => data.toast);
 
-	const turnOn: SubmitFunction = async ({ formData, cancel }) => {
+	const turnOn: SubmitFunction = async (input) => {
+		const { formData, cancel } = input;
 		trouble = '';
 		try {
 			if ((await Notification.requestPermission()) !== 'granted') {
@@ -51,24 +50,22 @@
 			trouble = NOT_ON;
 			return cancel();
 		}
-		return async ({ result, update }) => {
-			await update({ reset: false });
-			if (result.type === 'success') {
-				held = true;
-				if (typeof result.data?.toast === 'string') toast(result.data.toast);
-			}
+		const saved = await after(input);
+		return async (answer) => {
+			if (answer.result.type === 'success') held = true;
+			await saved?.(answer);
 		};
 	};
 
 	async function copy() {
 		await navigator.clipboard.writeText(data.topic);
-		toast('Topic copied');
+		say('Topic copied');
 	}
 </script>
 
 <svelte:head><title>Notifications · {appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Notifications" />
 	{#if !data.push}
 		<p>Reminders by notification are not set up on this server. Due doses still show on Home.</p>
@@ -108,12 +105,12 @@
 							<form
 								method="POST"
 								action="?/remove"
-								class="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2"
+								class="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"
 								use:enhance={after}
 							>
 								<input type="hidden" name="id" value={d.id} />
-								<p class="min-w-0 wrap-anywhere">{d.text}</p>
-								<Button type="submit" variant="ghost">Remove<span class="sr-only"> {d.label}</span></Button>
+								<p class="wrap-anywhere">{d.text}{d.id === data.thisDevice?.id ? ' · This device' : ''}</p>
+								<Button type="submit" variant="outline">Remove<span class="sr-only"> {d.label}</span></Button>
 							</form>
 						</li>
 					{/each}
@@ -122,7 +119,7 @@
 		</section>
 	{/if}
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<p>Which doses remind you is set on each medication's schedule.</p>
+		<p>Which doses remind you is set on each medication’s schedule.</p>
 		<Button href="/medications" variant="outline">Medications</Button>
 	</div>
 	{#if data.ntfy}

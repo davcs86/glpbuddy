@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
 | minor | [GB-63](../../README.md#gb-63) Titles stand at two heights, with a wide gap under them | open |
 | minor | [GB-84](../../README.md#gb-84) The current tab is marked by colour alone, and More never | open |
 

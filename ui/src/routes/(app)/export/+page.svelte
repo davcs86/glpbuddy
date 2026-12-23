@@ -9,12 +9,12 @@
 
 <svelte:head><title>Export · {appName}</title></svelte:head>
 
-<div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Export" />
 	<Card.Root>
 		<Card.Header><Card.Title>A PDF for your care team</Card.Title></Card.Header>
 		<Card.Content>
-			<form method="GET" action="/export/pdf" data-sveltekit-reload class="flex max-w-180 flex-col gap-3.5">
+			<form method="GET" action="/export/pdf" data-sveltekit-reload class="flex flex-col gap-3.5">
 				{#if data.pdfRefusal}
 					<Alert.Root variant="destructive"><Alert.Description>{data.pdfRefusal}</Alert.Description></Alert.Root>
 				{/if}
@@ -46,7 +46,7 @@
 	<Card.Root>
 		<Card.Header><Card.Title>All your data</Card.Title></Card.Header>
 		<Card.Content>
-			<form method="GET" action="/export/data" data-sveltekit-reload class="flex max-w-180 flex-col gap-3.5">
+			<form method="GET" action="/export/data" data-sveltekit-reload class="flex flex-col gap-3.5">
 				{#if data.dataRefusal}
 					<Alert.Root variant="destructive"><Alert.Description>{data.dataRefusal}</Alert.Description></Alert.Root>
 				{/if}

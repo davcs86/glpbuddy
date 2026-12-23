@@ -122,6 +122,88 @@ test('a dose is skipped from Home behind its confirm and stays on the timeline a
 	await expect(page.getByText('Skipped · Ozempic 0.25 mg')).toBeVisible();
 });
 
+test('a dose settled on another device leaves only the sentence and Close, and Home catches up', async ({
+	browser,
+	context,
+	page
+}) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await weekly(page, 'Ozempic', 1);
+	const other = await context.newPage();
+	const skip = page.getByRole('dialog', { name: 'Skip this dose' });
+
+	await hydrated(page, '/');
+	await nextDose(page).getByRole('link', { name: 'Skip this dose' }).click();
+	await expect(skip).toBeVisible();
+	await hydrated(other, '/');
+	await nextDose(other).getByRole('link', { name: 'Skip this dose' }).click();
+	await other.getByRole('dialog').getByRole('button', { name: 'Skip this dose' }).click();
+	await expect(other.getByText('Dose skipped')).toBeVisible();
+	await skip.getByRole('button', { name: 'Skip this dose' }).click();
+	await expect(skip.getByRole('alert')).toHaveText(/This dose is no longer due, so it can.t be skipped\./);
+	await expect(skip.getByRole('button', { name: 'Skip this dose' })).toHaveCount(0);
+	await expect(skip.getByText('Skip the dose due')).toHaveCount(0);
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toHaveCount(0);
+	await skip.getByRole('button', { name: 'Close' }).last().click();
+	await expect(skip).toBeHidden();
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toBeVisible();
+
+	// The late question, answered elsewhere while it is open here.
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await weekly(page, 'Mounjaro', -2);
+	await hydrated(page, '/doses/new');
+	await page.getByRole('radio', { name: 'Mounjaro' }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/\/question$/);
+	const question = page.getByRole('dialog', { name: 'A question about a dose' });
+	await hydrated(page, '/');
+	await page.getByRole('link', { name: 'Answer' }).click();
+	await question.getByRole('radio', { name: /^Count from this dose/ }).check();
+	await hydrated(other, '/');
+	await other.getByRole('link', { name: 'Answer' }).click();
+	await other.getByRole('radio', { name: /^Keep my usual day/ }).check();
+	await other.getByRole('button', { name: 'Continue' }).click();
+	await expect(other.getByText('Answer saved')).toBeVisible();
+	await question.getByRole('button', { name: 'Continue' }).click();
+	await expect(question.getByRole('alert')).toHaveText('This question has lapsed, so your usual day stays.');
+	await expect(question.getByRole('radio')).toHaveCount(0);
+	await expect(question.getByRole('button', { name: 'Continue' })).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await expect(question).toBeHidden();
+	await expect(page.getByRole('link', { name: 'Answer' })).toHaveCount(0);
+});
+
+test('a skip refused after its sheet was closed is said, and Home catches up', async ({ browser, context, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await weekly(page, 'Ozempic', 1);
+	const other = await context.newPage();
+	await hydrated(page, '/');
+	const skip = page.getByRole('dialog', { name: 'Skip this dose' });
+	await nextDose(page).getByRole('link', { name: 'Skip this dose' }).click();
+	await expect(skip).toBeVisible();
+	await hydrated(other, '/');
+	await nextDose(other).getByRole('link', { name: 'Skip this dose' }).click();
+	await other.getByRole('dialog').getByRole('button', { name: 'Skip this dose' }).click();
+	await expect(other.getByText('Dose skipped')).toBeVisible();
+	let release = () => {};
+	const closed = new Promise<void>((resolve) => (release = resolve));
+	await page.route(/\/skip$/, async (route) => {
+		if (route.request().method() !== 'POST') return route.fallback();
+		const response = await route.fetch();
+		await closed;
+		await route.fulfill({ response });
+	});
+	await skip.getByRole('button', { name: 'Skip this dose' }).click();
+	await page.keyboard.press('Escape');
+	await expect(skip).toBeHidden();
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toHaveCount(0);
+	release();
+	await expect(page.getByText(/Couldn.t save\. This dose is no longer due, so it can.t be skipped\./)).toBeVisible();
+	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toBeVisible();
+});
+
 test('a schedule is paused and resumed', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');

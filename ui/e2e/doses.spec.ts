@@ -21,8 +21,9 @@ test('a dose logged at the suggested site moves the next suggestion', async ({ b
 	await expect(sheet).toBeVisible();
 	await expect(sheet.getByLabel('Amount')).toHaveValue('0.25');
 	const next = 'Abdomen, upper left, not used yet, Next';
-	await expect(sheet.getByRole('radio', { name: next })).toBeChecked();
 	await expect(sheet.getByRole('button', { name: next })).toHaveAttribute('aria-pressed', 'true');
+	await sheet.getByText('All sites as a list').click();
+	await expect(sheet.getByRole('radio', { name: next })).toBeChecked();
 	await axeClean(page);
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet).toBeHidden();
@@ -34,12 +35,93 @@ test('a dose logged at the suggested site moves the next suggestion', async ({ b
 	await page.getByRole('link', { name: 'Log dose' }).click();
 	await expect(sheet.getByRole('button', { name: 'Abdomen, upper right, not used yet, Next' })).toBeVisible();
 	await sheet.getByRole('button', { name: 'Left thigh, not used yet' }).click();
+	await sheet.getByText('All sites as a list').click();
 	await expect(sheet.getByRole('radio', { name: 'Left thigh, not used yet' })).toBeChecked();
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet).toBeHidden();
 	await expect(page.getByText('Abdomen, upper right · not used yet')).toBeVisible();
 	await page.goto('/sites');
 	await expect(page.getByText('Next: Abdomen, upper right')).toBeVisible();
+});
+
+test('the form names its medication and the site chosen, and the list of sites is folded', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hydrated(page, '/');
+	await page.getByRole('link', { name: 'Log dose' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await expect(sheet.getByText('Ozempic · injection')).toBeVisible();
+	const choice = sheet.locator('[data-choice]');
+	await expect(choice).toHaveText('Abdomen, upper left · not used yet · Next');
+	const sites = sheet.getByRole('button', { name: /used/ });
+	await expect(sites).toHaveCount(8);
+	await expect(sheet.getByRole('radio')).toHaveCount(0);
+
+	// No two circles are closer than 52 px, the word "Next" lies on none of them, and the drawing is centred.
+	const boxOf = async (l: ReturnType<Page['locator']>) => (await l.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+	const boxes = await Promise.all((await sites.all()).map(boxOf));
+	for (const [i, a] of boxes.entries()) {
+		expect(a.width).toBe(44);
+		for (const b of boxes.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(51.9);
+	}
+	const word = await boxOf(sheet.getByText('Next', { exact: true }));
+	for (const b of boxes)
+		expect(
+			word.x + word.width <= b.x || b.x + b.width <= word.x || word.y + word.height <= b.y || b.y + b.height <= word.y
+		).toBe(true);
+	const middle = boxes.reduce((sum, b) => sum + b.x + b.width / 2, 0) / boxes.length;
+	const field = await boxOf(sheet.getByLabel('Amount'));
+	expect(Math.abs(middle - field.x - field.width / 2)).toBeLessThan(1);
+
+	await sheet.getByRole('button', { name: 'Right thigh, not used yet' }).click();
+	await expect(choice).toHaveText('Right thigh · not used yet');
+	await sheet.getByRole('button', { name: 'Not sure', exact: true }).click();
+	await expect(choice).toHaveText('Not sure');
+	await sheet.getByText('All sites as a list').click();
+	await sheet.getByRole('radio', { name: 'Left thigh, not used yet' }).check();
+	await expect(choice).toHaveText('Left thigh · not used yet');
+	await expect(sheet.getByRole('button', { name: 'Left thigh, not used yet' })).toHaveAttribute('aria-pressed', 'true');
+	await sheet.getByText('All sites as a list').click();
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(latest(page).getByRole('link', { name: /Ozempic 0\.25 mg · Left thigh/ })).toBeVisible();
+});
+
+test('at 200 % text no two site circles touch, and the word "Next" lies on none', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	const circles = async (path: string, width: number, next: string) => {
+		await page.setViewportSize({ width, height: 844 });
+		await hydrated(page, path);
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+		const found = await page.locator('[data-site]').evaluateAll((all) => {
+			const word = [...document.querySelectorAll('[data-site] span')].map((e) => e.getBoundingClientRect())[0];
+			const boxes = all.map((e) => ({ site: (e as HTMLElement).dataset.site, box: e.getBoundingClientRect() }));
+			return {
+				count: boxes.length,
+				small: boxes.filter(({ box }) => box.width < 43.99 || box.height < 43.99).map((b) => b.site),
+				touching: boxes.flatMap((a, i) =>
+					boxes
+						.slice(i + 1)
+						.filter((b) => Math.hypot(a.box.x - b.box.x, a.box.y - b.box.y) < (a.box.width + b.box.width) / 2)
+						.map((b) => `${a.site} ${b.site}`)
+				),
+				covered: boxes
+					.filter(({ box: b }) => word.right > b.left && word.left < b.right && word.bottom > b.top && word.top < b.bottom)
+					.map((b) => b.site),
+				next: all.filter((e) => e.textContent?.trim() === 'Next').map((e) => (e as HTMLElement).dataset.site)
+			};
+		});
+		expect.soft(found, `${path} at ${width} px`).toEqual({ count: 8, small: [], touching: [], covered: [], next: [next] });
+	};
+	for (const width of [390, 320]) for (const path of ['/doses/new', '/sites']) await circles(path, width, 'abdomen_upper_left');
+	// Next on the belly's lower row, whose word is beside the circle.
+	await page.getByRole('checkbox', { name: /^Abdomen, upper/ }).first().uncheck();
+	await page.getByRole('checkbox', { name: /^Abdomen, upper/ }).last().uncheck();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved')).toBeVisible();
+	for (const width of [390, 320]) await circles('/sites', width, 'abdomen_lower_left');
 });
 
 test('a dose is edited and deleted from the timeline', async ({ browser, page }) => {
@@ -72,6 +154,7 @@ test('"Not sure" saves a dose with no site and leaves the suggestion where it wa
 	await hydrated(page, '/');
 	await page.getByRole('link', { name: 'Log dose' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await sheet.getByText('All sites as a list').click();
 	await expect(sheet.getByRole('radio', { name: 'Abdomen, upper left, not used yet, Next' })).toBeChecked();
 	await sheet.getByRole('button', { name: 'Not sure', exact: true }).click();
 	await expect(sheet.getByRole('radio', { name: 'Not sure', exact: true })).toBeChecked();
@@ -83,7 +166,9 @@ test('"Not sure" saves a dose with no site and leaves the suggestion where it wa
 	await expect(row).toBeVisible();
 	await expect(row).not.toContainText(' · Abdomen');
 	await row.click();
-	await expect(page.getByRole('dialog', { name: 'Edit dose' }).getByRole('radio', { name: 'Not sure', exact: true })).toBeChecked();
+	const edit = page.getByRole('dialog', { name: 'Edit dose' });
+	await edit.getByText('All sites as a list').click();
+	await expect(edit.getByRole('radio', { name: 'Not sure', exact: true })).toBeChecked();
 });
 
 test('switching to a medication with no amount to prefill empties the amount', async ({ browser, page }) => {
@@ -133,7 +218,7 @@ test.describe('without JavaScript', () => {
 		await page.getByLabel('Amount').fill('0.25');
 		await page.getByLabel('Date').fill('2099-01-01');
 		await page.getByRole('button', { name: 'Save' }).click();
-		await expect(page.getByText("The time can't be in the future.").first()).toBeVisible();
+		await expect(page.getByText("The time can’t be in the future.").first()).toBeVisible();
 		await expect(page.getByLabel('Amount')).toHaveValue('0.25');
 		await page.getByLabel('Date').fill('2026-01-02');
 		await page.getByRole('radio', { name: 'Right thigh, not used yet' }).check();

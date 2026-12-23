@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | open |
+| major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | fixed |
 
 ## Screenshots
 

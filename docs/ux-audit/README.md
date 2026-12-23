@@ -12,6 +12,8 @@ What matters most:
 
 Keep: the estimate sentences, every chart's numbers as text, the late-or-early question, the sheets that hold every value after a failure, the plain weight words, and the dark theme.
 
+**Progress.** First round of fixes, on kit 1.4.1: what the app can fix without the next kit and without an answer to the questions below. It also closes faults of saving that the audit had not found: a refused save could leave one medication with the amount of the other. The pictures after the fixes are taken once, after the kit upgrade, because that changes every screen again; until then each finding says what was built.
+
 Questions for the owner. Without an answer the design stays as it is.
 
 1. May Home and Log dose show "Last dose today 09:54 · 0.25 mg" (GB-70)? Yes; without it nothing there tells a person without a schedule whether the dose is in.
@@ -33,9 +35,9 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | Severity | open | fixed | kit | deferred | rejected | total |
 |---|---|---|---|---|---|---|
 | critical | 4 | 0 | 0 | 0 | 0 | 4 |
-| major | 19 | 0 | 0 | 0 | 0 | 19 |
-| minor | 56 | 0 | 0 | 0 | 0 | 56 |
-| polish | 11 | 0 | 0 | 1 | 0 | 12 |
+| major | 14 | 5 | 0 | 0 | 0 | 19 |
+| minor | 40 | 16 | 0 | 0 | 0 | 56 |
+| polish | 4 | 7 | 0 | 1 | 0 | 12 |
 
 ## Consolidated: one cause, several screens
 
@@ -214,22 +216,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-07
 
-**Log dose asks for the site twice, and Save is a screen and a half away** · usability · this repository · **open**
+**Log dose asks for the site twice, and Save is a screen and a half away** · usability · this repository · **fixed**
 
 - **Seen:** The form is 1,537 px high in a 775 px sheet: a 400 px drawing, then "Not sure", then the same sites as a list of 60 px rows, then "Not sure" again. With several medications it is 2,044 px. The drawing itself never says in words which site is chosen.
 - **Why it matters:** This is the most frequent job, and amount, date, time and site are already filled in, so most people need only Save. They scroll past eight choices they have just seen.
 - **Fix:** Under the drawing one line names the choice: "Abdomen, upper left · last used 13 Nov 2026 · Next". Once JavaScript runs the radio list folds into a disclosure "All sites as a list"; without it the list stays open and is the control. "Not sure" stays beside the drawing and in the list, as dose.md asks. That takes about 500 px out.
 - **Code:** ui/src/lib/components/BodyMap.svelte (select mode); ui/src/lib/components/DoseForm.svelte
+- **Resolution:** Built. The list of sites folds once JavaScript runs and stays open without it. The line under the drawing names the chosen site.
 - **Screens:** [Log dose sheet](screens/dose-log/README.md), [Log dose sheet, scrolled to Save](screens/dose-log-end/README.md), [Log dose sheet, several medications](screens/dose-log-several/README.md), [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md), [Edit dose sheet](screens/dose-edit/README.md), [Log dose from Timeline, refused in the sheet](screens/dose-log-refused-sheet/README.md)
 
 ### GB-08
 
-**The circles of the body drawing run into each other** · visual · this repository · **open**
+**The circles of the body drawing run into each other** · visual · this repository · **fixed**
 
 - **Seen:** With the arms shown, the circle of each upper arm covers the edge of the abdomen circle beside it, and on Injection sites it cuts the word "Next" to "Nex". "Next" fills its own circle from edge to edge. In the 300 px drawing the arm site is at (88, 125) and the abdomen site at (122, 135): 35 px apart for two circles of 44 px. In the form the drawing hangs on the left of a 358 px column, on a desktop page at the left of 920 px, while on Injection sites it is centred.
 - **Why it matters:** The drawing is the one picture of the app, and the word it exists for is the one that is cut. Where two targets overlap, a tap near the edge picks the wrong arm or side.
 - **Fix:** Moving the circles on the present outline is not enough: no point of the drawn upper arm is 52 px from both abdomen sites. Redraw the outline with the arms held away from the body, then place the sites so that no two are closer than 52 px (circles of 44 px, 8 px between them), for example arms at x 66 and 234, abdomen and thighs at x 124 and 176. Mark the suggested site with a filled ring and write "Next" outside its circle: above it, for the lower abdomen and the thighs below it. Centre the drawing in both places (it needs justify-self-center inside the radio group's grid).
 - **Code:** ui/src/lib/components/BodyMap.svelte (drawing, sites positions); ui/src/lib/dose.ts (positions)
+- **Resolution:** Built. The circles keep 44 px at 200 % text, so they do not touch there either.
 - **Screens:** [Injection sites](screens/sites/README.md), [Injection sites, none used yet](screens/sites-unused/README.md), [Injection sites, all switched off, refused](screens/sites-refused/README.md), [Log dose sheet](screens/dose-log/README.md), [Log dose sheet, several medications](screens/dose-log-several/README.md), [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md), [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md), [Edit dose sheet](screens/dose-edit/README.md)
 
 ### GB-09
@@ -244,12 +248,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-10
 
-**Home is one column on a desktop, against its page spec** · layout · this repository · **open**
+**Home is one column on a desktop, against its page spec** · layout · this repository · **fixed**
 
 - **Seen:** At 1280 and 1920 px Home is a 720 px column against the side navigation with nothing to its right, 1,795 px high at 1280 px. home.md: "Wide layout: left = Next dose, Suggested site, Latest entries; right = Estimated level, Weight, Today". The level chart uses about half of its card.
 - **Why it matters:** The page made for one look needs two and a half screens of scrolling beside an empty half. DESIGN 2.1 (owner decision) sets two 448 px columns from 1280 px, as Weight, Level and Timeline have.
 - **Fix:** The block of Weight on Home: xl:mx-auto xl:w-230 and a two-column grid. Estimated level, Weight and Today stand in one wrapper that takes column 2 and spans the rows of column 1; the last of those rows is 1fr, so the taller column opens no gap in the other. The source order stays that of home.md, so a phone and a screen reader get Next dose, Suggested site, the wrapper, Latest entries. One column below 1280 px. The welcome form keeps the left column.
 - **Code:** ui/src/routes/(app)/+page.svelte:17
+- **Resolution:** Built as written.
 - **Screens:** [Home](screens/home/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Home, several medications, a dose due and a question](screens/home-busy/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Home, no medication yet](screens/home-no-medication/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Home, a medication without a schedule](screens/home-no-schedule/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Home, what the first screen holds](screens/home-first-view/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Home after logging a dose, with the toast](screens/dose-logged-toast/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Toast: Dose skipped](screens/dose-toast-skipped/README.md) (desktop-1280-light), [Toast: Answer saved](screens/dose-toast-answer/README.md) (desktop-1280-light)
 
 ### GB-11
@@ -265,22 +270,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-12
 
-**On a phone and a tablet the tables of Insights hide the figures they are for** · layout · this repository · **open**
+**On a phone and a tablet the tables of Insights hide the figures they are for** · layout · this repository · **fixed**
 
 - **Seen:** By dose shows 328 of 716 px: Amount, Dates, Doses, Weeks and the first letters of Weight. Change, Per week and the bars are off screen; By injection site shows 328 of 687 px and hides the side effects. At 768 px 481 of 716 px show and Change is cut. Nothing shows that the tables scroll. Dates breaks into four lines, "24 / Sept / – 22 / Oct".
 - **Why it matters:** What changed on which dose is the question Insights answers. On a phone, the main device, the answer looks missing.
 - **Fix:** Below 1024 px draw each row as a block: "1.7 mg" and its dates as the heading, then "8 doses in 8.9 weeks", "92.6 kg → 88.2 kg", "−4.4 kg · −0.5 kg per week". By injection site: the name, "2 injections · last 13 Nov", then the side effects. The table stays from 1024 px, where it fits.
 - **Code:** ui/src/routes/(app)/insights/+page.svelte:85-150
+- **Resolution:** Built, with a block per row below 1024 px and the table from there.
 - **Screens:** [Insights](screens/insights/README.md) (phone-360-light, phone-390-light, phone-390-dark, tablet-768-light), [Insights, since the start](screens/insights-since-start/README.md) (phone-360-light, phone-390-light, phone-390-dark, tablet-768-light), [Insights, several medications](screens/insights-several/README.md) (phone-360-light, phone-390-light, phone-390-dark, tablet-768-light)
 
 ### GB-13
 
-**Erase does not offer a copy first** · content · this repository · **open**
+**Erase does not offer a copy first** · content · this repository · **fixed**
 
 - **Seen:** erase.md sets "Want a copy first? [ Export my data ]" between the text and the username. The page goes from "Ask an administrator to disable it" straight to the username field.
 - **Why it matters:** Everything a person recorded goes for good, and this line is the only safeguard the design planned for someone who still needs it.
 - **Fix:** Add the line as the page spec words it, the button as an outline link to /export.
 - **Code:** ui/src/routes/(app)/profile/erase/+page.svelte (before the form)
+- **Resolution:** Built as written.
 - **Screens:** [Erase everything I recorded](screens/erase/README.md), [Erase everything I recorded, wrong username](screens/erase-refused/README.md), [Erase everything I recorded, single sign-on did not confirm](screens/erase-sso-failed/README.md)
 
 ### GB-51
@@ -363,12 +370,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-14
 
-**Pages start at two different left edges on a desktop** · consistency · this repository · **open**
+**Pages start at two different left edges on a desktop** · consistency · this repository · **fixed**
 
 - **Seen:** At 1280 px Home, Medications, Intake, Injection sites, Notifications, Profile and Erase start at 241 px; Timeline, Weight, Estimated level, Insights, Side effects, Recap and Export at 293 px. At 1920 px the step is 372 px. Inside a page the widths differ too: on Export the fields end at 720 px in a card of 920, on Side effects the entries are 720 px wide and the button above them ends at 920.
 - **Why it matters:** The title jumps sideways with almost every click in the navigation, and the app looks like two.
 - **Fix:** One block for every page: 920 px centred from 1280 px (DESIGN 2.1). Lists and forms take its left column or 720 px of it.
 - **Code:** max-w-180 without xl:mx-auto xl:w-230 in ui/src/routes/(app)/+page.svelte, medications, intake, sites, notifications, profile, side-effects/names, manage/erase; max-w-180 inside ui/src/routes/(app)/export and side-effects
+- **Resolution:** Built as written.
 - **Screens:** [Home](screens/home/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Medications](screens/medications/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Intake](screens/intake/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Injection sites](screens/sites/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Notifications, off on this device](screens/notifications-off/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Profile](screens/profile/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Erase everything I recorded](screens/erase/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Your own names](screens/side-effect-names/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Erase a record](screens/manage-erase/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Export](screens/export/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Side effects](screens/side-effects/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light)
 
 ### GB-15
@@ -403,22 +411,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-18
 
-**Chart labels run into each other and out of the chart** · visual · this repository · **open**
+**Chart labels run into each other and out of the chart** · visual · this repository · **fixed**
 
 - **Seen:** On Weight over six months "0.25 mg" and "0.5 mg" are printed over each other. "Goal 82 kg" is crossed by the weight line. On Level over three months "Planned" is cut to "Plar" at every width. The dose steps differ only by shades of grey that are close to each other.
 - **Why it matters:** The labels carry the meaning, because colour alone must not (spec 9.2). A label that cannot be read leaves only the grey.
 - **Fix:** Leave out a dose label that would touch the one before it and let the legend carry it, or put it on a second line. Give the goal label a card-coloured backing and place it on the side where the line is not. End-align "Planned" when less than its width is left.
 - **Code:** ui/src/lib/components/WeightChart.svelte:52-57,95-135; ui/src/lib/components/LevelChart.svelte
+- **Resolution:** Built the other way that the fix names: every dose change keeps its label (spec 9.2), and one that would touch another goes a line down. The chart grows by those lines.
 - **Screens:** [Weight, six months](screens/weight-six-months/README.md), [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md), [Estimated level, three months with side effects](screens/level-side-effects/README.md)
 
 ### GB-19
 
-**Small tables wrap or cut their last column on a phone** · layout · this repository · **open**
+**Small tables wrap or cut their last column on a phone** · layout · this repository · **fixed**
 
 - **Seen:** Chart data on Weight shows 328 of 394 px and cuts "1.7 mg"; "89.2 kg" wraps, so rows change height. Last 7 days on Intake writes "580 of 2200 ml" in four lines, 97 px a row, and scrolls sideways at 360 px.
 - **Why it matters:** These tables are the charts' numbers as text, which the product promises on the same page.
 - **Fix:** Put the unit and the target in the column heading ("Weight, kg", "Water, of 2200 ml"), dates without the year when it is this year, and cells that do not wrap. All four columns then fit 328 px.
 - **Code:** ui/src/routes/(app)/weight/+page.svelte (Chart data); ui/src/routes/(app)/intake/+page.svelte (Last 7 days); ui/src/routes/(app)/level/+page.svelte (Chart data)
+- **Resolution:** Built, with the unit in the headings. Stones and pounds stand in the cells. The table of the level chart still scrolls sideways on a phone.
 - **Screens:** [Weight, chart data open](screens/weight-data/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Intake](screens/intake/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Estimated level, how it is worked out and the chart data](screens/level-worked-out/README.md) (phone-360-light, phone-390-light, phone-390-dark)
 
 ### GB-20
@@ -433,22 +443,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-21
 
-**Every row carries the full date with the year** · content · this repository · **open**
+**Every row carries the full date with the year** · content · this repository · **fixed**
 
 - **Seen:** Latest entries on Home reads "23 Dec 2026 09:25" five times, for today. Weight and Side effects do the same for every entry, and because the dates differ in length the values do not line up. Beside a long medication the date breaks into three lines, "22 Dec / 2026 / 19:00" (home-busy).
 - **Why it matters:** The part that differs is at the end of the longest text in the row. On Home the question is whether today's dose is in.
 - **Fix:** Today and Yesterday as words with the time, "18 Dec 17:07" within this year, the year only for older entries. A fixed width with tabular figures for the date, so that values start on one line. The date does not wrap and does not shrink.
 - **Code:** ui/src/routes/(app)/+page.svelte (Latest entries); ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/side-effects/+page.svelte
+- **Resolution:** Built as written.
 - **Screens:** [Home](screens/home/README.md), [Weight](screens/weight/README.md), [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md), [Side effects](screens/side-effects/README.md), [Side effects, all](screens/side-effects-all/README.md), [Home, several medications, a dose due and a question](screens/home-busy/README.md) (phone-360-light, phone-390-light, phone-390-dark)
 
 ### GB-22
 
-**Rows that open an entry do not look as if they did** · usability · this repository · **open**
+**Rows that open an entry do not look as if they did** · usability · this repository · **fixed**
 
 - **Seen:** Entries on Timeline, Home, Weight, Side effects and Intake are plain lines of text. They are links to the edit form, but only an underline on hover says so. weight.md and side-effects.md draw a "›" at the end of each row.
 - **Why it matters:** This is the only way to correct or delete an entry, and a phone has no hover. Someone who recorded a wrong dose finds no Edit anywhere.
 - **Fix:** A muted chevron at the end of each row, one shared row component for the five lists, and the hover fill of --accent in place of the underline.
 - **Code:** ui/src/routes/(app)/timeline/+page.svelte:92-140; ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/side-effects/+page.svelte; ui/src/routes/(app)/intake/+page.svelte; ui/src/routes/(app)/+page.svelte
+- **Resolution:** Built. At 200 % text the time stands above what was logged.
 - **Screens:** [Timeline](screens/timeline/README.md), [Home](screens/home/README.md), [Weight](screens/weight/README.md), [Side effects](screens/side-effects/README.md), [Intake](screens/intake/README.md)
 
 ### GB-23
@@ -463,12 +475,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-24
 
-**"No medications yet." stands above a list of archived ones** · content · this repository · **open**
+**"No medications yet." stands above a list of archived ones** · content · this repository · **fixed**
 
 - **Seen:** After the only medication is archived the page says "No medications yet." and, right below, "Archived: Mounjaro · 2 doses".
 - **Why it matters:** "Yet" is untrue for someone who has taken one for months.
 - **Fix:** With an archive the card says "No active medications."
 - **Code:** ui/src/routes/(app)/medications/+page.svelte (empty card)
+- **Resolution:** Built as written.
 - **Screens:** [Toast: Medication archived](screens/medication-toast-archived/README.md)
 
 ### GB-25
@@ -493,12 +506,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-27
 
-**Log dose does not say of what** · content · this repository · **open**
+**Log dose does not say of what** · content · this repository · **fixed**
 
 - **Seen:** With one medication its field is hidden, as dose.md asks, and the form shows "Log dose, Amount 1.7, In mg". The name appears nowhere in the sheet or on the page.
 - **Why it matters:** The form records a drug and an amount, and shows only the amount. After a change of medication there is nothing to check it against.
 - **Fix:** One line under the title: "Wegovy · injection", the look Edit medication already has.
 - **Code:** ui/src/lib/components/DoseForm.svelte:58-60
+- **Resolution:** Built as written.
 - **Screens:** [Log dose sheet](screens/dose-log/README.md), [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md), [Edit dose sheet](screens/dose-edit/README.md), [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md), [Log dose from Timeline, refused in the sheet](screens/dose-log-refused-sheet/README.md)
 
 ### GB-28
@@ -523,22 +537,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-30
 
-**Profile explains the time zone and the units after the daily targets** · content · this repository · **open**
+**Profile explains the time zone and the units after the daily targets** · content · this repository · **fixed**
 
 - **Seen:** "Future doses keep their clock time in the new time zone." and "Your entries are kept exactly as you typed them and shown in the new unit." stand under Water (ml). On a phone the first is 1,420 px below the time zone, the second 800 px below the units. Under the time zone Profile says "You can change it later in Profile."
 - **Why it matters:** Someone who changes the time zone decides without the one sentence that matters. profile.md puts each beside its change.
 - **Fix:** Move each sentence under its field, and drop "You can change it later in Profile." on Profile itself; Welcome keeps it.
 - **Code:** ui/src/routes/(app)/profile/+page.svelte; ui/src/lib/components/ProfileFields.svelte
+- **Resolution:** Built as written.
 - **Screens:** [Profile](screens/profile/README.md), [Profile, maintenance on, other units](screens/profile-maintenance/README.md), [Profile, right after Save](screens/profile-saved/README.md)
 
 ### GB-31
 
-**Three choices of unit take seven rows** · layout · this repository · **open**
+**Three choices of unit take seven rows** · layout · this repository · **fixed**
 
 - **Seen:** kg, lb, st and lb, cm, ft and in, ml, US fl oz: seven 60 px rows under the grey captions Weight, Height and Water, 565 px in all, on Welcome and on Profile.
 - **Why it matters:** Half of the first form a new person sees is about units with sensible defaults, and Start is below the fold.
 - **Fix:** Lay the options of each group side by side (three columns for weight, two for the others; the rows stay 48 px or more). The captions stay as they are.
 - **Code:** ui/src/lib/components/ProfileFields.svelte
+- **Resolution:** Built as written.
 - **Screens:** [Home, first sign-in: the welcome form](screens/home-welcome/README.md), [Home, welcome form refused](screens/home-welcome-refused/README.md), [Profile](screens/profile/README.md), [Profile, refused](screens/profile-refused/README.md)
 
 ### GB-32
@@ -573,12 +589,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-35
 
-**A dose that was settled elsewhere keeps a form that cannot work** · state · this repository · **open**
+**A dose that was settled elsewhere keeps a form that cannot work** · state · this repository · **fixed**
 
 - **Seen:** "This question has lapsed, so your usual day stays." stands under "Check the fields with a message.", with both answers and Continue still there. "This dose is no longer due, so it can't be skipped." leaves Skip this dose active. Home behind still shows the old state.
 - **Why it matters:** The sentence says it is over and the buttons say it is not. Pressing again gives the same refusal.
 - **Fix:** Show only the sentence and Close, and refresh the page behind when the sheet closes.
 - **Code:** ui/src/routes/(app)/doses/[dose]/question/+page.svelte; ui/src/routes/(app)/medications/[medication]/schedule/occurrences/[occurrence]/skip/+page.server.ts:40
+- **Resolution:** Built: the sentence and Close are all that is left. Without JavaScript the page is still a 404.
 - **Screens:** [Question sheet, answered elsewhere in the meantime](screens/question-err-lapsed/README.md), [Skip sheet, the dose is no longer due](screens/skip-err-gone/README.md)
 
 ### GB-36
@@ -593,32 +610,35 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-37
 
-**Toasts pile up on Intake and Notifications** · state · this repository · **open**
+**Toasts pile up on Intake and Notifications** · state · this repository · **fixed**
 
 - **Seen:** Two taps on +250 ml show two "Water added" toasts, one over the other. On Notifications "Reminders on" stays behind "Device removed". savedInSheet clears the old toast first; these pages do not.
 - **Why it matters:** The stack grows with each tap and covers the lower entries for six seconds after the last one.
 - **Fix:** toast.dismiss() before the toast in both handlers, best in one helper that all the app's toasts use.
 - **Code:** ui/src/routes/(app)/intake/+page.svelte:13 (quickAdd); ui/src/routes/(app)/notifications/+page.svelte (after)
+- **Resolution:** Built as written.
 - **Screens:** [Intake after a quick add of water](screens/intake-water-toast/README.md), [Toast: Device removed](screens/notifications-toast-removed/README.md), [Toast: Reminders off for this device](screens/notifications-toast-off/README.md)
 
 ### GB-38
 
-**After Add, the field still holds the name just added** · state · this repository · **open**
+**After Add, the field still holds the name just added** · state · this repository · **fixed**
 
 - **Seen:** Your own names: "Dry mouth" is in the list, the toast says "Name added", and New name still reads "Dry mouth".
 - **Why it matters:** It looks as if it had not been taken; a second tap answers "You already have this name."
 - **Fix:** Reset the form after a successful Add and leave the focus in the field.
 - **Code:** ui/src/routes/(app)/side-effects/names/+page.svelte (after)
+- **Resolution:** Built as written.
 - **Screens:** [Toast: Name added](screens/names-toast-added/README.md)
 
 ### GB-39
 
-**Remove falls onto a line of its own, indented** · layout · this repository · **open**
+**Remove falls onto a line of its own, indented** · layout · this repository · **fixed**
 
 - **Seen:** On a phone Remove stands under the name on Your own names, and on Notifications under "Safari on iPhone" but beside "Firefox on Linux". Without a border it looks like stray text, 17 px in from the edge.
 - **Why it matters:** The row changes shape with the length of a word, and it is not plain what Remove belongs to.
 - **Fix:** Remove keeps its word, as DESIGN 4.5 asks for a destructive action, and becomes an outline button in a fixed place. On Notifications each row is a grid of 1fr and auto: the device on the left, Remove at the end of the row at every width. On Your own names the field and Rename share a line and Remove stands under them at the left edge, in every row.
 - **Code:** ui/src/routes/(app)/side-effects/names/+page.svelte:30-60; ui/src/routes/(app)/notifications/+page.svelte:108-118
+- **Resolution:** Built as written.
 - **Screens:** [Your own names](screens/side-effect-names/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Toast: Name added](screens/names-toast-added/README.md) (phone-390-light, phone-390-dark), [Your own names, thirty names, the most allowed](screens/names-err-limit/README.md) (phone-390-light, phone-390-dark), [Your own names, a name used twice](screens/names-err-duplicate/README.md) (phone-390-light, phone-390-dark), [Notifications, off on this device](screens/notifications-off/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Notifications, an eleventh device, refused by the server](screens/notifications-err-limit/README.md) (phone-390-light, phone-390-dark), [Notifications, blocked by the browser](screens/notifications-blocked/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Notifications, just turned on](screens/notifications-on/README.md) (phone-360-light, phone-390-light, phone-390-dark)
 
 ### GB-40
@@ -633,12 +653,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-41
 
-**Four empty pages stop without a next step or a word** · content · this repository · **open**
+**Four empty pages stop without a next step or a word** · content · this repository · **fixed**
 
 - **Seen:** Timeline says "Nothing logged yet" under a full set of filters, Recap "Log a dose and a weight to see your recap." without a button, Injection sites "You have no injections" as one bare line. Weight, Side effects, Medications and Level each offer the next step. Your own names shows the field New name and nothing above it.
 - **Why it matters:** A new person arrives here by looking around, and the pages lead nowhere.
 - **Fix:** Timeline: Log dose, or Add medication when there is none, and no filters until something is logged. Recap: Log dose and Add weight. Injection sites: the dashed card of the others with Add medication. Your own names: "No names of your own yet." above the field.
 - **Code:** ui/src/routes/(app)/timeline/+page.svelte:86-90; ui/src/routes/(app)/recap/+page.svelte:33; ui/src/routes/(app)/sites/+page.svelte; ui/src/routes/(app)/side-effects/names/+page.svelte:27
+- **Resolution:** Built as written.
 - **Screens:** [Timeline, nothing logged yet](screens/timeline-empty/README.md), [Recap, too little to recap](screens/recap-empty/README.md), [Injection sites, no injections](screens/sites-no-injection/README.md), [Your own names, none yet](screens/side-effect-names-empty/README.md)
 
 ### GB-42
@@ -805,22 +826,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-74
 
-**"Planned" is drawn for a medication that has no schedule** · visual · this repository · **open**
+**"Planned" is drawn for a medication that has no schedule** · visual · this repository · **fixed**
 
 - **Seen:** Home says "Ozempic · No schedule" and right below draws a dashed curve to 30 December under the word "Planned". On Level a medication without a schedule gets the dashed part too as soon as another one has a schedule (read in the code).
 - **Why it matters:** Nothing is planned. Spec 8.2 gives planned points to a curve with a schedule, level.md says that a paused one has no planned part.
 - **Fix:** Without an active schedule the curve ends at now, on Home and on Level. When no curve has a plan, the time axis ends at now too, so no half of the chart is empty, and the now line and the word "Planned" are left out.
 - **Code:** api/internal/service/levels.go:386-408 (homeLevel, usualIntervalDay) and level.Series; ui/src/lib/components/LevelChart.svelte
+- **Resolution:** Built in the API: the curve of a medication without a running schedule ends at now.
 - **Screens:** [Home after logging a dose, with the toast](screens/dose-logged-toast/README.md)
 
 ### GB-75
 
-**On the right half of the weight chart a dose label stands over the period before it** · visual · this repository · **open**
+**On the right half of the weight chart a dose label stands over the period before it** · visual · this repository · **fixed**
 
 - **Seen:** A label right of the middle is written to the left of its line. "2.5 mg" stands over the points the legend calls "Before the first dose", "5 mg" over those of 2.5 mg, and over six months "1.7 mg" over those of 1 mg.
 - **Why it matters:** The label names the wrong dose for the points under it, and which weight belongs to which dose is what the chart is for.
 - **Fix:** A label always starts at its line and runs to the right. Where the next label or the edge leaves no room, it is left out and the legend carries it (GB-18).
 - **Code:** ui/src/lib/components/WeightChart.svelte (the anchor of the dose labels, x > W / 2)
+- **Resolution:** Built as written.
 - **Screens:** [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md), [Weight, six months](screens/weight-six-months/README.md)
 
 ### GB-79
@@ -948,22 +971,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-44
 
-**A toast does not always repeat the name of the action** · content · this repository · **open**
+**A toast does not always repeat the name of the action** · content · this repository · **fixed**
 
 - **Seen:** Log dose answers "Dose logged" and Add weight "Weight added", but Log side effect answers "Side effect saved". Rename answers "Name renamed".
 - **Why it matters:** DESIGN 9.2: an action keeps one name through the flow.
 - **Fix:** "Side effect logged" (and "Side effects logged"), and "Name changed".
 - **Code:** ui/src/routes/(app)/side-effects/new/+page.svelte:19; ui/src/routes/(app)/side-effects/names/+page.svelte (messageOf)
+- **Resolution:** Built as written.
 - **Screens:** [Toast: Side effect saved, after logging one](screens/side-effect-toast-logged/README.md), [Toast: Side effects saved, after logging two](screens/side-effect-toast-several/README.md), [Toast: Name renamed](screens/names-toast-renamed/README.md)
 
 ### GB-45
 
-**Dots are left over where a row wraps** · visual · this repository · **open**
+**Dots are left over where a row wraps** · visual · this repository · **fixed**
 
 - **Seen:** On a phone the second line of each site starts with "· last used", and each side effect leaves a "·" at the end of its date.
 - **Why it matters:** The dot parts two things on one line. At the start or the end of a line it looks like a mistake, in every row of two pages.
 - **Fix:** Below 768 px put the parts in two blocks without a dot between them; keep the dot within a block.
 - **Code:** ui/src/routes/(app)/sites/+page.svelte (list); ui/src/routes/(app)/side-effects/+page.svelte (entries)
+- **Resolution:** Built as written.
 - **Screens:** [Injection sites](screens/sites/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Injection sites, all switched off, refused](screens/sites-refused/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Side effects](screens/side-effects/README.md) (phone-360-light, phone-390-light, phone-390-dark, tablet-768-light), [Side effects, all](screens/side-effects-all/README.md) (phone-360-light, phone-390-light, phone-390-dark, tablet-768-light)
 
 ### GB-46
@@ -978,22 +1003,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-47
 
-**Straight and typographic apostrophes are mixed** · content · this repository · **open**
+**Straight and typographic apostrophes are mixed** · content · this repository · **fixed**
 
 - **Seen:** Two sentences use ’ ("This dose is no longer due, so it can’t be skipped."), about 25 use ' ("The date can't be before 2000."), and A reminder says "Dose due" has straight quotes.
 - **Why it matters:** DESIGN 9.6 asks for typographic ones.
 - **Fix:** Replace them in the app's copy in one change, with a test that finds a straight one in visible text.
 - **Code:** visible strings in ui/src/
+- **Resolution:** Built in the app’s pages. No word of a fixed sentence changes. "Dose due" keeps the straight quotation marks of its page spec, and the text of the PDF is unchanged.
 - **Screens:** [Skip sheet, the dose is no longer due](screens/skip-err-gone/README.md), [Add weight sheet, a date before 2000](screens/weight-err-early/README.md), [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md), [Notifications, off on this device](screens/notifications-off/README.md)
 
 ### GB-48
 
-**The list of medications mixes brands with lower-case substances** · content · this repository · **open**
+**The list of medications mixes brands with lower-case substances** · content · this repository · **fixed**
 
 - **Seen:** Between "Wegovy (semaglutide, injection)" and "Mounjaro (tirzepatide, injection)" stands "semaglutide (injection)", and so for the other substances. Nothing says when to pick that line.
 - **Why it matters:** It looks like a slip in the list, and someone with a generic or compounded product cannot tell that it is meant for them.
 - **Fix:** "Semaglutide, no brand (injection)", after the brands of the same substance.
 - **Code:** the choices of ui/src/routes/(app)/medications/new/+page.server.ts
+- **Resolution:** Built as written.
 - **Screens:** [Add medication sheet](screens/medication-add/README.md), [Add medication, as a page (no-JS route)](screens/medication-add-page/README.md), [Add medication sheet, nothing chosen](screens/medication-err-none/README.md)
 
 ### GB-67
@@ -1020,32 +1047,35 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-76
 
-**Times break inside the number at 320 px** · layout · this repository · **open**
+**Times break inside the number at 320 px** · layout · this repository · **fixed**
 
 - **Seen:** On Timeline a long row squeezes its time: "08:4 / 7", "18:2 / 0". 320 px is also what a 1280 px window shows at 400 % zoom.
 - **Why it matters:** A time in two pieces has to be put together again.
 - **Fix:** whitespace-nowrap and shrink-0 on the time.
 - **Code:** ui/src/routes/(app)/timeline/+page.svelte (the time of a row)
+- **Resolution:** Built as written.
 - **Screens:** [Timeline](screens/timeline/README.md) (reflow-320-light)
 
 ### GB-77
 
-**The dates under the level chart can be a day off** · content · this repository · **open**
+**The dates under the level chart can be a day off** · content · this repository · **fixed**
 
 - **Seen:** The chart writes the dates of its axis in UTC, while the figures of the page use the person's time zone. Read in the code; on this bench the two are close enough that no picture shows a difference.
 - **Why it matters:** West or east of Greenwich the axis can name the day before or after the dose above it.
 - **Fix:** Pass the person's time zone to the chart. The dates of the weight chart are calendar days and stay as they are.
 - **Code:** ui/src/lib/components/LevelChart.svelte:76-77 (fmtDate)
+- **Resolution:** Built as written.
 - **Screens:** [Estimated level](screens/level/README.md)
 
 ### GB-78
 
-**Your devices does not mark the device in the person's hand** · usability · this repository · **open**
+**Your devices does not mark the device in the person's hand** · usability · this repository · **fixed**
 
 - **Seen:** With reminders on, "This device" says On with Turn off, and the list below holds the same browser again with Remove, which does the same. Nothing says that the two are one.
 - **Why it matters:** Someone who tidies the list turns off the reminders of the device in use.
 - **Fix:** The row says "This device", as the list on Account does, and its button is the Turn off above; Remove stands on the other rows only.
 - **Code:** ui/src/routes/(app)/notifications/+page.svelte:108-118
+- **Resolution:** Built, but Remove stays on the row of the device in the person’s hand, as its page spec draws it (owner, 2026-12-23).
 - **Screens:** [Notifications, just turned on](screens/notifications-on/README.md)
 
 ### GB-83

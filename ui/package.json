@@ -18,6 +18,7 @@
 		"@connectrpc/connect": "2.3.0",
 		"@hom3lab/tenant-kit-server": "1.4.1",
 		"@hom3lab/tenant-kit-ui": "1.4.1",
+		"@lucide/svelte": "1.75.0",
 		"@playwright/test": "1.65.1",
 		"@sveltejs/adapter-node": "6.0.4",
 		"@sveltejs/kit": "3.3.1",

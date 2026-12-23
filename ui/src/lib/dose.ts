@@ -66,6 +66,10 @@ export type SiteView = {
 	next: boolean;
 };
 
+const parts = (s: SiteView) => [s.label, s.lastUsed ? `last used ${s.lastUsed}` : 'not used yet', ...(s.next ? ['Next'] : [])];
+
 /** A site's full name and use: "Left thigh, last used 15 Dec 2026, Next" (the dose page spec's accessible names). */
-export const siteName = (s: SiteView) =>
-	`${s.label}, ${s.lastUsed ? `last used ${s.lastUsed}` : 'not used yet'}${s.next ? ', Next' : ''}`;
+export const siteName = (s: SiteView) => parts(s).join(', ');
+
+/** The same as a line of text: "Left thigh · last used 15 Dec 2026 · Next". */
+export const siteLine = (s: SiteView) => parts(s).join(' · ');

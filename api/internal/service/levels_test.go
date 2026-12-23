@@ -379,6 +379,51 @@ func TestHomeLevel(t *testing.T) {
 	near(t, "Home's now", c.GetNowMinor(), want(t, "semaglutide-injection", []level.Dose{{At: taken, AmountMinor: 1000}}, now))
 }
 
+// lastSample is where a curve ends and whether that end is planned.
+func lastSample(t *testing.T, c *apiv1.LevelCurve) *apiv1.LevelSample {
+	t.Helper()
+	if len(c.GetSamples()) == 0 {
+		t.Fatalf("curve %q has no samples", c.GetKey())
+	}
+	return c.GetSamples()[len(c.GetSamples())-1]
+}
+
+func TestLevelsWithoutAScheduleACurveEndsAtNow(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	weekly := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	put(t, e, tk, putReq(weekly.GetId(), 7, now.Format(time.DateOnly), "09:00", step(250, 0)))
+	logDose(t, e, tk, doseAt(weekly.GetId(), now.Add(-24*time.Hour), 250, apiv1.Site_SITE_THIGH_LEFT))
+	free := addMed(t, e, tk, catalogMed("tirzepatide-injection", "Mounjaro"))
+	logDose(t, e, tk, doseAt(free.GetId(), now.Add(-48*time.Hour), 2500, apiv1.Site_SITE_THIGH_RIGHT))
+	for name, s := range map[string]*apiv1.LevelSeries{
+		"Level": levels(t, e, tk, apiv1.LevelRange_LEVEL_RANGE_TWO_WEEKS), "Home": home(t, e, tk).GetLevel()} {
+		if last := lastSample(t, curveOf(t, s, "semaglutide-injection")); !last.GetPlanned() || !last.GetAt().AsTime().Equal(s.GetTo().AsTime()) {
+			t.Errorf("%s: the scheduled curve ends at %v, planned %v; want the window's end, planned", name, last.GetAt().AsTime(), last.GetPlanned())
+		}
+		if last := lastSample(t, curveOf(t, s, "tirzepatide-injection")); last.GetPlanned() || !last.GetAt().AsTime().Equal(now) {
+			t.Errorf("%s: the curve with no schedule ends at %v, planned %v; want now, recorded", name, last.GetAt().AsTime(), last.GetPlanned())
+		}
+	}
+}
+
+func TestHomeLevelWithoutAScheduleEndsAtNow(t *testing.T) {
+	now := utc("2026-12-16 12:00")
+	e, _, tk := weightEnv(t, now, "UTC")
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	logDose(t, e, tk, doseAt(med.GetId(), now.Add(-48*time.Hour), 1000, apiv1.Site_SITE_THIGH_LEFT))
+	s := home(t, e, tk).GetLevel()
+	if got := now.Sub(s.GetFrom().AsTime()); got != 7*24*time.Hour {
+		t.Errorf("Home's window starts %v before now, want the usual interval", got)
+	}
+	if !s.GetTo().AsTime().Equal(now) {
+		t.Errorf("Home's window ends at %v, want now with no schedule", s.GetTo().AsTime())
+	}
+	if last := lastSample(t, curveOf(t, s, "semaglutide-injection")); last.GetPlanned() {
+		t.Errorf("a planned sample at %v with no schedule", last.GetAt().AsTime())
+	}
+}
+
 func TestLevelsRefusesAnUnspecifiedRange(t *testing.T) {
 	e, _, tk := weightEnv(t, utc("2026-12-16 12:00"), "UTC")
 	_, err := e.client.GetLevels(context.Background(), as(tk, &apiv1.GetLevelsRequest{}))

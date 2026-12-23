@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-13](../../README.md#gb-13) Erase does not offer a copy first | open |
-| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
+| major | [GB-13](../../README.md#gb-13) Erase does not offer a copy first | fixed |
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
 
 ## Screenshots
 

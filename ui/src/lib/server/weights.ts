@@ -35,7 +35,7 @@ import {
 	type WeightUnitName
 } from '../weight.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
-import { formatDate, formatDay, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 
 export const massView = (m: Mass | undefined): MassView | undefined =>
 	m ? { grams: Number(m.grams), centiPounds: Number(m.centiPounds) } : undefined;
@@ -104,7 +104,7 @@ export function weightView(w: Weight, unit: WeightUnitName, zone: string) {
 		time: local.time,
 		day: local.date,
 		dayLabel: formatDay(ms, zone),
-		when: `${formatDate(ms, zone)} ${local.time}`,
+		when: formatWhen(ms, zone),
 		mcp: w.source === EntrySource.MCP
 	};
 }
@@ -224,8 +224,8 @@ export function readWeightForm(form: FormData, profileUnit: WeightUnitName, zone
 	if (!mass.ok) errors.weight = mass.error;
 	const at = zonedToMs(values.date, values.time, zone);
 	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can't be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can't be before 2000.";
+	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
+	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
 	return {

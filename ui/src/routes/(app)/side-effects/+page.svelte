@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Button, Card, cn, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import EntryList from '../../../lib/components/EntryList.svelte';
+	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
 	import { inSheet } from '../../../lib/sheet.js';
 	import { SIDE_EFFECTS_SENTENCE } from '../../../lib/sideEffects.js';
@@ -10,7 +12,7 @@
 
 <svelte:head><title>Side effects · {appName}</title></svelte:head>
 
-<div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Side effects">
 		{#snippet actions()}
 			{#if data.ever}
@@ -19,14 +21,14 @@
 		{/snippet}
 	</PageHeader>
 	{#if !data.ever}
-		<Card.Root class="max-w-180 border-dashed">
+		<Card.Root class="border-dashed">
 			<Card.Content class="flex flex-col gap-2">
 				<p>No side effects logged yet.</p>
 				<Button href="/side-effects/new" data-drawer="Log side effect" onclick={inSheet}>Log side effect</Button>
 			</Card.Content>
 		</Card.Root>
 	{:else}
-		<div class="flex max-w-180 flex-col gap-3.5">
+		<div class="flex flex-col gap-3.5">
 			<nav aria-label="Range" class="flex flex-wrap gap-1 rounded-(--radius-control) bg-muted p-1">
 				{#each data.ranges as r (r.value)}
 					<a
@@ -53,19 +55,11 @@
 					{#if data.entries.length === 0}
 						<p>No side effects in this range.</p>
 					{/if}
-					<div class="flex flex-col divide-y">
+					<EntryList>
 						{#each data.entries as s (s.id)}
-							<a
-								href="/side-effects/{s.id}"
-								data-drawer="Edit side effect"
-								onclick={inSheet}
-								class="flex min-h-14 flex-wrap items-center gap-x-3 py-2 wrap-anywhere hover:underline"
-							>
-								<span class="tabular-nums text-muted-foreground">{s.when} ·</span>
-								<span>{s.text}</span>
-							</a>
+							<EntryRow href="/side-effects/{s.id}" title="Edit side effect" time={s.when} text={s.text} />
 						{/each}
-					</div>
+					</EntryList>
 					{#if data.older}
 						<Button href={data.older} variant="ghost">Older</Button>
 					{/if}
@@ -74,7 +68,7 @@
 			<Button href={data.levelHref} variant="outline" class="h-auto min-h-11 py-2 whitespace-normal">See them on the estimated level</Button>
 		</div>
 	{/if}
-	<p class="max-w-180 text-muted-foreground">{SIDE_EFFECTS_SENTENCE}</p>
+	<p class="text-muted-foreground">{SIDE_EFFECTS_SENTENCE}</p>
 </div>
 
 <RecordSheet />

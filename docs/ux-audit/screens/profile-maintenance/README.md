@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets | open |
+| minor | [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets | fixed |
 
 ## Screenshots
 

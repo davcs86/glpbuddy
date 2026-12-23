@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-38](../../README.md#gb-38) After Add, the field still holds the name just added | open |
-| minor | [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented | open |
+| minor | [GB-38](../../README.md#gb-38) After Add, the field still holds the name just added | fixed |
+| minor | [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented | fixed |
 
 ## Screenshots
 

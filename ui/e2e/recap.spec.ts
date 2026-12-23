@@ -19,7 +19,10 @@ async function doseOn(page: Page, amount: string, days: number, site?: string) {
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
 	await page.getByLabel('Time').fill('09:00');
-	if (site) await page.getByRole('radio', { name: new RegExp(`^${site},`) }).check();
+	if (site) {
+		await page.getByText('All sites as a list').click();
+		await page.getByRole('radio', { name: new RegExp(`^${site},`) }).check();
+	}
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 }
@@ -150,7 +153,7 @@ test('a refusal comes back to the page', async ({ browser, page }) => {
 	await page.goto('/recap?pdf=running');
 	await expect(page.getByText('Another export is being made. Try again in a moment.')).toBeVisible();
 	await page.goto('/recap?pdf=failed');
-	await expect(page.getByText("Couldn't make the PDF. Try again in a moment.")).toBeVisible();
+	await expect(page.getByText("Couldn’t make the PDF. Try again in a moment.")).toBeVisible();
 	for (const reason of ['anything', 'constructor', '__proto__']) {
 		const res = await page.goto(`/recap?pdf=${reason}`);
 		expect(res?.status()).toBe(200);

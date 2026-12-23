@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | open |
+| major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | fixed |
 | polish | [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice | open |
 
 ## Screenshots

@@ -1,11 +1,11 @@
 import type { LevelCurve, LevelSeries, LevelSideEffects } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatLevel } from '../level.js';
 import { effectLabel } from '../sideEffects.js';
-import { formatDate, msOf } from './records.js';
+import { formatDate, formatShortDate, msOf } from './records.js';
 import { sideEffectView } from './sideEffects.js';
 
-/** A highest or lowest estimate: the amount in the medication's unit and the day it falls on. */
-export type ExtremeView = { amount: string; on: string };
+/** A highest or lowest estimate: the amount in the medication's unit and the day it falls on, whole and for the table. */
+export type ExtremeView = { amount: string; on: string; day: string };
 
 /** One curve as the level page and Home's card show it: its numbers as text, and the points the SVG draws. */
 export type CurveView = {
@@ -32,6 +32,8 @@ export type CurveView = {
 
 /** The level series as a page shows it, with the fixed sentences of design spec 8.4. */
 export type LevelView = {
+	/** The person's time zone, for the dates under the chart. */
+	zone: string;
 	from: number;
 	to: number;
 	now: number;
@@ -48,7 +50,7 @@ function curveView(c: LevelCurve, zone: string, version: number): CurveView {
 	const highest = points.reduce((hi, p) => Math.max(hi, p.value), 0);
 	const amount = (minor: number) => formatLevel(minor, c.unit);
 	const extreme = (at: number | undefined, value: number | undefined): ExtremeView | null =>
-		at === undefined || value === undefined ? null : { amount: amount(value), on: formatDate(at, zone) };
+		at === undefined || value === undefined ? null : { amount: amount(value), on: formatDate(at, zone), day: formatShortDate(at, zone) };
 	const source = c.custom
 		? 'Your own values.'
 		: `Source: ${c.halfLifeCitation?.document ?? ''}, ${c.halfLifeCitation?.section ?? ''}, revised ${
@@ -85,6 +87,7 @@ function curveView(c: LevelCurve, zone: string, version: number): CurveView {
 export function levelView(s: LevelSeries | undefined, zone: string): LevelView | null {
 	if (!s) return null;
 	return {
+		zone,
 		from: msOf(s.from) ?? 0,
 		to: msOf(s.to) ?? 0,
 		now: msOf(s.now) ?? 0,

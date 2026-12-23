@@ -2,7 +2,7 @@
 	import type { Component } from 'svelte';
 	import { page } from '$app/state';
 	import { FormSheet } from '@hom3lab/tenant-kit-ui';
-	import { answerFor, openSheet } from '../sheet.js';
+	import { answerFor, openSheet, refreshStale } from '../sheet.js';
 	import NewMedication from '../../routes/(app)/medications/new/+page.svelte';
 	import EditMedication from '../../routes/(app)/medications/[medication]/+page.svelte';
 	import NewDose from '../../routes/(app)/doses/new/+page.svelte';
@@ -40,6 +40,9 @@
 
 	const open = $derived(openSheet());
 	const Form = $derived(open ? forms.find(([re]) => re.test(open.href))?.[1] : undefined);
+	$effect(() => {
+		if (!open) refreshStale();
+	});
 </script>
 
 {#if open && Form}

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import EntryList from '../../lib/components/EntryList.svelte';
+	import EntryRow from '../../lib/components/EntryRow.svelte';
 	import LevelChart from '../../lib/components/LevelChart.svelte';
 	import ProfileFields from '../../lib/components/ProfileFields.svelte';
 	import RecordSheet from '../../lib/components/RecordSheet.svelte';
@@ -14,7 +16,7 @@
 
 <svelte:head><title>{appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none">
 	{#if data.mode === 'manager'}
 		<PageHeader title={appName} description={signedIn} />
 		<Card.Root>
@@ -33,222 +35,211 @@
 			</Card.Content>
 		</Card.Root>
 		<form method="POST" action="?/welcome" class="flex max-w-112 flex-col gap-3.5" novalidate>
-			<ProfileFields values={form?.values ?? empty} errors={form?.errors} zones={data.zones} guessZone />
+			<ProfileFields values={form?.values ?? empty} errors={form?.errors} zones={data.zones} welcome />
 			<Button type="submit" size="lg">Start</Button>
 		</form>
 	{:else}
 		<PageHeader title="Home" description={signedIn} />
-		{#if data.questions.length > 0}
-			<Card.Root>
-				<Card.Header><Card.Title level={2}>{QUESTION_TITLE}</Card.Title></Card.Header>
-				<Card.Content class="flex flex-col gap-3.5">
-					{#each data.questions as q (q.id)}
-						<div class="flex flex-col gap-2">
-							<p>
-								Your dose on {q.date} was {q.words} than planned. Keep your usual day, or count from that dose?
-							</p>
-							<Button href="/doses/{q.id}/question" variant="outline" data-drawer={QUESTION_TITLE} onclick={inSheet}>
-								Answer
-							</Button>
-						</div>
-					{/each}
-				</Card.Content>
-			</Card.Root>
-		{/if}
-		{#if data.nextDoses.length > 0}
-			<Card.Root>
-				<Card.Header><Card.Title level={2}>Next dose</Card.Title></Card.Header>
-				<Card.Content class="flex flex-col divide-y">
-					{#each data.nextDoses as n, i (n.medicationId)}
-						<div class="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0">
-							<p class="wrap-anywhere">
-								<span class="font-semibold">{n.name}</span>{n.next ? ` · ${n.next.amount}` : ''}
-							</p>
-							{#if n.next}
-								<p>{n.next.line}</p>
-							{:else if n.paused}
-								<p>Paused</p>
-							{:else if !n.scheduled}
-								<p>No schedule</p>
-							{/if}
-							<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
-								<Button
-									href="/doses/new?medication={n.medicationId}"
-									variant={i === 0 ? 'default' : 'outline'}
-									data-drawer="Log dose"
-									onclick={inSheet}
-								>
-									Log dose<span class="sr-only"> {n.name}</span>
-								</Button>
-								{#if n.next}
-									<Button
-										href="/medications/{n.medicationId}/schedule/occurrences/{n.next.id}/skip"
-										variant="outline"
-										data-drawer="Skip this dose"
-										onclick={inSheet}
-									>
-										Skip this dose<span class="sr-only"> {n.name}</span>
-									</Button>
-								{:else if !n.scheduled}
-									<Button
-										href="/medications/{n.medicationId}/schedule"
-										variant="outline"
-										data-drawer="Schedule for {n.name}"
-										onclick={inSheet}
-									>
-										Set a schedule<span class="sr-only"> {n.name}</span>
-									</Button>
-								{/if}
-							</div>
-						</div>
-					{/each}
-				</Card.Content>
-			</Card.Root>
-		{/if}
-		{#if !data.hasMedication}
-			<Card.Root>
-				<Card.Content class="flex flex-col gap-2">
-					<p>Add your medication to start.</p>
-					<Button href="/medications/new" data-drawer="Add medication" onclick={inSheet}>
-						Add your medication
-					</Button>
-				</Card.Content>
-			</Card.Root>
-		{/if}
-		{#if data.suggested}
-			<Card.Root>
-				<Card.Header><Card.Title level={2}>Suggested site</Card.Title></Card.Header>
-				<Card.Content class="flex flex-col gap-2">
-					<p>
-						<span class="font-semibold">{data.suggested.label}</span> ·
-						{data.suggested.lastUsed ? `last used ${data.suggested.lastUsed}` : 'not used yet'}
-					</p>
-					<Button href="/sites" variant="outline">See all sites</Button>
-				</Card.Content>
-			</Card.Root>
-		{/if}
-		{#if data.level && data.level.curves.length > 0}
-			<Card.Root>
-				<Card.Header><Card.Title level={2}>Estimated level now</Card.Title></Card.Header>
-				<Card.Content class="flex flex-col gap-2">
-					<div id="home-level" class="flex flex-col gap-1">
-						{#each data.level.curves as c (c.key)}
-							<p>{c.now}</p>
-						{/each}
-					</div>
-					<LevelChart
-						from={data.level.from}
-						to={data.level.to}
-						now={data.level.now}
-						curves={data.level.curves}
-						percent={data.level.percent}
-						label="Estimated level over the last interval and the next"
-						describedby="home-level"
-						compact
-					/>
-					<p class="text-muted-foreground">{data.level.disclaimer}</p>
-					{#if data.level.customDisclaimer}
-						<p class="text-muted-foreground">{data.level.customDisclaimer}</p>
-					{/if}
-					<Button href="/level" variant="outline">Estimated level</Button>
-				</Card.Content>
-			</Card.Root>
-		{/if}
-		<Card.Root>
-			<Card.Header><Card.Title level={2}>Weight</Card.Title></Card.Header>
-			<Card.Content class="flex flex-col gap-2">
-				{#if data.weight}
-					<p>{data.weight.latest}</p>
-					{#if data.weight.changes}
-						<p>{data.weight.changes}</p>
-					{/if}
-				{:else}
-					<p>No weight yet</p>
-				{/if}
-				<Button href="/weight/new" variant="outline" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
-			</Card.Content>
-		</Card.Root>
-		<Card.Root>
-			<Card.Header><Card.Title level={2}>Today</Card.Title></Card.Header>
-			<Card.Content class="flex flex-col gap-2">
-				{#each data.intake as row (row.kind)}
-					<div class="flex items-center justify-between gap-3">
-						<span class="min-w-0 wrap-anywhere">{row.text}</span>
-						<Button
-							href={row.href}
-							variant="outline"
-							size="icon"
-							aria-label={row.add}
-							title={row.add}
-							data-drawer={row.add}
-							onclick={inSheet}
-						>
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-								<path d="M12 5v14M5 12h14" />
-							</svg>
-						</Button>
-					</div>
-				{/each}
-			</Card.Content>
-		</Card.Root>
-		{#if data.latest.length > 0}
-			<Card.Root>
-				<Card.Header><Card.Title level={2}>Latest entries</Card.Title></Card.Header>
-				<Card.Content class="flex flex-col gap-2">
-					<div class="flex flex-col divide-y">
-						{#each data.latest as d (d.id)}
-							{#if d.kind === 'dose'}
-								<a
-									href="/doses/{d.id}"
-									data-drawer="Edit dose"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}</span>
-								</a>
-							{:else if d.kind === 'weight'}
-								<a
-									href="/weight/{d.id}"
-									data-drawer="Edit weight"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>Weight · {d.value}</span>
-								</a>
-							{:else if d.kind === 'side_effect'}
-								<a
-									href="/side-effects/{d.id}"
-									data-drawer="Edit side effect"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}</span>
-								</a>
-							{:else if d.kind === 'intake'}
-								<a
-									href="/intake/{d.id}"
-									data-drawer="Edit {d.label.toLowerCase()}"
-									onclick={inSheet}
-									class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-								>
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>{d.label} · {d.value}</span>
-								</a>
-							{:else}
-								<p class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere">
-									<span class="tabular-nums text-muted-foreground">{d.when}</span>
-									<span>Skipped · {d.medication} {d.amount}</span>
+		<!-- From xl the wrapper is column 2 and spans every row of column 1; the last row is 1fr and rows have no gap, so the
+		     taller column opens no hole in the other. -->
+		<div class="grid grid-cols-1 gap-4.5 xl:grid-cols-2 xl:grid-rows-[repeat(4,auto)_1fr] xl:gap-x-6 xl:gap-y-0 xl:*:mb-4.5">
+			{#if data.questions.length > 0}
+				<Card.Root>
+					<Card.Header><Card.Title level={2}>{QUESTION_TITLE}</Card.Title></Card.Header>
+					<Card.Content class="flex flex-col gap-3.5">
+						{#each data.questions as q (q.id)}
+							<div class="flex flex-col gap-2">
+								<p>
+									Your dose on {q.date} was {q.words} than planned. Keep your usual day, or count from that dose?
 								</p>
-							{/if}
+								<Button href="/doses/{q.id}/question" variant="outline" data-drawer={QUESTION_TITLE} onclick={inSheet}>
+									Answer
+								</Button>
+							</div>
 						{/each}
-					</div>
-					<Button href="/timeline" variant="outline">Timeline</Button>
-				</Card.Content>
-			</Card.Root>
-		{/if}
+					</Card.Content>
+				</Card.Root>
+			{/if}
+			{#if data.nextDoses.length > 0}
+				<Card.Root>
+					<Card.Header><Card.Title level={2}>Next dose</Card.Title></Card.Header>
+					<Card.Content class="flex flex-col divide-y">
+						{#each data.nextDoses as n, i (n.medicationId)}
+							<div class="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0">
+								<p class="wrap-anywhere">
+									<span class="font-semibold">{n.name}</span>{n.next ? ` · ${n.next.amount}` : ''}
+								</p>
+								{#if n.next}
+									<p>{n.next.line}</p>
+								{:else if n.paused}
+									<p>Paused</p>
+								{:else if !n.scheduled}
+									<p>No schedule</p>
+								{/if}
+								<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+									<Button
+										href="/doses/new?medication={n.medicationId}"
+										variant={i === 0 ? 'default' : 'outline'}
+										data-drawer="Log dose"
+										onclick={inSheet}
+									>
+										Log dose<span class="sr-only"> {n.name}</span>
+									</Button>
+									{#if n.next}
+										<Button
+											href="/medications/{n.medicationId}/schedule/occurrences/{n.next.id}/skip"
+											variant="outline"
+											data-drawer="Skip this dose"
+											onclick={inSheet}
+										>
+											Skip this dose<span class="sr-only"> {n.name}</span>
+										</Button>
+									{:else if !n.scheduled}
+										<Button
+											href="/medications/{n.medicationId}/schedule"
+											variant="outline"
+											data-drawer="Schedule for {n.name}"
+											onclick={inSheet}
+										>
+											Set a schedule<span class="sr-only"> {n.name}</span>
+										</Button>
+									{/if}
+								</div>
+							</div>
+						{/each}
+					</Card.Content>
+				</Card.Root>
+			{/if}
+			{#if !data.hasMedication}
+				<Card.Root>
+					<Card.Content class="flex flex-col gap-2">
+						<p>Add your medication to start.</p>
+						<Button href="/medications/new" data-drawer="Add medication" onclick={inSheet}>
+							Add your medication
+						</Button>
+					</Card.Content>
+				</Card.Root>
+			{/if}
+			{#if data.suggested}
+				<Card.Root>
+					<Card.Header><Card.Title level={2}>Suggested site</Card.Title></Card.Header>
+					<Card.Content class="flex flex-col gap-2">
+						<p>
+							<span class="font-semibold">{data.suggested.label}</span> ·
+							{data.suggested.lastUsed ? `last used ${data.suggested.lastUsed}` : 'not used yet'}
+						</p>
+						<Button href="/sites" variant="outline">See all sites</Button>
+					</Card.Content>
+				</Card.Root>
+			{/if}
+			<div class="flex min-w-0 flex-col gap-4.5 xl:col-start-2 xl:row-start-1 xl:row-end-6">
+				{#if data.level && data.level.curves.length > 0}
+					<Card.Root>
+						<Card.Header><Card.Title level={2}>Estimated level now</Card.Title></Card.Header>
+						<Card.Content class="flex flex-col gap-2">
+							<div id="home-level" class="flex flex-col gap-1">
+								{#each data.level.curves as c (c.key)}
+									<p>{c.now}</p>
+								{/each}
+							</div>
+							<LevelChart
+								zone={data.level.zone}
+								from={data.level.from}
+								to={data.level.to}
+								now={data.level.now}
+								curves={data.level.curves}
+								percent={data.level.percent}
+								label={data.level.curves.some((c) => c.points.some((p) => p.planned))
+									? 'Estimated level over the last interval and the next'
+									: 'Estimated level over the last interval'}
+								describedby="home-level"
+								compact
+							/>
+							<p class="text-muted-foreground">{data.level.disclaimer}</p>
+							{#if data.level.customDisclaimer}
+								<p class="text-muted-foreground">{data.level.customDisclaimer}</p>
+							{/if}
+							<Button href="/level" variant="outline">Estimated level</Button>
+						</Card.Content>
+					</Card.Root>
+				{/if}
+				<Card.Root>
+					<Card.Header><Card.Title level={2}>Weight</Card.Title></Card.Header>
+					<Card.Content class="flex flex-col gap-2">
+						{#if data.weight}
+							<p>{data.weight.latest}</p>
+							{#if data.weight.changes}
+								<p>{data.weight.changes}</p>
+							{/if}
+						{:else}
+							<p>No weight yet</p>
+						{/if}
+						<Button href="/weight/new" variant="outline" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
+					</Card.Content>
+				</Card.Root>
+				<Card.Root>
+					<Card.Header><Card.Title level={2}>Today</Card.Title></Card.Header>
+					<Card.Content class="flex flex-col gap-2">
+						{#each data.intake as row (row.kind)}
+							<div class="flex items-center justify-between gap-3">
+								<span class="min-w-0 wrap-anywhere">{row.text}</span>
+								<Button
+									href={row.href}
+									variant="outline"
+									size="icon"
+									aria-label={row.add}
+									title={row.add}
+									data-drawer={row.add}
+									onclick={inSheet}
+								>
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+										<path d="M12 5v14M5 12h14" />
+									</svg>
+								</Button>
+							</div>
+						{/each}
+					</Card.Content>
+				</Card.Root>
+			</div>
+			{#if data.latest.length > 0}
+				<Card.Root>
+					<Card.Header><Card.Title level={2}>Latest entries</Card.Title></Card.Header>
+					<Card.Content class="flex flex-col gap-2">
+						<EntryList>
+							{#each data.latest as d (d.id)}
+								{#if d.kind === 'dose'}
+									<EntryRow
+										href="/doses/{d.id}"
+										title="Edit dose"
+										time={d.when}
+										text="Dose · {d.medication} {d.amount}{d.siteLabel ? ` · ${d.siteLabel}` : ''}"
+									/>
+								{:else if d.kind === 'weight'}
+									<EntryRow href="/weight/{d.id}" title="Edit weight" time={d.when} text="Weight · {d.value}" />
+								{:else if d.kind === 'side_effect'}
+									<EntryRow
+										href="/side-effects/{d.id}"
+										title="Edit side effect"
+										time={d.when}
+										text="Side effect · {d.effect}{d.severity ? ` · ${d.severity}` : ''}"
+									/>
+								{:else if d.kind === 'intake'}
+									<EntryRow
+										href="/intake/{d.id}"
+										title="Edit {d.label.toLowerCase()}"
+										time={d.when}
+										text="{d.label} · {d.value}"
+									/>
+								{:else}
+									<EntryRow time={d.when} text="Skipped · {d.medication} {d.amount}" />
+								{/if}
+							{/each}
+						</EntryList>
+						<Button href="/timeline" variant="outline">Timeline</Button>
+					</Card.Content>
+				</Card.Root>
+			{/if}
+		</div>
 		<RecordSheet />
 	{/if}
 </div>

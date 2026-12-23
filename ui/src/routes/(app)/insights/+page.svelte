@@ -86,38 +86,53 @@
 				{#if data.byDose.length === 0}
 					<p>No doses in this range.</p>
 				{:else}
-					<Table.Root label="By dose">
-						<Table.Header>
-							<Table.Row>
-								<Table.Head>Amount</Table.Head>
-								<Table.Head>Dates</Table.Head>
-								<Table.Head>Doses</Table.Head>
-								<Table.Head>Weeks</Table.Head>
-								{#if data.showWeights}
-									<Table.Head>Weight at start → end</Table.Head>
-									<Table.Head>Change</Table.Head>
-									<Table.Head>Per week</Table.Head>
-								{/if}
-								<Table.Head><span class="sr-only">Bar</span></Table.Head>
-							</Table.Row>
-						</Table.Header>
-						<Table.Body>
-							{#each data.byDose as p (p.key)}
+					<ul class="flex flex-col divide-y lg:hidden">
+						{#each data.byDose as p (p.key)}
+							<li class="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+								<h3 class="font-semibold">
+									{p.amount} <span class="font-normal text-muted-foreground">{p.dates}</span>
+								</h3>
+								<p>{p.count}</p>
+								{#if p.weights}<p>{p.weights}</p>{/if}
+								{#if p.change}<p>{p.change}{p.perWeek && ` · ${p.perWeek} per week`}</p>{/if}
+								{@render bar(p.bar)}
+							</li>
+						{/each}
+					</ul>
+					<div class="hidden lg:block">
+						<Table.Root label="By dose">
+							<Table.Header>
 								<Table.Row>
-									<Table.Head scope="row">{p.amount}</Table.Head>
-									<Table.Cell>{p.dates}</Table.Cell>
-									<Table.Cell>{p.doses}</Table.Cell>
-									<Table.Cell>{p.weeks}</Table.Cell>
+									<Table.Head>Amount</Table.Head>
+									<Table.Head>Dates</Table.Head>
+									<Table.Head>Doses</Table.Head>
+									<Table.Head>Weeks</Table.Head>
 									{#if data.showWeights}
-										<Table.Cell>{p.weights ?? '—'}</Table.Cell>
-										<Table.Cell>{p.change ?? '—'}</Table.Cell>
-										<Table.Cell>{p.perWeek ?? '—'}</Table.Cell>
+										<Table.Head>Weight at start → end</Table.Head>
+										<Table.Head>Change</Table.Head>
+										<Table.Head>Per week</Table.Head>
 									{/if}
-									<Table.Cell>{@render bar(p.bar)}</Table.Cell>
+									<Table.Head><span class="sr-only">Bar</span></Table.Head>
 								</Table.Row>
-							{/each}
-						</Table.Body>
-					</Table.Root>
+							</Table.Header>
+							<Table.Body>
+								{#each data.byDose as p (p.key)}
+									<Table.Row>
+										<Table.Head scope="row">{p.amount}</Table.Head>
+										<Table.Cell>{p.dates}</Table.Cell>
+										<Table.Cell>{p.doses}</Table.Cell>
+										<Table.Cell>{p.weeks}</Table.Cell>
+										{#if data.showWeights}
+											<Table.Cell>{p.weights ?? '—'}</Table.Cell>
+											<Table.Cell>{p.change ?? '—'}</Table.Cell>
+											<Table.Cell>{p.perWeek ?? '—'}</Table.Cell>
+										{/if}
+										<Table.Cell>{@render bar(p.bar)}</Table.Cell>
+									</Table.Row>
+								{/each}
+							</Table.Body>
+						</Table.Root>
+					</div>
 				{/if}
 			</Card.Content>
 		</Card.Root>
@@ -128,28 +143,40 @@
 					{#if data.sites.length === 0}
 						<p>No injections in this range.</p>
 					{:else}
-						<Table.Root label="By injection site">
-							<Table.Header>
-								<Table.Row>
-									<Table.Head>Site</Table.Head>
-									<Table.Head>Injections</Table.Head>
-									<Table.Head>Last used</Table.Head>
-									<Table.Head>Side effects within 7 days after</Table.Head>
-									<Table.Head><span class="sr-only">Bar</span></Table.Head>
-								</Table.Row>
-							</Table.Header>
-							<Table.Body>
-								{#each data.sites as s (s.key)}
+						<ul class="flex flex-col divide-y lg:hidden">
+							{#each data.sites as s (s.key)}
+								<li class="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+									<h3 class="font-semibold">{s.label}</h3>
+									<p>{s.count}</p>
+									<p class="wrap-anywhere">Side effects within 7 days after: {s.effects}</p>
+									{@render bar(s.bar)}
+								</li>
+							{/each}
+						</ul>
+						<div class="hidden lg:block">
+							<Table.Root label="By injection site">
+								<Table.Header>
 									<Table.Row>
-										<Table.Head scope="row">{s.label}</Table.Head>
-										<Table.Cell>{s.injections}</Table.Cell>
-										<Table.Cell>{s.last}</Table.Cell>
-										<Table.Cell>{s.effects}</Table.Cell>
-										<Table.Cell>{@render bar(s.bar)}</Table.Cell>
+										<Table.Head>Site</Table.Head>
+										<Table.Head>Injections</Table.Head>
+										<Table.Head>Last used</Table.Head>
+										<Table.Head>Side effects within 7 days after</Table.Head>
+										<Table.Head><span class="sr-only">Bar</span></Table.Head>
 									</Table.Row>
-								{/each}
-							</Table.Body>
-						</Table.Root>
+								</Table.Header>
+								<Table.Body>
+									{#each data.sites as s (s.key)}
+										<Table.Row>
+											<Table.Head scope="row">{s.label}</Table.Head>
+											<Table.Cell>{s.injections}</Table.Cell>
+											<Table.Cell>{s.last}</Table.Cell>
+											<Table.Cell>{s.effects}</Table.Cell>
+											<Table.Cell>{@render bar(s.bar)}</Table.Cell>
+										</Table.Row>
+									{/each}
+								</Table.Body>
+							</Table.Root>
+						</div>
 					{/if}
 				</Card.Content>
 			</Card.Root>

@@ -153,7 +153,7 @@ test('refusals keep the values', async ({ browser, page }) => {
 	await page.goto('/export?data=running');
 	await expect(page.getByText(BUSY)).toBeVisible();
 	await page.goto('/export?data=failed');
-	await expect(page.getByText("Couldn't make the export. Try again in a moment.")).toBeVisible();
+	await expect(page.getByText("Couldn’t make the export. Try again in a moment.")).toBeVisible();
 });
 
 test('a reason that is not one of ours shows no refusal and does not break the page', async ({ browser, page }) => {

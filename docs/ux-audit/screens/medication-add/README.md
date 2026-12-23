@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| polish | [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances | open |
+| polish | [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances | fixed |
 
 ## Screenshots
 

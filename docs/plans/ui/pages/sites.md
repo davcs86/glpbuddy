@@ -24,4 +24,4 @@ Fixed sentence: "The next site is the one you used longest ago. You can always p
 
 ## States
 No injections yet (every site "not used yet"; the first in the list is Next); one site enabled; only pills
-(the page says "You have no injections" and shows no map).
+(the page says "You have no injections", offers [ Add medication ] (owner, 2026-12-23) and shows no map).

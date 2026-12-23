@@ -9,9 +9,7 @@ const card = (page: Page, heading: string) =>
 
 /** Today's date as the Day column shows it in Madrid, the zone freshMember's welcome picks. */
 const madridToday = () =>
-	new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', year: 'numeric' }).format(
-		Date.now()
-	);
+	new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short' }).format(Date.now());
 
 /** Saves the profile form and waits for its answer. */
 async function save(page: Page) {
@@ -68,8 +66,20 @@ test('targets set in Profile read "of" on the Intake page', async ({ browser, pa
 	await expect(today.getByText('Water 0 of 2000 ml', { exact: true })).toBeVisible();
 	const rows = page.getByRole('region', { name: 'Last 7 days' }).getByRole('row');
 	await expect(rows).toHaveCount(8);
-	await expect(rows.nth(1)).toContainText(madridToday());
-	await expect(rows.nth(1)).toContainText('0 of 120 g');
+	await expect(rows.nth(0).getByRole('columnheader')).toHaveText([
+		'Day',
+		'Protein, of 120 g',
+		'Calories, of 1800 kcal',
+		'Water, of 2000 ml'
+	]);
+	await expect(rows.nth(1).getByRole('rowheader')).toHaveText(madridToday());
+	await expect(rows.nth(1).getByRole('cell')).toHaveText(['0', '0', '0']);
+	// The whole table stands on a phone, a line to a row.
+	await page.setViewportSize({ width: 360, height: 800 });
+	const table = page.getByRole('region', { name: 'Last 7 days' });
+	expect(await table.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+	const heights = await table.locator('tbody tr').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().height));
+	expect(Math.max(...heights)).toBeLessThan(50);
 	await page.getByRole('link', { name: 'Set daily targets' }).click();
 	await expect(page).toHaveURL('/profile');
 });

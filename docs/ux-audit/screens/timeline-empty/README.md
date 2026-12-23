@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | open |
-| minor | [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word | open |
+| minor | [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word | fixed |
 
 ## Screenshots
 

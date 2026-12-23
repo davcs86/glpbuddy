@@ -17,7 +17,7 @@ Who can see what you record
 Your time zone   [ Europe/Madrid ▾ ]       (prefilled from this browser when it can tell)
 Weight  (•) kg  ( ) lb  ( ) st and lb
 Height  (•) cm  ( ) ft and in
-Water   (•) ml  ( ) US fl oz
+Water   (•) ml  ( ) US fl oz               (the choices of a unit side by side; owner, 2026-12-23)
 [ Start ]
 ```
 

@@ -1,22 +1,18 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from '$app/forms';
-	import { Button, Card, PageHeader, Table, toast } from '@hom3lab/tenant-kit-ui';
+	import { enhance } from '$app/forms';
+	import { Button, Card, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
+	import EntryList from '../../../lib/components/EntryList.svelte';
+	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
-	import { inSheet } from '../../../lib/sheet.js';
+	import { inSheet, savedInPage } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
-
-	// A quick add redirects back here: with JavaScript the page refreshes and says what was done.
-	const quickAdd: SubmitFunction = () => async ({ result, update }) => {
-		await update();
-		if (result.type === 'redirect') toast('Water added');
-	};
 </script>
 
 <svelte:head><title>Intake · {appName}</title></svelte:head>
 
-<div class="flex max-w-180 flex-col gap-4.5">
+<div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
 	<PageHeader title="Intake" />
 	<Card.Root>
 		<Card.Header><Card.Title level={2}>Today</Card.Title></Card.Header>
@@ -39,7 +35,7 @@
 					</Button>
 				</div>
 			{/each}
-			<form method="POST" action="?/quick" class="flex flex-wrap gap-2" use:enhance={quickAdd}>
+			<form method="POST" action="?/quick" class="flex flex-wrap gap-2" use:enhance={savedInPage('Water added')}>
 				<input type="hidden" name="water_shown" value={data.unit} />
 				{#each data.quick as q (q.value)}
 					<Button type="submit" variant="outline" name="amount" value={q.value}>{q.label}</Button>
@@ -50,22 +46,22 @@
 	<Card.Root>
 		<Card.Header><Card.Title level={2}>Last 7 days</Card.Title></Card.Header>
 		<Card.Content>
-			<Table.Root label="Last 7 days">
+			<Table.Root label="Last 7 days" class="[&_td]:px-2 [&_td]:whitespace-nowrap [&_th]:px-2 [&_thead_th]:py-2 [&_thead_th]:align-bottom [&_thead_th]:whitespace-normal">
 				<Table.Header>
 					<Table.Row>
 						<Table.Head>Day</Table.Head>
-						<Table.Head>Protein</Table.Head>
-						<Table.Head>Calories</Table.Head>
-						<Table.Head>Water</Table.Head>
+						{#each data.days.heads as head (head)}
+							<Table.Head>{head}</Table.Head>
+						{/each}
 					</Table.Row>
 				</Table.Header>
 				<Table.Body>
-					{#each data.days as d (d.date)}
+					{#each data.days.rows as d (d.date)}
 						<Table.Row>
 							<Table.Head scope="row">{d.label}</Table.Head>
-							<Table.Cell>{d.protein}</Table.Cell>
-							<Table.Cell>{d.calories}</Table.Cell>
-							<Table.Cell>{d.water}</Table.Cell>
+							{#each d.cells as cell, i (i)}
+								<Table.Cell>{cell}</Table.Cell>
+							{/each}
 						</Table.Row>
 					{/each}
 				</Table.Body>
@@ -78,19 +74,11 @@
 			{#if data.entries.length === 0}
 				<p>Nothing logged today.</p>
 			{/if}
-			<div class="flex flex-col divide-y">
+			<EntryList>
 				{#each data.entries as e (e.id)}
-					<a
-						href="/intake/{e.id}"
-						data-drawer="Edit {e.kind}"
-						onclick={inSheet}
-						class="flex min-h-14 items-center gap-3 py-2 wrap-anywhere hover:underline"
-					>
-						<span class="tabular-nums text-muted-foreground">{e.time}</span>
-						<span>{e.text}</span>
-					</a>
+					<EntryRow href="/intake/{e.id}" title="Edit {e.kind}" time={e.time} text={e.text} />
 				{/each}
-			</div>
+			</EntryList>
 			{#if data.older}
 				<Button href={data.older} variant="ghost">Older</Button>
 			{/if}

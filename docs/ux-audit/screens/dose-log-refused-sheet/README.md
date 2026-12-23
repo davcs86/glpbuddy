@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | open |
-| minor | [GB-27](../../README.md#gb-27) Log dose does not say of what | open |
+| major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | fixed |
+| minor | [GB-27](../../README.md#gb-27) Log dose does not say of what | fixed |
 | minor | [GB-42](../../README.md#gb-42) The messages at the top of a form do not lead to their fields | open |
 | minor | [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design | open |
 

@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | open |
+| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | fixed |
 | minor | [GB-34](../../README.md#gb-34) Refusals are drawn in four ways | open |
-| polish | [GB-45](../../README.md#gb-45) Dots are left over where a row wraps | open |
+| polish | [GB-45](../../README.md#gb-45) Dots are left over where a row wraps | fixed |
 
 ## Screenshots
 

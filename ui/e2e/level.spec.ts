@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
+import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
@@ -66,7 +66,7 @@ test('two medications draw as a percentage of each one’s peak', async ({ brows
 	await expect(page).toHaveURL('/medications');
 	await doseOn(page, '20', -1, 'My pen');
 	await page.goto('/level');
-	await expect(page.getByText("% of each medication's peak in this range")).toBeVisible();
+	await expect(page.getByText("% of each medication’s peak in this range")).toBeVisible();
 	const legend = page.getByRole('list', { name: 'Legend' });
 	await expect(legend.getByText('Ozempic')).toBeVisible();
 	await expect(legend.getByText('My pen')).toBeVisible();
@@ -113,6 +113,46 @@ test('a schedule adds the planned part', async ({ browser, page }) => {
 	await page.goto('/level');
 	await expect(page.getByRole('heading', { name: 'Planned' })).toBeVisible();
 	await expect(page.locator('#level-summary').getByText(/about [\d.]+ mg if you take 0\.25 mg on time$/)).toBeVisible();
+});
+
+test('the dates under the chart are days in the person’s time zone, and "Planned" stays in the chart', async ({
+	browser,
+	page
+}) => {
+	// The one of the two zones whose date is not that of UTC now.
+	const zone = new Date().getUTCHours() >= 11 ? 'Pacific/Kiritimati' : 'Pacific/Pago_Pago';
+	const day = (ms: number) =>
+		new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms);
+	await signInMember(page, await createMember(browser));
+	await welcome(page, zone);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/doses/new');
+	await page.getByLabel('Amount').fill('0.25');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await page.goto('/level?range=2w');
+	const ticks = page.getByRole('img', { name: /^Estimated level from/ }).locator('[data-tick]');
+	await expect(ticks.last()).toHaveText(day(Date.now()));
+	await page.goto('/');
+	await expect(page.getByRole('img', { name: 'Estimated level over the last interval', exact: true }).locator('[data-tick]').last()).toHaveText(day(Date.now()));
+
+	await page.goto('/medications');
+	await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+	for (const range of ['2w', '6m']) {
+		await page.goto(`/level?range=${range}`);
+		const chart = page.getByRole('img', { name: /^Estimated level from/ });
+		const right = await chart.locator('text', { hasText: 'Planned' }).evaluate((e) => {
+			const b = (e as SVGTextElement).getBBox();
+			return b.x + b.width;
+		});
+		expect(right, range).toBeLessThanOrEqual(320);
+	}
+	await expect(page.getByText('Chart data')).toBeVisible();
+	await page.getByText('Chart data').click();
+	const cells = page.getByRole('region', { name: 'Chart data' }).getByRole('cell');
+	await expect(cells.nth(2)).toHaveText(/^\d+ \w{3,4}$/);
 });
 
 test('the ranges keep the page', async ({ browser, page }) => {

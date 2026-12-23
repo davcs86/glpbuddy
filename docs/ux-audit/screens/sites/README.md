@@ -12,10 +12,10 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | open |
-| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
+| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | fixed |
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
 | minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | open |
-| polish | [GB-45](../../README.md#gb-45) Dots are left over where a row wraps | open |
+| polish | [GB-45](../../README.md#gb-45) Dots are left over where a row wraps | fixed |
 
 ## Screenshots
 

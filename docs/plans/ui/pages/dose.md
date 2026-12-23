@@ -7,10 +7,13 @@ Medications. Spec 7.2, 7.3.
 
 ```text
 Log dose | Edit dose                       (h1)
-Medication   [ {name} ▾ ]                  (hidden when there is one)
+Medication   {name} · injection|pill       (always named; the chooser [ {name} ▾ ] is hidden when there
+                                            is one; owner, 2026-12-23)
 Amount       [ 0.5 ] mg                    (prefilled from the plan, else the last dose)
 When         [ date ] [ time ]             (prefilled now)
 Site         {body map: eight labelled buttons; the suggested one is selected and says "Next"}
+             {chosen site} · last used {date} · Next
+             All sites as a list ›         (folded; open without JavaScript; owner, 2026-12-23)
              injections only
 Counts as    Your dose due {weekday} {date}   [ Don't link ]        (the nearest within half an interval;
                                                                   may be one already marked missed)
@@ -37,4 +40,5 @@ Delete this dose ›   [ Yes, delete this dose ]                      (edit only
 
 ## States
 New; new from a due occurrence (linked); new with nothing to link; edit; the late-or-early question; an
-amount that is not one of the catalogue's strengths (accepted, no warning); pill (no Site).
+amount that is not one of the catalogue's strengths (accepted, no warning); pill (no Site). The question answered
+too late: only "This question has lapsed, so your usual day stays." and [ Close ] (owner, 2026-12-23).

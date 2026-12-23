@@ -19,7 +19,7 @@ Goal            {distance} to your goal of {goal}      | Inside the band {low} t
                                                        | Above the band by {n} | Below the band by {n}
 BMI             {value}                                 (only with a height in Profile)
 
-Entries   {date} {time} {value}  ›          (newest first, each opens its edit form)
+Entries   {when} {value}  ›                 (newest first, each opens its edit form)
 ```
 
 **Add / Edit** (form): Weight [___] {unit}, When [date][time], Note; edit adds Delete.
@@ -32,7 +32,8 @@ No entries; one entry (no trend, no change); no goal; no medication (one colour,
 st and lb display; a range with no entries.
 
 
-The chart is an SVG rendered on the server; "Entries" is its table.
+The chart is an SVG rendered on the server; "Entries" is its table. Its "Chart data" (spec 17) has the unit in the
+headings ("Weight, kg"); st and lb stand in the cells (owner, 2026-12-23).
 
 ## Must not appear
 Green for loss or red for gain; "great", "on track", "behind"; a projected goal date.
