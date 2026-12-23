@@ -3,7 +3,7 @@ import { fakePush, givenKey, heldKey, unsubscribed } from './fake-push';
 import { freshMember, hydrated, signInMember } from './glp-setup';
 
 // The Notifications page, with the browser's PushManager replaced by a fake (fake-push.ts).
-const FIXED = 'A reminder says “Dose due” and nothing more. It never shows a medication or an amount.';
+const FIXED = 'A reminder says "Dose due" and nothing more. It never shows a medication or an amount.';
 const NO_BROWSER = "This browser can’t show reminders. Due doses still show on Home.";
 const IOS = 'Add glpbuddy to your Home Screen first, then open it from there and turn reminders on.';
 const BLOCKED = "Notifications are blocked for this site. Allow them in your browser’s site settings, then reload this page.";

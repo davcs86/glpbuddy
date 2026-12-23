@@ -83,7 +83,7 @@ test('own names: add, rename, log, and a name with entries cannot be removed', a
 	await expect(page.getByText('Name added').last()).toBeVisible();
 	await page.getByRole('textbox', { name: 'Name: Brain fog' }).fill('Foggy');
 	await page.getByRole('button', { name: 'Rename Brain fog' }).click();
-	await expect(page.getByText('Name changed').last()).toBeVisible();
+	await expect(page.getByText('Name renamed').last()).toBeVisible();
 	await expect(page.getByRole('textbox', { name: 'Name: Foggy' })).toBeVisible();
 
 	await logOwn(page, ['Foggy']);

@@ -9,7 +9,7 @@
 	const refusal = (id: string) => (form?.id === id && form?.action !== 'add' ? form.message : undefined);
 	const typedFor = (id: string, name: string) => (form?.id === id && form?.action === 'rename' ? form.name : name);
 
-	const messageOf = (action: URL) => (action.search.includes('remove') ? 'Name removed' : 'Name changed');
+	const messageOf = (action: URL) => (action.search.includes('remove') ? 'Name removed' : 'Name renamed');
 
 	// A name that was added leaves the field, which is ready for the next one; what was typed since stays.
 	const add: SubmitFunction = async (input) => {

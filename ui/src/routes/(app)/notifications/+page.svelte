@@ -92,7 +92,7 @@
 					<Button type="submit" class="h-auto min-h-11 max-w-full whitespace-normal">Turn on reminders on this device</Button>
 				</form>
 			{/if}
-			<p>A reminder says “Dose due” and nothing more. It never shows a medication or an amount.</p>
+			<p>A reminder says "Dose due" and nothing more. It never shows a medication or an amount.</p>
 		</section>
 		<section class="flex flex-col gap-2" aria-labelledby="devices">
 			<h2 id="devices" class="font-heading text-lg">Your devices</h2>
