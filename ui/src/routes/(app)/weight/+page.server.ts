@@ -68,10 +68,9 @@ export const load: PageServerLoad = async (event) => {
 		]);
 		const medName = meds.find((m) => m.id === s.medicationId)?.name ?? '';
 		const amountOf = (minor: bigint) => formatAmount(minor, s.unit);
-		// A change with no weight since is in the legend too: the chart may have no room for its label.
-		const amountsMinor = [
-			...new Set([...s.days.map((d) => d.doseAmountMinor), ...s.doseChanges.map((c) => c.amountMinor)].filter((a) => a > 0n))
-		].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+		const amountsMinor = [...new Set(s.days.filter((d) => d.doseAmountMinor > 0n).map((d) => d.doseAmountMinor))].sort(
+			(a, b) => (a < b ? -1 : a > b ? 1 : 0)
+		);
 		// The table's heading carries the unit; stones and pounds are two numbers, so their cells keep it.
 		const tableUnit = unit === 'st_lb' ? '' : unit;
 		const inTable = (text: string) => (tableUnit ? text.slice(0, -tableUnit.length - 1) : text);

@@ -34,7 +34,6 @@
 	} = $props();
 
 	const W = 320;
-	const H = 200;
 	const L = 50;
 	const R = 6;
 	const B = 20;
@@ -44,20 +43,28 @@
 	const span = $derived(Math.max(1, dayOf(to) - dayOf(from)));
 	const x = (date: string) => L + ((dayOf(date) - dayOf(from)) / span) * (W - L - R);
 
-	// A dose label starts at its line and runs right. One that would touch the label before it goes on a second line; with
-	// no room there or at the edge it is left out, and the legend carries it.
+	// A dose label runs right from its line; where that would pass the edge, or the line of one that runs left, it runs left.
+	// It goes a line down for every label its own line would cross, so none is left out, crossed or touched.
 	const marks = $derived.by(() => {
-		const end = [0, 0];
-		return changes.map((c) => {
-			const at = x(c.date);
-			const stop = at + 3 + widthOf(c.label);
-			// A line that rises to the first row crosses the second, so both must be free there.
-			const row = stop > W ? -1 : at >= Math.max(end[0], end[1]) ? 0 : at >= end[1] ? 1 : -1;
-			if (row >= 0) end[row] = stop + 3;
-			return { ...c, at, row };
-		});
+		let edge = W;
+		const all = changes.map((c) => ({ ...c, at: x(c.date), width: widthOf(c.label), left: 0, row: 0, runsLeft: false }));
+		for (const m of all.toReversed()) {
+			m.runsLeft = m.at + 3 + m.width > edge;
+			m.left = m.runsLeft ? Math.max(0, m.at - 3 - m.width) : m.at + 3;
+			if (m.runsLeft) edge = m.at;
+		}
+		const placed: typeof all = [];
+		for (const m of [...all.filter((m) => m.runsLeft).reverse(), ...all.filter((m) => !m.runsLeft)]) {
+			const within = (from: number, to: number) => (o: typeof m) => o.left - 3 < to && from < o.left + o.width + 3;
+			const crosses = within(m.at, m.at);
+			const touches = within(m.left, m.left + m.width);
+			while (placed.some((o) => (o.row === m.row && touches(o)) || (o.row >= m.row && crosses(o)))) m.row++;
+			placed.push(m);
+		}
+		return all;
 	});
-	const T = $derived(marks.some((m) => m.row === 1) ? 32 : 18);
+	const T = $derived(18 + 16 * Math.max(0, ...marks.map((m) => m.row)));
+	const H = $derived(T + 182);
 
 	const scale = $derived.by(() => {
 		const all = [...days.flatMap((d) => [d.value, d.trend]), ...(goal ? [goal.value] : []), ...(band ? [band.low, band.high] : [])];
@@ -143,15 +150,20 @@
 		<line
 			x1={m.at}
 			x2={m.at}
-			y1={m.row === 0 ? 2 : m.row === 1 ? 18 : T}
+			y1={2 + 16 * m.row}
 			y2={H - B}
 			class="stroke-muted-foreground"
 			stroke-width="1"
 			stroke-dasharray="4 3"
 		/>
-		{#if m.row >= 0}
-			<text x={m.at + 3} y={m.row === 0 ? 12 : 28} font-size="12" class="fill-foreground" data-dose>{m.label}</text>
-		{/if}
+		<text
+			x={m.runsLeft ? m.left + m.width : m.left}
+			y={12 + 16 * m.row}
+			text-anchor={m.runsLeft ? 'end' : 'start'}
+			font-size="12"
+			class="fill-foreground"
+			data-dose>{m.label}</text
+		>
 	{/each}
 	{#each days as d, i (d.date)}
 		{#if i > 0}

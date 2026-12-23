@@ -166,15 +166,16 @@ test('a note-only edit keeps a weight typed in pounds exactly as typed', async (
 	await expect(page.getByLabel('Note')).toHaveValue('after breakfast');
 });
 
-test('dose labels start at their lines and never touch; the goal keeps clear of the weights', async ({
+test('every dose change has its label, beside its line and touching no other; the goal keeps clear of the weights', async ({
 	browser,
 	page
 }) => {
 	test.setTimeout(60_000);
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
-	// The last one is of today, after the last weight.
-	for (const [amount, day] of [['0.25', -20], ['0.5', -17], ['1', -14], ['2', 0]] as const) await doseOn(page, amount, day);
+	// Three within a week, then three on the last days, the last one after the last weight.
+	const doses = [['0.25', -20], ['0.5', -17], ['1', -14], ['1.7', -2], ['2', -1], ['2.4', 0]] as const;
+	for (const [amount, day] of doses) await doseOn(page, amount, day);
 	await hydrated(page, '/weight');
 	for (const [kg, day] of [['84', -25], ['83.4', -15], ['82.6', -8], ['82.2', -1]] as const) await addWeight(page, kg, day);
 	await page.goto('/profile');
@@ -183,15 +184,15 @@ test('dose labels start at their lines and never touch; the goal keeps clear of 
 	await page.setViewportSize({ width: 390, height: 844 });
 	await hydrated(page, '/weight');
 
-	// Two rows hold the first two; the third has no room and the last none before the edge, so the legend carries them.
-	await expect(page.locator('svg [data-dose]')).toHaveText(['0.25 mg', '0.5 mg']);
-	await expect(page.getByRole('list', { name: 'Legend' }).getByText(/^(0\.25|0\.5|1|2) mg$/)).toHaveCount(4);
+	await expect(page.locator('svg [data-dose]')).toHaveText(doses.map(([amount]) => `${amount} mg`));
 	const chart = page.getByRole('img', { name: /^Weight from/ });
 	const found = await chart.evaluate((node) => {
 		const svg = node as SVGSVGElement;
 		const box = (e: Element) => (e as SVGGraphicsElement).getBBox();
 		const labels = [...svg.querySelectorAll('[data-dose]')].map(box);
-		const lines = [...svg.querySelectorAll('line')].map((l) => ({ x1: l.x1.baseVal.value, x2: l.x2.baseVal.value }));
+		const lines = [...svg.querySelectorAll('line')]
+			.map((l) => ({ x: l.x1.baseVal.value, x2: l.x2.baseVal.value, top: l.y1.baseVal.value, bottom: l.y2.baseVal.value }))
+			.filter((l) => l.x === l.x2);
 		const goal = box(svg.querySelector('[data-goal]') as Element);
 		const backing = box((svg.querySelector('[data-goal]') as Element).previousElementSibling as Element);
 		const trend = svg.querySelector('polyline') as SVGPolylineElement;
@@ -200,13 +201,15 @@ test('dose labels start at their lines and never touch; the goal keeps clear of 
 		);
 		return {
 			apart: labels.every((a, i) => labels.every((b, j) => i === j || a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y)),
-			atLine: labels.every((l) => lines.some((v) => v.x1 === v.x2 && Math.abs(l.x - 3 - v.x1) < 1)),
+			lines: lines.length,
+			atLine: labels.every((l, i) => Math.min(Math.abs(l.x - 3 - lines[i].x), Math.abs(l.x + l.width + 3 - lines[i].x)) < 1),
+			clear: labels.every((l) => !lines.some((v) => v.x > l.x && v.x < l.x + l.width && v.top < l.y + l.height && v.bottom > l.y)),
 			inside: [...labels, goal].every((l) => l.x >= 0 && l.x + l.width <= 320),
 			backed: backing.x <= goal.x && backing.x + backing.width >= goal.x + goal.width,
 			crossed
 		};
 	});
-	expect(found).toEqual({ apart: true, atLine: true, inside: true, backed: true, crossed: false });
+	expect(found).toEqual({ apart: true, lines: 6, atLine: true, clear: true, inside: true, backed: true, crossed: false });
 
 	// The table is the chart's numbers as text: all of it stands on a phone, a line to a row.
 	await page.getByText('Chart data').click();
@@ -229,9 +232,7 @@ test('the chart is coloured by the dose in effect, and two medications offer a c
 	await expect(legend.getByText('0.25 mg', { exact: true })).toBeVisible();
 	await expect(legend.getByText('0.5 mg', { exact: true })).toBeVisible();
 	await expect(page.getByRole('img', { name: /coloured by the dose of Ozempic/ })).toBeVisible();
-	// Three days before the edge there is no room for its label.
-	await expect(page.locator('svg text', { hasText: '0.25 mg' })).toHaveCount(1);
-	await expect(page.locator('svg text', { hasText: '0.5 mg' })).toHaveCount(0);
+	await expect(page.locator('svg [data-dose]')).toHaveText(['0.25 mg', '0.5 mg']);
 	await expect(page.getByLabel('Colour by dose of')).toHaveCount(0);
 
 	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
