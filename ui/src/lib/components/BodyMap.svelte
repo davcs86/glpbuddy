@@ -14,6 +14,9 @@
 
 	let enhanced = $state(false);
 	onMount(() => (enhanced = true));
+	// The buttons choose through the list's radios, so that the form hears of it as of any other field.
+	let group = $state<HTMLFieldSetElement | null>(null);
+	const choose = (site: string) => group?.querySelector<HTMLInputElement>(`input[value="${site}"]`)?.click();
 	const offered = $derived(sites.filter((s) => s.enabled || s.site === value));
 	const chosen = $derived(sites.find((s) => s.site === value));
 	const choice = $derived(chosen ? siteLine(chosen) : value === NOT_SURE ? 'Not sure' : '');
@@ -81,7 +84,7 @@
 		{/each}
 	</div>
 {:else}
-	<RadioGroup.Root name="site" legend="Site" bind:value aria-invalid={error ? 'true' : undefined}>
+	<RadioGroup.Root name="site" legend="Site" bind:ref={group} bind:value aria-invalid={error ? 'true' : undefined}>
 		{#if enhanced}
 			<div class="relative aspect-3/4 w-full max-w-75 justify-self-center">
 				{@render drawing()}
@@ -93,7 +96,7 @@
 						aria-pressed={value === s.site}
 						aria-label={siteName(s)}
 						title={siteName(s)}
-						onclick={() => (value = s.site)}
+						onclick={() => choose(s.site)}
 					>
 						{@render marker(s, value === s.site)}
 					</button>
@@ -109,7 +112,7 @@
 					value === NOT_SURE && 'bg-primary text-primary-foreground'
 				)}
 				aria-pressed={value === NOT_SURE}
-				onclick={() => (value = NOT_SURE)}
+				onclick={() => choose(NOT_SURE)}
 			>
 				Not sure
 			</button>

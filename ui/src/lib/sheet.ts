@@ -2,6 +2,7 @@ import type { SubmitFunction } from '$app/forms';
 import { goto, preloadData, refreshAll } from '$app/navigation';
 import { navigating, page } from '$app/state';
 import { failedSave, toast } from '@hom3lab/tenant-kit-ui';
+import { tick } from 'svelte';
 
 // The app's own record forms in a FormSheet over the page that links to them (the add-screen skill, step 4), and the
 // answers of every form; the shell's sheet keeps the kit's forms, under its own page.state key.
@@ -72,17 +73,55 @@ function reason({ result }: Answer): string {
 	return String(Object.values(errors ?? {})[0] ?? message ?? error ?? '');
 }
 
+type Given = Map<Control, { form: HTMLFormElement | null; value: string; checked?: boolean }>;
+
+/** Notes what a control holds, as the last one the person changed. */
+function note(given: Given, control: Control) {
+	given.delete(control);
+	const checked = 'checked' in control ? control.checked : undefined;
+	given.set(control, { form: control.form, value: control.value, checked });
+}
+
+/** Gives every control back what the person gave it, in their order: a choice may set the fields after it, or draw
+ * them anew, so each is let through before the next. */
+async function giveBack(given: Given) {
+	for (const [noted, { form, value, checked }] of given) {
+		const same = (c: Control) =>
+			c.name === noted.name && c.type === noted.type && (checked === undefined || c.value === value);
+		const control = noted.isConnected ? noted : ([...(form?.elements ?? [])] as Control[]).find(same);
+		if (!control) continue;
+		control.value = value;
+		if (checked !== undefined) (control as HTMLInputElement).checked = checked;
+		// Text is kept on input, a radio's or a checkbox's state on change.
+		for (const type of ['input', 'change']) control.dispatchEvent(new Event(type, { bubbles: true }));
+		await tick();
+	}
+}
+
+/** What was typed or chosen in the page's forms before its script ran. Read before Svelte hydrates them, which drops
+ * a choice; the function returned gives it back once they listen. */
+export function givenEarly(): () => Promise<void> {
+	const given: Given = new Map();
+	for (const control of document.querySelectorAll<Control>('form[method=post i] :is(input, select, textarea)'))
+		if (isChanged(control)) note(given, control);
+	return () => giveBack(given);
+}
+
+function isChanged(control: Control): boolean {
+	if (control instanceof HTMLSelectElement) return [...control.options].some((o) => o.defaultSelected && !o.selected);
+	if (control instanceof HTMLInputElement && control.type === 'radio') return control.checked && !control.defaultChecked;
+	if (control instanceof HTMLInputElement && control.type === 'checkbox') return control.checked !== control.defaultChecked;
+	return control.value !== control.defaultValue;
+}
+
 /** Called at a submit. `left` is true once the person has gone to another page or closed the sheet; `apply` applies the
  * answer, keeps the focus on a page that redirects to itself and gives back what was typed while the save ran. */
 function submitted(form: HTMLFormElement) {
 	const path = location.pathname;
 	const sheet = openSheet();
-	const typed = new Map<Control, { value: string; checked?: boolean }>();
-	const note = ({ target }: Event) => {
-		const control = target as Control;
-		typed.set(control, { value: control.value, checked: 'checked' in control ? control.checked : undefined });
-	};
-	form.addEventListener('input', note);
+	const given: Given = new Map();
+	const heard = ({ target }: Event) => note(given, target as Control);
+	form.addEventListener('input', heard);
 	return {
 		left: () => navigating.to !== null || location.pathname !== path || openSheet() !== sheet,
 		apply: async (answer: Answer) => {
@@ -90,13 +129,8 @@ function submitted(form: HTMLFormElement) {
 			if (result.type === 'redirect' && new URL(result.location, location.href).pathname === path)
 				await goto(result.location, { refreshAll: true, reset: false });
 			else await answer.update({ reset: false });
-			form.removeEventListener('input', note);
-			for (const [control, { value, checked }] of typed) {
-				if (control.value === value && (checked === undefined || (control as HTMLInputElement).checked === checked)) continue;
-				control.value = value;
-				if (checked !== undefined) (control as HTMLInputElement).checked = checked;
-				control.dispatchEvent(new Event('input', { bubbles: true }));
-			}
+			form.removeEventListener('input', heard);
+			await giveBack(given);
 		}
 	};
 }

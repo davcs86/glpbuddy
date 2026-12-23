@@ -1,19 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshMember, hydrated } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 // What a form's answer may do: one toast at a time, nobody moved, nothing typed since the submit lost. An answer is
 // held back until the test lets it go.
 
-/** Holds the answer to the next POST of path until the returned function lets it go. */
-async function hold(page: Page, path: string) {
+/** Holds the answers to method requests of path until the returned function lets them go. */
+async function hold(page: Page, path: string | RegExp, method = 'POST') {
 	let release = () => {};
 	const free = new Promise<void>((resolve) => (release = resolve));
 	let sent = () => {};
 	const asked = new Promise<void>((resolve) => (sent = resolve));
 	await page.route(
-		(url) => url.pathname === path,
+		(url) => (typeof path === 'string' ? url.pathname === path : path.test(url.pathname)),
 		async (route) => {
-			if (route.request().method() !== 'POST') return route.fallback();
+			if (route.request().method() !== method) return route.fallback();
 			const response = await route.fetch();
 			sent();
 			await free;
@@ -113,4 +113,92 @@ test('what is typed while a save runs stays, in a sheet and on a page', async ({
 	saved.release();
 	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
 	await expect(page.getByLabel('Display name')).toHaveValue('Robin B');
+});
+
+const madridDate = (days: number) =>
+	new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
+
+test('a medication, an amount and a site chosen while a refused save runs are what the form shows and stores', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await hydrated(page, '/timeline');
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	const amount = sheet.getByLabel('Amount');
+	const site = sheet.locator('[data-choice]');
+
+	/** Opens the form, submits it with a date to come, makes the choices while that runs, and lets it be refused. */
+	async function refusedMeanwhile(choices: () => Promise<void>) {
+		await page.getByRole('link', { name: 'Log dose' }).first().click();
+		await sheet.getByText('All sites as a list').click();
+		await sheet.getByLabel('Date').fill('2099-01-01');
+		const answer = await hold(page, '/doses/new');
+		await sheet.getByRole('button', { name: 'Save' }).click();
+		await answer.asked;
+		await choices();
+		answer.release();
+		await expect(sheet.getByText('The time can’t be in the future').first()).toBeVisible();
+		await page.unrouteAll();
+	}
+	async function stored(text: RegExp) {
+		await sheet.getByLabel('Date').fill(madridDate(-1));
+		await sheet.getByRole('button', { name: 'Save' }).click();
+		await expect(sheet).toBeHidden();
+		await expect(page.getByRole('link', { name: text })).toBeVisible();
+	}
+
+	// The amount follows the medication, the site comes from the list.
+	await refusedMeanwhile(async () => {
+		await sheet.getByRole('radio', { name: 'Mounjaro' }).check();
+		await sheet.getByRole('radio', { name: 'Right thigh, not used yet' }).check();
+	});
+	await expect(sheet.getByRole('radio', { name: 'Mounjaro' })).toBeChecked();
+	await expect(amount).toHaveValue('2.5');
+	await expect(site).toHaveText('Right thigh · not used yet');
+	await stored(/Dose · Mounjaro 2\.5 mg · Right thigh$/);
+
+	// An amount typed after the medication stays, though it is the one that was sent; the site comes from the drawing.
+	await refusedMeanwhile(async () => {
+		await sheet.getByRole('radio', { name: 'Mounjaro' }).check();
+		await amount.fill('0.25');
+		await sheet.getByRole('button', { name: 'Left thigh, not used yet' }).click();
+	});
+	await expect(sheet.getByRole('radio', { name: 'Mounjaro' })).toBeChecked();
+	await expect(amount).toHaveValue('0.25');
+	await expect(site).toHaveText('Left thigh · not used yet');
+	await stored(/Dose · Mounjaro 0\.25 mg · Left thigh$/);
+});
+
+test('what is chosen and typed before the script runs is what the form shows and stores', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	const script = await hold(page, /_app\/immutable\/.*\.js$/, 'GET');
+	await page.goto('/doses/new', { waitUntil: 'commit' });
+	await page.getByRole('radio', { name: 'Mounjaro' }).check();
+	await page.getByRole('radio', { name: 'Left thigh, not used yet' }).check();
+	await page.getByLabel('Time').fill('00:00');
+	await page.getByLabel('Note').fill('typed early');
+	script.release();
+	await expect(page.getByRole('button', { name: 'Left thigh, not used yet' })).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.locator('[data-choice]')).toHaveText('Left thigh · not used yet');
+	await expect(page.getByRole('radio', { name: 'Mounjaro' })).toBeChecked();
+	await expect(page.getByLabel('Amount')).toHaveValue('2.5');
+	await expect(page.getByLabel('Note')).toHaveValue('typed early');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await expect(page.getByRole('link', { name: /00:00\s+Dose · Mounjaro 2\.5 mg · Left thigh$/ })).toBeVisible();
+
+	await page.unrouteAll();
+	const again = await hold(page, /_app\/immutable\/.*\.js$/, 'GET');
+	await page.goto('/profile', { waitUntil: 'commit' });
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await page.getByLabel('Time zone').selectOption('Europe/Lisbon');
+	again.release();
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('radio', { name: 'lb', exact: true })).toBeChecked();
+	await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Lisbon');
 });
