@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-35](../../README.md#gb-35) A dose that was settled elsewhere keeps a form that cannot work | open |
+| minor | [GB-35](../../README.md#gb-35) A dose that was settled elsewhere keeps a form that cannot work | fixed |
 | minor | [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design | open |
 
 ## Screenshots

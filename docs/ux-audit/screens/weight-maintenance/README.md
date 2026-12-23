@@ -14,8 +14,8 @@
 |---|---|---|
 | minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | open |
 | minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
-| minor | [GB-21](../../README.md#gb-21) Every row carries the full date with the year | open |
-| minor | [GB-75](../../README.md#gb-75) On the right half of the weight chart a dose label stands over the period before it | open |
+| minor | [GB-21](../../README.md#gb-21) Every row carries the full date with the year | fixed |
+| minor | [GB-75](../../README.md#gb-75) On the right half of the weight chart a dose label stands over the period before it | fixed |
 
 ## Screenshots
 

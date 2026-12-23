@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-12](../../README.md#gb-12) On a phone and a tablet the tables of Insights hide the figures they are for | open |
+| major | [GB-12](../../README.md#gb-12) On a phone and a tablet the tables of Insights hide the figures they are for | fixed |
 | minor | [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…" | open |
 
 ## Screenshots

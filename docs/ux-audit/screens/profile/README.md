@@ -13,9 +13,9 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-52](../../README.md#gb-52) In the light theme the current page is not marked in the side navigation | open |
-| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
-| minor | [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets | open |
-| minor | [GB-31](../../README.md#gb-31) Three choices of unit take seven rows | open |
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
+| minor | [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets | fixed |
+| minor | [GB-31](../../README.md#gb-31) Three choices of unit take seven rows | fixed |
 | minor | [GB-84](../../README.md#gb-84) The current tab is marked by colour alone, and More never | open |
 
 ## Screenshots

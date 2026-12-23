@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| polish | [GB-44](../../README.md#gb-44) A toast does not always repeat the name of the action | open |
+| polish | [GB-44](../../README.md#gb-44) A toast does not always repeat the name of the action | fixed |
 
 ## Screenshots
 

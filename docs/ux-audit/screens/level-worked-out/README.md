@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone | open |
+| minor | [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone | fixed |
 
 ## Screenshots
 

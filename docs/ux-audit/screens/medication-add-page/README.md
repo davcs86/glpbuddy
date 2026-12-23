@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-54](../../README.md#gb-54) Kit pages and form pages do not use the design's page widths | open |
-| polish | [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances | open |
+| polish | [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances | fixed |
 
 ## Screenshots
 

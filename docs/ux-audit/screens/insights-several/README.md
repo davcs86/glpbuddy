@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-12](../../README.md#gb-12) On a phone and a tablet the tables of Insights hide the figures they are for | open |
+| major | [GB-12](../../README.md#gb-12) On a phone and a tablet the tables of Insights hide the figures they are for | fixed |
 | minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | open |
 | minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
 | minor | [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…" | open |

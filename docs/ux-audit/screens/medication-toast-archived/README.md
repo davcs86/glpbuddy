@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-24](../../README.md#gb-24) "No medications yet." stands above a list of archived ones | open |
+| minor | [GB-24](../../README.md#gb-24) "No medications yet." stands above a list of archived ones | fixed |
 | polish | [GB-68](../../README.md#gb-68) From 768 px a toast is centred on the window, not on the page | open |
 
 ## Screenshots

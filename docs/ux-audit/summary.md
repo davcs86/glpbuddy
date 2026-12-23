@@ -10,6 +10,8 @@ What matters most:
 
 Keep: the estimate sentences, every chart's numbers as text, the late-or-early question, the sheets that hold every value after a failure, the plain weight words, and the dark theme.
 
+**Progress.** First round of fixes, on kit 1.4.1: what the app can fix without the next kit and without an answer to the questions below. It also closes faults of saving that the audit had not found: a refused save could leave one medication with the amount of the other. The pictures after the fixes are taken once, after the kit upgrade, because that changes every screen again; until then each finding says what was built.
+
 Questions for the owner. Without an answer the design stays as it is.
 
 1. May Home and Log dose show "Last dose today 09:54 · 0.25 mg" (GB-70)? Yes; without it nothing there tells a person without a schedule whether the dose is in.

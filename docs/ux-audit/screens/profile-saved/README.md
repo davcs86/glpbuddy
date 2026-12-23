@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-06](../../README.md#gb-06) On a long form the answer to Save appears out of sight | open |
-| minor | [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets | open |
+| minor | [GB-30](../../README.md#gb-30) Profile explains the time zone and the units after the daily targets | fixed |
 
 ## Screenshots
 

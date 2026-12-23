@@ -12,10 +12,10 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
-| minor | [GB-21](../../README.md#gb-21) Every row carries the full date with the year | open |
-| minor | [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did | open |
-| polish | [GB-45](../../README.md#gb-45) Dots are left over where a row wraps | open |
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
+| minor | [GB-21](../../README.md#gb-21) Every row carries the full date with the year | fixed |
+| minor | [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did | fixed |
+| polish | [GB-45](../../README.md#gb-45) Dots are left over where a row wraps | fixed |
 | polish | [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day | open |
 
 ## Screenshots

@@ -16,11 +16,11 @@
 | major | [GB-52](../../README.md#gb-52) In the light theme the current page is not marked in the side navigation | open |
 | major | [GB-53](../../README.md#gb-53) Navigation entries without an icon leave a hole | open |
 | minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | open |
-| minor | [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did | open |
+| minor | [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did | fixed |
 | minor | [GB-63](../../README.md#gb-63) Titles stand at two heights, with a wide gap under them | open |
 | minor | [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names | open |
 | minor | [GB-84](../../README.md#gb-84) The current tab is marked by colour alone, and More never | open |
-| polish | [GB-76](../../README.md#gb-76) Times break inside the number at 320 px | open |
+| polish | [GB-76](../../README.md#gb-76) Times break inside the number at 320 px | fixed |
 
 ## Screenshots
 

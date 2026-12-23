@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-34](../../README.md#gb-34) Refusals are drawn in four ways | open |
-| minor | [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented | open |
+| minor | [GB-39](../../README.md#gb-39) Remove falls onto a line of its own, indented | fixed |
 | minor | [GB-40](../../README.md#gb-40) Notifications has two filled buttons and never says what ntfy is | open |
 
 ## Screenshots

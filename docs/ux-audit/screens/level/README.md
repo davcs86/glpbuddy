@@ -16,7 +16,7 @@
 | minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | open |
 | minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
 | minor | [GB-84](../../README.md#gb-84) The current tab is marked by colour alone, and More never | open |
-| polish | [GB-77](../../README.md#gb-77) The dates under the level chart can be a day off | open |
+| polish | [GB-77](../../README.md#gb-77) The dates under the level chart can be a day off | fixed |
 
 ## Screenshots
 

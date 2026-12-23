@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design | open |
-| polish | [GB-47](../../README.md#gb-47) Straight and typographic apostrophes are mixed | open |
+| polish | [GB-47](../../README.md#gb-47) Straight and typographic apostrophes are mixed | fixed |
 
 ## Screenshots
 

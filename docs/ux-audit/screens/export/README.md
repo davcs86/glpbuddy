@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | open |
+| minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
 | minor | [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them | open |
 | minor | [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names | open |
 

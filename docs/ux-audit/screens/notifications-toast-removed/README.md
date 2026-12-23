@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications | open |
+| minor | [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications | fixed |
 
 ## Screenshots
 

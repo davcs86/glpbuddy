@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-06](../../README.md#gb-06) On a long form the answer to Save appears out of sight | open |
-| minor | [GB-31](../../README.md#gb-31) Three choices of unit take seven rows | open |
+| minor | [GB-31](../../README.md#gb-31) Three choices of unit take seven rows | fixed |
 
 ## Screenshots
 

@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-36](../../README.md#gb-36) Water and names offer no Undo, and Restore does not say that the schedule stays paused | open |
-| minor | [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications | open |
+| minor | [GB-37](../../README.md#gb-37) Toasts pile up on Intake and Notifications | fixed |
 
 ## Screenshots
 

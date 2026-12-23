@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design | open |
-| polish | [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances | open |
+| polish | [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances | fixed |
 
 ## Screenshots
 

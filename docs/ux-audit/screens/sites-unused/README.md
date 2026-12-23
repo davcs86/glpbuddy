@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | open |
+| major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | fixed |
 
 ## Screenshots
 
