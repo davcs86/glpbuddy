@@ -37,11 +37,27 @@
 	const H = 200;
 	const L = 50;
 	const R = 6;
-	const T = 18;
 	const B = 20;
+	/** About the width of a label of 12 px type; never less than it takes. */
+	const widthOf = (text: string) => text.length * 7;
 	const dayOf = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
 	const span = $derived(Math.max(1, dayOf(to) - dayOf(from)));
 	const x = (date: string) => L + ((dayOf(date) - dayOf(from)) / span) * (W - L - R);
+
+	// A dose label starts at its line and runs right. One that would touch the label before it goes on a second line; with
+	// no room there or at the edge it is left out, and the legend carries it.
+	const marks = $derived.by(() => {
+		const end = [0, 0];
+		return changes.map((c) => {
+			const at = x(c.date);
+			const stop = at + 3 + widthOf(c.label);
+			// A line that rises to the first row crosses the second, so both must be free there.
+			const row = stop > W ? -1 : at >= Math.max(end[0], end[1]) ? 0 : at >= end[1] ? 1 : -1;
+			if (row >= 0) end[row] = stop + 3;
+			return { ...c, at, row };
+		});
+	});
+	const T = $derived(marks.some((m) => m.row === 1) ? 32 : 18);
 
 	const scale = $derived.by(() => {
 		const all = [...days.flatMap((d) => [d.value, d.trend]), ...(goal ? [goal.value] : []), ...(band ? [band.low, band.high] : [])];
@@ -57,6 +73,25 @@
 		return `color-mix(in oklch, var(--foreground) ${pct}%, var(--muted-foreground))`;
 	}
 	const trend = $derived(days.map((d) => `${x(d.date).toFixed(1)},${y(d.trend).toFixed(1)}`).join(' '));
+	/** Where the goal's label hides nothing of the weights: over or under its line, at the right end or the left. */
+	const goalLabel = $derived.by(() => {
+		if (!goal) return null;
+		const width = widthOf(goal.label);
+		const at = y(goal.value);
+		const lines = [days.map((d) => ({ x: x(d.date), y: y(d.value) })), days.map((d) => ({ x: x(d.date), y: y(d.trend) }))];
+		const free = (left: number, top: number) =>
+			top >= T &&
+			top + 16 <= H - B &&
+			!lines.some((points) =>
+				points.some((p, i) => {
+					const q = points[i + 1] ?? p;
+					if (q.x < left - 3 || p.x > left + width + 3) return false;
+					return Math.max(p.y, q.y) > top - 3 && Math.min(p.y, q.y) < top + 19;
+				})
+			);
+		const places = [W - R - width, L].flatMap((left) => [at - 18, at + 2].map((top) => ({ left, top, width })));
+		return places.find((p) => free(p.left, p.top)) ?? places[0];
+	});
 	const fmtDate = (date: string) =>
 		new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(Date.parse(date));
 	const before = $derived(coloured && days.some((d) => d.rank < 0));
@@ -103,25 +138,20 @@
 			stroke-width="1.5"
 			stroke-dasharray="2 3"
 		/>
-		<text x={W - R} y={y(goal.value) - 4} text-anchor="end" font-size="12" class="fill-foreground">{goal.label}</text>
 	{/if}
-	{#each changes as c (c.date)}
+	{#each marks as m (m.date)}
 		<line
-			x1={x(c.date)}
-			x2={x(c.date)}
-			y1={T}
+			x1={m.at}
+			x2={m.at}
+			y1={m.row === 0 ? 2 : m.row === 1 ? 18 : T}
 			y2={H - B}
 			class="stroke-muted-foreground"
 			stroke-width="1"
 			stroke-dasharray="4 3"
 		/>
-		<text
-			x={x(c.date) + (x(c.date) > W / 2 ? -3 : 3)}
-			y={T - 5}
-			text-anchor={x(c.date) > W / 2 ? 'end' : 'start'}
-			font-size="12"
-			class="fill-foreground">{c.label}</text
-		>
+		{#if m.row >= 0}
+			<text x={m.at + 3} y={m.row === 0 ? 12 : 28} font-size="12" class="fill-foreground" data-dose>{m.label}</text>
+		{/if}
 	{/each}
 	{#each days as d, i (d.date)}
 		{#if i > 0}
@@ -138,6 +168,17 @@
 	{/each}
 	{#if days.length > 1}
 		<polyline points={trend} fill="none" class="stroke-primary" stroke-width="2.5" stroke-dasharray="6 4" />
+	{/if}
+	{#if goal && goalLabel}
+		<rect x={goalLabel.left} y={goalLabel.top} width={goalLabel.width} height="16" class="fill-card" />
+		<text
+			x={goalLabel.left + goalLabel.width / 2}
+			y={goalLabel.top + 12}
+			text-anchor="middle"
+			font-size="12"
+			class="fill-foreground"
+			data-goal>{goal.label}</text
+		>
 	{/if}
 </svg>
 <ul aria-label="Legend" class="flex flex-wrap gap-x-4 gap-y-1 text-(length:--font-size-secondary-sm)">

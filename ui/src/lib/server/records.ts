@@ -70,17 +70,19 @@ export const formatTime = (ms: number, zone: string) =>
 		ms
 	);
 
+/** A day without its year when that is this year's: "18 Dec", "18 Dec 2025". */
+export const formatShortDate = (ms: number, zone: string) =>
+	localFields(ms, zone).date.slice(0, 4) === localFields(Date.now(), zone).date.slice(0, 4)
+		? new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms)
+		: formatDate(ms, zone);
+
 /** When an entry was, for a row of a list: "Today 08:10", "Yesterday 08:10", "18 Dec 17:07"; another year is said. */
 export function formatWhen(ms: number, zone: string): string {
 	const { date, time } = localFields(ms, zone);
 	const today = localFields(Date.now(), zone).date;
 	if (date === today) return `Today ${time}`;
 	if (date === new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)) return `Yesterday ${time}`;
-	const day =
-		date.slice(0, 4) === today.slice(0, 4)
-			? new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms)
-			: formatDate(ms, zone);
-	return `${day} ${time}`;
+	return `${formatShortDate(ms, zone)} ${time}`;
 }
 
 export const formatDay = (ms: number, zone: string) =>

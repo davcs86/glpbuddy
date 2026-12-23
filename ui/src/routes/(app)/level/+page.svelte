@@ -69,6 +69,7 @@
 					<Card.Content class="flex flex-col gap-3">
 						{#if drawn && points > 1 && data.level}
 							<LevelChart
+								zone={data.level.zone}
 								from={data.level.from}
 								to={data.level.to}
 								now={data.level.now}
@@ -87,7 +88,7 @@
 				<Collapsible.Root>
 					<Collapsible.Trigger>Chart data</Collapsible.Trigger>
 					<Collapsible.Content>
-						<Table.Root label="Chart data">
+						<Table.Root label="Chart data" class="[&_tbody_th]:min-w-24 [&_tbody_th]:whitespace-normal [&_td]:px-2 [&_td]:whitespace-nowrap [&_th]:px-2">
 							<Table.Header>
 								<Table.Row>
 									<Table.Head>Medication</Table.Head>
@@ -104,9 +105,9 @@
 										<Table.Head scope="row">{c.name}</Table.Head>
 										<Table.Cell>{c.nowAmount}</Table.Cell>
 										<Table.Cell>{c.peak?.amount ?? '—'}</Table.Cell>
-										<Table.Cell>{c.peak?.on ?? '—'}</Table.Cell>
+										<Table.Cell>{c.peak?.day ?? '—'}</Table.Cell>
 										<Table.Cell>{c.trough?.amount ?? '—'}</Table.Cell>
-										<Table.Cell>{c.trough?.on ?? '—'}</Table.Cell>
+										<Table.Cell>{c.trough?.day ?? '—'}</Table.Cell>
 									</Table.Row>
 								{/each}
 							</Table.Body>

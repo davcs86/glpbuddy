@@ -4,7 +4,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { INTAKE_KINDS, QUICK_ADDS, waterUnitName } from '../../../lib/intake.js';
 import { INTAKE_LAST_DAYS } from '../../../lib/server/constants.js';
 import { glp, profileOf, profileOrRedirect } from '../../../lib/server/glp.js';
-import { addDays, dateLabel, dayTotalsView, intakeView } from '../../../lib/server/intakes.js';
+import { addDays, daysTable, dayTotalsView, intakeView } from '../../../lib/server/intakes.js';
 import { localFields, zonedToMs } from '../../../lib/server/records.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -25,8 +25,7 @@ export const load: PageServerLoad = async (event) => {
 				pageToken: event.url.searchParams.get('page') ?? ''
 			})
 		]);
-		const days = daily.days.map((d) => ({ ...dayTotalsView(d, daily.targets, unit), label: dateLabel(d.date) }));
-		const now = days[0];
+		const now = daily.days[0] && dayTotalsView(daily.days[0], daily.targets, unit);
 		return {
 			unit,
 			quick: QUICK_ADDS[unit],
@@ -37,7 +36,7 @@ export const load: PageServerLoad = async (event) => {
 				add: `Add ${k.value}`,
 				href: `/intake/new?kind=${k.value}`
 			})),
-			days,
+			days: daysTable(daily.days, daily.targets, unit),
 			entries: list.intakes.map((i) => intakeView(i, unit, zone)),
 			older: list.nextPageToken ? `?page=${encodeURIComponent(list.nextPageToken)}` : ''
 		};

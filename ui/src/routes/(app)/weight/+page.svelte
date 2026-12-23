@@ -118,12 +118,12 @@
 					<Collapsible.Root>
 						<Collapsible.Trigger>Chart data</Collapsible.Trigger>
 						<Collapsible.Content>
-							<Table.Root label="Chart data">
+							<Table.Root label="Chart data" class="[&_td]:px-2 [&_td]:whitespace-nowrap [&_th]:px-2 [&_thead_th]:py-2 [&_thead_th]:align-bottom [&_thead_th]:whitespace-normal">
 								<Table.Header>
 									<Table.Row>
 										<Table.Head>Date</Table.Head>
-										<Table.Head>Weight</Table.Head>
-										<Table.Head>7-day trend</Table.Head>
+										<Table.Head>Weight{data.tableUnit && `, ${data.tableUnit}`}</Table.Head>
+										<Table.Head>7-day trend{data.tableUnit && `, ${data.tableUnit}`}</Table.Head>
 										<Table.Head>Dose in effect</Table.Head>
 									</Table.Row>
 								</Table.Header>

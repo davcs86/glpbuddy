@@ -46,22 +46,22 @@
 	<Card.Root>
 		<Card.Header><Card.Title level={2}>Last 7 days</Card.Title></Card.Header>
 		<Card.Content>
-			<Table.Root label="Last 7 days">
+			<Table.Root label="Last 7 days" class="[&_td]:px-2 [&_td]:whitespace-nowrap [&_th]:px-2 [&_thead_th]:py-2 [&_thead_th]:align-bottom [&_thead_th]:whitespace-normal">
 				<Table.Header>
 					<Table.Row>
 						<Table.Head>Day</Table.Head>
-						<Table.Head>Protein</Table.Head>
-						<Table.Head>Calories</Table.Head>
-						<Table.Head>Water</Table.Head>
+						{#each data.days.heads as head (head)}
+							<Table.Head>{head}</Table.Head>
+						{/each}
 					</Table.Row>
 				</Table.Header>
 				<Table.Body>
-					{#each data.days as d (d.date)}
+					{#each data.days.rows as d (d.date)}
 						<Table.Row>
 							<Table.Head scope="row">{d.label}</Table.Head>
-							<Table.Cell>{d.protein}</Table.Cell>
-							<Table.Cell>{d.calories}</Table.Cell>
-							<Table.Cell>{d.water}</Table.Cell>
+							{#each d.cells as cell, i (i)}
+								<Table.Cell>{cell}</Table.Cell>
+							{/each}
 						</Table.Row>
 					{/each}
 				</Table.Body>

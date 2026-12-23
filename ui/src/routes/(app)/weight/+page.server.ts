@@ -4,7 +4,7 @@ import { WeightRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatAmount } from '../../../lib/dose.js';
 import { formatBand, formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
 import { freshProfile, glp, profileOrRedirect, settingsOf } from '../../../lib/server/glp.js';
-import { formatDate, msOf, zonedToMs } from '../../../lib/server/records.js';
+import { formatDate, formatShortDate, msOf, zonedToMs } from '../../../lib/server/records.js';
 import { massView, standing, weightView } from '../../../lib/server/weights.js';
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
@@ -67,17 +67,21 @@ export const load: PageServerLoad = async (event) => {
 		]);
 		const medName = meds.find((m) => m.id === s.medicationId)?.name ?? '';
 		const amountOf = (minor: bigint) => formatAmount(minor, s.unit);
-		const amountsMinor = [...new Set(s.days.filter((d) => d.doseAmountMinor > 0n).map((d) => d.doseAmountMinor))].sort(
-			(a, b) => (a < b ? -1 : a > b ? 1 : 0)
-		);
+		// A change with no weight since is in the legend too: the chart may have no room for its label.
+		const amountsMinor = [
+			...new Set([...s.days.map((d) => d.doseAmountMinor), ...s.doseChanges.map((c) => c.amountMinor)].filter((a) => a > 0n))
+		].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+		// The table's heading carries the unit; stones and pounds are two numbers, so their cells keep it.
+		const tableUnit = unit === 'st_lb' ? '' : unit;
+		const inTable = (text: string) => (tableUnit ? text.slice(0, -tableUnit.length - 1) : text);
 		const days = s.days.map((d) => {
 			const weight = massView(d.weight) ?? { grams: 0, centiPounds: 0 };
 			const trend = massView(d.trend) ?? { grams: 0, centiPounds: 0 };
 			return {
 				date: d.date,
-				label: dateLabel(d.date),
-				weight: formatMass(weight, unit),
-				trend: formatMass(trend, unit, false),
+				label: formatShortDate(Date.parse(`${d.date}T12:00:00Z`), 'UTC'),
+				weight: inTable(formatMass(weight, unit)),
+				trend: inTable(formatMass(trend, unit, false)),
 				dose: d.doseAmountMinor > 0n ? amountOf(d.doseAmountMinor) : '',
 				value: plotValue(weight, unit),
 				trendValue: plotValue(trend, unit),
@@ -118,6 +122,7 @@ export const load: PageServerLoad = async (event) => {
 				goal: goal && !band ? { value: plotValue(goal, unit), label: `Goal ${formatMass(goal, unit)}` } : null
 			},
 			days,
+			tableUnit,
 			change: band
 				? change
 					? maintenancePerWeek && profile.maintenance

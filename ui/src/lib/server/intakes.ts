@@ -34,7 +34,7 @@ import {
 } from '../intake.js';
 import type { Kept } from '../weight.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
-import { formatDate, formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatShortDate, formatWhen, localFields, msOf, zonedToMs } from './records.js';
 import { hundredths, readKept } from './weights.js';
 
 export const volumeView = (v: Volume | undefined): VolumeView | undefined =>
@@ -65,9 +65,6 @@ export const addDays = (date: string, days: number) => {
 	const [y, m, d] = date.split('-').map(Number);
 	return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 };
-
-/** A date as the Day column shows it ("15 Dec 2026"). */
-export const dateLabel = (date: string) => formatDate(Date.parse(`${date}T12:00:00Z`), 'UTC');
 
 /** An intake as lists show it, with water in unit. */
 export function intakeView(i: Intake, water: WaterUnitName, zone: string) {
@@ -101,6 +98,28 @@ const waterTargetOf = (t: IntakeTargets | undefined, unit: WaterUnitName) => {
 	const v = volumeView(t?.water);
 	return v && v.millilitres > 0 ? waterNumber(v, unit) : null;
 };
+
+/** The last days as a table: each heading carries its unit and target ("Water, of 2200 ml"), the cells the numbers. */
+export function daysTable(days: DailyIntake[], t: IntakeTargets | undefined, water: WaterUnitName) {
+	const head = (kind: IntakeKind, target: string | null) =>
+		`${labelOf(kind)}, ${target === null ? '' : `of ${target} `}${unitWord(kind, water)}`;
+	return {
+		heads: [
+			head('protein', targetOf(t?.proteinGrams)),
+			head('calories', targetOf(t?.caloriesKcal)),
+			head('water', waterTargetOf(t, water))
+		],
+		rows: days.map((d) => ({
+			date: d.date,
+			label: formatShortDate(Date.parse(`${d.date}T12:00:00Z`), 'UTC'),
+			cells: [
+				String(d.proteinGrams),
+				String(d.caloriesKcal),
+				waterNumber(volumeView(d.water) ?? { millilitres: 0, centiFluidOunces: 0 }, water)
+			]
+		}))
+	};
+}
 
 /** A day's totals each against its target ("30 of 120 g"), water in unit. */
 export function dayTotalsView(d: DailyIntake, t: IntakeTargets | undefined, water: WaterUnitName) {

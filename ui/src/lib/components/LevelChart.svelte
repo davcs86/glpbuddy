@@ -16,6 +16,7 @@
 		highest: number;
 	};
 	let {
+		zone,
 		from,
 		to,
 		now,
@@ -25,6 +26,8 @@
 		describedby,
 		compact = false
 	}: {
+		/** The person's time zone: the dates of the axis are days there. */
+		zone: string;
 		from: number;
 		to: number;
 		now: number;
@@ -74,7 +77,10 @@
 
 	const tick = (v: number) => (percent ? `${Math.round(v)} %` : formatLevel(v * minor(curves[0]?.unit ?? 'mg'), curves[0]?.unit ?? 'mg'));
 	const fmtDate = (ms: number) =>
-		new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(ms);
+		new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms);
+	/** "Planned" starts at now, and ends at the edge when the planned part is narrower than the word. */
+	const PLANNED_WIDTH = 50;
+	const plannedFits = $derived(x(now) + 3 + PLANNED_WIDTH <= W);
 	const anyPlanned = $derived(curves.some((c) => c.points.some((p) => p.planned)));
 	const anyMarker = $derived(curves.some((c) => c.markers.length > 0));
 </script>
@@ -122,7 +128,13 @@
 	{/each}
 	{#if anyPlanned}
 		<line x1={x(now)} x2={x(now)} y1={T} y2={H - B} class="stroke-muted-foreground" stroke-width="1" />
-		<text x={x(now) + 3} y={T - 5} font-size="12" class="fill-foreground">Planned</text>
+		<text
+			x={plannedFits ? x(now) + 3 : W - R}
+			y={T - 5}
+			text-anchor={plannedFits ? 'start' : 'end'}
+			font-size="12"
+			class="fill-foreground">Planned</text
+		>
 	{/if}
 </svg>
 {#if percent}

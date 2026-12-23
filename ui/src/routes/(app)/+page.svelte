@@ -143,6 +143,7 @@
 								{/each}
 							</div>
 							<LevelChart
+								zone={data.level.zone}
 								from={data.level.from}
 								to={data.level.to}
 								now={data.level.now}
