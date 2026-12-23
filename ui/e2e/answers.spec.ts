@@ -369,11 +369,15 @@ test('a page left open is loaded again when it is shown on another day in its pe
 	await add('80');
 	await show();
 	await minutes(2);
-	await context.setOffline(true);
+	// Not context.setOffline: a browser on a machine without a network never hears "online".
+	await page.route('/healthz', (route) => route.abort());
+	const tried = page.waitForEvent('requestfailed', (r) => new URL(r.url()).pathname === '/healthz');
 	await show();
+	await tried;
 	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
 	expect(loads, 'the same day, or no connection').toBe(0);
-	await context.setOffline(false);
+	await page.unroute('/healthz');
+	await page.evaluate(() => dispatchEvent(new Event('online')));
 	await expect(page.getByRole('link', { name: /80 kg$/ })).toBeVisible();
 	expect(loads).toBe(1);
 
