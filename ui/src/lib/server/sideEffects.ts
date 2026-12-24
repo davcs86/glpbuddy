@@ -125,6 +125,6 @@ export function readSideEffectForm(form: FormData, zone: string, mode: 'log' | '
 	};
 }
 
-/** A refused side-effect form: 400 with every value. */
-export const refusedSideEffect = (values: SideEffectValues, errors: Record<string, string>) =>
-	fail(400, { values, errors });
+/** A refused side-effect form: 400 with every value, and the key of one that adds. */
+export const refusedSideEffect = (values: SideEffectValues, errors: Record<string, string>, key?: string) =>
+	fail(400, { values, errors, key });

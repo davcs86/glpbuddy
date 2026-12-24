@@ -2,13 +2,13 @@
 	import { enhance } from '$app/forms';
 	import { Button, FormCancel, FormFrame, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import IntakeForm from '../../../../lib/components/IntakeForm.svelte';
-	import { savedInSheet } from '../../../../lib/sheet.js';
+	import { saved } from '../../../../lib/saved.js';
 
 	let { data, form } = $props();
 	const title = $derived(`Add ${data.kind}`);
 </script>
 
-<FormFrame documentTitle={title}>
+<FormFrame documentTitle={title} answer={form}>
 	{#snippet chrome()}
 		<PageHeader {title} back={{ href: '/intake', label: 'Intake' }} />
 	{/snippet}
@@ -17,8 +17,9 @@
 		action="/intake/new?kind={data.kind}"
 		class="flex flex-col gap-3.5"
 		novalidate
-		use:enhance={savedInSheet(`${data.label} added`)}
+		use:enhance={saved(`${data.label} added`)}
 	>
+		<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 		<IntakeForm kind={data.kind} unit={data.unit} values={form?.values ?? data.values} errors={form?.errors}>
 			{#snippet actions()}
 				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">

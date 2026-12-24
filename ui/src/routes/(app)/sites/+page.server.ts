@@ -1,6 +1,6 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { fail } from '@sveltejs/kit';
-import { glp, profileOf, profileOrRedirect } from '../../../lib/server/glp.js';
+import { glp, profileOf, profileOrRedirect, scripted } from '../../../lib/server/glp.js';
 import { medications, siteOf, siteViews } from '../../../lib/server/records.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -31,12 +31,12 @@ export const actions: Actions = {
 			.filter((v): v is string => typeof v === 'string')
 			.map(siteOf)
 			.filter((s) => s !== 0);
-		if (enabled.length === 0) return fail(400, { error: 'Keep at least one site' });
+		if (enabled.length === 0) return fail(400, { message: 'Keep at least one site' });
 		try {
 			await glp(event).putSiteSettings({ enabled: [...new Set(enabled)] });
 		} catch (err) {
 			throw toHttpError(err);
 		}
-		return { saved: true };
+		return { saved: !scripted(event) };
 	}
 };

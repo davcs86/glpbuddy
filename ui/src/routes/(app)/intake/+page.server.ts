@@ -1,11 +1,13 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
+import { Code } from '@connectrpc/connect';
 import { error, redirect } from '@sveltejs/kit';
 import { INTAKE_KINDS, QUICK_ADDS, waterUnitName } from '../../../lib/intake.js';
 import { INTAKE_LAST_DAYS } from '../../../lib/server/constants.js';
-import { glp, profileOf, profileOrRedirect } from '../../../lib/server/glp.js';
+import { codeOf, glp, profileOf, profileOrRedirect, scripted } from '../../../lib/server/glp.js';
 import { addDays, daysTable, dayTotalsView, intakeView } from '../../../lib/server/intakes.js';
 import { localFields, zonedToMs } from '../../../lib/server/records.js';
+import { alreadySaved, keyOf, newKey, withKey } from '../../../lib/server/submission.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // The Intake page (the intake page spec): today's totals against the targets, the last days, today's entries.
@@ -29,7 +31,7 @@ export const load: PageServerLoad = async (event) => {
 		return {
 			zone,
 			unit,
-			quick: QUICK_ADDS[unit],
+			quick: QUICK_ADDS[unit].map((q) => ({ ...q, key: newKey() })),
 			today: INTAKE_KINDS.map((k) => ({
 				kind: k.value,
 				label: k.label,
@@ -55,20 +57,38 @@ export const actions: Actions = {
 		const unit = waterUnitName(typeof shown === 'string' ? shown : profile.waterUnit);
 		const amount = Number(form.get('amount'));
 		if (!QUICK_ADDS[unit].some((q) => q.value === amount)) error(400, 'Bad Request');
+		let id = '';
 		try {
-			await glp(event).logIntake({
-				intake: {
-					at: timestampFromMs(Date.now()),
-					amount: {
-						case: 'water',
-						value: { value: { case: unit === 'ml' ? 'millilitres' : 'centiFluidOunces', value: BigInt(amount) } }
-					},
-					note: ''
-				}
-			});
+			const res = await glp(event).logIntake(
+				{
+					intake: {
+						at: timestampFromMs(Date.now()),
+						amount: {
+							case: 'water',
+							value: { value: { case: unit === 'ml' ? 'millilitres' : 'centiFluidOunces', value: BigInt(amount) } }
+						},
+						note: ''
+					}
+				},
+				withKey(keyOf(form))
+			);
+			id = res.intake?.id ?? '';
 		} catch (err) {
-			throw toHttpError(err);
+			// The same press again: only the time differs.
+			if (!alreadySaved(err)) throw toHttpError(err);
 		}
+		// With JavaScript the page stays, and its toast's Undo takes the entry back.
+		if (scripted(event)) return { id };
 		redirect(303, '/intake');
+	},
+	undo: async (event) => {
+		const id = String((await event.request.formData()).get('id') ?? '');
+		try {
+			await glp(event).deleteIntake({ id });
+		} catch (err) {
+			// Deleted meanwhile, on this page or another device.
+			if (codeOf(err) !== Code.NotFound) throw toHttpError(err);
+		}
+		return {};
 	}
 };

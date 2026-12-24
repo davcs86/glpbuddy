@@ -71,7 +71,7 @@ test('the form names its medication and the site chosen, and the list of sites i
 			word.x + word.width <= b.x || b.x + b.width <= word.x || word.y + word.height <= b.y || b.y + b.height <= word.y
 		).toBe(true);
 	const middle = boxes.reduce((sum, b) => sum + b.x + b.width / 2, 0) / boxes.length;
-	const field = await boxOf(sheet.getByLabel('Amount'));
+	const field = await boxOf(sheet.getByLabel('Note'));
 	expect(Math.abs(middle - field.x - field.width / 2)).toBeLessThan(1);
 
 	await sheet.getByRole('button', { name: 'Right thigh, not used yet' }).click();

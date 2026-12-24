@@ -1,3 +1,4 @@
+import { SENTENCES } from '@hom3lab/tenant-kit-ui';
 import { PdfSection } from './gen/glpbuddy/v1/glpbuddy_pb.js';
 
 /** The PDF's sections as the page ticks them, in the PDF's order. */
@@ -21,7 +22,7 @@ const refusals = {
 	no_sections: 'Choose at least one section.',
 	running: 'Another export is being made. Try again in a moment.',
 	too_large: 'This PDF is too large. Choose a shorter range or fewer sections.',
-	failed: "Couldn’t make the export. Try again in a moment."
+	failed: SENTENCES.serverError
 };
 
 /** What the person reads for each reason the PDF form comes back with. */

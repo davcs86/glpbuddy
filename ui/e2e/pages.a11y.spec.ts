@@ -133,7 +133,7 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.getByLabel('Height (cm)').fill('175');
 			await page.getByLabel('Goal weight (kg)').fill('75');
 			await page.getByRole('button', { name: 'Save' }).click();
-			await expect(page.getByText('Saved')).toBeVisible();
+			await expect(page.getByText('Profile saved')).toBeVisible();
 			await page.goto('/weight');
 			const weight = await page.getByRole('link', { name: /79\.6 kg$/ }).getAttribute('href');
 			await check(['/weight', weight ?? '', '/profile', '/timeline', '/']);
@@ -180,7 +180,7 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.goto('/profile');
 			await page.getByLabel('Goal weight (kg)').fill('80');
 			await page.getByRole('button', { name: 'Save' }).click();
-			await expect(page.getByText('Saved')).toBeVisible();
+			await expect(page.getByText('Profile saved')).toBeVisible();
 			await page.goto('/weight');
 			await expect(page.getByRole('button', { name: 'Not now' })).toBeVisible();
 			await checkPages(page, theme, ['/weight']);
@@ -226,7 +226,7 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.getByLabel('Calories (kcal)').fill('1800');
 			await page.getByLabel('Water (ml)').fill('2000');
 			await page.getByRole('button', { name: 'Save' }).click();
-			await expect(page.getByText('Saved')).toBeVisible();
+			await expect(page.getByText('Profile saved')).toBeVisible();
 			await page.goto('/intake');
 			const entry = await page.getByRole('link', { name: /Protein 30 g$/ }).getAttribute('href');
 			await check(['/intake', entry ?? '', '/profile', '/', '/timeline']);

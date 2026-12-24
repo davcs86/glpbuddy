@@ -123,12 +123,12 @@ test('own names: none yet is said, and an added name leaves the field ready for 
 	// What is typed while a name is being added belongs to the next one.
 	let release = () => {};
 	const free = new Promise<void>((resolve) => (release = resolve));
-	await page.route('**/side-effects/names?/add', async (route) => {
+	await page.route('**/side-effects/names?/add*', async (route) => {
 		const response = await route.fetch();
 		await free;
 		await route.fulfill({ response });
 	});
-	const asked = page.waitForRequest('**/side-effects/names?/add');
+	const asked = page.waitForRequest('**/side-effects/names?/add*');
 	await addName(page, 'Restless');
 	await asked;
 	await field.fill('Cold ha');
@@ -222,7 +222,6 @@ test('the timeline and Home show side effects', async ({ browser, page }) => {
 	await page.keyboard.press('Escape');
 	await expect(edit).toBeHidden();
 	await page.getByRole('checkbox', { name: 'Side effects' }).uncheck();
-	await page.getByRole('button', { name: 'Show' }).click();
 	await expect(page.getByRole('link', { name: /Side effect · / })).toHaveCount(0);
 	await expect(page.getByText('Nothing in this range')).toBeVisible();
 });

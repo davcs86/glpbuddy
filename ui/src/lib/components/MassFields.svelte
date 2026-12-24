@@ -6,6 +6,7 @@
 	// A weight's fields in the person's unit: one ("Weight (kg)"), or stones and pounds side by side. The hidden field
 	// names the unit they were drawn in, so a unit changed in the same save does not misread them.
 	let {
+		id,
 		name,
 		label,
 		unit,
@@ -14,6 +15,8 @@
 		hint,
 		kept = null
 	}: {
+		/** The id of the field that carries the error. */
+		id?: string;
 		name: string;
 		label: string;
 		unit: WeightUnitName;
@@ -28,7 +31,7 @@
 <KeptFields {name} {kept} />
 {#if unit === 'st_lb'}
 	<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
-		<Field label="{label} (st)" {hint} {error}>
+		<Field {id} label="{label} (st)" {hint} {error}>
 			{#snippet children(control)}
 				<Input {...control} name="{name}_st" inputmode="numeric" autocomplete="off" value={values.main} />
 			{/snippet}
@@ -40,9 +43,12 @@
 		</Field>
 	</div>
 {:else}
-	<Field label="{label} ({unit})" {hint} {error}>
-		{#snippet children(control)}
-			<Input {...control} {name} inputmode="decimal" autocomplete="off" value={values.main} />
-		{/snippet}
-	</Field>
+	<!-- Another unit is another field, or the kit would put a number typed in the old one back into it. -->
+	{#key unit}
+		<Field {id} label="{label} ({unit})" {hint} {error}>
+			{#snippet children(control)}
+				<Input {...control} {name} inputmode="decimal" autocomplete="off" value={values.main} />
+			{/snippet}
+		</Field>
+	{/key}
 {/if}

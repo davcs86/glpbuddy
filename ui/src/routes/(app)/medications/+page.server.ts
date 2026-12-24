@@ -30,11 +30,11 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
 	restore: async (event) => {
 		await profileOf(event);
-		const id = (await event.request.formData()).get('id');
+		const id = String((await event.request.formData()).get('id') ?? '');
 		try {
-			await glp(event).restoreMedication({ id: typeof id === 'string' ? id : '' });
+			await glp(event).restoreMedication({ id });
 		} catch (err) {
-			if (codeOf(err) === Code.FailedPrecondition) return fail(409, { restore: 'Archive one to add another' });
+			if (codeOf(err) === Code.FailedPrecondition) return fail(409, { id, message: 'Archive one to add another' });
 			throw toHttpError(err);
 		}
 		return { restored: true };

@@ -230,8 +230,9 @@ export function readIntakeForm(form: FormData, kind: IntakeKind, water: WaterUni
 	return { values, errors, ok, fields };
 }
 
-/** A refused intake form: 400 with every value. */
-export const refusedIntake = (values: IntakeValues, errors: Record<string, string>) => fail(400, { values, errors });
+/** A refused intake form: 400 with every value, and the key of one that adds. */
+export const refusedIntake = (values: IntakeValues, errors: Record<string, string>, key?: string) =>
+	fail(400, { values, errors, key });
 
 /** The daily targets as the profile form shows them: each number, and the water one in the unit it was drawn in. */
 export type TargetValues = {

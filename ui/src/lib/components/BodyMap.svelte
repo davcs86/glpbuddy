@@ -9,8 +9,9 @@
 		sites,
 		mode,
 		value = $bindable(''),
-		error
-	}: { sites: SiteView[]; mode: 'select' | 'show'; value?: string; error?: string } = $props();
+		error,
+		id
+	}: { sites: SiteView[]; mode: 'select' | 'show'; value?: string; error?: string; id?: string } = $props();
 
 	let enhanced = $state(false);
 	onMount(() => (enhanced = true));
@@ -64,8 +65,8 @@
 {/snippet}
 
 {#snippet list()}
-	{#each offered as s (s.site)}
-		<RadioGroup.Item value={s.site}>{siteName(s)}</RadioGroup.Item>
+	{#each offered as s, i (s.site)}
+		<RadioGroup.Item id={i === 0 && !enhanced ? id : undefined} value={s.site}>{siteName(s)}</RadioGroup.Item>
 	{/each}
 	<RadioGroup.Item value={NOT_SURE}>Not sure</RadioGroup.Item>
 {/snippet}
@@ -84,12 +85,13 @@
 		{/each}
 	</div>
 {:else}
-	<RadioGroup.Root name="site" legend="Site" bind:ref={group} bind:value aria-invalid={error ? 'true' : undefined}>
+	<RadioGroup.Root name="site" legend="Site" bind:ref={group} bind:value {error}>
 		{#if enhanced}
 			<div class="relative aspect-3/4 w-full max-w-75 justify-self-center">
 				{@render drawing()}
-				{#each offered as s (s.site)}
+				{#each offered as s, i (s.site)}
 					<button
+						id={i === 0 ? id : undefined}
 						type="button"
 						class={cn(circle, s.next && 'border-8', value === s.site && 'bg-primary text-primary-foreground')}
 						data-site={s.site}
@@ -122,9 +124,6 @@
 			</Collapsible.Root>
 		{:else}
 			{@render list()}
-		{/if}
-		{#if error}
-			<p class="text-(length:--font-size-secondary-sm) font-semibold text-destructive">{error}</p>
 		{/if}
 	</RadioGroup.Root>
 {/if}

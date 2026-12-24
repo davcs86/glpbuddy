@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { enhance, type SubmitFunction } from '$app/forms';
-	import { Alert, Button, PageHeader } from '@hom3lab/tenant-kit-ui';
-	import { savedInPage, say } from '../../../lib/sheet.js';
+	import { enhance } from '$app/forms';
+	import { Button, once, PageHeader, toast } from '@hom3lab/tenant-kit-ui';
+	import SaveAlert from '../../../lib/components/SaveAlert.svelte';
+	import { savedOnPage, type Told } from '../../../lib/saved.js';
 	import { appName } from '../../../lib/app.js';
 	import { BLOCKED, deviceState, IOS, keyBytes, NO_BROWSER, NO_DEVICE, NOT_ON } from '../../../lib/notifications.js';
 
@@ -13,6 +14,9 @@
 	// Whether this browser holds a push subscription; unknown until it has been asked.
 	let held = $state<boolean | undefined>(undefined);
 	let trouble = $state('');
+	/** Where the press that failed last was: this device, ntfy or a device's id. */
+	let failed = $state.raw<{ at: string; told?: Told }>();
+	const toldAt = (at: string) => (failed?.at === at ? failed.told : undefined);
 
 	const registration = () => navigator.serviceWorker.ready;
 
@@ -21,9 +25,10 @@
 		if (mode === 'ready') held = (await (await registration()).pushManager.getSubscription()) !== null;
 	});
 
-	const after = savedInPage((data) => data.toast);
+	const after = (at: string) =>
+		savedOnPage({ tell: (told) => (failed = { at, told }), message: (data) => data.toast, again: true });
 
-	const turnOn: SubmitFunction = async (input) => {
+	const turnOn = once(async (input) => {
 		const { formData, cancel } = input;
 		trouble = '';
 		try {
@@ -50,31 +55,28 @@
 			trouble = NOT_ON;
 			return cancel();
 		}
-		const saved = await after(input);
+		const saved = await after('this')(input);
 		return async (answer) => {
 			if (answer.result.type === 'success') held = true;
 			await saved?.(answer);
 		};
-	};
+	});
 
 	async function copy() {
 		await navigator.clipboard.writeText(data.topic);
-		say('Topic copied');
+		toast('Topic copied');
 	}
 </script>
 
 <svelte:head><title>Notifications · {appName}</title></svelte:head>
 
 <div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
-	<PageHeader title="Notifications" />
+	<PageHeader class="mb-0" title="Notifications" />
 	{#if !data.push}
 		<p>Reminders by notification are not set up on this server. Due doses still show on Home.</p>
 	{:else}
 		<section class="flex flex-col gap-2" aria-labelledby="this-device">
 			<h2 id="this-device" class="font-heading text-lg">This device</h2>
-			{#if form?.message || trouble}
-				<Alert.Root role="alert"><Alert.Description>{trouble || form?.message}</Alert.Description></Alert.Root>
-			{/if}
 			{#if mode === 'ios'}
 				<p>{IOS}</p>
 			{:else if mode === 'denied'}
@@ -82,7 +84,7 @@
 			{:else if mode === 'unsupported' || (mode === 'server' && !data.thisDevice)}
 				<p>{NO_BROWSER}</p>
 			{:else if mode === 'server' || (held && data.thisDevice)}
-				<form method="POST" action="?/off" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after}>
+				<form method="POST" action="?/off" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after('this')}>
 					<p class="font-semibold">On · {data.thisDevice?.label}</p>
 					<Button type="submit" variant="outline">Turn off</Button>
 				</form>
@@ -92,6 +94,7 @@
 					<Button type="submit" class="h-auto min-h-11 max-w-full whitespace-normal">Turn on reminders on this device</Button>
 				</form>
 			{/if}
+			<SaveAlert told={toldAt('this')} refusal={trouble || form?.message} />
 			<p>A reminder says "Dose due" and nothing more. It never shows a medication or an amount.</p>
 		</section>
 		<section class="flex flex-col gap-2" aria-labelledby="devices">
@@ -106,12 +109,13 @@
 								method="POST"
 								action="?/remove"
 								class="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"
-								use:enhance={after}
+								use:enhance={after(d.id)}
 							>
 								<input type="hidden" name="id" value={d.id} />
 								<p class="wrap-anywhere">{d.text}{d.id === data.thisDevice?.id ? ' · This device' : ''}</p>
 								<Button type="submit" variant="outline">Remove<span class="sr-only"> {d.label}</span></Button>
 							</form>
+							<SaveAlert told={toldAt(d.id)} />
 						</li>
 					{/each}
 				</ul>
@@ -126,9 +130,9 @@
 		<section class="flex flex-col gap-2" aria-labelledby="ntfy">
 			<h2 id="ntfy" class="font-heading text-lg">ntfy</h2>
 			{#if data.topic === ''}
-				<form method="POST" action="?/ntfy_on" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after}>
+				<form method="POST" action="?/ntfy_on" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after('ntfy')}>
 					<p class="font-semibold">Off</p>
-					<Button type="submit">Turn on</Button>
+					<Button type="submit" variant="outline">Turn on</Button>
 				</form>
 			{:else}
 				<p class="font-semibold wrap-anywhere">On: server {data.server} · topic {data.topic}</p>
@@ -136,14 +140,15 @@
 					{#if mode !== 'server'}
 						<Button type="button" variant="outline" onclick={copy}>Copy</Button>
 					{/if}
-					<form method="POST" action="?/ntfy_new" use:enhance={after}>
+					<form method="POST" action="?/ntfy_new" use:enhance={after('ntfy')}>
 						<Button type="submit" variant="outline">New topic</Button>
 					</form>
-					<form method="POST" action="?/ntfy_off" use:enhance={after}>
+					<form method="POST" action="?/ntfy_off" use:enhance={after('ntfy')}>
 						<Button type="submit" variant="outline">Turn off</Button>
 					</form>
 				</div>
 			{/if}
+			<SaveAlert told={toldAt('ntfy')} />
 		</section>
 	{/if}
 </div>

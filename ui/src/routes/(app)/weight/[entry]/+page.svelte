@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Button, Collapsible, FormCancel, FormFrame, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import WeightForm from '../../../../lib/components/WeightForm.svelte';
-	import { savedInSheet } from '../../../../lib/sheet.js';
+	import { saved } from '../../../../lib/saved.js';
 
 	let { data, form } = $props();
 	const action = $derived(`/weight/${data.id}`);
@@ -17,7 +17,7 @@
 		action="{action}?/save"
 		class="flex flex-col gap-3.5"
 		novalidate
-		use:enhance={savedInSheet('Weight saved')}
+		use:enhance={saved('Weight saved')}
 	>
 		<WeightForm unit={data.unit} values={form?.values ?? data.values} errors={form?.errors}>
 			{#snippet actions()}
@@ -35,7 +35,7 @@
 				method="POST"
 				action="{action}?/delete"
 				class="flex flex-col gap-2 pb-3.5"
-				use:enhance={savedInSheet('Weight deleted')}
+				use:enhance={saved('Weight deleted')}
 			>
 				<p>The weight is removed from your record.</p>
 				<Button type="submit" variant="destructive">Yes, delete this weight</Button>

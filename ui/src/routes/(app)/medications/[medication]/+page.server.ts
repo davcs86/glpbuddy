@@ -46,7 +46,7 @@ export const actions: Actions = {
 			});
 		} catch (err) {
 			if (codeOf(err) === Code.InvalidArgument)
-				return fail(400, { values, errors: { form: 'Check the fields with a message.' } });
+				return fail(400, { values, message: 'Check the fields with a message.' });
 			throw toHttpError(err);
 		}
 		redirect(303, '/medications');
@@ -64,7 +64,7 @@ export const actions: Actions = {
 			await glp(event).deleteMedication({ id: event.params.medication });
 		} catch (err) {
 			if (codeOf(err) === Code.FailedPrecondition)
-				return fail(409, { errors: { form: 'A medication with doses can only be archived.' } });
+				return fail(409, { message: 'A medication with doses can only be archived.' });
 			throw toHttpError(err);
 		}
 		redirect(303, '/medications');

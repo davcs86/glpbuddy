@@ -39,7 +39,7 @@ test('profile edits persist, and the page is not cached', async ({ browser, page
 	await page.getByLabel('Time zone').selectOption('America/Mexico_City');
 	await page.getByRole('radio', { name: 'st and lb' }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByText('Profile saved')).toBeVisible();
 	await page.reload();
 	await expect(page.getByLabel('Display name')).toHaveValue('Sam R');
 	await expect(page.getByLabel('Time zone')).toHaveValue('America/Mexico_City');
@@ -116,7 +116,7 @@ test.describe('without JavaScript', () => {
 		await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Madrid');
 		await page.getByRole('radio', { name: 'US fl oz' }).check();
 		await page.getByRole('button', { name: 'Save' }).click();
-		await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+		await expect(page.getByText('Profile saved')).toBeVisible();
 		await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Madrid');
 		await expect(page.getByRole('radio', { name: 'US fl oz' })).toBeChecked();
 	});

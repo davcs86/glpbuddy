@@ -2,11 +2,13 @@
 	import { enhance } from '$app/forms';
 	import { Button, FormErrorSummary, FormFrame, PageHeader, RadioGroup } from '@hom3lab/tenant-kit-ui';
 	import Settled from '../../../../../lib/components/Settled.svelte';
-	import { savedInSheet, QUESTION_TITLE } from '../../../../../lib/sheet.js';
+	import { summaryOf } from '../../../../../lib/errors.js';
+	import { QUESTION_TITLE, saved } from '../../../../../lib/saved.js';
 
 	let { data, form } = $props();
 	const errors = $derived((form?.errors ?? {}) as Record<string, string>);
-	const summary = $derived(Object.values(errors).map((message) => ({ message })));
+	const uid = $props.id();
+	const summary = $derived(summaryOf(uid, errors));
 </script>
 
 <FormFrame documentTitle={QUESTION_TITLE}>
@@ -21,21 +23,19 @@
 			action="/doses/{data.id}/question"
 			class="flex flex-col gap-3.5"
 			novalidate
-			use:enhance={savedInSheet('Answer saved')}
+			use:enhance={saved('Answer saved')}
 		>
-			<FormErrorSummary errors={summary} title="Check the fields with a message." />
+			<FormErrorSummary errors={summary} />
 			<RadioGroup.Root
 				name="answer"
 				legend="This dose is {data.words} than planned. What about your next doses?"
+				error={errors.answer}
 			>
-				<RadioGroup.Item value="keep" description="next dose {data.keepNext}">
+				<RadioGroup.Item id="{uid}-answer" value="keep" description="next dose {data.keepNext}">
 					Keep my usual day ({data.usualDay})
 				</RadioGroup.Item>
 				<RadioGroup.Item value="count" description="next dose {data.countNext}">Count from this dose</RadioGroup.Item>
 			</RadioGroup.Root>
-			{#if errors.answer}
-				<p class="text-(length:--font-size-secondary-sm) font-semibold text-destructive">{errors.answer}</p>
-			{/if}
 			<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 				<Button type="submit" size="lg">Continue</Button>
 				<Button href="/" variant="outline" size="lg">Decide later</Button>

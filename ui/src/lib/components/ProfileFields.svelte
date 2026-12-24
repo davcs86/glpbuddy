@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Field, Input, RadioGroup } from '@hom3lab/tenant-kit-ui';
+	import { Field, Input, NativeSelect, RadioGroup } from '@hom3lab/tenant-kit-ui';
 	import { HEIGHT_UNITS, WATER_UNITS, WEIGHT_UNITS } from '../glp.js';
 
 	type Values = {
@@ -11,11 +11,14 @@
 		waterUnit: string;
 	};
 	let {
+		uid,
 		values,
 		errors = {},
 		zones,
 		welcome = false
 	}: {
+		/** The form's: a field's id is `{uid}-{error key}`. */
+		uid: string;
 		values: Values;
 		errors?: Record<string, string>;
 		zones: string[];
@@ -37,6 +40,7 @@
 </script>
 
 <Field
+	id="{uid}-displayName"
 	label="Display name"
 	hint="Shown to you and printed on your PDF. Administrators do not see it."
 	error={errors.displayName}
@@ -46,6 +50,7 @@
 	{/snippet}
 </Field>
 <Field
+	id="{uid}-timeZone"
 	label="Time zone"
 	hint={welcome
 		? 'Due times and days follow this zone. You can change it later in Profile.'
@@ -53,12 +58,12 @@
 	error={errors.timeZone}
 >
 	{#snippet children(control)}
-		<select {...control} name="time_zone" class="h-(--control-height) w-full min-w-0 rounded-(--radius-input) border border-input bg-background px-3 text-(length:--font-size-input) text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/32 focus-visible:outline-none aria-invalid:border-destructive" required bind:value={zone}>
+		<NativeSelect {...control} name="time_zone" required bind:value={zone}>
 			<option value="" disabled>Choose your time zone</option>
 			{#each zones as z (z)}
 				<option value={z}>{z.replaceAll('_', ' ')}</option>
 			{/each}
-		</select>
+		</NativeSelect>
 	{/snippet}
 </Field>
 <RadioGroup.Root name="weight_unit" legend="Weight" value={values.weightUnit || 'kg'} class="flex flex-wrap *:flex-auto">

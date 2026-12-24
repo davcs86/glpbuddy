@@ -142,13 +142,13 @@ test('ranges', async ({ browser, page }) => {
 	await expect(page).toHaveURL(/range=custom&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$/);
 	await page.getByLabel('From').fill(madridDate(-10));
 	await page.getByLabel('To').fill(madridDate(-20));
-	await page.getByRole('button', { name: 'Show' }).click();
+	await page.getByRole('button', { name: 'Show these dates' }).click();
 	await expect(page.getByText('Choose a start on or before the end, at most 10 years apart.')).toBeVisible();
 	await expect(page.getByRole('heading', { level: 2, name: 'By dose' })).toHaveCount(0);
 
 	await page.getByLabel('From').fill(madridDate(-35));
 	await page.getByLabel('To').fill(madridDate(-12));
-	await page.getByRole('button', { name: 'Show' }).click();
+	await page.getByRole('button', { name: 'Show these dates' }).click();
 	await expect(page).toHaveURL(new RegExp(`range=custom&from=${madridDate(-35)}&to=${madridDate(-12)}$`));
 	const dose = block(page, 'By dose');
 	await expect(dose.getByRole('row')).toHaveCount(2);
@@ -163,12 +163,11 @@ test('two medications offer a choice', async ({ browser, page }) => {
 	await doseOn(page, '0.25', -14, 'Left thigh');
 	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
 	await doseOn(page, '3', -7, undefined, 'Rybelsus');
-	await page.goto('/insights');
+	await hydrated(page, '/insights');
 	const select = page.getByLabel('Medication');
 	await expect(select.getByRole('option')).toHaveText(['Ozempic', 'Rybelsus']);
 	await expect(block(page, 'By dose').getByRole('row').nth(1)).toContainText('0.25 mg');
 	await select.selectOption({ label: 'Rybelsus' });
-	await page.getByRole('button', { name: 'Show' }).click();
 	await expect(page).toHaveURL(/\?range=3m&medication=/);
 	await expect(block(page, 'By dose').getByRole('row').nth(1)).toContainText('3 mg');
 	// The injection medication still has its site row; the pill has none of its own.
@@ -196,7 +195,7 @@ test('weekly intake averages state targets and leave out a kind not logged', asy
 	await page.goto('/profile');
 	await page.getByLabel('Protein (g)').fill('120');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByText('Profile saved')).toBeVisible();
 	await page.goto('/intake/new?kind=protein');
 	await page.getByLabel('Amount (g)').fill('90');
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -248,10 +247,10 @@ test.describe('without JavaScript', () => {
 		await page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: 'Custom' }).click();
 		await page.getByLabel('From').fill(madridDate(-30));
 		await page.getByLabel('To').fill(madridDate(-1));
-		await page.getByRole('button', { name: 'Show' }).first().click();
+		await page.getByRole('button', { name: 'Show these dates' }).click();
 		await expect(page).toHaveURL(new RegExp(`range=custom&from=${madridDate(-30)}&to=${madridDate(-1)}`));
 		await page.getByLabel('Medication').selectOption({ label: 'Rybelsus' });
-		await page.getByRole('button', { name: 'Show' }).last().click();
+		await page.getByRole('button', { name: 'Show', exact: true }).click();
 		await expect(page).toHaveURL(/medication=/);
 		await expect(block(page, 'By dose').getByRole('row').nth(1)).toContainText('3 mg');
 	});

@@ -237,5 +237,6 @@ export function readWeightForm(form: FormData, profileUnit: WeightUnitName, zone
 	};
 }
 
-/** A refused weight form: 400 with every value. */
-export const refusedWeight = (values: WeightValues, errors: Record<string, string>) => fail(400, { values, errors });
+/** A refused weight form: 400 with every value, and the key of one that adds. */
+export const refusedWeight = (values: WeightValues, errors: Record<string, string>, key?: string) =>
+	fail(400, { values, errors, key });

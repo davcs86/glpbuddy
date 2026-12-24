@@ -175,9 +175,9 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 	};
 }
 
-/** A refused dose form: 400 with every value. */
-export const refusedDose = (values: DoseValues, errors: Record<string, string>) =>
-	fail(400, { values, errors });
+/** A refused dose form: 400 with every value, and the key of one that adds. */
+export const refusedDose = (values: DoseValues, errors: Record<string, string>, key?: string) =>
+	fail(400, { values, errors, key });
 
 /** The API's answer to a dose write: a medication that is gone reads as one to choose again. */
 export function doseWriteFailed(err: unknown, values: DoseValues) {

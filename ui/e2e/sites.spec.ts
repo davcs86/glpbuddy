@@ -31,7 +31,7 @@ test('sites are switched off, the next one follows, and the last one stays on', 
 		await page.getByRole('checkbox', { name: label }).uncheck();
 	}
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByText('Sites saved')).toBeVisible();
 	await expect(page.getByText('Next: Left thigh')).toBeVisible();
 	await page.getByRole('checkbox', { name: 'Left thigh' }).uncheck();
 	await page.getByRole('checkbox', { name: 'Right thigh' }).uncheck();
@@ -56,7 +56,7 @@ test.describe('without JavaScript', () => {
 		await page.goto('/sites');
 		await page.getByRole('checkbox', { name: 'Abdomen, upper left' }).uncheck();
 		await page.getByRole('button', { name: 'Save' }).click();
-		await expect(page.getByText('Saved')).toBeVisible();
+		await expect(page.getByText('Sites saved')).toBeVisible();
 		await expect(page.getByText('Next: Abdomen, upper right')).toBeVisible();
 	});
 });

@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { Button, Card, Checkbox, cn, Field, Input, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import { Button, Card, Checkbox, cn, Field, Fieldset, Input, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
-	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
-	import { inSheet } from '../../../lib/sheet.js';
+	import FilterForm from '../../../lib/components/FilterForm.svelte';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
@@ -12,16 +11,22 @@
 		{ value: '30d', label: 'Last 30 days' },
 		{ value: 'custom', label: 'Custom' }
 	];
+	// With none ticked the list holds every kind, and says so.
+	const ticked = () => data.kinds.map((k) => k.checked);
+	let shown = $state(ticked());
+	$effect.pre(() => {
+		shown = ticked();
+	});
 	const mcp = (entry: { mcp: boolean }) => (entry.mcp ? ' · added through MCP' : '');
 </script>
 
 <svelte:head><title>Timeline · {appName}</title></svelte:head>
 
 <div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
-	<PageHeader title="Timeline">
+	<PageHeader class="mb-0" title="Timeline">
 		{#snippet actions()}
 			{#if data.canLog && data.ever}
-				<Button href="/doses/new" data-drawer="Log dose" onclick={inSheet}>Log dose</Button>
+				<Button href="/doses/new" data-drawer="Log dose">Log dose</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
@@ -30,9 +35,9 @@
 			<Card.Content class="flex flex-col gap-2">
 				<p>Nothing logged yet</p>
 				{#if data.canLog}
-					<Button href="/doses/new" data-drawer="Log dose" onclick={inSheet}>Log dose</Button>
+					<Button href="/doses/new" data-drawer="Log dose">Log dose</Button>
 				{:else}
-					<Button href="/medications/new" data-drawer="Add medication" onclick={inSheet}>Add medication</Button>
+					<Button href="/medications/new" data-drawer="Add medication">Add medication</Button>
 				{/if}
 			</Card.Content>
 		</Card.Root>
@@ -71,23 +76,29 @@
 								{/snippet}
 							</Field>
 						</div>
-						<Button type="submit" variant="outline">Show</Button>
+						<Button type="submit" variant="outline">Show these dates</Button>
 					</form>
 				{/if}
-				<form method="GET" class="flex flex-col gap-2">
+				<FilterForm>
 					<input type="hidden" name="range" value={data.range} />
 					{#if data.range === 'custom'}
 						<input type="hidden" name="from" value={data.from} />
 						<input type="hidden" name="to" value={data.to} />
 					{/if}
-					<fieldset class="flex min-w-0 flex-wrap gap-x-4">
-						<legend class="mb-1 text-(length:--font-size-secondary-sm) text-muted-foreground">Show</legend>
-						{#each data.kinds as k (k.value)}
-							<Checkbox name="types" value={k.value} checked={k.checked}>{k.label}</Checkbox>
-						{/each}
-					</fieldset>
-					<Button type="submit" variant="outline">Show</Button>
-				</form>
+					<Fieldset legend="Show">
+						<div class="flex flex-wrap gap-2">
+							{#each data.kinds as k, i (k.value)}
+								<!-- The kit's chip (its ToggleGroup sends nothing without JavaScript), its box being the check. -->
+								<label
+									class="inline-flex min-h-(--target-min) items-center gap-2 rounded-(--radius-input) border border-border bg-card px-3 text-(length:--font-size-secondary) font-medium text-card-foreground has-checked:border-primary has-checked:bg-accent has-checked:font-(--control-weight) has-checked:text-accent-foreground"
+								>
+									<Checkbox name="types" value={k.value} bind:checked={shown[i]} />
+									{k.label}
+								</label>
+							{/each}
+						</div>
+					</Fieldset>
+				</FilterForm>
 			</div>
 			<div class="flex flex-col gap-4.5">
 				{#if data.days.length === 0}
@@ -151,5 +162,3 @@
 		</div>
 	{/if}
 </div>
-
-<RecordSheet />

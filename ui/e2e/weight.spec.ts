@@ -33,8 +33,11 @@ async function doseOn(page: Page, amount: string, days: number, medication?: str
 
 /** Saves the profile form and waits for its answer. */
 async function save(page: Page) {
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	const button = page.getByRole('button', { name: 'Save', exact: true });
+	await button.click();
+	// The toast of the save before may still stand.
+	await expect(button).not.toHaveAttribute('aria-busy', 'true');
+	await expect(page.getByText('Profile saved').last()).toBeVisible();
 }
 
 const entries = (page: Page) => page.getByRole('heading', { level: 2, name: 'Entries' }).locator('xpath=../..');
@@ -91,7 +94,7 @@ test('a goal and a height in Profile give the Goal and BMI rows; st and lb shows
 	await page.getByLabel('Height (cm)').fill('175');
 	await page.getByLabel('Goal weight (kg)').fill('75');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByText('Profile saved')).toBeVisible();
 	await expect(page.getByLabel('Height (cm)')).toHaveValue('175');
 	await page.goto('/weight');
 	await expect(page.getByText('5 kg to your goal of 75 kg')).toBeVisible();
@@ -100,7 +103,7 @@ test('a goal and a height in Profile give the Goal and BMI rows; st and lb shows
 	await page.goto('/profile');
 	await page.getByRole('radio', { name: 'st and lb' }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByText('Profile saved')).toBeVisible();
 	await expect(page.getByLabel('Goal weight (st)')).toHaveValue('11');
 	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('11.35');
 	await page.goto('/weight');
@@ -116,7 +119,7 @@ test('changing units keeps height and goal', async ({ browser, page }) => {
 	await page.getByRole('radio', { name: 'ft and in' }).check();
 	await page.getByRole('radio', { name: 'lb', exact: true }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(page.getByText('Profile saved')).toBeVisible();
 	await expect(page.getByLabel('Height (ft)')).toHaveValue('5');
 	await expect(page.getByLabel('Height (in)')).toHaveValue('8.9');
 	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('165.35');
@@ -273,10 +276,9 @@ test('the chart is coloured by the dose in effect, and two medications offer a c
 
 	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
 	await doseOn(page, '2.5', -4, 'Mounjaro');
-	await page.goto('/weight');
+	await hydrated(page, '/weight');
 	await expect(page.getByLabel('Colour by dose of')).toHaveValue(/.+/);
 	await page.getByLabel('Colour by dose of').selectOption({ label: 'Mounjaro' });
-	await page.getByRole('button', { name: 'Show' }).click();
 	await expect(page.getByRole('img', { name: /coloured by the dose of Mounjaro/ })).toBeVisible();
 	await expect(legend.getByText('2.5 mg', { exact: true })).toBeVisible();
 	await expect(legend.getByText('Before the first dose')).toBeVisible();
@@ -292,10 +294,9 @@ test("Home's Weight row and the timeline's weight entries", async ({ browser, pa
 	await addWeight(page, '79.6', -1);
 	await expect(row.getByText('−0.8 kg since you started · −0.8 kg in the last 30 days')).toBeVisible();
 
-	await page.goto('/timeline');
+	await hydrated(page, '/timeline');
 	await expect(page.getByRole('link', { name: /Weight · 79\.6 kg/ })).toBeVisible();
 	await page.getByRole('checkbox', { name: 'Weight' }).uncheck();
-	await page.getByRole('button', { name: 'Show' }).click();
 	await expect(page.getByRole('link', { name: /Weight · / })).toHaveCount(0);
 	await expect(page.getByText('Nothing in this range')).toBeVisible();
 	await page.getByRole('link', { name: 'Last 7 days' }).click();

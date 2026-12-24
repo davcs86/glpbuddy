@@ -1,6 +1,6 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code, ConnectError } from '@connectrpc/connect';
-import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { MAX_SIDE_EFFECT_NAME, MAX_SIDE_EFFECT_TYPES } from '../../../../lib/glp.js';
 import { glp, profileOrRedirect } from '../../../../lib/server/glp.js';
 import { ownNames } from '../../../../lib/server/sideEffects.js';
@@ -69,9 +69,11 @@ export const actions: Actions = {
 		const read = readName(form);
 		const typed = String(form.get('name') ?? '');
 		if ('message' in read) return refuse('rename', id, typed, read.message);
-		return change(event, 'rename', id, typed, (types) =>
-			types.map((t) => (t.id === id ? { id, name: read.name } : t))
-		);
+		return change(event, 'rename', id, typed, (types) => {
+			// Removed on another device.
+			if (!types.some((t) => t.id === id)) error(404, 'Not Found');
+			return types.map((t) => (t.id === id ? { id, name: read.name } : t));
+		});
 	},
 	remove: async (event) => {
 		const id = String((await event.request.formData()).get('id') ?? '');

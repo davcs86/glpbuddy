@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Button, Collapsible, FormCancel, FormFrame, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import { Button, Collapsible, FormActions, FormCancel, FormFrame, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import DoseForm from '../../../../lib/components/DoseForm.svelte';
-	import { savedInSheet } from '../../../../lib/sheet.js';
+	import { saved } from '../../../../lib/saved.js';
 
 	let { data, form } = $props();
 	const action = $derived(`/doses/${data.id}`);
@@ -17,7 +17,7 @@
 		action="{action}?/save"
 		class="flex flex-col gap-3.5"
 		novalidate
-		use:enhance={savedInSheet('Dose saved')}
+		use:enhance={saved('Dose saved')}
 	>
 		<DoseForm
 			medications={data.medications}
@@ -27,10 +27,10 @@
 			errors={form?.errors}
 		>
 			{#snippet actions()}
-				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+				<FormActions>
 					<Button type="submit" size="lg">Save</Button>
 					<FormCancel href="/timeline" />
-				</div>
+				</FormActions>
 			{/snippet}
 		</DoseForm>
 	</form>
@@ -41,7 +41,7 @@
 				method="POST"
 				action="{action}?/delete"
 				class="flex flex-col gap-2 pb-3.5"
-				use:enhance={savedInSheet('Dose deleted')}
+				use:enhance={saved('Dose deleted')}
 			>
 				<p>The dose is removed from your record.</p>
 				<Button type="submit" variant="destructive">Yes, delete this dose</Button>

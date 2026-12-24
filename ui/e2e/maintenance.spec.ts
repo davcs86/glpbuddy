@@ -9,8 +9,11 @@ const madridToday = () =>
 
 /** Saves the profile form and waits for its answer. */
 async function save(page: Page) {
-	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	const button = page.getByRole('button', { name: 'Save', exact: true });
+	await button.click();
+	// The toast of the save before may still stand.
+	await expect(button).not.toHaveAttribute('aria-busy', 'true');
+	await expect(page.getByText('Profile saved').last()).toBeVisible();
 }
 
 /** Sets the weight unit and a goal on Profile, as typed in that unit. */
