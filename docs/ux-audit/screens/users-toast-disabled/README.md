@@ -6,14 +6,14 @@
 
 **What works:** Names the person and offers Undo; the row changes at once.
 
-**Verdict:** The model for the app's own toasts.
+**Verdict before the fixes:** The model for the app's own toasts.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| critical | [GB-49](../../README.md#gb-49) On a phone and a tablet no action of a user row is on screen | open |
-| polish | [GB-67](../../README.md#gb-67) Toasts differ in height and in their full stop | open |
+| critical | [GB-49](../../README.md#gb-49) On a phone and a tablet no action of a user row is on screen | fixed |
+| polish | [GB-67](../../README.md#gb-67) Toasts differ in height and in their full stop | fixed |
 
 ## Screenshots
 
@@ -22,14 +22,18 @@
 - **critical:** [GB-49](../../README.md#gb-49) On a phone and a tablet no action of a user row is on screen
 - **polish:** [GB-67](../../README.md#gb-67) Toasts differ in height and in their full stop
 
-<img src="before/phone-390-light.webp" width="260" alt="Toast: a user disabled, with Undo, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Toast: a user disabled, with Undo, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Toast: a user disabled, with Undo, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **critical:** [GB-49](../../README.md#gb-49) On a phone and a tablet no action of a user row is on screen
 - **polish:** [GB-67](../../README.md#gb-67) Toasts differ in height and in their full stop
 
-<img src="before/phone-390-dark.webp" width="260" alt="Toast: a user disabled, with Undo, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Toast: a user disabled, with Undo, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Toast: a user disabled, with Undo, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -42,4 +46,12 @@
 
 - **polish:** [GB-67](../../README.md#gb-67) Toasts differ in height and in their full stop
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Toast: a user disabled, with Undo, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Toast: a user disabled, with Undo, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Toast: a user disabled, with Undo, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **polish:** [GB-67](../../README.md#gb-67) Toasts differ in height and in their full stop
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Toast: a user disabled, with Undo, desktop-1280-dark, after">

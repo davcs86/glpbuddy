@@ -6,7 +6,7 @@
 
 **What works:** Search and list in one step; brand, substance and route in each line.
 
-**Verdict:** Works; the list is long before anything is typed.
+**Verdict before the fixes:** Works; the list is long before anything is typed.
 
 ## Findings on this screen
 
@@ -20,7 +20,9 @@
 
 - **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
 
-<img src="before/phone-390-light.webp" width="260" alt="Add medication sheet, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Add medication sheet, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Add medication sheet, phone-390-light, after"> |
 
 ### phone-390-light+scrolled
 
@@ -32,13 +34,17 @@
 
 - **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
 
-<img src="before/phone-390-dark.webp" width="260" alt="Add medication sheet, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Add medication sheet, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Add medication sheet, phone-390-dark, after"> |
 
 ### phone-360-light
 
 - **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
 
-<img src="before/phone-360-light.webp" width="260" alt="Add medication sheet, phone-360-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-360-light.webp" width="260" alt="Add medication sheet, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Add medication sheet, phone-360-light, after"> |
 
 ### reflow-320-light
 
@@ -56,7 +62,9 @@
 
 - **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
 
-<img src="before/tablet-768-light.webp" width="720" alt="Add medication sheet, tablet-768-light">
+| Before | After |
+|---|---|
+| <img src="before/tablet-768-light.webp" width="420" alt="Add medication sheet, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Add medication sheet, tablet-768-light, after"> |
 
 ### tablet-1024-light
 
@@ -68,16 +76,32 @@
 
 - **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Add medication sheet, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Add medication sheet, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Add medication sheet, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Add medication sheet, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Add medication sheet, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Add medication sheet, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 
 - **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Add medication sheet, desktop-1920-light">
+
+### phone-360-dark
+
+- **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
+
+<img src="after/phone-360-dark.webp" width="260" alt="Add medication sheet, phone-360-dark, after">
+
+### tablet-768-dark
+
+- **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
+
+<img src="after/tablet-768-dark.webp" width="720" alt="Add medication sheet, tablet-768-dark, after">

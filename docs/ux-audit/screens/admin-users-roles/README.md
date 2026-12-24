@@ -6,7 +6,7 @@
 
 **What works:** Both roles are listed with the current ones ticked.
 
-**Verdict:** Clear, but nothing says what a role allows.
+**Verdict before the fixes:** Clear, but nothing says what a role allows.
 
 ## Findings on this screen
 
@@ -20,13 +20,17 @@
 
 - **polish:** [GB-91](../../README.md#gb-91) Nothing says what a role allows where it is given
 
-<img src="before/phone-390-light.webp" width="260" alt="Roles sheet of a user, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Roles sheet of a user, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Roles sheet of a user, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **polish:** [GB-91](../../README.md#gb-91) Nothing says what a role allows where it is given
 
-<img src="before/phone-390-dark.webp" width="260" alt="Roles sheet of a user, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Roles sheet of a user, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Roles sheet of a user, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -62,13 +66,17 @@
 
 - **polish:** [GB-91](../../README.md#gb-91) Nothing says what a role allows where it is given
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Roles sheet of a user, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Roles sheet of a user, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Roles sheet of a user, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **polish:** [GB-91](../../README.md#gb-91) Nothing says what a role allows where it is given
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Roles sheet of a user, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Roles sheet of a user, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Roles sheet of a user, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

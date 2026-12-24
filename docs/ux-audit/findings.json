@@ -1924,7 +1924,8 @@
     "KIT-61",
     "KIT-67"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built. A form keeps one key until its entry is stored, and the service stores one entry per key: a second tap, or Save again after a lost answer, adds nothing. With other values the app says that the entry was already saved."
   },
   {
    "id": "GB-02",
@@ -1947,7 +1948,8 @@
     "export-err-server": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-03",
@@ -1965,7 +1967,8 @@
    "same_as": [
     "KIT-65"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-04",
@@ -1982,7 +1985,8 @@
     "sheet-err-open": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built the kit’s way: a sheet that cannot open leaves the page as it is, and a toast says so with Try again. The finding asked for an alert beside the row. Open: the words for an entry deleted on another device (question 2)."
   },
   {
    "id": "GB-05",
@@ -1999,7 +2003,8 @@
     "no-access-role": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 3 in the summary."
   },
   {
    "id": "GB-06",
@@ -2024,7 +2029,8 @@
     "medication-err-limit": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-07",
@@ -2087,7 +2093,8 @@
     "home-busy": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 10 in the summary."
   },
   {
    "id": "GB-10",
@@ -2178,7 +2185,8 @@
     "KIT-05",
     "KIT-25"
    ],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 4 in the summary."
   },
   {
    "id": "GB-12",
@@ -2338,7 +2346,8 @@
     ]
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 4 in the summary."
   },
   {
    "id": "GB-16",
@@ -2361,7 +2370,8 @@
     "insights-several": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-17",
@@ -2412,7 +2422,8 @@
     "weight-one": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 5 in the summary."
   },
   {
    "id": "GB-18",
@@ -2480,7 +2491,8 @@
     "insights-several": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 5 in the summary."
   },
   {
    "id": "GB-21",
@@ -2543,7 +2555,8 @@
     "medications-several": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 7 in the summary."
   },
   {
    "id": "GB-24",
@@ -2576,7 +2589,8 @@
     "medication-edit": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 6 in the summary."
   },
   {
    "id": "GB-26",
@@ -2598,7 +2612,8 @@
     "export": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built: units and limits stand beside their fields. Open: the unit in the label (question 7)."
   },
   {
    "id": "GB-27",
@@ -2636,7 +2651,8 @@
     "weight-one": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 7 in the summary."
   },
   {
    "id": "GB-29",
@@ -2653,7 +2669,8 @@
     "home-busy": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 7 in the summary."
   },
   {
    "id": "GB-30",
@@ -2709,7 +2726,8 @@
     "home-welcome-refused": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-33",
@@ -2725,7 +2743,8 @@
     "erase-done": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 11 in the summary."
   },
   {
    "id": "GB-34",
@@ -2748,7 +2767,8 @@
     "export-refused": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-35",
@@ -2786,7 +2806,8 @@
     "medication-toast-restored": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built: Undo after water and after a removed name. Open: what Restore and Skip do not bring back (question 8)."
   },
   {
    "id": "GB-37",
@@ -2894,7 +2915,8 @@
     "notifications-on": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built: one filled button. Open: the sentence that says what ntfy is (question 9)."
   },
   {
    "id": "GB-41",
@@ -2938,7 +2960,8 @@
     "KIT-50",
     "KIT-09"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-43",
@@ -2954,7 +2977,8 @@
     "level-several": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 10 in the summary."
   },
   {
    "id": "GB-44",
@@ -3029,7 +3053,8 @@
     "level-side-effects": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 7 in the summary."
   },
   {
    "id": "GB-47",
@@ -3111,7 +3136,8 @@
    "same_as": [
     "KIT-01"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-50",
@@ -3129,7 +3155,8 @@
    "same_as": [
     "KIT-33"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-51",
@@ -3163,8 +3190,9 @@
    "same_as": [
     "KIT-03"
    ],
-   "status": "open",
-   "here": "In glpbuddy: that a failed save or a sheet reaches this page at all is GB-02 and GB-04."
+   "status": "fixed",
+   "here": "In glpbuddy: that a failed save or a sheet reaches this page at all is GB-02 and GB-04.",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-52",
@@ -3211,7 +3239,8 @@
    "same_as": [
     "KIT-04"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-53",
@@ -3249,8 +3278,9 @@
    "same_as": [
     "KIT-05"
    ],
-   "status": "open",
-   "here": "In glpbuddy: the 13 entries of nav.ts can have their icons today (GB-11)."
+   "status": "fixed",
+   "here": "In glpbuddy: the 13 entries of nav.ts can have their icons today (GB-11).",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-54",
@@ -3297,8 +3327,9 @@
    "same_as": [
     "KIT-06"
    ],
-   "status": "open",
-   "here": "In glpbuddy: Log dose, Schedule and Add medication split their own fields into the two groups of DESIGN 2.1, what is needed on the left, the optional fields and the note on the right, in that source order."
+   "status": "fixed",
+   "here": "In glpbuddy: Log dose, Schedule and Add medication split their own fields into the two groups of DESIGN 2.1, what is needed on the left, the optional fields and the note on the right, in that source order.",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-55",
@@ -3320,7 +3351,8 @@
    "same_as": [
     "KIT-07"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-56",
@@ -3339,8 +3371,9 @@
    "same_as": [
     "KIT-11"
    ],
-   "status": "open",
-   "here": "In glpbuddy: exports and sheets that cannot open use the same two sentences (GB-02, GB-04)."
+   "status": "fixed",
+   "here": "In glpbuddy: exports and sheets that cannot open use the same two sentences (GB-02, GB-04).",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-57",
@@ -3358,7 +3391,8 @@
    "same_as": [
     "KIT-49"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-58",
@@ -3376,7 +3410,8 @@
    "same_as": [
     "KIT-48"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-59",
@@ -3396,7 +3431,8 @@
     "KIT-22",
     "KIT-12"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0. glpbuddy has no page for access tokens, so that part does not apply."
   },
   {
    "id": "GB-60",
@@ -3414,7 +3450,8 @@
    "same_as": [
     "KIT-35"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-61",
@@ -3432,7 +3469,8 @@
    "same_as": [
     "KIT-36"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-62",
@@ -3450,8 +3488,9 @@
    "same_as": [
     "KIT-63"
    ],
-   "status": "open",
-   "here": "In glpbuddy: the kit's section replaces lib/components/SessionsSection.svelte, its entry in lib/slots/account.ts and the route /sessions/revoke."
+   "status": "fixed",
+   "here": "In glpbuddy: the kit's section replaces lib/components/SessionsSection.svelte, its entry in lib/slots/account.ts and the route /sessions/revoke.",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-63",
@@ -3475,7 +3514,8 @@
     "KIT-15",
     "KIT-16"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-64",
@@ -3499,7 +3539,8 @@
    "same_as": [
     "KIT-13"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-65",
@@ -3536,7 +3577,8 @@
    "same_as": [
     "KIT-24"
    ],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 4 in the summary."
   },
   {
    "id": "GB-66",
@@ -3554,7 +3596,8 @@
    "same_as": [
     "KIT-19"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-67",
@@ -3574,7 +3617,8 @@
    "same_as": [
     "KIT-40"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-68",
@@ -3606,7 +3650,8 @@
    "same_as": [
     "KIT-62"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-69",
@@ -3624,7 +3669,8 @@
    "same_as": [
     "KIT-66"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0. An ended session is told as one, the form keeps its values, and nothing is announced as saved."
   },
   {
    "id": "GB-70",
@@ -3643,7 +3689,8 @@
     "dose-log-several": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 1 in the summary."
   },
   {
    "id": "GB-71",
@@ -3667,7 +3714,8 @@
    "same_as": [
     "KIT-64"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-72",
@@ -3683,7 +3731,8 @@
     "level-several": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 10 in the summary."
   },
   {
    "id": "GB-73",
@@ -3700,7 +3749,8 @@
     "notifications-ntfy": "all"
    },
    "same_as": [],
-   "status": "open"
+   "status": "open",
+   "resolution": "Waits for the owner’s answer to question 9 in the summary."
   },
   {
    "id": "GB-74",
@@ -3819,7 +3869,8 @@
    "same_as": [
     "KIT-10"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-80",
@@ -3837,7 +3888,8 @@
    "same_as": [
     "KIT-17"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-81",
@@ -3862,8 +3914,9 @@
    "same_as": [
     "KIT-20"
    ],
-   "status": "open",
-   "here": "In glpbuddy: \"When\", \"What did you feel?\", \"Include\", \"Show\" and \"Counts as\" are written by the app and take the same Fieldset."
+   "status": "fixed",
+   "here": "In glpbuddy: \"When\", \"What did you feel?\", \"Include\", \"Show\" and \"Counts as\" are written by the app and take the same Fieldset.",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-82",
@@ -3882,7 +3935,8 @@
    "same_as": [
     "KIT-21"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-83",
@@ -3904,7 +3958,8 @@
    "same_as": [
     "KIT-23"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Built with tenant kit v1.7.0."
   },
   {
    "id": "GB-84",
@@ -3956,7 +4011,8 @@
    "same_as": [
     "KIT-31"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-85",
@@ -3976,7 +4032,8 @@
    "same_as": [
     "KIT-37"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-86",
@@ -3994,8 +4051,9 @@
    "same_as": [
     "KIT-38"
    ],
-   "status": "open",
-   "here": "In glpbuddy: the pages without FormFrame are GB-02."
+   "status": "fixed",
+   "here": "In glpbuddy: the pages without FormFrame are GB-02.",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-87",
@@ -4014,7 +4072,8 @@
    "same_as": [
     "KIT-43"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-88",
@@ -4037,7 +4096,8 @@
    "same_as": [
     "KIT-45"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-89",
@@ -4056,7 +4116,8 @@
    "same_as": [
     "KIT-46"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-90",
@@ -4076,7 +4137,8 @@
    "same_as": [
     "KIT-50"
    ],
-   "status": "open"
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.7.0."
   },
   {
    "id": "GB-91",
@@ -4097,6 +4159,66 @@
    ],
    "status": "deferred",
    "resolution": "KIT-32 is put to the owner: a new input that every app has to write, and a new field in the contract, for a refinement."
+  },
+  {
+   "id": "GB-92",
+   "severity": "minor",
+   "category": "accessibility",
+   "owner": "tenant",
+   "title": "The text in the charts shrinks on a narrow phone and with large text",
+   "evidence": "The labels are part of the drawing, which is as wide as its card. The design allows 11 px for the numbers of an axis and 12 px for all other text. Measured, smallest number / smallest other text: 10.2 / 11.2 px at 360 px, 8.9 / 9.7 px at 320 px. With 200 % text the card gets narrower and the chart's text smaller: 9.2 / 10.1 px at 390 px.",
+   "why": "A person who needs larger text gets smaller text here.",
+   "fix": "The drawing uses the card's side padding too where the card has less room than the drawing needs.",
+   "code": "ui/src/lib/chart.ts; ui/src/lib/components/LevelChart.svelte; ui/src/lib/components/WeightChart.svelte",
+   "where": {
+    "home": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "home-busy": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "home-no-schedule": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "level": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "level-several": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "level-side-effects": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "weight": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "weight-data": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "weight-six-months": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "weight-maintenance": [
+     "phone-360-light",
+     "reflow-320-light"
+    ],
+    "weight-offer": [
+     "phone-360-light",
+     "reflow-320-light"
+    ]
+   },
+   "same_as": [],
+   "status": "fixed",
+   "resolution": "Built. Now 11.2 / 12.2 px at 360 px, and 11.1 / 12.1 px at 390 px with 200 % text. Still a little below the rule: 9.8 / 10.7 px at 320 px, 10.1 / 11.0 px at 360 px with 200 % text, and 8.7 / 9.4 px at 768 px with 200 % text. \"Chart data\" holds every number at full size there. Found after the audit, while its fixes were checked."
   }
  ]
 }

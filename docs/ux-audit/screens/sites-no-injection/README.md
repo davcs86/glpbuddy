@@ -6,7 +6,7 @@
 
 **What works:** Does not draw a body for someone who takes pills.
 
-**Verdict:** One bare line with no next step.
+**Verdict before the fixes:** One bare line with no next step.
 
 ## Findings on this screen
 
@@ -20,19 +20,25 @@
 
 - **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
 
-<img src="before/phone-390-light.webp" width="260" alt="Injection sites, no injections, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Injection sites, no injections, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Injection sites, no injections, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
 
-<img src="before/phone-390-dark.webp" width="260" alt="Injection sites, no injections, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Injection sites, no injections, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Injection sites, no injections, phone-390-dark, after"> |
 
 ### phone-360-light
 
 - **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
 
-<img src="before/phone-360-light.webp" width="260" alt="Injection sites, no injections, phone-360-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-360-light.webp" width="260" alt="Injection sites, no injections, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Injection sites, no injections, phone-360-light, after"> |
 
 ### reflow-320-light
 
@@ -50,7 +56,9 @@
 
 - **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
 
-<img src="before/tablet-768-light.webp" width="720" alt="Injection sites, no injections, tablet-768-light">
+| Before | After |
+|---|---|
+| <img src="before/tablet-768-light.webp" width="420" alt="Injection sites, no injections, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Injection sites, no injections, tablet-768-light, after"> |
 
 ### tablet-1024-light
 
@@ -62,16 +70,32 @@
 
 - **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Injection sites, no injections, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Injection sites, no injections, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Injection sites, no injections, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Injection sites, no injections, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Injection sites, no injections, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Injection sites, no injections, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 
 - **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Injection sites, no injections, desktop-1920-light">
+
+### phone-360-dark
+
+- **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
+
+<img src="after/phone-360-dark.webp" width="260" alt="Injection sites, no injections, phone-360-dark, after">
+
+### tablet-768-dark
+
+- **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
+
+<img src="after/tablet-768-dark.webp" width="720" alt="Injection sites, no injections, tablet-768-dark, after">

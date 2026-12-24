@@ -6,13 +6,13 @@
 
 **What works:** Each wrong field has its own message and the values stay.
 
-**Verdict:** The messages are far above the button.
+**Verdict before the fixes:** The messages are far above the button.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-06](../../README.md#gb-06) On a long form the answer to Save appears out of sight | open |
+| major | [GB-06](../../README.md#gb-06) On a long form the answer to Save appears out of sight | fixed |
 | minor | [GB-31](../../README.md#gb-31) Three choices of unit take seven rows | fixed |
 
 ## Screenshots
@@ -22,14 +22,18 @@
 - **major:** [GB-06](../../README.md#gb-06) On a long form the answer to Save appears out of sight
 - **minor:** [GB-31](../../README.md#gb-31) Three choices of unit take seven rows
 
-<img src="before/phone-390-light.webp" width="260" alt="Profile, refused, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Profile, refused, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Profile, refused, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **major:** [GB-06](../../README.md#gb-06) On a long form the answer to Save appears out of sight
 - **minor:** [GB-31](../../README.md#gb-31) Three choices of unit take seven rows
 
-<img src="before/phone-390-dark.webp" width="260" alt="Profile, refused, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Profile, refused, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Profile, refused, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -67,14 +71,18 @@
 - **major:** [GB-06](../../README.md#gb-06) On a long form the answer to Save appears out of sight
 - **minor:** [GB-31](../../README.md#gb-31) Three choices of unit take seven rows
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Profile, refused, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Profile, refused, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Profile, refused, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **major:** [GB-06](../../README.md#gb-06) On a long form the answer to Save appears out of sight
 - **minor:** [GB-31](../../README.md#gb-31) Three choices of unit take seven rows
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Profile, refused, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Profile, refused, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Profile, refused, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

@@ -10,7 +10,9 @@ What matters most:
 
 Keep: the estimate sentences, every chart's numbers as text, the late-or-early question, the sheets that hold every value after a failure, the plain weight words, and the dark theme.
 
-**Progress.** First round of fixes, on kit 1.4.1: what the app can fix without the next kit and without an answer to the questions below. It also closes faults of saving that the audit had not found: a refused save could leave one medication with the amount of the other. The pictures after the fixes are taken once, after the kit upgrade, because that changes every screen again; until then each finding says what was built.
+**Progress.** 74 of the 92 findings are fixed: 28 on kit 1.4.1, and the rest with the upgrade to kit 1.7.0. 17 wait for the owner's answer to a question below, and GB-91, a line that says what a role allows, is put off with KIT-32. Each finding says what was built, and what is left of it. While the fixes were made and checked, more faults of saving were found and fixed: a corrected dose could move when the time zone had been changed on another device, a schedule step after an empty one stored the values of the next, and without JavaScript an amount could be saved for another medication than the one it was drawn for.
+
+The pictures under "after" show every screen, most of them at 390 and 1280 px in light and dark. The points above describe the app as it was before the fixes.
 
 Questions for the owner. Without an answer the design stays as it is.
 

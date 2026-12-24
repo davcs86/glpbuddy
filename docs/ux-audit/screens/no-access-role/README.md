@@ -6,7 +6,7 @@
 
 **What works:** The person is not shown an error code.
 
-**Verdict:** The sentence is wrong for them, and its button leads to a refusal.
+**Verdict before the fixes:** The sentence is wrong for them, and its button leads to a refusal.
 
 ## Findings on this screen
 
@@ -20,13 +20,17 @@
 
 - **major:** [GB-05](../../README.md#gb-05) An account with no role is told that it manages people
 
-<img src="before/phone-390-light.webp" width="260" alt="An account with no role opens Timeline, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="An account with no role opens Timeline, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="An account with no role opens Timeline, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **major:** [GB-05](../../README.md#gb-05) An account with no role is told that it manages people
 
-<img src="before/phone-390-dark.webp" width="260" alt="An account with no role opens Timeline, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="An account with no role opens Timeline, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="An account with no role opens Timeline, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -38,4 +42,12 @@
 
 - **major:** [GB-05](../../README.md#gb-05) An account with no role is told that it manages people
 
-<img src="before/desktop-1280-light.webp" width="720" alt="An account with no role opens Timeline, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="An account with no role opens Timeline, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="An account with no role opens Timeline, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **major:** [GB-05](../../README.md#gb-05) An account with no role is told that it manages people
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="An account with no role opens Timeline, desktop-1280-dark, after">

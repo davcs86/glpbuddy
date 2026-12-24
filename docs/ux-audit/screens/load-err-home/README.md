@@ -6,13 +6,13 @@
 
 **What works:** Plain words, no code from the server.
 
-**Verdict:** A bare page with no Try again.
+**Verdict before the fixes:** A bare page with no Try again.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text | open |
+| major | [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text | fixed |
 
 ## Screenshots
 
@@ -20,13 +20,17 @@
 
 - **major:** [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
 
-<img src="before/phone-390-light.webp" width="260" alt="Home, loaded while the API is down, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Home, loaded while the API is down, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Home, loaded while the API is down, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **major:** [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
 
-<img src="before/phone-390-dark.webp" width="260" alt="Home, loaded while the API is down, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Home, loaded while the API is down, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Home, loaded while the API is down, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -38,4 +42,12 @@
 
 - **major:** [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Home, loaded while the API is down, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Home, loaded while the API is down, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Home, loaded while the API is down, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **major:** [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Home, loaded while the API is down, desktop-1280-dark, after">

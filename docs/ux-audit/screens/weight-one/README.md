@@ -6,7 +6,7 @@
 
 **What works:** One entry in the range: it says that there is no line to draw and claims no change.
 
-**Verdict:** Honest about the line; the distance to the goal reads as if the goal were still ahead.
+**Verdict before the fixes:** Honest about the line; the distance to the goal reads as if the goal were still ahead.
 
 ## Findings on this screen
 
@@ -21,13 +21,17 @@
 
 - **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone; [GB-28](../../README.md#gb-28) Past the goal, the distance still reads as if the goal were ahead
 
-<img src="before/phone-390-light.webp" width="260" alt="Weight, one entry in the range, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Weight, one entry in the range, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Weight, one entry in the range, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone; [GB-28](../../README.md#gb-28) Past the goal, the distance still reads as if the goal were ahead
 
-<img src="before/phone-390-dark.webp" width="260" alt="Weight, one entry in the range, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Weight, one entry in the range, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Weight, one entry in the range, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -63,13 +67,17 @@
 
 - **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone; [GB-28](../../README.md#gb-28) Past the goal, the distance still reads as if the goal were ahead
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Weight, one entry in the range, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Weight, one entry in the range, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Weight, one entry in the range, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone; [GB-28](../../README.md#gb-28) Past the goal, the distance still reads as if the goal were ahead
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Weight, one entry in the range, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Weight, one entry in the range, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Weight, one entry in the range, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

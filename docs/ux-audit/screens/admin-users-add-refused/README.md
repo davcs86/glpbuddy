@@ -6,15 +6,15 @@
 
 **What works:** The sheet stays open with what was typed.
 
-**Verdict:** Tells one problem at a time.
+**Verdict before the fixes:** Tells one problem at a time.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-59](../../README.md#gb-59) Add user tells one problem at a time, and the action changes its name | open |
-| minor | [GB-87](../../README.md#gb-87) A field says its rule twice when it is broken | open |
-| minor | [GB-90](../../README.md#gb-90) The kit's refused forms have no summary | open |
+| minor | [GB-59](../../README.md#gb-59) Add user tells one problem at a time, and the action changes its name | fixed |
+| minor | [GB-87](../../README.md#gb-87) A field says its rule twice when it is broken | fixed |
+| minor | [GB-90](../../README.md#gb-90) The kit's refused forms have no summary | fixed |
 
 ## Screenshots
 
@@ -22,13 +22,17 @@
 
 - **minor:** [GB-59](../../README.md#gb-59) Add user tells one problem at a time, and the action changes its name; [GB-87](../../README.md#gb-87) A field says its rule twice when it is broken; [GB-90](../../README.md#gb-90) The kit's refused forms have no summary
 
-<img src="before/phone-390-light.webp" width="260" alt="Add user sheet, refused, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Add user sheet, refused, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Add user sheet, refused, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-59](../../README.md#gb-59) Add user tells one problem at a time, and the action changes its name; [GB-87](../../README.md#gb-87) A field says its rule twice when it is broken; [GB-90](../../README.md#gb-90) The kit's refused forms have no summary
 
-<img src="before/phone-390-dark.webp" width="260" alt="Add user sheet, refused, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Add user sheet, refused, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Add user sheet, refused, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -64,13 +68,17 @@
 
 - **minor:** [GB-59](../../README.md#gb-59) Add user tells one problem at a time, and the action changes its name; [GB-87](../../README.md#gb-87) A field says its rule twice when it is broken; [GB-90](../../README.md#gb-90) The kit's refused forms have no summary
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Add user sheet, refused, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Add user sheet, refused, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Add user sheet, refused, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-59](../../README.md#gb-59) Add user tells one problem at a time, and the action changes its name; [GB-87](../../README.md#gb-87) A field says its rule twice when it is broken; [GB-90](../../README.md#gb-90) The kit's refused forms have no summary
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Add user sheet, refused, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Add user sheet, refused, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Add user sheet, refused, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

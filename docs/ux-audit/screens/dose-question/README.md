@@ -6,7 +6,7 @@
 
 **What works:** Both answers show the date they lead to, neither is chosen for the person, and it can wait.
 
-**Verdict:** The clearest question in the app.
+**Verdict before the fixes:** The clearest question in the app.
 
 ## Findings on this screen
 
@@ -18,13 +18,17 @@ None.
 
 No finding in this capture.
 
-<img src="before/phone-390-light.webp" width="260" alt="Late or early question sheet, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Late or early question sheet, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Late or early question sheet, phone-390-light, after"> |
 
 ### phone-390-dark
 
 No finding in this capture.
 
-<img src="before/phone-390-dark.webp" width="260" alt="Late or early question sheet, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Late or early question sheet, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Late or early question sheet, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -60,13 +64,17 @@ No finding in this capture.
 
 No finding in this capture.
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Late or early question sheet, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Late or early question sheet, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Late or early question sheet, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 No finding in this capture.
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Late or early question sheet, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Late or early question sheet, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Late or early question sheet, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

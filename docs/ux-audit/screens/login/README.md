@@ -6,13 +6,13 @@
 
 **What works:** Two labelled fields, one filled button and the app's name; nothing else competes.
 
-**Verdict:** Clear.
+**Verdict before the fixes:** Clear.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-85](../../README.md#gb-85) One thing has several names | open |
+| minor | [GB-85](../../README.md#gb-85) One thing has several names | fixed |
 
 ## Screenshots
 
@@ -20,13 +20,17 @@
 
 - **minor:** [GB-85](../../README.md#gb-85) One thing has several names
 
-<img src="before/phone-390-light.webp" width="260" alt="Sign in, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Sign in, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Sign in, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-85](../../README.md#gb-85) One thing has several names
 
-<img src="before/phone-390-dark.webp" width="260" alt="Sign in, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Sign in, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Sign in, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -62,13 +66,17 @@
 
 - **minor:** [GB-85](../../README.md#gb-85) One thing has several names
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Sign in, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Sign in, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Sign in, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-85](../../README.md#gb-85) One thing has several names
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Sign in, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Sign in, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Sign in, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

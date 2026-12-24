@@ -6,7 +6,7 @@
 
 **What works:** Says which half-life and which source each figure comes from.
 
-**Verdict:** The best explanation in the app.
+**Verdict before the fixes:** The best explanation in the app.
 
 ## Findings on this screen
 
@@ -20,13 +20,17 @@
 
 - **minor:** [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone
 
-<img src="before/phone-390-light.webp" width="260" alt="Estimated level, how it is worked out and the chart data, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Estimated level, how it is worked out and the chart data, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Estimated level, how it is worked out and the chart data, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone
 
-<img src="before/phone-390-dark.webp" width="260" alt="Estimated level, how it is worked out and the chart data, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Estimated level, how it is worked out and the chart data, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Estimated level, how it is worked out and the chart data, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -62,13 +66,17 @@ No finding in this capture.
 
 No finding in this capture.
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Estimated level, how it is worked out and the chart data, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Estimated level, how it is worked out and the chart data, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Estimated level, how it is worked out and the chart data, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 No finding in this capture.
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Estimated level, how it is worked out and the chart data, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Estimated level, how it is worked out and the chart data, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Estimated level, how it is worked out and the chart data, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

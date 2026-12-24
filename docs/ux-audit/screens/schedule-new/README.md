@@ -6,13 +6,13 @@
 
 **What works:** Starts with a weekly interval and one open step.
 
-**Verdict:** Clear.
+**Verdict before the fixes:** Clear.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them | open |
+| minor | [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them | fixed |
 
 ## Screenshots
 
@@ -20,7 +20,9 @@
 
 - **minor:** [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them
 
-<img src="before/phone-390-light.webp" width="260" alt="Schedule sheet, a new schedule, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Schedule sheet, a new schedule, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Schedule sheet, a new schedule, phone-390-light, after"> |
 
 ### phone-390-light+scrolled
 
@@ -32,7 +34,9 @@
 
 - **minor:** [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them
 
-<img src="before/phone-390-dark.webp" width="260" alt="Schedule sheet, a new schedule, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Schedule sheet, a new schedule, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Schedule sheet, a new schedule, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -68,13 +72,17 @@
 
 - **minor:** [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Schedule sheet, a new schedule, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Schedule sheet, a new schedule, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Schedule sheet, a new schedule, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Schedule sheet, a new schedule, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Schedule sheet, a new schedule, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Schedule sheet, a new schedule, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

@@ -6,13 +6,13 @@
 
 **What works:** The server refuses, so the app cannot lock itself out.
 
-**Verdict:** The refusal is off screen in a long list.
+**Verdict before the fixes:** The refusal is off screen in a long list.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| critical | [GB-50](../../README.md#gb-50) A refused Disable of the last administrator is not seen | open |
+| critical | [GB-50](../../README.md#gb-50) A refused Disable of the last administrator is not seen | fixed |
 
 ## Screenshots
 
@@ -20,13 +20,17 @@
 
 - **critical:** [GB-50](../../README.md#gb-50) A refused Disable of the last administrator is not seen
 
-<img src="before/phone-390-light.webp" width="260" alt="Users, the last administrator cannot be disabled, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Users, the last administrator cannot be disabled, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Users, the last administrator cannot be disabled, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **critical:** [GB-50](../../README.md#gb-50) A refused Disable of the last administrator is not seen
 
-<img src="before/phone-390-dark.webp" width="260" alt="Users, the last administrator cannot be disabled, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Users, the last administrator cannot be disabled, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Users, the last administrator cannot be disabled, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -38,4 +42,12 @@
 
 - **critical:** [GB-50](../../README.md#gb-50) A refused Disable of the last administrator is not seen
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Users, the last administrator cannot be disabled, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Users, the last administrator cannot be disabled, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Users, the last administrator cannot be disabled, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **critical:** [GB-50](../../README.md#gb-50) A refused Disable of the last administrator is not seen
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Users, the last administrator cannot be disabled, desktop-1280-dark, after">

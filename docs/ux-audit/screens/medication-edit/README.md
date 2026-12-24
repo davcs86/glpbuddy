@@ -6,7 +6,7 @@
 
 **What works:** Archive says what it keeps: the doses stay on the timeline.
 
-**Verdict:** Called Edit, with nothing to edit.
+**Verdict before the fixes:** Called Edit, with nothing to edit.
 
 ## Findings on this screen
 
@@ -20,13 +20,17 @@
 
 - **minor:** [GB-25](../../README.md#gb-25) Edit opens a sheet with nothing to edit
 
-<img src="before/phone-390-light.webp" width="260" alt="Edit medication sheet, from the catalogue, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Edit medication sheet, from the catalogue, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Edit medication sheet, from the catalogue, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-25](../../README.md#gb-25) Edit opens a sheet with nothing to edit
 
-<img src="before/phone-390-dark.webp" width="260" alt="Edit medication sheet, from the catalogue, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Edit medication sheet, from the catalogue, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Edit medication sheet, from the catalogue, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -62,13 +66,17 @@
 
 - **minor:** [GB-25](../../README.md#gb-25) Edit opens a sheet with nothing to edit
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Edit medication sheet, from the catalogue, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Edit medication sheet, from the catalogue, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Edit medication sheet, from the catalogue, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-25](../../README.md#gb-25) Edit opens a sheet with nothing to edit
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Edit medication sheet, from the catalogue, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Edit medication sheet, from the catalogue, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Edit medication sheet, from the catalogue, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 
