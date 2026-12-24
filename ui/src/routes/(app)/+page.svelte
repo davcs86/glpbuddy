@@ -145,7 +145,7 @@
 				{#if data.level && data.level.curves.length > 0}
 					<Card.Root>
 						<Card.Header><Card.Title level={2}>Estimated level now</Card.Title></Card.Header>
-						<Card.Content class="flex flex-col gap-2">
+						<Card.Content class="@container flex flex-col gap-2">
 							<div id="home-level" class="flex flex-col gap-1">
 								{#each data.level.curves as c (c.key)}
 									<p>{c.now}</p>

@@ -334,3 +334,69 @@ test.describe('without JavaScript', () => {
 		await expect(entries(page).getByRole('link', { name: /80 kg$/ })).toBeVisible();
 	});
 });
+
+// The text of the charts is drawn 11 units high at the ticks and 12 elsewhere (COMPONENTS §12), in a drawing that
+// shrinks with its card. Where the card has less room than the drawing, the drawing takes the card's side padding too.
+
+/** The widths and root text sizes at which a card can be too narrow; keeps: the design's sizes are reached there. */
+const CASES = [
+	{ width: 390, text: '100%', keeps: true },
+	{ width: 390, text: '200%', keeps: true },
+	{ width: 360, text: '100%', keeps: true },
+	{ width: 360, text: '200%', keeps: false },
+	{ width: 320, text: '100%', keeps: false },
+	{ width: 320, text: '200%', keeps: false },
+	{ width: 768, text: '200%', keeps: false }
+];
+
+test('the text of a chart is as large on a phone as the design has it, and stays off the edge of the card', async ({
+	browser,
+	page
+}) => {
+	test.setTimeout(90_000);
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	for (const [amount, day] of [['0.25', -20], ['0.5', -13], ['1', -1]] as const) await doseOn(page, amount, day);
+	await hydrated(page, '/weight');
+	for (const [kg, day] of [['104.5', -25], ['98', -12], ['91', -1]] as const) await addWeight(page, kg, day);
+	await page.goto('/profile');
+	await page.getByLabel('Goal weight (kg)').fill('88');
+	await save(page);
+	await page.goto('/medications');
+	await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+
+	// The server draws the charts, so they are measured as they stand without JavaScript.
+	const storageState = await page.context().storageState();
+	const plain = await (await browser.newContext({ storageState, javaScriptEnabled: false })).newPage();
+	for (const path of ['/', '/level', '/weight']) {
+		for (const { width, text, keeps } of CASES) {
+			const where = `${path} at ${width} px, text ${text}`;
+			await plain.setViewportSize({ width, height: 844 });
+			await plain.goto(path);
+			const chart = plain.locator('svg[role=img]').filter({ has: plain.locator('[data-tick]') });
+			const drawn = await chart.evaluate(async (node, size) => {
+				document.documentElement.style.fontSize = size;
+				await document.fonts.ready;
+				const svg = node as SVGSVGElement;
+				const scale = svg.getScreenCTM()!.a;
+				const card = svg.closest('[data-slot=card-content]')!.getBoundingClientRect();
+				return [...svg.querySelectorAll('text')].map((t) => {
+					const box = t.getBoundingClientRect();
+					return {
+						tick: t.hasAttribute('data-tick'),
+						size: parseFloat(getComputedStyle(t).fontSize) * scale,
+						edge: Math.min(box.left - card.left, card.right - box.right)
+					};
+				});
+			}, text);
+			const least = (ticks: boolean) => Math.min(...drawn.filter((t) => t.tick === ticks).map((t) => t.size));
+			expect(drawn.some((t) => !t.tick), where).toBe(true);
+			expect.soft(Math.min(...drawn.map((t) => t.edge)), `${where}: from the edge`).toBeGreaterThanOrEqual(4);
+			if (!keeps) continue;
+			expect.soft(least(true), `${where}: ticks`).toBeGreaterThanOrEqual(11);
+			expect.soft(least(false), `${where}: other text`).toBeGreaterThanOrEqual(12);
+		}
+	}
+});

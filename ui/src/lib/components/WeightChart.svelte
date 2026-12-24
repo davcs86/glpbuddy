@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ticksFor } from '../chart.js';
+	import { DRAWING, ticksFor } from '../chart.js';
 	import { formatTick, type WeightUnitName } from '../weight.js';
 
 	// The weight chart (design spec 9.1, 9.2; COMPONENTS §12): daily values joined in segments coloured by the dose in
@@ -113,7 +113,7 @@
 
 <svg
 	viewBox="0 0 {W} {H}"
-	class="h-auto w-full max-w-100"
+	class={DRAWING}
 	role="img"
 	aria-label={label}
 	aria-describedby={describedby}

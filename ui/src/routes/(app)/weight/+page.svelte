@@ -81,7 +81,7 @@
 					</FilterForm>
 				{/if}
 				<Card.Root>
-					<Card.Content class="flex flex-col gap-3">
+					<Card.Content class="@container flex flex-col gap-3">
 						{#if data.days.length === 0}
 							<p>No weights in this range.</p>
 						{:else if data.days.length === 1}

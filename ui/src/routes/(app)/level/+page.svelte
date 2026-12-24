@@ -66,7 +66,7 @@
 					<Checkbox name="effects" value="1" checked={data.effects}>Show side effects</Checkbox>
 				</FilterForm>
 				<Card.Root>
-					<Card.Content class="flex flex-col gap-3">
+					<Card.Content class="@container flex flex-col gap-3">
 						{#if drawn && points > 1 && data.level}
 							<LevelChart
 								zone={data.level.zone}
