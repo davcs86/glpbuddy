@@ -233,6 +233,23 @@ test('what is chosen and typed before the script runs is what the form shows and
 	await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Lisbon');
 });
 
+test('a text marked before the script runs is typed over after it, not added to', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	const script = await hold(page, /_app\/immutable\/.*\.js$/, 'GET');
+	await page.goto('/doses/new', { waitUntil: 'commit' });
+	const amount = page.getByLabel('Amount');
+	await expect(amount).toHaveValue('0.25');
+	await amount.press('ControlOrMeta+a');
+	script.release();
+	await expect(page.getByRole('button', { name: 'Left thigh, not used yet' })).toBeVisible();
+	await page.keyboard.type('0.5');
+	await expect(amount).toHaveValue('0.5');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.5 mg/ })).toBeVisible();
+});
+
 test('a medication chosen before its page was left is there on Back, with its own amount', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
