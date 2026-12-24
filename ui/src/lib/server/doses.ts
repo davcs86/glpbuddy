@@ -4,17 +4,18 @@ import { fail, type RequestEvent } from '@sveltejs/kit';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Site } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatNumber, NOT_SURE, parseAmount, type SiteView } from '../dose.js';
+import type { When } from '../dates.js';
 import { MAX_NOTE } from '../glp.js';
-import { FUTURE_TOLERANCE_MS, PREFILL_DOSES } from './constants.js';
+import { PREFILL_DOSES } from './constants.js';
 import { codeOf, glp, profileOf } from './glp.js';
 import {
 	formatDay,
-	localFields,
 	medications,
 	msOf,
+	readWhen,
 	siteOf,
 	siteViews,
-	zonedToMs,
+	whenNow,
 	type MedicationView
 } from './records.js';
 
@@ -28,8 +29,7 @@ export type DoseValues = {
 	amount: string;
 	/** The medication amount is for; without JavaScript another one can be chosen and the amount stays. */
 	amountFor: string;
-	date: string;
-	time: string;
+	when: When;
 	site: string;
 	note: string;
 	/** "Don't link". */
@@ -117,13 +117,11 @@ export function newValues(
 	chosen: string | null
 ): DoseValues {
 	const med = meds.find((m) => m.id === chosen) ?? meds[0];
-	const now = localFields(Date.now(), zone);
 	return {
 		medication: med?.id ?? '',
 		amount: med?.amount ?? '',
 		amountFor: med?.id ?? '',
-		date: now.date,
-		time: now.time,
+		when: whenNow(zone),
 		site: med?.route === 'injection' ? (sites.find((s) => s.next)?.site ?? '') : '',
 		note: '',
 		unlinked: false
@@ -145,12 +143,12 @@ export async function readDoseForm(
 	zone: string,
 	ownAmount: (m: DoseMedication) => string | Promise<string> = (m) => m.amount
 ) {
+	const when = readWhen(form, zone);
 	const values: DoseValues = {
 		medication: text(form, 'medication'),
 		amount: text(form, 'amount').trim(),
 		amountFor: text(form, 'amount_for') || text(form, 'medication'),
-		date: text(form, 'date'),
-		time: text(form, 'time'),
+		when: when.when,
 		site: text(form, 'site'),
 		note: text(form, 'note'),
 		unlinked: text(form, 'unlinked') === 'on'
@@ -167,10 +165,7 @@ export async function readDoseForm(
 	if (med && amount === null)
 		errors.amount = med.unit === 'mcg' ? 'Enter a whole amount, like 250' : 'Enter an amount, like 0.25';
 	else if (forAnother) errors.amount = `Check the amount. It is now for ${med.name}, in ${med.unit}.`;
-	const at = zonedToMs(values.date, values.time, zone);
-	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
+	if (when.error) errors.when = when.error;
 	// A pill takes no site; the one chosen before it goes back to the form with a refusal.
 	const site = med?.route === 'injection' ? values.site : '';
 	if (site !== '' && site !== NOT_SURE && siteOf(site) === Site.UNSPECIFIED) errors.site = 'Choose a site';
@@ -183,7 +178,7 @@ export async function readDoseForm(
 		fields: ok
 			? {
 					medicationId: values.medication,
-					takenAt: timestampFromMs(at ?? 0),
+					takenAt: timestampFromMs(when.at),
 					amountMinor: amount ?? 0n,
 					site: siteOf(site),
 					note: values.note,

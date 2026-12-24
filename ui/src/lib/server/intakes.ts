@@ -21,7 +21,7 @@ import {
 	MIN_WATER_CENTI_FLOZ,
 	MIN_WATER_ML
 } from '../glp.js';
-import { formatShortDay } from '../dates.js';
+import { formatShortDay, type When } from '../dates.js';
 import {
 	againstTarget,
 	centiText,
@@ -34,8 +34,7 @@ import {
 	type WaterUnitName
 } from '../intake.js';
 import type { Kept } from '../weight.js';
-import { FUTURE_TOLERANCE_MS } from './constants.js';
-import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
 import { hundredths, readKept } from './weights.js';
 
 export const volumeView = (v: Volume | undefined): VolumeView | undefined =>
@@ -174,23 +173,20 @@ type IntakeFieldsInit = MessageInitShape<typeof IntakeFieldsSchema>;
 
 /** An entry's fields: the amount as text, the unit water is in (a form that comes back is drawn in it again), the time
  * and the note, and the amount's kept value (water). */
-export type IntakeValues = { amount: string; unit: WaterUnitName; date: string; time: string; note: string; kept: Kept | null };
+export type IntakeValues = { amount: string; unit: WaterUnitName; when: When; note: string; kept: Kept | null };
 
 /** A new intake's fields: empty, now. */
 export function newIntakeValues(unit: WaterUnitName, zone: string): IntakeValues {
-	const now = localFields(Date.now(), zone);
-	return { amount: '', unit, date: now.date, time: now.time, note: '', kept: null };
+	return { amount: '', unit, when: whenNow(zone), note: '', kept: null };
 }
 
 /** A stored intake's fields, water in unit and as it was typed. */
 export function intakeValues(i: Intake, water: WaterUnitName, zone: string): IntakeValues {
-	const at = localFields(msOf(i.at) ?? 0, zone);
 	const volume = i.amount.case === 'water' ? i.amount.value : undefined;
 	return {
 		amount: intakeView(i, water, zone).amount,
 		unit: water,
-		date: at.date,
-		time: at.time,
+		when: whenOf(msOf(i.at) ?? 0, zone),
 		note: i.note,
 		kept: keptVolume(volume, i.waterTypedUnit, water)
 	};
@@ -200,11 +196,11 @@ export function intakeValues(i: Intake, water: WaterUnitName, zone: string): Int
 export function readIntakeForm(form: FormData, kind: IntakeKind, water: WaterUnitName, zone: string) {
 	const unit = waterUnitName(text(form, 'amount_shown') || water);
 	const raw = form.get('note');
+	const when = readWhen(form, zone);
 	const values: IntakeValues = {
 		amount: text(form, 'amount'),
 		unit,
-		date: text(form, 'date'),
-		time: text(form, 'time'),
+		when: when.when,
 		note: typeof raw === 'string' ? raw : '',
 		kept: kind === 'water' ? readKept(form, 'amount') : null
 	};
@@ -222,14 +218,11 @@ export function readIntakeForm(form: FormData, kind: IntakeKind, water: WaterUni
 		if (r.ok) amount = { case: kind === 'protein' ? 'proteinGrams' : 'caloriesKcal', value: r.value };
 		else errors.amount = r.error;
 	}
-	const at = zonedToMs(values.date, values.time, zone);
-	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
+	if (when.error) errors.when = when.error;
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
 	const fields: IntakeFieldsInit | undefined =
-		ok && amount && at !== null ? { amount, at: timestampFromMs(at), note: values.note } : undefined;
+		ok && amount ? { amount, at: timestampFromMs(when.at), note: values.note } : undefined;
 	return { values, errors, ok, fields };
 }
 

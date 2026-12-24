@@ -417,7 +417,8 @@ The reminder worker also skips a person whose `users` row is disabled, read at e
 - Each person has an IANA time zone in their profile, set from the device at first use and editable.
   "Today", day boundaries, schedule clock times and reminder times use it. Changing it materialises every
   `pending` occurrence again at the same clock time in the new zone (6.5, 7.3) and changes no other stored
-  instant **(call)**.
+  instant **(call)**. An entry's date and time are read in the zone its form was drawn in; left as drawn, they
+  keep the stored instant.
 - The `profiles` row is created on a welcome page, `/welcome`, that every record page redirects to while the
   row is missing. It asks for the time zone (prefilled from the browser, else a list) and the three units, and
   shows once the sentences of 18, residual 4, on who can see what **(call)**.

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { Checkbox, Fieldset, FormErrorSummary, Page, RadioGroup } from '@hom3lab/tenant-kit-ui';
+	import type { When } from '../dates.js';
 	import { summaryOf } from '../errors.js';
 	import type { SiteView } from '../dose.js';
 	import BodyMap from './BodyMap.svelte';
@@ -14,8 +15,7 @@
 		medication: string;
 		amount: string;
 		amountFor: string;
-		date: string;
-		time: string;
+		when: When;
 		site: string;
 		note: string;
 		unlinked: boolean;
@@ -99,7 +99,7 @@
 			bind:value={amount}
 			error={errors.amount}
 		/>
-		<WhenFields id="{uid}-when" date={values.date} time={values.time} error={errors.when} />
+		<WhenFields id="{uid}-when" when={values.when} error={errors.when} />
 		{#if showSite}
 			<BodyMap id="{uid}-site" {sites} mode="select" bind:value={site} error={errors.site} />
 		{:else}

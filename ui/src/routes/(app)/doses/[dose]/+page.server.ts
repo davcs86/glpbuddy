@@ -9,7 +9,7 @@ import {
 	refusedDose
 } from '../../../../lib/server/doses.js';
 import { glp, noStore } from '../../../../lib/server/glp.js';
-import { localFields, siteValue } from '../../../../lib/server/records.js';
+import { siteValue, whenOf } from '../../../../lib/server/records.js';
 import { formatNumber, NOT_SURE } from '../../../../lib/dose.js';
 import { timestampDate } from '@bufbuild/protobuf/wkt';
 import type { RequestEvent } from '@sveltejs/kit';
@@ -29,7 +29,6 @@ export const load: PageServerLoad = async (event) => {
 	const d = await dose(event);
 	const { zone, medications, sites } = await doseFormData(event, d?.medicationId);
 	const ms = d?.takenAt ? timestampDate(d.takenAt).getTime() : 0;
-	const at = localFields(ms, zone);
 	return {
 		id: event.params.dose,
 		medications,
@@ -39,8 +38,7 @@ export const load: PageServerLoad = async (event) => {
 			medication: d?.medicationId ?? '',
 			amount: d ? formatNumber(d.amountMinor, d.unit) : '',
 			amountFor: d?.medicationId ?? '',
-			date: at.date,
-			time: at.time,
+			when: whenOf(ms, zone),
 			// An injection logged without a site shows as "Not sure".
 			site: d ? siteValue(d.site) || (medications.find((m) => m.id === d.medicationId)?.route === 'injection' ? NOT_SURE : '') : '',
 			note: d?.note ?? '',

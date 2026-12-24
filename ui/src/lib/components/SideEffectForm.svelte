@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Checkbox, Field, Fieldset, FormErrorSummary, NativeSelect, RadioGroup } from '@hom3lab/tenant-kit-ui';
+	import type { When } from '../dates.js';
 	import { summaryOf } from '../errors.js';
 	import { EFFECTS, SEVERITIES } from '../sideEffects.js';
 	import NoteField from './NoteField.svelte';
@@ -8,7 +9,7 @@
 
 	// The fields of a side effect (the side effects page spec), for logging several at once and editing one; the page
 	// draws the buttons.
-	type Values = { effects: string[]; severity: string; date: string; time: string; note: string };
+	type Values = { effects: string[]; severity: string; when: When; note: string };
 	let {
 		mode,
 		own,
@@ -68,6 +69,6 @@
 	{/each}
 	<RadioGroup.Item value={NO_SEVERITY}>Not sure</RadioGroup.Item>
 </RadioGroup.Root>
-<WhenFields id="{uid}-when" date={values.date} time={values.time} error={errors.when} />
+<WhenFields id="{uid}-when" when={values.when} error={errors.when} />
 <NoteField id="{uid}-note" value={values.note} error={errors.note} />
 {@render actions()}
