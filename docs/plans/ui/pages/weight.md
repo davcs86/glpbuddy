@@ -17,6 +17,9 @@ Legend: ■ 0.25 mg  ■ 0.5 mg  ■ 1 mg
 In this range   {change} · {average change} per week
 Goal            {distance} to your goal of {goal}      | Inside the band {low} to {high}
                                                        | Above the band by {n} | Below the band by {n}
+                {distance} below your goal of {goal}    (once the latest weight has passed it, seen from the
+                                                        starting weight; "above" for a goal of gaining;
+                                                        owner, 2026-12-24)
 BMI             {value}                                 (only with a height in Profile)
 
 Entries   {when} {value}  ›                 (newest first, each opens its edit form)

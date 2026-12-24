@@ -63,6 +63,13 @@ export function standing(
 	return null;
 }
 
+/** "5 kg to your goal of 75 kg"; once it is passed "0.4 kg below your goal of 82 kg", or above for a goal of gaining. */
+export function goalWords(distance: MassView, past: BandPosition, goal: string, unit: WeightUnitName): string {
+	const side = past === BandPosition.ABOVE ? 'above' : past === BandPosition.BELOW ? 'below' : 'to';
+	// Past the goal is never "0 kg": what the tenth would drop is shown to the hundredth.
+	return `${formatMass(distance, unit, side !== 'to' && distance.grams < 50)} ${side} your goal of ${goal}`;
+}
+
 /** A stored weight as typed, with the text a form in unit draws for it; null without one. */
 export function keptMass(m: Mass | undefined, typed: WeightUnit, unit: WeightUnitName): Kept | null {
 	const v = massView(m);

@@ -6,7 +6,7 @@ import { formatAmount } from '../../../lib/dose.js';
 import { formatBand, formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
 import { freshProfile, glp, profileOrRedirect, settingsOf } from '../../../lib/server/glp.js';
 import { formatDate, msOf, zonedToMs } from '../../../lib/server/records.js';
-import { massView, standing, weightView } from '../../../lib/server/weights.js';
+import { goalWords, massView, standing, weightView } from '../../../lib/server/weights.js';
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -136,7 +136,7 @@ export const load: PageServerLoad = async (event) => {
 			offer: s.maintenanceOffer,
 			dismiss: `?${view ? `${view}&` : ''}/dismiss`,
 			maintenance: where?.text ?? '',
-			goal: !band && goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
+			goal: !band && goal && distance ? goalWords(distance, s.pastGoal, formatMass(goal, unit), unit) : '',
 			bmi: s.bmiTenths > 0 ? (s.bmiTenths / 10).toFixed(1) : '',
 			entries: list.weights.map((w) => weightView(w, unit, zone)),
 			older: list.nextPageToken ? keep({ page: list.nextPageToken }) : '',

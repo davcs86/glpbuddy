@@ -111,6 +111,30 @@ test('a goal and a height in Profile give the Goal and BMI rows; st and lb shows
 	await expect(page.getByText('11 lb to your goal of 11 st 11.35 lb')).toBeVisible();
 });
 
+test('a goal that is passed is said to be behind: below it, or above a goal of gaining', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/weight');
+	await addWeight(page, '80', -5);
+	await addWeight(page, '74.6', -1);
+	const goal = async (kg: string) => {
+		await page.goto('/profile');
+		await page.getByLabel('Goal weight (kg)').fill(kg);
+		await save(page);
+		await page.goto('/weight');
+	};
+	await goal('75');
+	await expect(page.getByText('0.4 kg below your goal of 75 kg', { exact: true })).toBeVisible();
+	await goal('74.64');
+	await expect(page.getByText('0.04 kg below your goal of 74.64 kg', { exact: true })).toBeVisible();
+	await goal('74');
+	await expect(page.getByText('0.6 kg to your goal of 74 kg', { exact: true })).toBeVisible();
+	await hydrated(page, '/weight');
+	await addWeight(page, '85', -4);
+	await addWeight(page, '90.5', -1);
+	await goal('88');
+	await expect(page.getByText('2.5 kg above your goal of 88 kg', { exact: true })).toBeVisible();
+});
+
 test('changing units keeps height and goal', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/profile');

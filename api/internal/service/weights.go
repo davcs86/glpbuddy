@@ -279,6 +279,13 @@ func (s *Service) weightSeries(ctx context.Context, r apiv1.WeightRange, med sto
 		res.Goal = massMsg(units.Mass{Grams: p.GoalGrams, CentiPounds: p.GoalCentiPounds})
 		if hasLatest {
 			res.GoalDistance = massMsg(units.FromGrams(abs(latest.Grams - p.GoalGrams)))
+			starting, ok, err := s.startingWeight(ctx, loc)
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				res.PastGoal = pastGoal(starting.Grams, latest.Grams, p.GoalGrams)
+			}
 		}
 	}
 	if p.HeightTyped != "" && hasLatest {
@@ -342,6 +349,17 @@ func (s *Service) maintenancePerWeek(ctx context.Context, loc *time.Location, si
 		return massMsg(units.FromGrams(perWeek)), nil
 	}
 	return nil, nil
+}
+
+// pastGoal is the side of the goal the latest weight lies on when that is not the starting weight's; else unspecified.
+func pastGoal(starting, latest, goal int64) apiv1.BandPosition {
+	switch {
+	case starting > goal && latest < goal:
+		return apiv1.BandPosition_BAND_POSITION_BELOW
+	case starting < goal && latest > goal:
+		return apiv1.BandPosition_BAND_POSITION_ABOVE
+	}
+	return apiv1.BandPosition_BAND_POSITION_UNSPECIFIED
 }
 
 // offerMaintenance is whether to offer maintenance mode (design spec 9.4): a goal is set, maintenance mode is off, the
