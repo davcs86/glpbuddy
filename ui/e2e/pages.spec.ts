@@ -136,9 +136,8 @@ test('with only archived medications the card does not say "yet"', async ({ brow
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 	await hydrated(page, '/medications');
-	await page.getByRole('link', { name: 'Edit Mounjaro' }).click();
-	const sheet = page.getByRole('dialog', { name: 'Edit medication' });
-	await sheet.getByText('Archive this medication', { exact: true }).click();
+	await page.getByRole('link', { name: 'Archive Mounjaro' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Archive medication' });
 	await sheet.getByRole('button', { name: 'Archive', exact: true }).click();
 	await expect(sheet).toBeHidden();
 	await expect(page.getByText('No active medications.')).toBeVisible();

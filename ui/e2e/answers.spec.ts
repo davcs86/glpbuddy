@@ -448,9 +448,8 @@ test('a refusal that comes late says why, whatever form it is of', async ({ brow
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 	await hydrated(page, '/medications');
-	await page.getByRole('link', { name: 'Edit Mounjaro' }).click();
-	const edit = page.getByRole('dialog', { name: 'Edit medication' });
-	await edit.getByText('Archive this medication', { exact: true }).click();
+	await page.getByRole('link', { name: 'Archive Mounjaro' }).click();
+	const edit = page.getByRole('dialog', { name: 'Archive medication' });
 	await edit.getByRole('button', { name: 'Archive', exact: true }).click();
 	await expect(edit).toBeHidden();
 	for (let i = 0; i < 8; i++) await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');

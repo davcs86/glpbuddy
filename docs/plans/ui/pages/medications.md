@@ -7,10 +7,10 @@ Routes: `/medications`, `/medications/new`, `/medications/[medication]`. Spec 7.
 ```text
 Medications                                (h1)          [ Add medication ]
 
-  ● {name} · injection · {current amount} every 7 days          (series colour + its name)
-    Next dose {date}                     [ Schedule ]  [ Edit ]
+  {name} · injection · {current amount} every 7 days
+    Next dose {date}                     [ Schedule ]  [ Edit | Archive | Delete ]
     | Due since {weekday} {time}         (a late dose, in Home's words; owner, 2026-12-24)
-  ● {name} · pill · no schedule          [ Set a schedule ]  [ Edit ]
+  {name} · pill · no schedule            [ Set a schedule ]  [ Edit | Archive | Delete ]
 
 Archived
   {name} · {first dose} to {last dose} · {n} doses              [ Restore ]
@@ -33,8 +33,19 @@ Half-life [___] hours   Time to peak [___] hours        (both optional)
 
 Wide page: the medication on the left; the two optional values of "Something else" on the right (audit, GB-54).
 
-**Edit** (form): the name of a custom medication, its two values, its colour; Archive behind a disclosure
-("Its schedule ends. Its doses stay on your timeline."). A medication with no doses can be deleted instead.
+**Edit** (form), for a medication of one's own: its name and its two values; Archive behind a disclosure
+("Its schedule ends. Its doses stay on your timeline."). One with no doses can be deleted instead.
+
+**Archive**, or **Delete** for one with no doses, in place of Edit for a medication from the catalogue, which has nothing
+to edit (owner, 2026-12-24):
+
+```text
+Archive medication | Delete medication
+{name} · {injection | pill} · {unit}
+Change the amount in its schedule.          [ Schedule ]
+Its schedule ends. Its doses stay on your timeline.  |  It has no doses. Deleting it can't be undone.
+[ Archive ] | [ Yes, delete this medication ]   Cancel
+```
 
 ## States
 Empty ("No medications yet."; with an archive "No active medications.", owner, 2026-12-23); eight active

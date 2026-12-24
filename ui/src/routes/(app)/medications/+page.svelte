@@ -8,6 +8,8 @@
 	let { data, form } = $props();
 	/** The Restore that failed last. */
 	let failed = $state.raw<{ id: string; told?: Told }>();
+	/** What the sheet of a medication offers: from the catalogue there is nothing to edit. */
+	const offers = (m: { custom: boolean; doseCount: number }) => (m.custom ? 'Edit' : m.doseCount > 0 ? 'Archive' : 'Delete');
 	const doses = (n: number) => (n === 1 ? '1 dose' : `${n} doses`);
 </script>
 
@@ -58,9 +60,9 @@
 							<Button
 								href="/medications/{m.id}"
 								variant="outline"
-								data-drawer="Edit medication"
+								data-drawer="{offers(m)} medication"
 							>
-								Edit<span class="sr-only"> {m.name}</span>
+								{offers(m)}<span class="sr-only"> {m.name}</span>
 							</Button>
 						</div>
 					</div>
