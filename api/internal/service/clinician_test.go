@@ -309,7 +309,7 @@ func TestPdfCustomLevelSentence(t *testing.T) {
 	ozempic := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
 	logDose(t, e, tk, doseAt(ozempic.GetId(), utc("2026-10-21 09:00"), 250, apiv1.Site_SITE_THIGH_LEFT))
 	all = joined(pdfOf(t, e, tk, pdfReq("2026-10-01", "2026-11-02", false, apiv1.PdfSection_PDF_SECTION_LEVEL)))
-	for _, want := range []string{customDisclaimer, disclaimer, "% of each medication's peak in this range",
+	for _, want := range []string{customDisclaimer, disclaimer, "% of each medication’s peak in this range",
 		"Compounded: Peak ", "Ozempic: Peak "} {
 		if !strings.Contains(all, want) {
 			t.Errorf("two curves: the PDF lacks %q", want)

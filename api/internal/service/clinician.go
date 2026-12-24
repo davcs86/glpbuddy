@@ -31,7 +31,7 @@ const (
 	pdfTitle        = "glpbuddy record"
 	pdfFooter       = "Recorded by the person named above in glpbuddy. Not a medical record."
 	nothingRecorded = "Nothing recorded"
-	levelAxisShare  = "% of each medication's peak in this range"
+	levelAxisShare  = "% of each medication’s peak in this range"
 )
 
 // errTooManyRows: a PDF section holds more rows than it may draw.
