@@ -65,6 +65,18 @@ test('several effects saved at once are one entry each', async ({ browser, page 
 	);
 });
 
+test('on the day of the dose an entry says so; the next morning it is a day after', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await doseOn(page, '0.25', -3);
+	await logOwn(page, ['Nausea'], { days: -3, time: '10:00' });
+	await logOwn(page, ['Fatigue'], { days: -2, time: '08:00' });
+	await expect(entries(page).getByRole('link', { name: /Nausea · the same day as a dose of Ozempic$/ })).toBeVisible();
+	await expect(entries(page).getByRole('link', { name: /Fatigue · 1 day after a dose of Ozempic$/ })).toBeVisible();
+	await page.goto('/level?effects=1');
+	await expect(page.getByText(/Nausea · the same day as a dose of Ozempic$/)).toBeVisible();
+});
+
 test('an entry with no dose in the 7 days before has no dose part', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await hydrated(page, '/side-effects');

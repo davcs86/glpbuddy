@@ -36,6 +36,7 @@ With "Show side effects": a marker per side effect on its medication's line, the
 ```text
 Side effects in this range
   {date} {effect} · {severity} · {n} days after a dose of {medication}
+  ("the same day as a dose of {medication}" on the date of the dose; owner, 2026-12-24)
 When in the dosing interval
   Nausea        early {n} · middle {n} · late {n}
 ```

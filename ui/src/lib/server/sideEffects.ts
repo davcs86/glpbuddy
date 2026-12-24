@@ -29,7 +29,9 @@ export function sideEffectView(s: SideEffect, names: Map<string, string>, zone: 
 	const at = msOf(s.attributed?.takenAt);
 	const medication = names.get(s.attributed?.medicationId ?? '') ?? '';
 	const after =
-		at === undefined ? '' : `${daysAfter(ms - at)} a dose${medication ? ` of ${medication}` : ''}`;
+		at === undefined
+			? ''
+			: `${daysAfter(ms - at, localFields(at, zone).date === local.date)} a dose${medication ? ` of ${medication}` : ''}`;
 	return {
 		id: s.id,
 		day: local.date,

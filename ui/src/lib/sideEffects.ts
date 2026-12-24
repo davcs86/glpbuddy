@@ -35,9 +35,10 @@ export function effectLabel(effect: EffectRef | undefined, name: string): string
 
 const DAY_MS = 86_400_000;
 
-/** How long after a dose: whole 24-hour periods, zero included ("2 days after"). */
-export function daysAfter(elapsedMs: number): string {
-	const n = Math.floor(elapsedMs / DAY_MS);
+/** How long after a dose: "the same day as" on its date, else whole 24-hour periods, at least one ("2 days after"). */
+export function daysAfter(elapsedMs: number, sameDate: boolean): string {
+	if (sameDate) return 'the same day as';
+	const n = Math.max(1, Math.floor(elapsedMs / DAY_MS));
 	return `${n} ${n === 1 ? 'day' : 'days'} after`;
 }
 
