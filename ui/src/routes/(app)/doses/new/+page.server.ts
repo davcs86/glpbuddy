@@ -15,7 +15,7 @@ import type { Actions, PageServerLoad } from './$types';
 // Log dose (the dose page spec): with no active medication there is nothing to log, so the person adds one first.
 export const load: PageServerLoad = async (event) => {
 	noStore(event);
-	const { zone, medications: all, sites } = await doseFormData(event);
+	const { zone, medications: all, lastDoses, sites } = await doseFormData(event);
 	if (all.length === 0) redirect(303, '/medications/new');
 	// The amount comes from the plan when the dose would settle a scheduled one (the dose page spec).
 	const matches = await matchesFor(event, all, Date.now(), zone);
@@ -23,6 +23,7 @@ export const load: PageServerLoad = async (event) => {
 	return {
 		key: newKey(),
 		medications,
+		lastDoses,
 		sites,
 		matches,
 		values: newValues(medications, sites, zone, event.url.searchParams.get('medication'))

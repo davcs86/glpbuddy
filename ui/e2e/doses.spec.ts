@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember, hydrated } from './glp-setup';
+import { when } from '../src/lib/dates';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 async function axeClean(page: Page) {
 	for (const width of [390, 1280]) {
@@ -240,4 +241,58 @@ test.describe('without JavaScript', () => {
 		await expect(page.getByRole('link', { name: 'Dose · Rybelsus 3 mg', exact: false })).toBeVisible();
 		await expect(page.getByRole('link', { name: /Rybelsus 3 mg · / })).toHaveCount(0);
 	});
+});
+
+test('Home and Log dose say when the last dose was, and how much', async ({ browser, page }) => {
+	const zone = 'Europe/Madrid';
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/');
+	await expect(page.getByRole('link', { name: 'Log dose Ozempic' })).toBeVisible();
+	await expect(page.getByText(/Last dose/)).toHaveCount(0);
+	await page.goto('/doses/new');
+	await expect(page.getByText(/Last dose/)).toHaveCount(0);
+
+	const log = async (amount: string, days: number, time: string) => {
+		await hydrated(page, '/doses/new');
+		await page.getByLabel('Amount').fill(amount);
+		await page.getByLabel('Date').fill(new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(madridDay(days)));
+		await page.getByLabel('Time').fill(time);
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/timeline');
+	};
+	const says = async (line: string) => {
+		for (const path of ['/', '/doses/new']) {
+			await page.goto(path);
+			await expect(page.getByText(line, { exact: true }), path).toBeVisible();
+		}
+	};
+	await log('0.25', -10, '09:54');
+	const then = when(madridDay(-10), Date.now(), zone).replace(/\d\d:\d\d$/, '09:54');
+	await says(`Last dose ${then} · 0.25 mg`);
+	await log('0.5', -1, '09:54');
+	await says('Last dose yesterday 09:54 · 0.5 mg');
+	// An earlier dose added later is not the last one.
+	await log('1', -2, '09:54');
+	await says('Last dose yesterday 09:54 · 0.5 mg');
+	await log('0.75', 0, '00:00');
+	await says('Last dose today 00:00 · 0.75 mg');
+	await page.goto('/timeline');
+	await page.getByRole('link', { name: /Dose · Ozempic 0\.75 mg/ }).click();
+	await expect(page.getByRole('heading', { name: 'Edit dose' })).toBeVisible();
+	await expect(page.getByText(/Last dose/)).toHaveCount(0);
+});
+
+test('the last dose in the form is that of the medication chosen', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/doses/new');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
+	await hydrated(page, '/doses/new');
+	await page.getByRole('radio', { name: 'Ozempic' }).check();
+	await expect(page.getByText(/^Last dose today \d\d:\d\d · 0\.25 mg$/)).toBeVisible();
+	await page.getByRole('radio', { name: 'Rybelsus' }).check();
+	await expect(page.getByText(/Last dose/)).toHaveCount(0);
 });

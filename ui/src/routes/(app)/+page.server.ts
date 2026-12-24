@@ -15,6 +15,8 @@ import {
 import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { Site } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { siteLabel } from '../../lib/dose.js';
+import { PREFILL_DOSES } from '../../lib/server/constants.js';
+import { lastDoses } from '../../lib/server/doses.js';
 import { doseView, medications, msOf, namesOf, siteValue } from '../../lib/server/records.js';
 import { lateRow, nextDoseViews, skippedView } from '../../lib/server/schedules.js';
 import { levelView } from '../../lib/server/levels.js';
@@ -52,7 +54,7 @@ export const load: PageServerLoad = async (event) => {
 	const zone = profile.timeZone;
 	const names = namesOf(await medications(event, zone));
 	try {
-		const home = await glp(event).getHome({});
+		const [home, recent] = await Promise.all([glp(event).getHome({}), glp(event).listDoses({ pageSize: PREFILL_DOSES })]);
 		const unit = weightUnitName(profile.weightUnit);
 		const w = home.weight;
 		const waterUnit = waterUnitName(profile.waterUnit);
@@ -75,6 +77,7 @@ export const load: PageServerLoad = async (event) => {
 							lastUsed: used === undefined ? '' : dayLabel(used, Date.now(), zone)
 						},
 			nextDoses: nextDoseViews(home.nextDoses, names, zone, Date.now()),
+			lastDoses: lastDoses(recent.doses, zone),
 			level: levelView(home.level, zone),
 			questions: home.lateQuestions.map((d) => lateRow(d, zone)),
 			weight:

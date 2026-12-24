@@ -16,6 +16,8 @@ A question about a dose                    (only while one is pending; spec 7.3)
 
 Next dose
   {medication} · {planned amount}
+  Last dose today {time} · {amount}                   | Last dose yesterday {time} · {amount}, then with its date;
+                                                       nothing about whether another one is due (owner, 2026-12-24)
   Due {weekday} {time} · in 2 days 4 hours           |  Due since {weekday} {time}
   (a due day seven days away or more, ahead or behind, has its date: "Due Saturday 2 January 08:00 · in 9 days
    21 hours", "Due since Tuesday 15 December 08:00"; owner, 2026-12-24)

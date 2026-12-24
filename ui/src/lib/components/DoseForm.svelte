@@ -21,6 +21,7 @@
 	};
 	let {
 		medications,
+		lastDoses = {},
 		sites,
 		matches = {},
 		values,
@@ -28,6 +29,8 @@
 		actions
 	}: {
 		medications: Med[];
+		/** For a new dose, when the last one of each medication was. */
+		lastDoses?: Record<string, string>;
 		sites: SiteView[];
 		/** Per medication, the scheduled dose this one would settle, at the time the form opened with. */
 		matches?: Record<string, { label: string }>;
@@ -85,6 +88,10 @@
 					>
 				{/each}
 			</RadioGroup.Root>
+		{/if}
+		<!-- It is of the medication chosen, which without JavaScript only a single one is sure to be. -->
+		{#if lastDoses[medication] && (enhanced || medications.length === 1)}
+			<p class="text-muted-foreground">{lastDoses[medication]}</p>
 		{/if}
 		<!-- Without JavaScript the amount does not follow the medication: the server asks when it was for another. -->
 		<input type="hidden" name="amount_for" value={amountFor} />

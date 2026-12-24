@@ -86,6 +86,9 @@
 								<p class="wrap-anywhere">
 									<span class="font-semibold">{n.name}</span>{n.next ? ` · ${n.next.amount}` : ''}
 								</p>
+								{#if data.lastDoses[n.medicationId]}
+									<p class="text-muted-foreground">{data.lastDoses[n.medicationId]}</p>
+								{/if}
 								{#if n.next}
 									<p>{n.next.line}</p>
 								{:else if n.paused}

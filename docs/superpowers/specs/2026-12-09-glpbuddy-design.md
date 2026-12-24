@@ -647,7 +647,9 @@ In this order **(call)**:
 1. **Next dose**: for each active medication with a schedule, the medication, the planned amount, the due
    time and a countdown in days and hours; "Log dose" is the page's one primary action. An overdue occurrence
    says "Due since" and the time. From seven days on, ahead or behind, the date stands beside the weekday
-   **(owner, 2026-12-24)**. This row is what Shotsy's countdown widget shows.
+   **(owner, 2026-12-24)**. Under the medication, here and in Log dose, stands its last logged dose, "Last dose today
+   09:54 · 0.25 mg", and nothing on whether another is due **(owner, 2026-12-24)**. This row is what Shotsy's
+   countdown widget shows.
 2. **Suggested site** for the next injection, with a link to the body map.
 3. **Estimated level now**: one line per medication with a curve, and a small chart of the last and next
    interval (8.2 says when there is no next), with the disclaimer of 8.4. This is what Shotsy's level widget shows.

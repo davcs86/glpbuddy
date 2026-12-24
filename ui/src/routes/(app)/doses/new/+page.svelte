@@ -21,6 +21,7 @@
 		<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 		<DoseForm
 			medications={data.medications}
+			lastDoses={data.lastDoses}
 			sites={data.sites}
 			matches={data.matches}
 			values={form?.values ?? data.values}
