@@ -177,14 +177,14 @@ test('a PDF range outside 2000 to 2100 is refused as a date', async ({ browser, 
 	await expect(page.getByText('Enter a date')).toBeVisible();
 });
 
-test('Profile links here, and the navigation lists Export after Sites', async ({ browser, page }) => {
+test('Profile links here, and the navigation lists Export after Your recap', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/profile');
 	await page.getByRole('main').getByRole('link', { name: 'Export', exact: true }).click();
 	await expect(page).toHaveURL('/export');
 	const links = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link').allTextContents();
 	const names = links.map((t) => t.trim());
-	expect(names.indexOf('Export')).toBe(names.indexOf('Sites') + 1);
+	expect(names.indexOf('Export')).toBe(names.indexOf('Your recap') + 1);
 });
 
 test.describe('without JavaScript', () => {

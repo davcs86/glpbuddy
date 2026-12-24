@@ -319,7 +319,8 @@ activity. The kit knows no record table, so they cannot show a record.
 An account that holds `admin` and not `member` has no record. The home page, `ui/src/routes/(app)/+page.svelte`,
 is the tenant's **(kit)** and receives the signed-in person's roles, so for such an account it shows one card,
 "This account manages people. It has no record of its own.", linking to the kit's administration, and
-glpbuddy's navigation entries are left out for it **(call)**.
+glpbuddy's navigation entries are left out for it, but for Home; its tab bar holds Home, Users and More
+**(owner, 2026-12-24)**. The Users tab comes with the kit's next version; until then Users stands in More.
 An account that can read no users either has no role: its card says "This account has no role yet. Ask an
 administrator to give you one." and offers nothing **(owner, 2026-12-24)**.
 
@@ -1101,8 +1102,9 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
   before plan 3; decided under delegation (19, item 7): the kit's neutral default.
 - **Navigation**: the kit's shell draws a phone tab bar of up to three primary entries then More, and a side
   nav from 768 px **(kit)**; glpbuddy's entries come from `ui/src/lib/nav.ts`. Primary: Home, Timeline,
-  Insights; then Medications, Weight, Estimated level, Side effects, Intake, Sites, Export, Notifications,
-  Profile **(call)**, each with an icon **(owner, 2026-12-23)**. The kit appends Change theme and Sign out.
+  Insights; then Medications, Injection sites, Weight, Estimated level, Side effects, Intake, Your recap, Export,
+  Notifications, Profile **(owner, 2026-12-24)**, each with an icon **(owner, 2026-12-23)**. The kit appends
+  Change theme and Sign out.
   `ui/src/lib/slots/Layout.svelte` can replace the shell; glpbuddy keeps the kit's.
 - Screens are routes under `ui/src/routes/(app)/` that load on the server through the generated client with
   the person's session; the browser never calls the API **(kit)**. The kit owns `/login`, `/logout`,

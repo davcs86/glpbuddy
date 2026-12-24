@@ -33,18 +33,34 @@ test('the pages of an administrator start there too', async ({ page }) => {
 	await expect(erase.locator('svg')).toBeVisible();
 });
 
-test('every entry of the menu has its icon, and the level is an estimate there too', async ({ browser, page }) => {
+test('the menu stands in its order, each entry with its icon and the name of its page', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto('/');
 	const nav = page.getByRole('navigation', { name: 'Primary' });
-	const own = ['Home', 'Timeline', 'Insights', 'Medications', 'Weight', 'Estimated level', 'Side effects', 'Intake'];
-	for (const name of [...own, 'Sites', 'Export', 'Recap', 'Notifications', 'Profile'])
-		await expect(nav.getByRole('link', { name, exact: true }).locator('svg'), name).toBeVisible();
+	const own = ['Home', 'Timeline', 'Insights', 'Medications', 'Injection sites', 'Weight', 'Estimated level', 'Side effects'];
+	own.push('Intake', 'Your recap', 'Export', 'Notifications', 'Profile');
+	for (const name of own) await expect(nav.getByRole('link', { name, exact: true }).locator('svg'), name).toBeVisible();
+	// The first link is the app's name.
+	const names = (await nav.getByRole('link').allTextContents()).map((t) => t.trim());
+	expect(names.slice(1)).toEqual([...own, 'Account']);
 	await expect(nav.getByRole('link', { name: 'Level', exact: true })).toHaveCount(0);
 
 	await page.setViewportSize({ width: 390, height: 844 });
 	await expect(nav.getByRole('link', { name: 'Home', exact: true }).locator('svg')).toBeVisible();
+});
+
+test('an administrator has Home in the tab bar and in the side navigation', async ({ page }) => {
+	await signIn(page, person);
+	const nav = page.getByRole('navigation', { name: 'Primary' });
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/manage/erase');
+	await expect(nav.filter({ visible: true }).locator('a, button').filter({ visible: true })).toHaveText(['Home', 'More']);
+	await nav.getByRole('link', { name: 'Home', exact: true }).click();
+	await expect(page).toHaveURL('/');
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+	await expect(nav.getByRole('link', { name: 'Timeline' })).toHaveCount(0);
 });
 
 test('Home has two columns from 1280 px and one below, in the order of its page spec', async ({ browser, page }) => {

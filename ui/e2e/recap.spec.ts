@@ -163,18 +163,18 @@ test('a refusal comes back to the page', async ({ browser, page }) => {
 	}
 });
 
-test('the navigation lists Recap after Export', async ({ browser, page }) => {
+test('the navigation lists Your recap before Export', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/recap');
 	const links = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link').allTextContents();
 	const names = links.map((t) => t.trim());
 	if (names.includes('Export')) {
-		expect(names.indexOf('Recap')).toBe(names.indexOf('Export') + 1);
+		expect(names.indexOf('Export')).toBe(names.indexOf('Your recap') + 1);
 		return;
 	}
 	await page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: 'More' }).click();
 	const items = (await page.getByRole('dialog', { name: 'More' }).getByRole('link').allTextContents()).map((t) => t.trim());
-	expect(items.indexOf('Recap')).toBe(items.indexOf('Export') + 1);
+	expect(items.indexOf('Export')).toBe(items.indexOf('Your recap') + 1);
 });
 
 test.describe('without JavaScript', () => {

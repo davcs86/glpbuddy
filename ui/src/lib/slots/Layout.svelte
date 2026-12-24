@@ -8,8 +8,8 @@
 	import { manageNav, nav } from '../nav.js';
 	import { DELETED, sheetOpen } from '../saved.js';
 
-	// The kit's AppShell, with glpbuddy's record entries shown only to someone who has a record (design spec 5.1),
-	// and the erase-a-record entry only to someone who manages people.
+	// The kit's AppShell, with glpbuddy's record entries, but Home, shown only to someone who has a record (design
+	// spec 5.1), and the erase-a-record entry only to someone who manages people.
 	let {
 		appName,
 		entries,
@@ -84,9 +84,9 @@
 		if (page.data.mode) welcome = isWelcome();
 	});
 
-	const own = new Set(nav.map((e) => e.href));
+	const own = new Set(nav.map((e) => e.href).filter((href) => href !== '/'));
 	const shown = $derived([
-		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && (!welcome || e.href === '/'))),
+		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && !welcome)),
 		...(user.roles.includes('admin') ? manageNav : [])
 	]);
 </script>
