@@ -9,7 +9,7 @@ signing in always lands on `/` as the kit's tests require.
 |---|---|---|---|
 | Welcome | [pages/welcome.md](pages/welcome.md) | `/` (Home's form while the person has no profile) | 1 |
 | Profile | [pages/profile.md](pages/profile.md) | `/profile` | 1 (goal: 5, targets: 8, maintenance: 12) |
-| Erase my record | [pages/erase.md](pages/erase.md) | `/profile/erase` | 1 |
+| Erase my record | [pages/erase.md](pages/erase.md) | `/profile/erase`; when done `/erased`, public, outside `(app)/` | 1 |
 | Erase a disabled person's record | [pages/manage-erase.md](pages/manage-erase.md) | `/manage/erase` (needs `record:erase_disabled`; owner to confirm) | 1 |
 | Home | [pages/home.md](pages/home.md) | `/` | 3 (rows arrive with plans 4 to 8) |
 | Medications | [pages/medications.md](pages/medications.md) | `/medications`, `/medications/new`, `/medications/[medication]` | 3 |

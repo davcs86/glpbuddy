@@ -19,5 +19,5 @@ export const load: PageServerLoad = async (event) => {
 		throw toHttpError(err);
 	}
 	await signOutEverywhere(event);
-	redirect(303, '/login');
+	redirect(303, '/erased');
 };

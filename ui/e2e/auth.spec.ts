@@ -181,3 +181,19 @@ test('the server renders the theme cookie', async ({ request }) => {
 		expect(await res.text()).toContain(`data-theme="${theme}"`);
 	}
 });
+
+// tenantkit.yaml's ui.public_paths: each path, and every path below a pattern ending in /*, is reached without a
+// session; next to them (below an exact path, a pattern's own path, a sibling) an anonymous visitor goes to /login.
+test('ui.public_paths admit an anonymous visitor there and nowhere else', async ({ request }) => {
+	const admitted = ['/erased'];
+	const refused = ['/erased/e2e'];
+	for (const path of admitted) {
+		const res = await request.get(path, { maxRedirects: 0 });
+		expect(res.headers().location ?? '', `${path} is public`).not.toMatch(/^\/login([?#]|$)/);
+	}
+	for (const path of refused) {
+		const res = await request.get(path, { maxRedirects: 0 });
+		expect(res.status(), `${path} is not public`).toBe(303);
+		expect(res.headers().location, `${path} is not public`).toBe(`/login?next=${encodeURIComponent(path)}`);
+	}
+});

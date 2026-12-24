@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 import { openUserRow, person, signIn } from './env';
 import { createMember, signInMember, welcome } from './glp-setup';
 
+const ERASED =
+	'Everything you recorded was erased. Your account is still there; signing in again starts an empty record.';
+
 test('erasing needs the username typed, then signs out; the next sign-in starts afresh', async ({ browser, page }) => {
 	const who = await createMember(browser);
 	await signInMember(page, who);
@@ -14,7 +17,13 @@ test('erasing needs the username typed, then signs out; the next sign-in starts 
 	await expect(page.getByText('That is not your username')).toBeVisible();
 	await page.getByLabel('Type your username to confirm').fill(who.username);
 	await page.getByRole('button', { name: 'Erase everything I recorded' }).click();
-	await expect(page).toHaveURL(/\/login/);
+	await expect(page).toHaveURL('/erased');
+	await expect(page.getByText(ERASED, { exact: true })).toBeVisible();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	await expect(page.locator('body')).not.toContainText(who.username);
+	await expect(page.getByRole('navigation')).toHaveCount(0);
+	await page.getByRole('link', { name: 'Sign in' }).click();
+	await expect(page).toHaveURL('/login');
 	await signInMember(page, who);
 	await expect(page.getByRole('heading', { level: 1, name: 'Welcome to glpbuddy' })).toBeVisible();
 });

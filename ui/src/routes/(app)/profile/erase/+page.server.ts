@@ -28,7 +28,7 @@ export const actions: Actions = {
 			throw toHttpError(err);
 		}
 		await signOutEverywhere(event);
-		redirect(303, '/login');
+		redirect(303, '/erased');
 	},
 	sso: async (event) => {
 		const oidc = server().oidc;

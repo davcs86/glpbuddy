@@ -376,7 +376,8 @@ kit's (its `configure-identity` skill, "Lock-out").
 - **The account stays.** The kit cannot delete a user (5.2), so erasure leaves an empty account: the person is
   signed out of every session (`RevokeSession` for each) and can sign in again to an empty record. The page says
   so and suggests asking an administrator to disable the account **(kit; whether that is acceptable or a
-  request to the kit comes first: accepted, 19, delegated)**.
+  request to the kit comes first: accepted, 19, delegated)**. Both ways to erase end on `/erased`, a page of the
+  app that needs no session (`ui.public_paths`), says that it worked and names nobody **(owner, 2026-12-24)**.
 - **Proof before erasing.** The page asks for the username typed out, checked by the page against the signed-in
   username. When the person has a single sign-on identity and the mode is `oidc` or `both`, the page also asks
   for a fresh sign-in through the kit's page step: `server().oidc.start(event, { tenant: 'erase' },
