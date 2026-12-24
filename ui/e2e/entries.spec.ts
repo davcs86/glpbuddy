@@ -1,22 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { formatShortDay } from '../src/lib/dates';
+import { clock, dayHeading, dayLabel, when } from '../src/lib/dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 const madridDate = (days: number) =>
 	new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 
-/** A row's day as it reads: day and month within this year, the year too outside it. */
-function dayWords(days: number) {
-	const other = madridDate(days).slice(0, 4) !== madridDate(0).slice(0, 4);
-	return new Intl.DateTimeFormat('en-GB', {
-		timeZone: 'Europe/Madrid',
-		day: 'numeric',
-		month: 'short',
-		year: other ? 'numeric' : undefined
-	}).format(madridDay(days));
-}
+/** A day as it reads, and midnight of it. */
+const dayWords = (days: number) => dayLabel(madridDay(days), Date.now(), 'Europe/Madrid');
+const whenWords = (days: number) => when(madridDay(days), Date.now(), 'Europe/Madrid').replace(/\d\d:\d\d$/, '00:00');
 
 async function weightOn(page: Page, kg: string, days: number) {
 	await hydrated(page, '/weight/new');
@@ -42,10 +35,10 @@ test('a row says when as people do, its texts start on one line, and it looks li
 	await hydrated(page, '/weight?range=start');
 	const rows = card(page, 'Entries').getByRole('link', { name: /kg$/ });
 	await expect(rows).toHaveText([
-		/^\s*Today 00:00\s+83 kg\s*$/,
+		/^\s*00:00\s+83 kg\s*$/,
 		/^\s*Yesterday 00:00\s+82 kg\s*$/,
-		new RegExp(`^\\s*${dayWords(-10)} 00:00\\s+81 kg\\s*$`),
-		new RegExp(`^\\s*${dayWords(-400)} 00:00\\s+80 kg\\s*$`)
+		new RegExp(`^\\s*${whenWords(-10)}\\s+81 kg\\s*$`),
+		new RegExp(`^\\s*${whenWords(-400)}\\s+80 kg\\s*$`)
 	]);
 	expect(new Set(await textEdges(rows)).size, 'one left edge for the values').toBe(1);
 	await expect(rows.first().locator('svg[aria-hidden="true"]')).toBeVisible();
@@ -54,25 +47,39 @@ test('a row says when as people do, its texts start on one line, and it looks li
 	expect(await rows.first().evaluate((row) => getComputedStyle(row).backgroundColor)).not.toBe(before);
 	expect(await rows.first().evaluate((row) => getComputedStyle(row).textDecorationLine)).toBe('none');
 
+	await page.goto(`/timeline?from=${madridDate(-10)}&to=${madridDate(0)}`);
+	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(['Today', 'Yesterday', dayWords(-10)]);
+
 	await hydrated(page, '/');
 	const latest = card(page, 'Latest entries').getByRole('link', { name: /kg$/ });
-	await expect(latest.first()).toHaveText(/^\s*Today 00:00\s+Weight · 83 kg\s*$/);
+	await expect(latest.first()).toHaveText(/^\s*00:00\s+Weight · 83 kg\s*$/);
 	expect(new Set(await textEdges(latest)).size).toBe(1);
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test('this year, which a day leaves out, is the one in the person’s zone', () => {
-	const now = Date.now;
-	try {
-		Date.now = () => Date.parse('2026-12-31T23:30:00Z');
-		expect([formatShortDay('2026-12-31', 'Europe/Madrid'), formatShortDay('2027-01-01', 'Europe/Madrid')]).toEqual([
-			'31 Dec 2026',
-			'1 Jan'
-		]);
-		expect(formatShortDay('2026-12-31', 'Europe/London')).toBe('31 Dec');
-	} finally {
-		Date.now = now;
-	}
+test('a date has one form, in the person’s zone', () => {
+	const zone = 'Europe/Madrid';
+	const now = Date.parse('2026-12-31T23:30:00Z');
+	const words = (at: string, z = zone, from = now) => when(Date.parse(at), from, z);
+	expect(words('2026-12-31T23:10:00Z')).toBe('00:10');
+	expect(words('2026-12-31T22:59:00Z')).toBe('Yesterday 23:59');
+	expect(words('2026-12-30T08:37:00Z')).toBe('30 Dec 2026');
+	expect(words('2027-01-04T08:37:00Z')).toBe('4 Jan, 09:37');
+	const summer = Date.parse('2026-09-30T12:00:00Z');
+	expect(words('2026-09-22T07:37:00Z', zone, summer)).toBe('22 Sep, 09:37');
+	expect(words('2025-09-22T07:37:00Z', zone, summer)).toBe('22 Sep 2025');
+	expect(words('2027-01-04T08:37:00Z', zone, summer)).toBe('4 Jan 2027, 09:37');
+	expect(clock(now, zone)).toBe('00:30');
+	// A day leaves out this year, which is the one in the zone; a calendar date is that day in every zone.
+	expect([dayLabel('2026-12-31', now, zone), dayLabel('2027-01-01', now, zone)]).toEqual(['31 Dec 2026', '1 Jan']);
+	expect(dayLabel('2026-12-31', now, 'Europe/London')).toBe('31 Dec');
+	expect(dayLabel('2026-12-31', now, 'Pacific/Pago_Pago')).toBe('31 Dec');
+	expect(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'].map((d) => dayHeading(d, now, zone))).toEqual([
+		'30 Dec 2026',
+		'Yesterday',
+		'Today',
+		'Tomorrow'
+	]);
 });
 
 test('a time stays in one piece beside a long name at 320 px', async ({ browser, page }) => {
@@ -123,7 +130,7 @@ test('a skipped dose is no link and has no chevron; the other lists share the ro
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/side-effects');
 	const effect = card(page, 'Entries').getByRole('link', { name: /Nausea/ });
-	await expect(effect).toHaveText(/^\s*Today \d\d:\d\d\s+Nausea\s*$/);
+	await expect(effect).toHaveText(/^\s*\d\d:\d\d\s+Nausea\s*$/);
 	await expect(effect.locator('svg')).toHaveCount(1);
 
 	await hydrated(page, '/intake/new?kind=protein');

@@ -1,11 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dayLabel } from '../src/lib/dates';
 import { freshMember, hydrated, madridDay } from './glp-setup';
 
 /** Today's date as Profile writes it in Madrid, the zone freshMember's welcome picks. */
-const madridToday = () =>
-	new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', year: 'numeric' }).format(
-		Date.now()
-	);
+const madridToday = () => dayLabel(Date.now(), Date.now(), 'Europe/Madrid');
 
 /** Saves the profile form and waits for its answer. */
 async function save(page: Page) {
@@ -228,7 +226,7 @@ test('Home in maintenance', async ({ browser, page }) => {
 	await page.getByRole('button', { name: 'Turn off' }).click();
 	await expect(page).toHaveURL('/profile');
 	await page.goto('/');
-	await expect(row.getByText(/^81 kg · \d+ \w+ \d{4}$/)).toBeVisible();
+	await expect(row.getByText(/^81 kg · \d+ \w{3}$/)).toBeVisible();
 	await expect(row.getByText('0 kg since you started · 0 kg in the last 30 days')).toBeVisible();
 	await expect(row.getByText('inside the band')).toHaveCount(0);
 });

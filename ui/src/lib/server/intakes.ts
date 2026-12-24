@@ -21,7 +21,7 @@ import {
 	MIN_WATER_CENTI_FLOZ,
 	MIN_WATER_ML
 } from '../glp.js';
-import { formatShortDay, type When } from '../dates.js';
+import { dayHeading, dayLabel, when, type When } from '../dates.js';
 import {
 	againstTarget,
 	centiText,
@@ -34,7 +34,7 @@ import {
 	type WaterUnitName
 } from '../intake.js';
 import type { Kept } from '../weight.js';
-import { formatDay, formatWhen, localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
+import { localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
 import { hundredths, readKept } from './weights.js';
 
 export const volumeView = (v: Volume | undefined): VolumeView | undefined =>
@@ -84,8 +84,8 @@ export function intakeView(i: Intake, water: WaterUnitName, zone: string) {
 		text: `${label} ${amount} ${unitWord(kind, water)}`,
 		time: local.time,
 		day: local.date,
-		dayLabel: formatDay(ms, zone),
-		when: formatWhen(ms, zone),
+		dayLabel: dayHeading(ms, Date.now(), zone),
+		when: when(ms, Date.now(), zone),
 		mcp: i.source === EntrySource.MCP
 	};
 }
@@ -111,7 +111,7 @@ export function daysTable(days: DailyIntake[], t: IntakeTargets | undefined, wat
 		],
 		rows: days.map((d) => ({
 			date: d.date,
-			label: formatShortDay(d.date, zone),
+			label: dayLabel(d.date, Date.now(), zone),
 			cells: [
 				String(d.proteinGrams),
 				String(d.caloriesKcal),

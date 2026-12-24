@@ -105,9 +105,9 @@
 										<Table.Head scope="row">{c.name}</Table.Head>
 										<Table.Cell>{c.nowAmount}</Table.Cell>
 										<Table.Cell>{c.peak?.amount ?? '—'}</Table.Cell>
-										<Table.Cell>{c.peak?.day ?? '—'}</Table.Cell>
+										<Table.Cell>{c.peak?.on ?? '—'}</Table.Cell>
 										<Table.Cell>{c.trough?.amount ?? '—'}</Table.Cell>
-										<Table.Cell>{c.trough?.day ?? '—'}</Table.Cell>
+										<Table.Cell>{c.trough?.on ?? '—'}</Table.Cell>
 									</Table.Row>
 								{/each}
 							</Table.Body>

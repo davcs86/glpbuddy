@@ -1,6 +1,7 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code } from '@connectrpc/connect';
 import { redirect } from '@sveltejs/kit';
+import { dayLabel } from '../../lib/dates.js';
 import { hasRecord } from '../../lib/glp.js';
 import {
 	codeOf,
@@ -14,7 +15,7 @@ import {
 import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { Site } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { siteLabel } from '../../lib/dose.js';
-import { doseView, formatDate, medications, msOf, namesOf, siteValue } from '../../lib/server/records.js';
+import { doseView, medications, msOf, namesOf, siteValue } from '../../lib/server/records.js';
 import { lateRow, nextDoseViews, skippedView } from '../../lib/server/schedules.js';
 import { levelView } from '../../lib/server/levels.js';
 import { dayTotalsView, intakeView } from '../../lib/server/intakes.js';
@@ -71,7 +72,7 @@ export const load: PageServerLoad = async (event) => {
 					? null
 					: {
 							label: siteLabel(siteValue(home.suggestedSite)),
-							lastUsed: used === undefined ? '' : formatDate(used, zone)
+							lastUsed: used === undefined ? '' : dayLabel(used, Date.now(), zone)
 						},
 			nextDoses: nextDoseViews(home.nextDoses, names, zone, Date.now()),
 			level: levelView(home.level, zone),
@@ -81,7 +82,7 @@ export const load: PageServerLoad = async (event) => {
 					? {
 							latest: where
 								? `${formatMass(latestWeight, unit)} · ${where.text.charAt(0).toLowerCase()}${where.text.slice(1)}`
-								: `${formatMass(latestWeight, unit)} · ${formatDate(msOf(w.latest.measuredAt) ?? 0, zone)}`,
+								: `${formatMass(latestWeight, unit)} · ${dayLabel(msOf(w.latest.measuredAt) ?? 0, Date.now(), zone)}`,
 							changes: where
 								? ''
 								: [

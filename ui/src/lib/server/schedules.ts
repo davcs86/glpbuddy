@@ -8,7 +8,8 @@ import {
 	MAX_STEP_DOSES,
 	MIN_DATE
 } from '../glp.js';
-import { formatDate, formatDay, formatTime, formatWhen, localFields, msOf, zonedToMs } from './records.js';
+import { clock, dayHeading, dayLabel, when } from '../dates.js';
+import { formatDay, localFields, msOf, zonedToMs } from './records.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -31,7 +32,7 @@ export function countdown(ms: number): string {
 export function dueLine(due: number, now: number, zone: string): string {
 	const day = (ms: number) => Date.parse(localFields(ms, zone).date);
 	const near = Math.abs(day(due) - day(now)) < 7 * DAY;
-	const at = `${near ? weekday(due, zone) : formatDay(due, zone)} ${formatTime(due, zone)}`;
+	const at = `${near ? weekday(due, zone) : formatDay(due, zone)} ${clock(due, zone)}`;
 	return due > now ? `Due ${at} · ${countdown(due - now)}` : `Due since ${at}`;
 }
 
@@ -65,7 +66,7 @@ export function nextDoseViews(list: NextDose[], names: Map<string, string>, zone
 							amount: formatAmount(n.next.plannedAmountMinor, n.next.unit),
 							line: dueLine(due, now, zone),
 							late: due <= now,
-							date: formatDate(due, zone)
+							date: dayLabel(due, now, zone)
 						}
 					: null
 		};
@@ -85,7 +86,7 @@ export type LateRowView = { id: string; date: string; words: string };
 
 export const lateRow = (d: Dose, zone: string): LateRowView => ({
 	id: d.id,
-	date: formatDate(msOf(d.takenAt) ?? 0, zone),
+	date: dayLabel(msOf(d.takenAt) ?? 0, Date.now(), zone),
 	words: lateWords(d)
 });
 
@@ -99,8 +100,8 @@ export const skippedView = (o: Occurrence, names: Map<string, string>, zone: str
 		amount: formatAmount(o.plannedAmountMinor, o.unit),
 		time: local.time,
 		day: local.date,
-		dayLabel: formatDay(ms, zone),
-		when: formatWhen(ms, zone)
+		dayLabel: dayHeading(ms, Date.now(), zone),
+		when: when(ms, Date.now(), zone)
 	};
 };
 

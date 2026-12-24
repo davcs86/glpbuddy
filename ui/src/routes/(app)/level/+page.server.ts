@@ -1,8 +1,8 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
+import { dayLabel } from '../../../lib/dates.js';
 import { LevelRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
 import { levelView, sideEffectsView } from '../../../lib/server/levels.js';
-import { formatDate } from '../../../lib/server/records.js';
 import type { PageServerLoad } from './$types';
 
 const RANGES = [
@@ -41,7 +41,7 @@ export const load: PageServerLoad = async (event) => {
 			hasMedication: meds.medications.some((m) => !m.archived),
 			withoutValues: (view?.withoutValues ?? []).map((id) => ({ id, name: names.get(id) ?? '' })),
 			chartLabel: view
-				? `Estimated level from ${formatDate(view.from, zone)} to ${formatDate(view.to, zone)}`
+				? `Estimated level from ${dayLabel(view.from, view.now, zone)} to ${dayLabel(view.to, view.now, zone)}`
 				: ''
 		};
 	} catch (err) {

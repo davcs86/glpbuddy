@@ -30,7 +30,7 @@ test('the level page draws a curve, its numbers and how it is worked out', async
 	await doseOn(page, '0.5', -1);
 	await page.goto('/level');
 	await expect(page.getByText(DISCLAIMER)).toBeVisible();
-	await expect(page.getByRole('img', { name: /^Estimated level from \d+ \w+ \d{4} to \d+ \w+ \d{4}/ })).toBeVisible();
+	await expect(page.getByRole('img', { name: /^Estimated level from \d+ \w{3}( \d{4})? to \d+ \w{3}\b(?! \d)/ })).toBeVisible();
 	await expect(page.getByText(/^Ozempic: about [\d.]+ mg$/)).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Peaks and troughs in this range' })).toBeVisible();
 	await expect(page.getByText(/^Peak [\d.]+ mg on /)).toBeVisible();

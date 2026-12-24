@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { DRAWING, ticksFor } from '../chart.js';
+	import { dayLabel } from '../dates.js';
 	import { formatTick, type WeightUnitName } from '../weight.js';
 
 	// The weight chart (design spec 9.1, 9.2; COMPONENTS §12): daily values joined in segments coloured by the dose in
@@ -19,6 +20,7 @@
 		describedby
 	}: {
 		from: string;
+		/** Today, in the person's time zone. */
 		to: string;
 		unit: WeightUnitName;
 		days: ChartDay[];
@@ -106,8 +108,7 @@
 		const places = [W - R - width, L].flatMap((left) => [at - 18, at + 2].map((top) => ({ left, top, width })));
 		return places.find((p) => free(p.left, p.top)) ?? places[0];
 	});
-	const fmtDate = (date: string) =>
-		new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(Date.parse(date));
+	const fmtDate = (date: string) => dayLabel(date, Date.parse(to), 'UTC');
 	const before = $derived(coloured && days.some((d) => d.rank < 0));
 </script>
 

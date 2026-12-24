@@ -1,4 +1,5 @@
 import { InsightsRange, type EffectCount, type GetInsightsResponse } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { dayLabel } from '../dates.js';
 import { formatAmount, SITES } from '../dose.js';
 import { againstTarget, unitWord, waterNumber, type WaterUnitName } from '../intake.js';
 import { effectLabel } from '../sideEffects.js';
@@ -17,15 +18,12 @@ export const INSIGHTS_RANGES = [
 export const INSIGHTS_SENTENCE =
 	'These are counts and differences from what you logged. They do not show that one dose or site works better than another.';
 
-const onDate = (date: string, opts: Intl.DateTimeFormatOptions) =>
-	new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...opts }).format(Date.parse(`${date}T12:00:00Z`));
-const short = (date: string) => onDate(date, { day: 'numeric', month: 'short' });
 /** A count with its word: "1 dose", "8 doses". */
 const some = (n: number | string, one: string) => `${n} ${String(n) === '1' ? one : `${one}s`}`;
-const full = (date: string) => onDate(date, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** "2026-09" as "September 2026". */
-const monthLabel = (month: string) => onDate(`${month}-01`, { month: 'long', year: 'numeric' });
+const monthLabel = (month: string) =>
+	new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(Date.parse(`${month}-01`));
 
 /** Days as weeks to one decimal, no trailing ".0": 28 → "4", 36 → "5.1". */
 const weeksOf = (days: number) => (days / 7).toFixed(1).replace(/\.0$/, '');
@@ -39,6 +37,7 @@ export function insightsView(
 	res: GetInsightsResponse,
 	o: { weightUnit: WeightUnitName; water: WaterUnitName; today: string }
 ) {
+	const day = (date: string) => dayLabel(date, Date.parse(o.today), 'UTC');
 	const byDose = res.byDose.map((p) => {
 		const start = massView(p.weightStart);
 		const end = massView(p.weightEnd);
@@ -47,7 +46,7 @@ export function insightsView(
 		return {
 			key: `${p.amountMinor}:${p.fromDate}`,
 			amount: formatAmount(p.amountMinor, res.unit),
-			dates: p.toDate === o.today ? `${short(p.fromDate)} to today` : `${short(p.fromDate)} – ${short(p.toDate)}`,
+			dates: p.toDate === o.today ? `${day(p.fromDate)} to today` : `${day(p.fromDate)} – ${day(p.toDate)}`,
 			doses: p.doses,
 			weeks: weeksOf(p.days),
 			count: `${some(p.doses, 'dose')} in ${some(weeksOf(p.days), 'week')}`,
@@ -62,8 +61,8 @@ export function insightsView(
 				key: s.site,
 				label: SITES[s.site - 1]?.label ?? '',
 				injections: s.injections,
-				last: full(s.lastDate),
-				count: `${some(s.injections, 'injection')} · last ${s.lastDate.slice(0, 4) === o.today.slice(0, 4) ? short(s.lastDate) : full(s.lastDate)}`,
+				last: day(s.lastDate),
+				count: `${some(s.injections, 'injection')} · last ${day(s.lastDate)}`,
 				effects: counts(s.sideEffects) || 'none logged'
 			}))
 		: null;
@@ -79,7 +78,7 @@ export function insightsView(
 			const target = goal && goal.millilitres > 0 ? waterNumber(goal, o.water) : null;
 			parts.push(`water ${againstTarget(waterNumber(water, o.water), target, unitWord('water', o.water))}`);
 		}
-		return { key: w.weekStart, label: `Week of ${short(w.weekStart)}`, text: parts.join(' · ') };
+		return { key: w.weekStart, label: `Week of ${day(w.weekStart)}`, text: parts.join(' · ') };
 	});
 	return { byDose, showWeights, sites, months, weeks };
 }

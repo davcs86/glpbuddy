@@ -56,7 +56,7 @@ test('a titrated schedule set from Medications shows the next dose and its count
 	await expect(sheet).toBeHidden();
 	await expect(page.getByText('Schedule saved')).toBeVisible();
 	await expect(page.getByText('Ozempic · injection · 0.25 mg every 7 days')).toBeVisible();
-	await expect(page.getByText(/^Next dose \d+ \w+ \d{4}$/)).toBeVisible();
+	await expect(page.getByText(/^Next dose \d+ \w{3}( \d{4})?$/)).toBeVisible();
 
 	await hydrated(page, '/');
 	const block = nextDose(page);
@@ -155,7 +155,7 @@ test('a late dose asks the question; "Decide later" leaves it on Home, "Count fr
 	await axeClean(page);
 	await question.getByRole('link', { name: 'Decide later' }).click();
 	await expect(question).toBeHidden();
-	const row = page.getByText(/^Your dose on \d+ \w+ \d{4} was [23] days later than planned\./);
+	const row = page.getByText(/^Your dose on \d+ \w{3}( \d{4})? was [23] days later than planned\./);
 	await expect(row).toBeVisible();
 	await page.getByRole('link', { name: 'Answer' }).click();
 	await question.getByRole('button', { name: 'Continue' }).click();

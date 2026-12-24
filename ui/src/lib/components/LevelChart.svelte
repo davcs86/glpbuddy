@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { DRAWING, ticksFor } from '../chart.js';
+	import { dayLabel } from '../dates.js';
 	import { formatLevel } from '../level.js';
 
 	// The estimated level chart (design spec 8.3; COMPONENTS §12): one line per curve, the part after now dashed and
@@ -76,8 +77,7 @@
 	}
 
 	const tick = (v: number) => (percent ? `${Math.round(v)} %` : formatLevel(v * minor(curves[0]?.unit ?? 'mg'), curves[0]?.unit ?? 'mg'));
-	const fmtDate = (ms: number) =>
-		new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms);
+	const fmtDate = (ms: number) => dayLabel(ms, now, zone);
 	/** "Planned" starts at now, and ends at the edge when the planned part is narrower than the word. */
 	const PLANNED_WIDTH = 50;
 	const plannedFits = $derived(x(now) + 3 + PLANNED_WIDTH <= W);

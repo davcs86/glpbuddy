@@ -46,7 +46,9 @@ fixed words are copied, not reworded.
 | A scheduled dose not yet taken | "due", then "due since" |
 | A side effect's link to a dose | "after", "within 7 days of" (never "caused by") |
 | The person | "you" |
-| When an entry was, `{when}` in a list | "Today 08:10", "Yesterday 08:10", else its date and time, without the year when it is this year; no dot after it (owner, 2026-12-23) |
+| When an entry was, `{when}` | "09:37" today, "Yesterday 09:37", "22 Dec, 09:37" this year, "22 Dec 2025" before that; no dot after it (owner, 2026-12-24) |
+| A day, `{date}` | "22 Dec", "22 Dec 2025" of another year; as the heading of a list "Today", "Yesterday", "Tomorrow" (owner, 2026-12-24) |
+| A day on which a dose is due | with its weekday: "Tuesday" up to six days away, else "Saturday 2 January" (owner, 2026-12-24); on Medications "Next dose {date}" |
 | The longest range | "All", also where it begins at the start (owner, 2026-12-24) |
 | The range control | its segments are as wide as their words, at least 44 px, and no word breaks: on this the kit's COMPONENTS 7, equal widths, does not hold (owner, 2026-12-24) |
 | A row of a list that opens its edit form | ends with "›" (owner, 2026-12-23) |

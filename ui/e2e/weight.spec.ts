@@ -53,7 +53,7 @@ test('weights added from the Weight page draw the chart, its table and the chang
 	await expect(page.getByText('Only one weight in this range, so there is no line to draw.')).toBeVisible();
 	await addWeight(page, '80', -2);
 	await addWeight(page, '79.6', -1);
-	await expect(page.getByRole('img', { name: /^Weight from \d+ \w+ \d{4} to \d+ \w+ \d{4}/ })).toBeVisible();
+	await expect(page.getByRole('img', { name: /^Weight from \d+ \w{3}( \d{4})? to \d+ \w{3}\b(?! \d)/ })).toBeVisible();
 	await expect(page.getByText('−0.4 kg · −1.4 kg per week')).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Legend' }).getByText('7-day trend')).toBeVisible();
 	await page.getByText('Chart data').click();
@@ -314,7 +314,7 @@ test("Home's Weight row and the timeline's weight entries", async ({ browser, pa
 	const row = page.getByRole('heading', { level: 2, name: 'Weight' }).locator('xpath=../..');
 	await expect(row.getByText('No weight yet')).toBeVisible();
 	await addWeight(page, '80.4', -3);
-	await expect(row.getByText(/^80\.4 kg · \d+ \w+ \d{4}$/)).toBeVisible();
+	await expect(row.getByText(/^80\.4 kg · \d+ \w{3}$/)).toBeVisible();
 	await addWeight(page, '79.6', -1);
 	await expect(row.getByText('−0.8 kg since you started · −0.8 kg in the last 30 days')).toBeVisible();
 

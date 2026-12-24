@@ -21,7 +21,7 @@ import {
 	MIN_WEIGHT_CENTI_POUNDS,
 	MIN_WEIGHT_GRAMS
 } from '../glp.js';
-import type { When } from '../dates.js';
+import { dayHeading, when, type When } from '../dates.js';
 import {
 	formatBand,
 	formatMass,
@@ -35,7 +35,7 @@ import {
 	type PairFields,
 	type WeightUnitName
 } from '../weight.js';
-import { formatDay, formatWhen, localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
+import { localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
 
 export const massView = (m: Mass | undefined): MassView | undefined =>
 	m ? { grams: Number(m.grams), centiPounds: Number(m.centiPounds) } : undefined;
@@ -110,8 +110,8 @@ export function weightView(w: Weight, unit: WeightUnitName, zone: string) {
 		value: formatMass(massView(w.weight) ?? { grams: 0, centiPounds: 0 }, unit),
 		time: local.time,
 		day: local.date,
-		dayLabel: formatDay(ms, zone),
-		when: formatWhen(ms, zone),
+		dayLabel: dayHeading(ms, Date.now(), zone),
+		when: when(ms, Date.now(), zone),
 		mcp: w.source === EntrySource.MCP
 	};
 }

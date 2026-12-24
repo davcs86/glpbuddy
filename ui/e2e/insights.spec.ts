@@ -279,16 +279,16 @@ function mondaysSharingALabel(): [string, string] {
 	throw new Error('no two Mondays share a label');
 }
 
-test('weeks with the same label in two years both render, hydrated, with no console error', async ({ browser, page }) => {
+test('weeks of the same date in two years both render, hydrated, with no console error', async ({ browser, page }) => {
 	test.setTimeout(120_000);
 	const errors: string[] = [];
 	page.on('pageerror', (e) => errors.push(e.message));
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	await freshMember(browser, page);
 	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
-	// Two Mondays of the same date, 5 or 6 years apart: both weeks read "Week of <day> <month>".
+	// Two Mondays of the same date, 5 or 6 years apart: the older week has its year.
 	const [older, recent] = mondaysSharingALabel();
-	const label = new RegExp(`^Week of ${Number(recent.slice(8))} \\w{3,4}: protein 50 g$`);
+	const label = new RegExp(`^Week of ${Number(recent.slice(8))} \\w{3}( \\d{4})?: protein 50 g$`);
 	for (const date of [older, recent]) {
 		await page.goto('/intake/new?kind=protein');
 		await page.getByLabel('Amount (g)').fill('50');
