@@ -7,7 +7,7 @@ function madridDate(days: number) {
 }
 
 /** Logs a dose of the only (or the named) medication, days from today at 09:00, at the site named (an injection). */
-async function doseOn(page: Page, amount: string, days: number, site?: string, medication?: string) {
+async function doseOn(page: Page, amount: string, days: number, site?: string, medication?: string, asked = false) {
 	await hydrated(page, '/doses/new');
 	if (medication) await page.getByRole('radio', { name: medication }).check();
 	await page.getByLabel('Amount').fill(amount);
@@ -20,6 +20,11 @@ async function doseOn(page: Page, amount: string, days: number, site?: string, m
 		await choice.check();
 	}
 	await page.getByRole('button', { name: 'Save' }).click();
+	// Without JavaScript the amount of another medication than the one drawn is asked about once.
+	if (asked) {
+		await expect(page.getByText(/^Check the amount\. It is now for /).first()).toBeVisible();
+		await page.getByRole('button', { name: 'Save' }).click();
+	}
 	await expect(page).toHaveURL('/timeline');
 }
 
@@ -239,7 +244,7 @@ test.describe('without JavaScript', () => {
 		await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
 		await doseOn(page, '0.25', -14, 'Left thigh');
 		await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
-		await doseOn(page, '3', -7, undefined, 'Rybelsus');
+		await doseOn(page, '3', -7, undefined, 'Rybelsus', true);
 		await page.goto('/insights');
 		await page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: 'Since the start' }).click();
 		await expect(page).toHaveURL(/\?range=start$/);
