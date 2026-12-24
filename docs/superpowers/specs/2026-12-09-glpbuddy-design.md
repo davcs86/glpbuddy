@@ -580,9 +580,8 @@ and are not re-derived.
 - At most eight medications are active at once **(call: `MaxActiveMedications = 8`)**.
 - **One curve per substance and route.** The level (8) sums every dose of every medication row on the same
   catalogue entry, archived rows included, so changing from one brand to another of the same substance keeps
-  one curve; each custom medication is its own curve **(call)**. The eight series colours belong to curves,
-  not rows; a ninth curve with a dose in the visible range is drawn in the neutral series colour and named in
-  the legend **(call)**.
+  one curve; each custom medication is its own curve **(call)**. The marks of 8.3 belong to curves, not rows. The
+  stored colour slot stays in the contract and draws nothing **(owner, 2026-12-24)**.
 
 ### 7.2 Injection sites
 
@@ -703,8 +702,15 @@ elimination **(owner)**.
 
 ### 8.3 Chart
 
-- Ranges: 2 weeks, 1 month, 3 months, 6 months, all. One series per medication, in its colour slot and with
-  its name in the legend and in each point's readout.
+- Ranges: 2 weeks, 1 month, 3 months, 6 months, all. One series per medication, with its name
+  in the legend and in each point's readout.
+- **Series are told apart by three marks (owner, 2026-12-24)**, never by colour alone: a tone between the two
+  text colours, spread over the series drawn; a filled shape at its logged doses, at most one per 40 units of the
+  drawing's 320 (a ring stays for side effects); and, with several series, a number, 12 px, at the end of its
+  curve and before its name in the legend, under Now and under Planned. A curve with a plan ends at the right
+  edge, where the margin has room for the numbers; one without ends at now, its number on the card's colour.
+  Numbers that would touch are pushed apart in the order of the ends, a hairline joining a moved one to its curve,
+  and the chart grows by 12 units a number when they do not fit. Dashes mean the planned part and nothing else.
 - **One medication**: the vertical axis is in the medication's unit.
 - **Several medications**: their units and scales are not comparable, so each series is drawn as a percentage
   of its own highest value in the visible range, and the readout and the table give the amount in each

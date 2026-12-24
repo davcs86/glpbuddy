@@ -13,7 +13,8 @@ export type CurveView = {
 	key: string;
 	name: string;
 	unit: string;
-	slot: number;
+	/** Its number among several curves, on the chart and before its name; 0 for the only one. */
+	number: number;
 	custom: boolean;
 	/** "Ozempic: about 1.42 mg" (the level page spec's Now row). */
 	now: string;
@@ -46,7 +47,7 @@ export type LevelView = {
 	percent: boolean;
 };
 
-function curveView(c: LevelCurve, zone: string, version: number): CurveView {
+function curveView(c: LevelCurve, zone: string, version: number, number: number): CurveView {
 	const points = c.samples.map((s) => ({ at: msOf(s.at) ?? 0, value: s.amountMinor, planned: s.planned }));
 	const highest = points.reduce((hi, p) => Math.max(hi, p.value), 0);
 	const amount = (minor: number) => formatLevel(minor, c.unit);
@@ -62,7 +63,7 @@ function curveView(c: LevelCurve, zone: string, version: number): CurveView {
 		key: c.key,
 		name: c.name,
 		unit: c.unit,
-		slot: c.colourSlot,
+		number,
 		custom: c.custom,
 		now: `${c.name}: about ${amount(c.nowMinor)}`,
 		nowAmount: amount(c.nowMinor),
@@ -77,7 +78,7 @@ function curveView(c: LevelCurve, zone: string, version: number): CurveView {
 		markers: [],
 		planned: c.planned.map((p) => ({
 			at: msOf(p.at) ?? 0,
-			text: `${day(msOf(p.at) ?? 0)}: about ${amount(p.levelMinor)} if you take ${amount(
+			text: `${number ? `${c.name} · ` : ''}${day(msOf(p.at) ?? 0)}: about ${amount(p.levelMinor)} if you take ${amount(
 				Number(p.amountMinor)
 			)} on time`
 		})),
@@ -93,7 +94,7 @@ export function levelView(s: LevelSeries | undefined, zone: string): LevelView |
 		from: msOf(s.from) ?? 0,
 		to: msOf(s.to) ?? 0,
 		now: msOf(s.now) ?? 0,
-		curves: s.curves.map((c) => curveView(c, zone, s.catalogVersion)),
+		curves: s.curves.map((c, i) => curveView(c, zone, s.catalogVersion, s.curves.length > 1 ? i + 1 : 0)),
 		disclaimer: s.disclaimer,
 		customDisclaimer: s.customDisclaimer,
 		withoutValues: s.medicationIdsWithoutValues,

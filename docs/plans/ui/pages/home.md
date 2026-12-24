@@ -30,6 +30,7 @@ Suggested site
 
 Estimated level now
   {medication}: about {amount} {unit}
+  (with several medications the numbers of the level page, spec 8.3)
   {small chart: last interval and next, planned part dashed; without a running schedule it ends at now}
   Estimated from the doses you logged and published averages for this medication.
   It is not a measurement of your body and not medical advice.

@@ -4,6 +4,7 @@
 	import EntryList from '../../lib/components/EntryList.svelte';
 	import EntryRow from '../../lib/components/EntryRow.svelte';
 	import LevelChart from '../../lib/components/LevelChart.svelte';
+	import NumberedLine from '../../lib/components/NumberedLine.svelte';
 	import ProfileFields from '../../lib/components/ProfileFields.svelte';
 	import SaveAlert from '../../lib/components/SaveAlert.svelte';
 	import { QUESTION_TITLE, savedOnPage, type Told } from '../../lib/saved.js';
@@ -156,7 +157,7 @@
 						<Card.Content class="@container flex flex-col gap-2">
 							<div id="home-level" class="flex flex-col gap-1">
 								{#each data.level.curves as c (c.key)}
-									<p>{c.now}</p>
+									<NumberedLine number={c.number} text={c.now} />
 								{/each}
 							</div>
 							<LevelChart

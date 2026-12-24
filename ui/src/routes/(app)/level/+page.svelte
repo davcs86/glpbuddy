@@ -2,11 +2,16 @@
 	import { Button, Card, Checkbox, cn, Collapsible, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
 	import FilterForm from '../../../lib/components/FilterForm.svelte';
 	import LevelChart from '../../../lib/components/LevelChart.svelte';
+	import NumberedLine from '../../../lib/components/NumberedLine.svelte';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
 	const curves = $derived(data.level?.curves ?? []);
-	const planned = $derived(curves.flatMap((c) => c.planned.map((p) => ({ key: `${c.key}:${p.at}`, text: p.text }))));
+	const planned = $derived(
+		curves
+			.flatMap((c) => c.planned.map((p) => ({ key: `${c.key}:${p.at}`, number: c.number, ...p })))
+			.sort((a, b) => a.at - b.at)
+	);
 	const drawn = $derived(curves.some((c) => c.highest > 0));
 	// A single point draws an invisible line, so it is a sentence instead (COMPONENTS §12).
 	const points = $derived(Math.max(0, ...curves.map((c) => c.points.length)));
@@ -26,9 +31,15 @@
 		<Card.Root class="max-w-180 border-dashed">
 			<Card.Content class="flex flex-col gap-2">
 				{#each data.withoutValues as m (m.id)}
-					<a href="/medications/{m.id}" class="min-h-11 content-center underline"
-						>Add a half-life and a time to peak to see an estimate<span class="sr-only"> for {m.name}</span></a
-					>
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<p class="wrap-anywhere">{m.name}: add a half-life and a time to peak to see an estimate</p>
+						<Button
+							href="/medications/{m.id}"
+							variant="outline"
+							class="h-auto min-h-11 max-w-full whitespace-normal wrap-anywhere"
+							data-drawer="Edit medication">Edit {m.name}</Button
+						>
+					</div>
 				{/each}
 			</Card.Content>
 		</Card.Root>
@@ -121,7 +132,9 @@
 								</Table.Header>
 								<Table.Body>
 									{#each planned as p (p.key)}
-										<Table.Row><Table.Cell>{p.text}</Table.Cell></Table.Row>
+										<Table.Row>
+											<Table.Cell><NumberedLine number={p.number} text={p.text} /></Table.Cell>
+										</Table.Row>
 									{/each}
 								</Table.Body>
 							</Table.Root>
@@ -134,7 +147,7 @@
 					<Card.Header><Card.Title level={2}>Now</Card.Title></Card.Header>
 					<Card.Content class="flex flex-col gap-1">
 						{#each curves as c (c.key)}
-							<p>{c.now}</p>
+							<NumberedLine number={c.number} text={c.now} />
 						{/each}
 					</Card.Content>
 				</Card.Root>
@@ -186,7 +199,7 @@
 						<Card.Header><Card.Title level={2}>Planned</Card.Title></Card.Header>
 						<Card.Content class="flex flex-col gap-1">
 							{#each planned as p (p.key)}
-								<p>{p.text}</p>
+								<NumberedLine number={p.number} text={p.text} />
 							{/each}
 						</Card.Content>
 					</Card.Root>
