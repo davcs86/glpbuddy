@@ -62,13 +62,7 @@
 		{/snippet}
 	</Field>
 {/if}
-<RadioGroup.Root
-	name="severity"
-	legend="How strong?"
-	value={values.severity || NO_SEVERITY}
-	aria-describedby="severity-hint"
->
-	<p id="severity-hint" class="text-(length:--font-size-meta) text-muted-foreground">Optional</p>
+<RadioGroup.Root name="severity" legend="How strong?" value={values.severity || NO_SEVERITY} hint="Optional">
 	{#each SEVERITIES as s (s.value)}
 		<RadioGroup.Item value={s.value}>{s.label}</RadioGroup.Item>
 	{/each}
