@@ -13,8 +13,9 @@ export async function createMember(browser: Browser): Promise<{ username: string
 	await page.getByLabel('Password', { exact: true }).fill(who.password);
 	await page.getByLabel('Repeat the password').fill(who.password);
 	await page.getByRole('checkbox', { name: 'member' }).check();
-	await page.getByRole('button', { name: 'Create user' }).click();
-	await expect(page).toHaveURL(/\/admin\/users$/);
+	await page.getByRole('button', { name: 'Add user' }).click();
+	// Without JavaScript the list itself says that the account was added.
+	await expect(page).toHaveURL(/\/admin\/users(\?saved=added)?$/);
 	await context.close();
 	return who;
 }

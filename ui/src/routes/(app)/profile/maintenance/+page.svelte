@@ -2,12 +2,14 @@
 	import { enhance } from '$app/forms';
 	import { Button, FormCancel, FormErrorSummary, FormFrame, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import MassFields from '../../../../lib/components/MassFields.svelte';
-	import { savedInSheet } from '../../../../lib/sheet.js';
+	import { summaryOf } from '../../../../lib/errors.js';
+	import { saved } from '../../../../lib/saved.js';
 
 	let { data, form } = $props();
 	const values = $derived(form?.maintenance?.values ?? data.values);
 	const errors: Record<string, string> = $derived(form?.maintenance?.errors ?? {});
-	const summary = $derived(Object.values(errors).map((message) => ({ message })));
+	const uid = $props.id();
+	const summary = $derived(summaryOf(uid, errors));
 	const title = $derived(data.on ? 'Edit maintenance' : 'Turn on maintenance');
 </script>
 
@@ -20,10 +22,11 @@
 		action="/profile/maintenance"
 		class="flex flex-col gap-3.5"
 		novalidate
-		use:enhance={savedInSheet(data.on ? 'Maintenance saved' : 'Maintenance on')}
+		use:enhance={saved(data.on ? 'Maintenance saved' : 'Maintenance on')}
 	>
-		<FormErrorSummary errors={summary} title="Check the fields with a message." />
+		<FormErrorSummary errors={summary} />
 		<MassFields
+			id="{uid}-centre"
 			name="centre"
 			label="Centre"
 			unit={values.centreShown}
@@ -32,6 +35,7 @@
 			error={errors.centre}
 		/>
 		<MassFields
+			id="{uid}-half"
 			name="half"
 			label="Half-width"
 			unit={values.halfShown}

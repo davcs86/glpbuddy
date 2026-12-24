@@ -1,23 +1,25 @@
 <script lang="ts">
-	import { Button, Card, cn, Collapsible, Field, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
+	import { Button, Card, cn, Collapsible, Field, NativeSelect, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
 	import { enhance } from '$app/forms';
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
-	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
+	import FilterForm from '../../../lib/components/FilterForm.svelte';
+	import SaveAlert from '../../../lib/components/SaveAlert.svelte';
 	import WeightChart from '../../../lib/components/WeightChart.svelte';
-	import { inSheet, savedInPage } from '../../../lib/sheet.js';
+	import { savedOnPage, type Told } from '../../../lib/saved.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
+	let told = $state.raw<Told>();
 </script>
 
 <svelte:head><title>Weight · {appName}</title></svelte:head>
 
 <div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
-	<PageHeader title="Weight">
+	<PageHeader class="mb-0" title="Weight">
 		{#snippet actions()}
 			{#if data.ever}
-				<Button href="/weight/new" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
+				<Button href="/weight/new" data-drawer="Add weight">Add weight</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
@@ -25,7 +27,7 @@
 		<Card.Root class="max-w-180 border-dashed">
 			<Card.Content class="flex flex-col gap-2">
 				<p>No weight yet</p>
-				<Button href="/weight/new" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
+				<Button href="/weight/new" data-drawer="Add weight">Add weight</Button>
 			</Card.Content>
 		</Card.Root>
 	{:else}
@@ -40,13 +42,13 @@
 									href="/profile/maintenance"
 									variant="outline"
 									class="h-auto min-h-11 max-w-full py-2 whitespace-normal"
-									data-drawer="Turn on maintenance"
-									onclick={inSheet}>Set up maintenance</Button
+									data-drawer="Turn on maintenance">Set up maintenance</Button
 								>
-								<form method="POST" action={data.dismiss} use:enhance={savedInPage()}>
+								<form method="POST" action={data.dismiss} use:enhance={savedOnPage({ tell: (t) => (told = t), again: true })}>
 									<Button type="submit" variant="ghost">Not now</Button>
 								</form>
 							</div>
+							<SaveAlert {told} />
 						</Card.Content>
 					</Card.Root>
 				{/if}
@@ -65,26 +67,21 @@
 					{/each}
 				</nav>
 				{#if data.medications.length > 1}
-					<form method="GET" class="flex flex-col gap-2">
+					<FilterForm>
 						<input type="hidden" name="range" value={data.range} />
 						<Field label="Colour by dose of">
 							{#snippet children(control)}
-								<select
-									{...control}
-									name="medication"
-									class="h-(--control-height) w-full min-w-0 rounded-(--radius-input) border border-input bg-background px-3 text-(length:--font-size-input) text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/32 focus-visible:outline-none"
-								>
+								<NativeSelect {...control} name="medication" value={data.medicationId}>
 									{#each data.medications as m (m.id)}
-										<option value={m.id} selected={m.id === data.medicationId}>{m.name}</option>
+										<option value={m.id}>{m.name}</option>
 									{/each}
-								</select>
+								</NativeSelect>
 							{/snippet}
 						</Field>
-						<Button type="submit" variant="outline">Show</Button>
-					</form>
+					</FilterForm>
 				{/if}
 				<Card.Root>
-					<Card.Content class="flex flex-col gap-3">
+					<Card.Content class="@container flex flex-col gap-3">
 						{#if data.days.length === 0}
 							<p>No weights in this range.</p>
 						{:else if data.days.length === 1}
@@ -163,5 +160,3 @@
 		</div>
 	{/if}
 </div>
-
-<RecordSheet />

@@ -6,7 +6,7 @@
 
 **What works:** Six months stay readable, 50 to a page.
 
-**Verdict:** Clear.
+**Verdict before the fixes:** Clear.
 
 ## Findings on this screen
 
@@ -23,14 +23,18 @@
 - **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year
 - **polish:** [GB-45](../../README.md#gb-45) Dots are left over where a row wraps; [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
 
-<img src="before/phone-390-light.webp" width="260" alt="Side effects, all, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Side effects, all, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Side effects, all, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year
 - **polish:** [GB-45](../../README.md#gb-45) Dots are left over where a row wraps; [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
 
-<img src="before/phone-390-dark.webp" width="260" alt="Side effects, all, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Side effects, all, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Side effects, all, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -72,14 +76,18 @@
 - **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year
 - **polish:** [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Side effects, all, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Side effects, all, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Side effects, all, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year
 - **polish:** [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Side effects, all, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Side effects, all, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Side effects, all, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

@@ -1,18 +1,20 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import {
-		Alert,
 		Button,
 		Collapsible,
 		Field,
 		FormCancel,
+		FormErrorSummary,
 		FormFrame,
 		Input,
 		PageHeader
 	} from '@hom3lab/tenant-kit-ui';
-	import { savedInSheet } from '../../../../lib/sheet.js';
+	import { summaryOf } from '../../../../lib/errors.js';
+	import { saved } from '../../../../lib/saved.js';
 
 	let { data, form } = $props();
+	const uid = $props.id();
 	const m = $derived(data.medication);
 	const action = $derived(`/medications/${m.id}`);
 	const values = $derived(
@@ -25,34 +27,32 @@
 	const errors = $derived(((form?.errors ?? {}) as Record<string, string>));
 </script>
 
-<FormFrame documentTitle="Edit medication">
+<FormFrame documentTitle="Edit medication" answer={form}>
 	{#snippet chrome()}
 		<PageHeader title="Edit medication" back={{ href: '/medications', label: 'Medications' }} />
 	{/snippet}
 	<div class="flex flex-col gap-3.5">
-		{#if errors.form}
-			<Alert.Root role="alert"><Alert.Description>{errors.form}</Alert.Description></Alert.Root>
-		{/if}
 		{#if m.custom}
 			<form
 				method="POST"
 				action="{action}?/save"
 				class="flex flex-col gap-3.5"
 				novalidate
-				use:enhance={savedInSheet('Medication saved')}
+				use:enhance={saved('Medication saved')}
 			>
+				<FormErrorSummary errors={summaryOf(uid, errors)} />
 				<p class="text-muted-foreground">{m.routeWord} · {m.unit}</p>
-				<Field label="Name" error={errors.name}>
+				<Field id="{uid}-name" label="Name" error={errors.name}>
 					{#snippet children(control)}
 						<Input {...control} name="name" autocomplete="off" value={values.name} />
 					{/snippet}
 				</Field>
-				<Field label="Half-life, in hours" hint="Optional" error={errors.halfLife}>
+				<Field id="{uid}-halfLife" label="Half-life, in hours" hint="Optional" error={errors.halfLife}>
 					{#snippet children(control)}
 						<Input {...control} name="half_life" inputmode="decimal" autocomplete="off" value={values.halfLife} />
 					{/snippet}
 				</Field>
-				<Field label="Time to peak, in hours" hint="Optional" error={errors.timeToPeak}>
+				<Field id="{uid}-timeToPeak" label="Time to peak, in hours" hint="Optional" error={errors.timeToPeak}>
 					{#snippet children(control)}
 						<Input {...control} name="time_to_peak" inputmode="decimal" autocomplete="off" value={values.timeToPeak} />
 					{/snippet}
@@ -76,7 +76,7 @@
 						method="POST"
 						action="{action}?/archive"
 						class="flex flex-col gap-2 pb-3.5"
-						use:enhance={savedInSheet('Medication archived')}
+						use:enhance={saved('Medication archived')}
 					>
 						<p>Its schedule ends. Its doses stay on your timeline.</p>
 						<Button type="submit" variant="outline">Archive</Button>
@@ -91,7 +91,7 @@
 						method="POST"
 						action="{action}?/delete"
 						class="flex flex-col gap-2 pb-3.5"
-						use:enhance={savedInSheet('Medication deleted')}
+						use:enhance={saved('Medication deleted')}
 					>
 						<p>It has no doses. Deleting it can’t be undone.</p>
 						<Button type="submit" variant="destructive">Yes, delete this medication</Button>

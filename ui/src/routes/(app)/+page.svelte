@@ -1,24 +1,28 @@
 <script lang="ts">
-	import { Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
+	import { enhance } from '$app/forms';
+	import { Button, Card, FormErrorSummary, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import EntryList from '../../lib/components/EntryList.svelte';
 	import EntryRow from '../../lib/components/EntryRow.svelte';
 	import LevelChart from '../../lib/components/LevelChart.svelte';
 	import ProfileFields from '../../lib/components/ProfileFields.svelte';
-	import RecordSheet from '../../lib/components/RecordSheet.svelte';
-	import { inSheet, QUESTION_TITLE } from '../../lib/sheet.js';
+	import SaveAlert from '../../lib/components/SaveAlert.svelte';
+	import { QUESTION_TITLE, savedOnPage, type Told } from '../../lib/saved.js';
 	import { OPERATOR_SENTENCE } from '../../lib/glp.js';
 	import { appName } from '../../lib/app.js';
+	import { summaryOf } from '../../lib/errors.js';
 
 	let { data, form } = $props();
-	const signedIn = $derived(`Signed in as ${data.user.username}`);
+	const uid = $props.id();
+	const summary = $derived(summaryOf(uid, form?.errors));
+	let told = $state.raw<Told>();
 	const empty = { displayName: '', timeZone: '', weightUnit: 'kg', heightUnit: 'cm', waterUnit: 'ml' };
 </script>
 
-<svelte:head><title>{appName}</title></svelte:head>
+<svelte:head><title>Home · {appName}</title></svelte:head>
 
 <div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none">
 	{#if data.mode === 'manager'}
-		<PageHeader title={appName} description={signedIn} />
+		<PageHeader class="mb-0" title="Home" />
 		<Card.Root>
 			<Card.Content class="flex flex-col gap-2">
 				<p>This account manages people. It has no record of its own.</p>
@@ -26,7 +30,7 @@
 			</Card.Content>
 		</Card.Root>
 	{:else if data.mode === 'welcome'}
-		<PageHeader title="Welcome to glpbuddy" description={signedIn} />
+		<PageHeader class="mb-0" title="Welcome to glpbuddy" description="Signed in as {data.user.username}" />
 		<Card.Root class="max-w-112">
 			<Card.Header><Card.Title>Who can see what you record</Card.Title></Card.Header>
 			<Card.Content class="flex flex-col gap-2">
@@ -34,12 +38,20 @@
 				<p>{OPERATOR_SENTENCE}</p>
 			</Card.Content>
 		</Card.Root>
-		<form method="POST" action="?/welcome" class="flex max-w-112 flex-col gap-3.5" novalidate>
-			<ProfileFields values={form?.values ?? empty} errors={form?.errors} zones={data.zones} welcome />
+		<form
+			method="POST"
+			action="?/welcome"
+			class="flex max-w-112 flex-col gap-3.5"
+			novalidate
+			use:enhance={savedOnPage({ tell: (t) => (told = t) })}
+		>
+			<FormErrorSummary errors={summary} />
+			<ProfileFields {uid} values={form?.values ?? empty} errors={form?.errors} zones={data.zones} welcome />
+			<SaveAlert {told} />
 			<Button type="submit" size="lg">Start</Button>
 		</form>
 	{:else}
-		<PageHeader title="Home" description={signedIn} />
+		<PageHeader class="mb-0" title="Home" />
 		<!-- From xl the wrapper is column 2 and spans every row of column 1; the last row is 1fr and rows have no gap, so the
 		     taller column opens no hole in the other. -->
 		<div class="grid grid-cols-1 gap-4.5 xl:grid-cols-2 xl:grid-rows-[repeat(4,auto)_1fr] xl:gap-x-6 xl:gap-y-0 xl:*:mb-4.5">
@@ -52,7 +64,7 @@
 								<p>
 									Your dose on {q.date} was {q.words} than planned. Keep your usual day, or count from that dose?
 								</p>
-								<Button href="/doses/{q.id}/question" variant="outline" data-drawer={QUESTION_TITLE} onclick={inSheet}>
+								<Button href="/doses/{q.id}/question" variant="outline" data-drawer={QUESTION_TITLE}>
 									Answer
 								</Button>
 							</div>
@@ -81,7 +93,6 @@
 										href="/doses/new?medication={n.medicationId}"
 										variant={i === 0 ? 'default' : 'outline'}
 										data-drawer="Log dose"
-										onclick={inSheet}
 									>
 										Log dose<span class="sr-only"> {n.name}</span>
 									</Button>
@@ -90,7 +101,6 @@
 											href="/medications/{n.medicationId}/schedule/occurrences/{n.next.id}/skip"
 											variant="outline"
 											data-drawer="Skip this dose"
-											onclick={inSheet}
 										>
 											Skip this dose<span class="sr-only"> {n.name}</span>
 										</Button>
@@ -99,7 +109,6 @@
 											href="/medications/{n.medicationId}/schedule"
 											variant="outline"
 											data-drawer="Schedule for {n.name}"
-											onclick={inSheet}
 										>
 											Set a schedule<span class="sr-only"> {n.name}</span>
 										</Button>
@@ -114,7 +123,7 @@
 				<Card.Root>
 					<Card.Content class="flex flex-col gap-2">
 						<p>Add your medication to start.</p>
-						<Button href="/medications/new" data-drawer="Add medication" onclick={inSheet}>
+						<Button href="/medications/new" data-drawer="Add medication">
 							Add your medication
 						</Button>
 					</Card.Content>
@@ -136,7 +145,7 @@
 				{#if data.level && data.level.curves.length > 0}
 					<Card.Root>
 						<Card.Header><Card.Title level={2}>Estimated level now</Card.Title></Card.Header>
-						<Card.Content class="flex flex-col gap-2">
+						<Card.Content class="@container flex flex-col gap-2">
 							<div id="home-level" class="flex flex-col gap-1">
 								{#each data.level.curves as c (c.key)}
 									<p>{c.now}</p>
@@ -174,7 +183,7 @@
 						{:else}
 							<p>No weight yet</p>
 						{/if}
-						<Button href="/weight/new" variant="outline" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
+						<Button href="/weight/new" variant="outline" data-drawer="Add weight">Add weight</Button>
 					</Card.Content>
 				</Card.Root>
 				<Card.Root>
@@ -190,7 +199,6 @@
 									aria-label={row.add}
 									title={row.add}
 									data-drawer={row.add}
-									onclick={inSheet}
 								>
 									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 										<path d="M12 5v14M5 12h14" />
@@ -240,6 +248,5 @@
 				</Card.Root>
 			{/if}
 		</div>
-		<RecordSheet />
 	{/if}
 </div>

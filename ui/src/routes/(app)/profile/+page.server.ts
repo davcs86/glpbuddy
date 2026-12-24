@@ -8,6 +8,7 @@ import {
 	profileOrRedirect,
 	readProfileForm,
 	refused,
+	scripted,
 	settingsOf,
 	zones
 } from '../../../lib/server/glp.js';
@@ -34,6 +35,6 @@ export const actions: Actions = {
 				return refused(form.values, { timeZone: 'Choose your time zone from the list' });
 			throw toHttpError(err);
 		}
-		return { saved: true };
+		return { saved: !scripted(event) };
 	}
 };

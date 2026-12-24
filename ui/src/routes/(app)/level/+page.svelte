@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button, Card, Checkbox, cn, Collapsible, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
+	import FilterForm from '../../../lib/components/FilterForm.svelte';
 	import LevelChart from '../../../lib/components/LevelChart.svelte';
 	import { appName } from '../../../lib/app.js';
 
@@ -14,7 +15,7 @@
 <svelte:head><title>Estimated level · {appName}</title></svelte:head>
 
 <div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
-	<PageHeader title="Estimated level" />
+	<PageHeader class="mb-0" title="Estimated level" />
 	{#if data.level}
 		<p class="max-w-180 text-muted-foreground">{data.level.disclaimer}</p>
 		{#if data.level.customDisclaimer}
@@ -60,13 +61,12 @@
 						</a>
 					{/each}
 				</nav>
-				<form method="GET" class="flex flex-col gap-2">
+				<FilterForm>
 					<input type="hidden" name="range" value={data.range} />
 					<Checkbox name="effects" value="1" checked={data.effects}>Show side effects</Checkbox>
-					<Button type="submit" variant="outline">Show</Button>
-				</form>
+				</FilterForm>
 				<Card.Root>
-					<Card.Content class="flex flex-col gap-3">
+					<Card.Content class="@container flex flex-col gap-3">
 						{#if drawn && points > 1 && data.level}
 							<LevelChart
 								zone={data.level.zone}

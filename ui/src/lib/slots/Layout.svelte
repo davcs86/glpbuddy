@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { AppShell, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
+	import { AppShell, DrawerHost, drawerRoutes, loadAgain, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
+	import { givenEarly } from '../early.js';
 	import { hasRecord } from '../glp.js';
 	import { manageNav, nav } from '../nav.js';
-	import { givenEarly, openSheet, refresh } from '../sheet.js';
+	import { sheetOpen } from '../saved.js';
 
 	// The kit's AppShell, with glpbuddy's record entries shown only to someone who has a record (design spec 5.1),
 	// and the erase-a-record entry only to someone who manages people.
@@ -39,25 +40,40 @@
 	$effect(() => {
 		loaded = today();
 	});
-	async function catchUp() {
-		if (document.visibilityState !== 'visible' || today() === loaded) return;
-		// A load that fails would put the error page in the place of this one.
-		const reached = await fetch('/healthz').then((r) => r.ok, () => false);
-		if (reached && today() !== loaded) await refresh();
+	function catchUp() {
+		if (document.visibilityState === 'visible' && today() !== loaded) loadAgain();
 	}
 	$effect(() => {
-		if (!openSheet()) void catchUp();
+		if (!sheetOpen()) catchUp();
+	});
+
+	// The record forms, which every page of the record opens in a sheet over itself; the shell's own host has the kit's.
+	const forms = drawerRoutes(
+		import.meta.glob([
+			'/src/routes/*/{doses,intake,medications,side-effects,weight}/*/+page.svelte',
+			'/src/routes/*/doses/*/question/+page.svelte',
+			'/src/routes/*/medications/*/schedule/**/+page.svelte',
+			'/src/routes/*/profile/maintenance/**/+page.svelte'
+		])
+	);
+
+	// Without a profile every page of the record leads back to Welcome. Only Home's load says so, so it is kept: here, and
+	// not in a module, which every person of the server would share.
+	const isWelcome = () => page.data.mode === 'welcome';
+	let welcome = $state(isWelcome());
+	$effect.pre(() => {
+		if (page.data.mode) welcome = isWelcome();
 	});
 
 	const own = new Set(nav.map((e) => e.href));
 	const shown = $derived([
-		...entries.filter((e) => !own.has(e.href) || hasRecord(user.roles)),
+		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && (!welcome || e.href === '/'))),
 		...(user.roles.includes('admin') ? manageNav : [])
 	]);
 </script>
 
 <svelte:document onvisibilitychange={catchUp} />
-<svelte:window ononline={catchUp} />
 <AppShell {appName} entries={shown} {drawer}>
 	{@render children()}
 </AppShell>
+<DrawerHost routes={forms} />

@@ -8,7 +8,7 @@
 <svelte:head><title>Erase a record · {appName}</title></svelte:head>
 
 <div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
-	<PageHeader title="Erase a record" />
+	<PageHeader class="mb-0" title="Erase a record" />
 	{#if data.erased}
 		<Alert.Root><Alert.Description>Erased.</Alert.Description></Alert.Root>
 	{/if}

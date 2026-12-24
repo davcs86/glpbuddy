@@ -2,11 +2,12 @@
 	import { enhance } from '$app/forms';
 	import { Alert, Button, Card, Checkbox, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import BodyMap from '../../../lib/components/BodyMap.svelte';
-	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
-	import { inSheet, savedInPage } from '../../../lib/sheet.js';
+	import SaveAlert from '../../../lib/components/SaveAlert.svelte';
+	import { savedOnPage, type Told } from '../../../lib/saved.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data, form } = $props();
+	let told = $state.raw<Told>();
 	const next = $derived(data.sites.find((s) => s.next));
 	const times = (n: number) => (n === 1 ? 'used once' : `used ${n} times`);
 </script>
@@ -14,12 +15,12 @@
 <svelte:head><title>Injection sites · {appName}</title></svelte:head>
 
 <div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
-	<PageHeader title="Injection sites" />
+	<PageHeader class="mb-0" title="Injection sites" />
 	{#if !data.hasInjection}
 		<Card.Root class="border-dashed">
 			<Card.Content class="flex flex-col gap-2">
 				<p>You have no injections</p>
-				<Button href="/medications/new" data-drawer="Add medication" onclick={inSheet}>Add medication</Button>
+				<Button href="/medications/new" data-drawer="Add medication">Add medication</Button>
 			</Card.Content>
 		</Card.Root>
 	{:else}
@@ -46,23 +47,19 @@
 		<form
 			method="POST"
 			class="flex flex-col gap-3.5"
-			use:enhance={savedInPage()}
+			use:enhance={savedOnPage({ tell: (t) => (told = t), message: 'Sites saved' })}
 		>
 			<fieldset class="grid min-w-0 gap-2">
 				<legend class="mb-2 font-heading text-lg">Sites you use</legend>
-				{#if form?.saved}
-					<Alert.Root><Alert.Description>Saved</Alert.Description></Alert.Root>
-				{/if}
-				{#if form?.error}
-					<Alert.Root role="alert"><Alert.Description>{form.error}</Alert.Description></Alert.Root>
-				{/if}
 				{#each data.sites as s (s.site)}
 					<Checkbox name="enabled" value={s.site} checked={s.enabled}>{s.label}</Checkbox>
 				{/each}
 			</fieldset>
+			{#if form?.saved}
+				<Alert.Root><Alert.Description>Sites saved</Alert.Description></Alert.Root>
+			{/if}
+			<SaveAlert {told} refusal={form?.message} />
 			<Button type="submit">Save</Button>
 		</form>
 	{/if}
 </div>
-
-<RecordSheet />

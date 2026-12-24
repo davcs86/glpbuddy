@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ticksFor } from '../chart.js';
+	import { DRAWING, ticksFor } from '../chart.js';
 	import { formatLevel } from '../level.js';
 
 	// The estimated level chart (design spec 8.3; COMPONENTS §12): one line per curve, the part after now dashed and
@@ -87,7 +87,7 @@
 
 <svg
 	viewBox="0 0 {W} {H}"
-	class="h-auto w-full max-w-100"
+	class={DRAWING}
 	role="img"
 	aria-label={label}
 	aria-describedby={describedby}

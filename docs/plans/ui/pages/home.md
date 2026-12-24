@@ -7,6 +7,8 @@ Answer "when is my next dose, and where" at a glance, and log from here.
 
 ## Content, in order
 
+The title is "Home" for everyone; who is signed in stands on Account (audit, GB-83).
+
 ```text
 A question about a dose                    (only while one is pending; spec 7.3)
   Your dose on {date} was {n} days later than planned. Keep your usual day, or count from that dose?

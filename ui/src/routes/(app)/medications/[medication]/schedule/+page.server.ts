@@ -78,7 +78,7 @@ export const actions: Actions = {
 			await glp(event).putSchedule({ medicationId: m.id, ...form.request });
 		} catch (err) {
 			if (codeOf(err) === Code.InvalidArgument)
-				return fail(400, { values: form.values, errors: { form: 'Check the fields with a message.' } });
+				return fail(400, { values: form.values, message: 'Check the fields with a message.' });
 			throw toHttpError(err);
 		}
 		redirect(303, '/medications');

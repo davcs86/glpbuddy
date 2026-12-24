@@ -6,13 +6,13 @@
 
 **What works:** Nothing is sent.
 
-**Verdict:** The browser's bubble answers instead of the page.
+**Verdict before the fixes:** The browser's bubble answers instead of the page.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble | open |
+| minor | [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble | fixed |
 
 ## Screenshots
 
@@ -20,13 +20,17 @@
 
 - **minor:** [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble
 
-<img src="before/phone-390-light.webp" width="260" alt="Sign in, nothing typed, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Sign in, nothing typed, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Sign in, nothing typed, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble
 
-<img src="before/phone-390-dark.webp" width="260" alt="Sign in, nothing typed, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Sign in, nothing typed, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Sign in, nothing typed, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -38,4 +42,12 @@
 
 - **minor:** [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Sign in, nothing typed, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Sign in, nothing typed, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Sign in, nothing typed, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **minor:** [GB-58](../../README.md#gb-58) A blank sign-in is refused by the browser's bubble
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Sign in, nothing typed, desktop-1280-dark, after">

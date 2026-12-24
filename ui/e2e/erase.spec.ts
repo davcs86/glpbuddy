@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { person, signIn } from './env';
+import { openUserRow, person, signIn } from './env';
 import { createMember, signInMember, welcome } from './glp-setup';
 
 test('erasing needs the username typed, then signs out; the next sign-in starts afresh', async ({ browser, page }) => {
@@ -26,10 +26,9 @@ test("the administrator erases a disabled person's record without seeing it", as
 	await welcome(memberPage);
 	await signIn(page, person);
 	await page.goto('/admin/users');
-	const row = page.getByRole('row').filter({ hasText: who.username });
-	await row.getByRole('button', { name: /Disable/ }).click();
-	const dialog = page.getByRole('alertdialog');
-	if (await dialog.isVisible()) await dialog.getByRole('button', { name: /Disable/ }).click();
+	const row = await openUserRow(page, who.username);
+	await row.getByRole('button', { name: `Disable ${who.username}` }).click();
+	await expect(row.getByText('Disabled', { exact: true })).toBeVisible();
 	await page.goto('/manage/erase');
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 	await page.getByRole('link', { name: `Erase ${who.username}'s record` }).click();

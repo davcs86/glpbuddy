@@ -4,3 +4,4 @@ export const PermCatalogRead = "catalog:read";
 export const PermRecordEraseDisabled = "record:erase_disabled";
 export const PermRecordRead = "record:read";
 export const PermRecordWrite = "record:write";
+export const replayProcedures: readonly string[] = [];

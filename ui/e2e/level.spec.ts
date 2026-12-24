@@ -235,10 +235,9 @@ test('Show side effects marks them on the curve and counts them by third', async
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
 	await doseOn(page, '0.25', -3);
 	await effectOn(page, 'Nausea', -2, '10:00');
-	await page.goto('/level');
+	await hydrated(page, '/level');
 	await expect(page.locator('[data-marker]')).toHaveCount(0);
 	await page.getByRole('checkbox', { name: 'Show side effects' }).check();
-	await page.getByRole('button', { name: 'Show', exact: true }).click();
 	await expect(page).toHaveURL(/effects=1/);
 	await expect(page.getByRole('img', { name: /^Estimated level from/ }).locator('[data-marker]')).toHaveCount(1);
 	await expect(page.getByRole('list', { name: 'Legend' }).getByText('Side effect')).toBeVisible();

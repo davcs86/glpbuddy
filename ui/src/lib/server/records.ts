@@ -9,9 +9,10 @@ import {
 	type GetSitesResponse,
 	type Medication
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { formatShortDay } from '../dates.js';
+import { formatShortDay, type When } from '../dates.js';
 import { formatAmount, formatNumber, routeWord, SITES, siteLabel, type SiteView } from '../dose.js';
-import { glp } from './glp.js';
+import { FUTURE_TOLERANCE_MS } from './constants.js';
+import { glp, zones } from './glp.js';
 
 // Times are shown and typed in the person's own time zone (design spec 6.1), in en-GB order ("15 Dec 2026").
 
@@ -61,6 +62,32 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export function localFields(ms: number, zone: string) {
 	const p = parts(ms, zone);
 	return { date: `${p.y}-${pad(p.mo)}-${pad(p.d)}`, time: `${pad(p.h)}:${pad(p.mi)}` };
+}
+
+/** A new entry's date and time: now. */
+export const whenNow = (zone: string): When => ({ ...localFields(Date.now(), zone), zone, at: '' });
+
+/** A stored entry's date and time. */
+export const whenOf = (ms: number, zone: string): When => ({ ...localFields(ms, zone), zone, at: String(ms) });
+
+/**
+ * Reads and checks an entry's date and time in the zone they were drawn in; a page that posts none has the profile's.
+ * Fields left as drawn keep their instant: its seconds, and its side of a clock change.
+ */
+export function readWhen(form: FormData, profileZone: string): { when: When; at: number; error?: string } {
+	const text = (name: string) => String(form.get(name) ?? '').trim();
+	const when = { date: text('date'), time: text('time'), zone: text('when_zone'), at: text('when_at') };
+	if (!form.has('when_zone')) when.zone = profileZone;
+	else if (when.zone !== profileZone && !zones().includes(when.zone))
+		// What was typed in an unknown zone means nothing in another, so it is asked for again.
+		return { when: { date: '', time: '', zone: profileZone, at: '' }, at: 0, error: 'Enter a date and a time' };
+	const drawn = /^\d{1,13}$/.test(when.at) ? Number(when.at) : null;
+	const same = drawn === null ? null : localFields(drawn, when.zone);
+	const at = same?.date === when.date && same.time === when.time ? drawn : zonedToMs(when.date, when.time, when.zone);
+	if (at === null) return { when, at: 0, error: 'Enter a date and a time' };
+	if (at > Date.now() + FUTURE_TOLERANCE_MS) return { when, at, error: 'The time can’t be in the future.' };
+	if (at < Date.UTC(2000, 0, 1)) return { when, at, error: 'The date can’t be before 2000.' };
+	return { when, at };
 }
 
 export const formatDate = (ms: number, zone: string) =>

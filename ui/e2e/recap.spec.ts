@@ -102,7 +102,7 @@ test('maintenance on', async ({ browser, page }) => {
 	await page.goto('/profile');
 	await page.getByLabel('Goal weight (kg)').fill('80');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Profile saved')).toBeVisible();
 	await hydrated(page, '/profile');
 	await page.getByRole('group', { name: 'Maintenance' }).getByRole('link', { name: 'Turn on…' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Turn on maintenance' });
@@ -153,7 +153,7 @@ test('a refusal comes back to the page', async ({ browser, page }) => {
 	await page.goto('/recap?pdf=running');
 	await expect(page.getByText('Another export is being made. Try again in a moment.')).toBeVisible();
 	await page.goto('/recap?pdf=failed');
-	await expect(page.getByText("Couldn’t make the PDF. Try again in a moment.")).toBeVisible();
+	await expect(page.getByText('Something went wrong on our side. Try again in a moment.')).toBeVisible();
 	for (const reason of ['anything', 'constructor', '__proto__']) {
 		const res = await page.goto(`/recap?pdf=${reason}`);
 		expect(res?.status()).toBe(200);

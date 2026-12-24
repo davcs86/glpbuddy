@@ -13,8 +13,11 @@ const madridToday = () =>
 
 /** Saves the profile form and waits for its answer. */
 async function save(page: Page) {
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	const button = page.getByRole('button', { name: 'Save', exact: true });
+	await button.click();
+	// The toast of the save before may still stand.
+	await expect(button).not.toHaveAttribute('aria-busy', 'true');
+	await expect(page.getByText('Profile saved').last()).toBeVisible();
 }
 
 test('the Today block adds each kind and shows totals without targets', async ({ browser, page }) => {
@@ -305,7 +308,6 @@ test('the timeline shows intake rows and the day total', async ({ browser, page 
 	await page.keyboard.press('Escape');
 
 	await page.getByRole('checkbox', { name: 'Intake', exact: true }).uncheck();
-	await page.getByRole('button', { name: 'Show', exact: true }).last().click();
 	await expect(page).toHaveURL(/types=/);
 	await expect(page.getByRole('link', { name: /Protein · 30 g$/ })).toHaveCount(0);
 	await expect(page.getByText(/Day total/)).toHaveCount(0);

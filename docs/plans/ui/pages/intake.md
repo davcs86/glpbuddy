@@ -15,6 +15,8 @@ Entries today   {time} Protein 30 g  ›
 [ Set daily targets ]                       (links to Profile)
 ```
 
+A quick add toasts "Water added" with Undo, which deletes the entry (audit, GB-36).
+
 **Add / Edit** (form): Kind (fixed by the button), Amount [___] {unit}, When [date][time], Note.
 
 Fixed sentence: "Type the numbers from wherever you track food. glpbuddy has no food list."

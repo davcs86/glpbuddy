@@ -6,13 +6,13 @@
 
 **What works:** Says what will happen before it does.
 
-**Verdict:** Clear words; from a tablet up the buttons stand the other way round than in a sheet.
+**Verdict before the fixes:** Clear words; from a tablet up the buttons stand the other way round than in a sheet.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-88](../../README.md#gb-88) Buttons change sides between dialogs and sheets | open |
+| minor | [GB-88](../../README.md#gb-88) Buttons change sides between dialogs and sheets | fixed |
 
 ## Screenshots
 
@@ -20,13 +20,17 @@
 
 No finding in this capture.
 
-<img src="before/phone-390-light.webp" width="260" alt="Unlink single sign-on dialog, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Unlink single sign-on dialog, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Unlink single sign-on dialog, phone-390-light, after"> |
 
 ### phone-390-dark
 
 No finding in this capture.
 
-<img src="before/phone-390-dark.webp" width="260" alt="Unlink single sign-on dialog, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Unlink single sign-on dialog, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Unlink single sign-on dialog, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -62,13 +66,17 @@ No finding in this capture.
 
 - **minor:** [GB-88](../../README.md#gb-88) Buttons change sides between dialogs and sheets
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Unlink single sign-on dialog, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Unlink single sign-on dialog, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Unlink single sign-on dialog, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-88](../../README.md#gb-88) Buttons change sides between dialogs and sheets
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Unlink single sign-on dialog, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Unlink single sign-on dialog, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Unlink single sign-on dialog, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

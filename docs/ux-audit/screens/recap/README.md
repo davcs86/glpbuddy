@@ -6,7 +6,7 @@
 
 **What works:** Facts in a fixed order, with no praise and no comparison.
 
-**Verdict:** The calmest page of the app.
+**Verdict before the fixes:** The calmest page of the app.
 
 ## Findings on this screen
 
@@ -20,19 +20,25 @@
 
 No finding in this capture.
 
-<img src="before/phone-390-light.webp" width="260" alt="Recap, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Recap, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Recap, phone-390-light, after"> |
 
 ### phone-390-dark
 
 No finding in this capture.
 
-<img src="before/phone-390-dark.webp" width="260" alt="Recap, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Recap, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Recap, phone-390-dark, after"> |
 
 ### phone-360-light
 
 No finding in this capture.
 
-<img src="before/phone-360-light.webp" width="260" alt="Recap, phone-360-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-360-light.webp" width="260" alt="Recap, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Recap, phone-360-light, after"> |
 
 ### reflow-320-light
 
@@ -50,7 +56,9 @@ No finding in this capture.
 
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
-<img src="before/tablet-768-light.webp" width="720" alt="Recap, tablet-768-light">
+| Before | After |
+|---|---|
+| <img src="before/tablet-768-light.webp" width="420" alt="Recap, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Recap, tablet-768-light, after"> |
 
 ### tablet-1024-light
 
@@ -62,16 +70,32 @@ No finding in this capture.
 
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Recap, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Recap, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Recap, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Recap, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Recap, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Recap, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Recap, desktop-1920-light">
+
+### phone-360-dark
+
+No finding in this capture.
+
+<img src="after/phone-360-dark.webp" width="260" alt="Recap, phone-360-dark, after">
+
+### tablet-768-dark
+
+No finding in this capture.
+
+<img src="after/tablet-768-dark.webp" width="720" alt="Recap, tablet-768-dark, after">

@@ -9,7 +9,7 @@
 <svelte:head><title>Erase everything I recorded · {appName}</title></svelte:head>
 
 <div class="flex max-w-112 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-118">
-	<PageHeader title="Erase everything I recorded" back={{ href: '/profile', label: 'Profile' }} />
+	<PageHeader class="mb-0" title="Erase everything I recorded" back={{ href: '/profile', label: 'Profile' }} />
 	<p>
 		This deletes everything you recorded: medications, doses, weights, side effects, intake, schedules, reminders
 		on your devices and your profile. It cannot be undone. Copies inside the server’s backups disappear as those

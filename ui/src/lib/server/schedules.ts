@@ -177,16 +177,19 @@ export function readScheduleForm(form: FormData, unit: string, zone: string) {
 	else if (at === null) errors.time = 'Enter a time';
 	const filled = values.steps.map((s, i) => ({ ...s, i })).filter((s) => s.amount !== '');
 	if (filled.length === 0) errors.amount_0 = 'Enter the amount of the first step';
+	const enter = unit === 'mcg' ? 'Enter a whole amount, like 250' : 'Enter an amount, like 0.25';
 	const steps = filled.map((s, n) => {
 		const amount = parseAmount(s.amount, unit);
-		if (amount === null)
-			errors[`amount_${s.i}`] = unit === 'mcg' ? 'Enter a whole amount, like 250' : 'Enter an amount, like 0.25';
+		if (amount === null) errors[`amount_${s.i}`] = enter;
 		const last = n === filled.length - 1;
 		const doses = last ? 0 : whole(s.doses, 1, MAX_STEP_DOSES);
 		if (doses === null) errors[`doses_${s.i}`] = `Enter a whole number of doses from 1 to ${MAX_STEP_DOSES}`;
 		return { amountMinor: amount ?? 0n, doses: doses ?? 0 };
 	});
-	const step = whole(values.step, 1, MAX_SCHEDULE_STEPS) ?? 1;
+	// The step chosen names its row; empty rows are not steps, and one of them cannot be where the person is.
+	const row = Math.min(whole(values.step, 1, MAX_SCHEDULE_STEPS) ?? 1, count) - 1;
+	const step = filled.findIndex((s) => s.i === row) + 1;
+	if (step === 0 && filled.length > 0) errors[`amount_${row}`] = enter;
 	const taken = whole(values.taken === '' ? '0' : values.taken, 0, MAX_STEP_DOSES);
 	if (taken === null) errors.taken = `Enter a whole number from 0 to ${MAX_STEP_DOSES}`;
 	const most = Math.min(MAX_SECOND_REMINDER_HOURS, (interval ?? MAX_INTERVAL_DAYS) * 24 - 1);
@@ -203,7 +206,7 @@ export function readScheduleForm(form: FormData, unit: string, zone: string) {
 					anchorDate: values.start,
 					clockTime: values.time,
 					steps,
-					position: { step: Math.min(step, steps.length), taken: taken ?? 0 },
+					position: { step, taken: taken ?? 0 },
 					remind: values.remind,
 					secondReminderHours: second ?? 0
 				}

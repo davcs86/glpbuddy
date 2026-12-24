@@ -10,7 +10,7 @@ Estimated from the doses you logged and published averages for this medication.
 It is not a measurement of your body and not medical advice.
 
 Range   2 weeks | 1 month | 3 months | 6 months | All
-[ ] Show side effects
+[ ] Show side effects                      (at once; without JavaScript a button Show; audit, GB-16)
 
 {chart: one line per medication in its colour; a tick for each dose on the time axis;
  the part from now to one dosing interval ahead dashed and labelled "Planned"; the line of a medication

@@ -2,11 +2,11 @@ import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { EntrySource, type BuiltinEffect, type EffectRef, type Severity, type SideEffect } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import type { When } from '../dates.js';
 import { MAX_NOTE } from '../glp.js';
 import { daysAfter, EFFECTS, effectLabel, SEVERITIES } from '../sideEffects.js';
-import { FUTURE_TOLERANCE_MS } from './constants.js';
 import { glp } from './glp.js';
-import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
 
 /** The person's own names, in the order the API lists them. */
 export async function ownNames(event: RequestEvent): Promise<{ id: string; name: string }[]> {
@@ -43,7 +43,7 @@ export function sideEffectView(s: SideEffect, names: Map<string, string>, zone: 
 	};
 }
 
-export type SideEffectValues = { effects: string[]; severity: string; date: string; time: string; note: string };
+export type SideEffectValues = { effects: string[]; severity: string; when: When; note: string };
 
 /** The form value of an effect: a built-in's id, or "type:<id>" for one of the person's own names. */
 const effectValue = (e: EffectRef | undefined) =>
@@ -55,18 +55,15 @@ const effectValue = (e: EffectRef | undefined) =>
 
 /** A new entry's fields: nothing ticked, none strong, now. */
 export function newSideEffectValues(zone: string): SideEffectValues {
-	const now = localFields(Date.now(), zone);
-	return { effects: [], severity: '', date: now.date, time: now.time, note: '' };
+	return { effects: [], severity: '', when: whenNow(zone), note: '' };
 }
 
 /** A stored entry's fields. */
 export function sideEffectValues(s: SideEffect | undefined, zone: string): SideEffectValues {
-	const at = localFields(msOf(s?.occurredAt) ?? 0, zone);
 	return {
 		effects: s?.effect ? [effectValue(s.effect)] : [],
 		severity: SEVERITIES.find((x) => x.severity === s?.severity)?.value ?? '',
-		date: at.date,
-		time: at.time,
+		when: whenOf(msOf(s?.occurredAt) ?? 0, zone),
 		note: s?.note ?? ''
 	};
 }
@@ -94,22 +91,19 @@ export function readSideEffectForm(form: FormData, zone: string, mode: 'log' | '
 	}
 	const severity = SEVERITIES.find((x) => x.value === text(form, 'severity'));
 	const raw = form.get('note');
+	const when = readWhen(form, zone);
 	const values: SideEffectValues = {
 		effects,
 		severity: severity?.value ?? '',
-		date: text(form, 'date'),
-		time: text(form, 'time'),
+		when: when.when,
 		note: typeof raw === 'string' ? raw : ''
 	};
 	const errors: Record<string, string> = {};
 	if (effects.length === 0 || (mode === 'edit' && effects.length !== 1)) errors.effect = 'Choose what you felt';
-	const at = zonedToMs(values.date, values.time, zone);
-	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
+	if (when.error) errors.when = when.error;
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
-	const common = { occurredAt: timestampFromMs(at ?? 0), severity: severity?.severity ?? 0, note: values.note };
+	const common = { occurredAt: timestampFromMs(when.at), severity: severity?.severity ?? 0, note: values.note };
 	return {
 		values,
 		errors,
@@ -125,6 +119,6 @@ export function readSideEffectForm(form: FormData, zone: string, mode: 'log' | '
 	};
 }
 
-/** A refused side-effect form: 400 with every value. */
-export const refusedSideEffect = (values: SideEffectValues, errors: Record<string, string>) =>
-	fail(400, { values, errors });
+/** A refused side-effect form: 400 with every value, and the key of one that adds. */
+export const refusedSideEffect = (values: SideEffectValues, errors: Record<string, string>, key?: string) =>
+	fail(400, { values, errors, key });

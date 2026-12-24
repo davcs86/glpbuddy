@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Button, Collapsible, FormCancel, FormFrame, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import IntakeForm from '../../../../lib/components/IntakeForm.svelte';
-	import { savedInSheet } from '../../../../lib/sheet.js';
+	import { saved } from '../../../../lib/saved.js';
 
 	let { data, form } = $props();
 	const action = $derived(`/intake/${data.id}`);
@@ -18,9 +18,9 @@
 		action="{action}?/save"
 		class="flex flex-col gap-3.5"
 		novalidate
-		use:enhance={savedInSheet(`${data.label} saved`)}
+		use:enhance={saved(`${data.label} saved`)}
 	>
-		<IntakeForm kind={data.kind} unit={data.unit} values={form?.values ?? data.values} errors={form?.errors}>
+		<IntakeForm kind={data.kind} values={form?.values ?? data.values} errors={form?.errors}>
 			{#snippet actions()}
 				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 					<Button type="submit" size="lg">Save</Button>
@@ -36,7 +36,7 @@
 				method="POST"
 				action="{action}?/delete"
 				class="flex flex-col gap-2 pb-3.5"
-				use:enhance={savedInSheet(`${data.label} deleted`)}
+				use:enhance={saved(`${data.label} deleted`)}
 			>
 				<p>The entry is removed from your record.</p>
 				<Button type="submit" variant="destructive">Yes, delete this entry</Button>

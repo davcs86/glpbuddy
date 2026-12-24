@@ -7,7 +7,7 @@
 </script>
 
 <div class="flex flex-col gap-3.5">
-	<Alert.Root role="alert"><Alert.Description>{message}</Alert.Description></Alert.Root>
+	<Alert.Root variant="destructive"><Alert.Description>{message}</Alert.Description></Alert.Root>
 	{#if embed}
 		<Button type="button" variant="outline" size="lg" onclick={closeDrawer}>Close</Button>
 	{:else}

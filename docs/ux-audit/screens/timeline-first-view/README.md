@@ -6,13 +6,13 @@
 
 **What works:** The range is one tap and the current one is marked.
 
-**Verdict:** Controls fill almost half of the screen.
+**Verdict before the fixes:** Controls fill almost half of the screen.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | open |
+| minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | fixed |
 
 ## Screenshots
 
@@ -20,13 +20,17 @@
 
 - **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
 
-<img src="before/phone-390-light.webp" width="260" alt="Timeline, what the first screen holds, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Timeline, what the first screen holds, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Timeline, what the first screen holds, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
 
-<img src="before/phone-390-dark.webp" width="260" alt="Timeline, what the first screen holds, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Timeline, what the first screen holds, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Timeline, what the first screen holds, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -62,13 +66,17 @@
 
 - **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Timeline, what the first screen holds, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Timeline, what the first screen holds, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Timeline, what the first screen holds, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Timeline, what the first screen holds, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Timeline, what the first screen holds, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Timeline, what the first screen holds, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

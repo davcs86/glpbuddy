@@ -176,6 +176,9 @@ export async function freshProfile(event: RequestEvent): Promise<Profile> {
 	return profile;
 }
 
+/** Whether a form was posted by its script, which stays on the page and toasts; without one the page itself answers. */
+export const scripted = (event: RequestEvent): boolean => event.request.headers.has('x-sveltekit-action');
+
 /** Every IANA time zone this server knows, for the time zone list. */
 export const zones = (): string[] => Intl.supportedValuesOf('timeZone');
 

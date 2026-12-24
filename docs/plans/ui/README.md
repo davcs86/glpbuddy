@@ -17,7 +17,8 @@ plan 3 (spec 17 and 19).
 The kit's design system, vendored at `.agents/design-system/` once the tenant is generated, and implemented by
 `@hom3lab/tenant-kit-ui`; `@hom3lab/tenant-kit-server` for everything server-side (the `add-screen` skill). It is
 HBT's design system made product-neutral, so these pages follow it already: forms in sheets over their own pages,
-`Tabs` for ranges, `RadioGroup` rows for one choice (units side by side, spec 17), `ToggleGroup` chips for filters,
+`Tabs` for ranges, `RadioGroup` rows for one choice (units side by side, spec 17), chips for filters (labels around
+checkboxes, which work without JavaScript),
 a phone tab bar of three primary entries then More, and charts as the tenant's own SVG with a "Chart data"
 collapsible table. That fixes, for every page here:
 
@@ -48,6 +49,9 @@ fixed words are copied, not reworded.
 | When an entry was, `{when}` in a list | "Today 08:10", "Yesterday 08:10", else its date and time, without the year when it is this year; no dot after it (owner, 2026-12-23) |
 | A row of a list that opens its edit form | ends with "›" (owner, 2026-12-23) |
 | A save refused after its form was closed | a toast, "Couldn't save. {reason}" (owner, 2026-12-23) |
+| A form of a page itself whose save fails | the page and every value stay; the kit's sentence stands beside the button (audit, GB-02) |
+| A download that fails | in its card: the kit's "No connection…" or "Something went wrong on our side…" (audit, GB-02) |
+| A form that adds an entry, sent twice | one entry; with other values "This was already saved, with the values from before your change…" (audit, GB-01) |
 | An apostrophe in a sentence on a page | curved (’), also where these files type it straight (owner, 2026-12-23) |
 
 ## Pages

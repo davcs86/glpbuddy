@@ -71,7 +71,7 @@ test('the form names its medication and the site chosen, and the list of sites i
 			word.x + word.width <= b.x || b.x + b.width <= word.x || word.y + word.height <= b.y || b.y + b.height <= word.y
 		).toBe(true);
 	const middle = boxes.reduce((sum, b) => sum + b.x + b.width / 2, 0) / boxes.length;
-	const field = await boxOf(sheet.getByLabel('Amount'));
+	const field = await boxOf(sheet.getByLabel('Note'));
 	expect(Math.abs(middle - field.x - field.width / 2)).toBeLessThan(1);
 
 	await sheet.getByRole('button', { name: 'Right thigh, not used yet' }).click();
@@ -199,6 +199,9 @@ test.describe('without JavaScript', () => {
 		await page.getByLabel('Amount').fill('0.25');
 		await page.getByRole('radio', { name: 'Right thigh, not used yet' }).check();
 		await page.getByRole('button', { name: 'Save' }).click();
+		// The amount was drawn for the pill, so it is asked about once.
+		await expect(page.getByText('Check the amount. It is now for Ozempic, in mg.').first()).toBeVisible();
+		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/timeline');
 		await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.25 mg · Right thigh/ })).toBeVisible();
 	});
@@ -230,6 +233,8 @@ test.describe('without JavaScript', () => {
 		await hydrated(page, '/doses/new');
 		await page.getByRole('radio', { name: 'Rybelsus' }).check();
 		await page.getByLabel('Amount').fill('3');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('Check the amount. It is now for Rybelsus, in mg.').first()).toBeVisible();
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/timeline');
 		await expect(page.getByRole('link', { name: 'Dose · Rybelsus 3 mg', exact: false })).toBeVisible();

@@ -12,7 +12,9 @@ What matters most:
 
 Keep: the estimate sentences, every chart's numbers as text, the late-or-early question, the sheets that hold every value after a failure, the plain weight words, and the dark theme.
 
-**Progress.** First round of fixes, on kit 1.4.1: what the app can fix without the next kit and without an answer to the questions below. It also closes faults of saving that the audit had not found: a refused save could leave one medication with the amount of the other. The pictures after the fixes are taken once, after the kit upgrade, because that changes every screen again; until then each finding says what was built.
+**Progress.** 74 of the 92 findings are fixed: 28 on kit 1.4.1, and the rest with the upgrade to kit 1.7.0. 17 wait for the owner's answer to a question below, and GB-91, a line that says what a role allows, is put off with KIT-32. Each finding says what was built, and what is left of it. While the fixes were made and checked, more faults of saving were found and fixed: a corrected dose could move when the time zone had been changed on another device, a schedule step after an empty one stored the values of the next, and without JavaScript an amount could be saved for another medication than the one it was drawn for.
+
+The pictures under "after" show every screen, most of them at 390 and 1280 px in light and dark. The points above describe the app as it was before the fixes.
 
 Questions for the owner. Without an answer the design stays as it is.
 
@@ -34,10 +36,10 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 | Severity | open | fixed | kit | deferred | rejected | total |
 |---|---|---|---|---|---|---|
-| critical | 4 | 0 | 0 | 0 | 0 | 4 |
-| major | 14 | 5 | 0 | 0 | 0 | 19 |
-| minor | 40 | 16 | 0 | 0 | 0 | 56 |
-| polish | 4 | 7 | 0 | 1 | 0 | 12 |
+| critical | 0 | 4 | 0 | 0 | 0 | 4 |
+| major | 4 | 15 | 0 | 0 | 0 | 19 |
+| minor | 12 | 45 | 0 | 0 | 0 | 57 |
+| polish | 1 | 10 | 0 | 1 | 0 | 12 |
 
 ## Consolidated: one cause, several screens
 
@@ -114,84 +116,92 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [GB-89](README.md#gb-89) Words from the code on people's screens | kit | 2 | KIT-46 |
 | [GB-90](README.md#gb-90) The kit's refused forms have no summary | kit | 3 | KIT-50 |
 | [GB-91](README.md#gb-91) Nothing says what a role allows where it is given | kit | 2 | KIT-32 |
+| [GB-92](README.md#gb-92) The text in the charts shrinks on a narrow phone and with large text | tenant | 11 | - |
 
 ## Critical
 
 ### GB-01
 
-**A second tap on Save stores the entry twice, and a dose whose answer was lost is told as not saved** · state · this repository · **open**
+**A second tap on Save stores the entry twice, and a dose whose answer was lost is told as not saved** · state · this repository · **fixed**
 
 - **Seen:** While a save is on its way the button stays enabled, has no aria-busy and looks as before. With the answer held back by 1.5 s, two taps on Save stored two doses and two weights in the real service. With the answer dropped after the dose was stored, the sheet says "Something went wrong on our side and this wasn't saved. Try again in a moment." (dose-lost-answer); Save again, as it says, stored a second dose. The same comes when the API does not answer within 5 s (read in the code). Without JavaScript two presses are two posts.
 - **Why it matters:** A dose recorded twice is a false health record: it raises the estimated level, uses up a step of the plan and goes into the PDF for the care team. On a slow phone connection a second tap is normal. DESIGN 8.2: "the control shows its busy state until the server answers".
 - **Fix:** The kit's release and the upgrade come first. 1. savedInSheet uses the kit's once(submit) (KIT-61) and saveFailure(result, online) (KIT-67), with navigator.onLine read at the press and signed out (GB-69) checked first. The forms with a submit of their own do the same: Profile, Injection sites, Your own names, Notifications, Restore on Medications, Not now on Weight, the water buttons, and Welcome, which gets a use:enhance. 2. Loading again goes through the kit's loadAgain() (KIT-67). Called by the actions whose success refreshes their page: the water buttons, Restore, Not now, Notifications, and adding or removing a name. Called for the page under a sheet, Profile too, when the sheet closes, by Back as well, and any save in it got no answer or entry_already_saved, whatever its alert says by then. Not called by a form of RecordSheet's list that is open as a page, nor by Profile's own Save, Injection sites, Welcome and renaming a name: their values and their key stay. 3. The four Log methods are marked own_idempotency_key = {}; no message changes. The handler reads Idempotency-Key: without it the entry is stored as today; a key outside ^[A-Za-z0-9_-]{22,64}$ (constants.go) is invalid_argument. 4. A migration adds a nullable submission_key to doses, weights, side_effects and intakes, unique per person. The effects of one save share a key, so that index also holds coalesce(effect, type_id). export.go leaves the column out; kitTables lists the kit's idempotency_keys. 5. The write's transaction (LogWeight and LogIntake need inTx) first reads the rows with the key. None: it stores. The same values, and the same set of effects: it answers with those rows and writes nothing. Else rpc.Refuse(failed_precondition, "entry_already_saved"), and the form keeps its values and says, from DESIGN 8.2, "This was already saved, with the values from before your change. You can change it in the list." 6. load makes the key, a hidden field carries it; the action sends it as the header and gives it back with every refusal and failure; for that the four actions return fail(status, …) with the values and the key where they throw today, so that the form comes back without JavaScript too. A form with typed values keeps it until its save is stored, also when its data loads again. A stored save brings a new key at once. 7. Each water button has a form and a key of its own, kept only until the page has loaded again and shows what is stored. It sends no time; its action treats entry_already_saved as saved. MCP clients send no key, so a retry there can store twice.
 - **Code:** ui/src/lib/sheet.ts (savedInSheet, OFFLINE, SERVER_ERROR); ui/src/lib/server/doses.ts:186; ui/src/lib/components/RecordSheet.svelte (onClose); proto/glpbuddy/v1/glpbuddy.proto:82,172,213,251; api/internal/store/doses.go:54, weights.go:56, sideeffects.go:91, intakes.go:36, export.go:104 (exportColumns), migrations/; api/internal/constants/constants.go; api/internal/service/service_test.go:607 (kitTables); ui/src/routes/(app)/doses/new, weight/new, side-effects/new, intake/new (+page.server.ts, +page.svelte); ui/src/routes/(app)/intake/+page.server.ts:50 (quick), +page.svelte:42; ui/src/routes/(app)/medications/+page.svelte:82, weight/+page.svelte:44, +page.svelte:35
 - **Same cause as:** KIT-61, KIT-67
+- **Resolution:** Built. A form keeps one key until its entry is stored, and the service stores one entry per key: a second tap, or Save again after a lost answer, adds nothing. With other values the app says that the entry was already saved.
 - **Screens:** [Log dose sheet, scrolled to Save](screens/dose-log-end/README.md), [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md), [Add weight sheet](screens/weight-add/README.md), [Add protein sheet](screens/intake-add/README.md), [Log side effect sheet, scrolled to Save](screens/side-effect-log-end/README.md), [Add medication sheet, one chosen](screens/medication-add-chosen/README.md), [Turn on maintenance sheet](screens/maintenance-on/README.md), [Schedule sheet, scrolled to Save](screens/schedule-edit-end/README.md), [Edit dose sheet](screens/dose-edit/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Log dose: the dose is stored, but the answer is lost](screens/dose-lost-answer/README.md)
 
 ### GB-49
 
-**On a phone and a tablet no action of a user row is on screen** · usability · kit · **open**
+**On a phone and a tablet no action of a user row is on screen** · usability · kit · **fixed**
 
 - **Seen:** Users shows 358 of 610 px at 390 px and 511 of 610 at 768. Roles, Reset password and Disable are to the right of the edge; scrolled there, the name is gone.
 - **Why it matters:** The administrator cannot see that the actions exist, and then cannot see whom they act on.
 - **Fix:** Rows in one card (COMPONENTS 15 already asks for it), one native disclosure per user, so it works without JavaScript. Closed: username 15/600, a muted line with the roles and "Single sign-on" where it applies, a Disabled badge only when disabled. Open: Roles, Reset password, Change single sign-on, Unlink single sign-on and Disable or Enable as a wrapping row of 48 px sm buttons under the name. The same at every width: one more click on a desktop, in exchange for a list that can be read. Roles, passwords and Unlink keep their sheets and dialog, and focus returns to the button in the open row; Disable keeps its toast with Undo. Collapsible gets a row form without border, radius or fill of its own, with a hairline between rows (adds to COMPONENTS 5), so that no card stands in a card.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte
 - **Same cause as:** KIT-01
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Users](screens/admin-users/README.md) (phone-360-light, phone-390-light, phone-390-dark, tablet-768-light), [Toast: a user disabled, with Undo](screens/users-toast-disabled/README.md) (phone-390-light, phone-390-dark, tablet-768-light), [Toast: after Undo](screens/users-toast-undone/README.md) (phone-390-light, phone-390-dark, tablet-768-light), [Toast: User added](screens/users-toast-added/README.md) (phone-390-light, phone-390-dark, tablet-768-light), [Toast: Password reset](screens/users-toast-password/README.md) (phone-390-light, phone-390-dark, tablet-768-light)
 
 ### GB-50
 
-**A refused Disable of the last administrator is not seen** · state · kit · **open**
+**A refused Disable of the last administrator is not seen** · state · kit · **fixed**
 
 - **Seen:** morgan is far down the list. The refusal is drawn at the top of the page, outside the screen, and the row does not change.
 - **Why it matters:** The administrator believes that it worked, or that the button is broken.
 - **Fix:** With KIT-01 the action is in the open row, so the refusal is an alert in that row, above the buttons, and the row is scrolled into view if it is not. Without JavaScript the page returns with that row open.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte:336
 - **Same cause as:** KIT-33
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Users, the last administrator cannot be disabled](screens/users-err-last-admin/README.md)
 
 ### GB-69
 
-**After the session has ended, a save that was lost is announced as "Dose logged"** · state · this repository · **open**
+**After the session has ended, a save that was lost is announced as "Dose logged"** · state · this repository · **fixed**
 
 - **Seen:** Log dose is open and the session ends. Save sends the person to the sign-in page, and after signing in Home says "Dose logged". No dose was stored: the newest one in Timeline is still that of 19 December. The same with Add weight: "Weight added", and no entry. Tried against the real service; the picture is the moment after signing in.
 - **Why it matters:** The person has a confirmation for a dose that is not in the record, and the typing is gone. The estimate, the plan and the PDF for the care team go on without it, or the dose is taken again. A session ends after 30 days without use, on an account with the administrator's role 12 hours after signing in, and when the device is signed out from another one.
 - **Fix:** savedInSheet takes every redirect for a success. It and the forms on pages (GB-02) use the kit's saveFailure and its check before the next Save (KIT-66) in place of their own sentences. A redirect to /login or a 401: the sheet and every value stay, and the alert says "You've been signed out, so this wasn't saved. Sign in, then save again.", with Sign in in a new tab. The next Save first asks GET /api/session who is signed in. Nobody: the same alert. The same person: the save goes on. Somebody else: nothing is sent, and the alert says "Someone else is signed in on this device." with Reload; without that check one person's dose would go into another person's record. Two end-to-end tests: drop the cookie, save, no toast and the sheet still open; sign in as somebody else, save, nothing sent.
 - **Code:** ui/src/lib/sheet.ts (savedInSheet: history.back() for any result that is not a failure)
 - **Same cause as:** KIT-66
+- **Resolution:** Built with tenant kit v1.7.0. An ended session is told as one, the form keeps its values, and nothing is announced as saved.
 - **Screens:** [Toast: Dose logged, after signing in again, though no dose was stored](screens/session-ended-toast/README.md)
 
 ## Major
 
 ### GB-02
 
-**When the service or the connection fails, a form on a page takes the page and the typing with it** · state · this repository · **open**
+**When the service or the connection fails, a form on a page takes the page and the typing with it** · state · this repository · **fixed**
 
 - **Seen:** Save on Profile, Injection sites and Your own names, +250 ml on Intake, Remove on Notifications and Download PDF on Export replace the app with a bare "503 The service is not responding, try again soon". Offline, Profile and Injection sites become "500 Internal Error". Profile loses ten fields of typing. The same failure in a sheet keeps the sheet and every value (weight-err-server, weight-add-offline).
 - **Why it matters:** DESIGN 8.2: offline and server error keep the typed values. The person cannot tell whether anything was saved, and has to type it all again.
 - **Fix:** Handle result.type "error" in these forms: the page and every value stay, and an Alert with role="alert" stands beside the pressed button until the next submit. Not a toast: outside a sheet failedSave is a plain toast that leaves after 6 s, and these pages do not use FormFrame, so KIT-38 does not reach them. A save takes its sentence from saveFailure, as in GB-01. Download PDF and Download my data save nothing and say the two sentences of KIT-11; Export fetches the file and shows them in its card when the answer is not a file. A 404 is not a failed service: a device that is gone already counts as removed, and a name that is gone leaves the list.
 - **Code:** ui/src/routes/(app)/profile/+page.svelte:26; ui/src/routes/(app)/sites/+page.svelte:39; ui/src/routes/(app)/side-effects/names/+page.svelte:34,62; ui/src/routes/(app)/intake/+page.svelte:42; ui/src/routes/(app)/notifications/+page.svelte (after); ui/src/routes/(app)/export/+page.svelte:17,49
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Profile, saved while the API is down](screens/profile-err-server/README.md), [Profile, saved with no connection](screens/profile-err-offline/README.md), [Injection sites, saved while the API is down](screens/sites-err-server/README.md), [Injection sites, saved with no connection](screens/sites-err-offline/README.md), [Your own names, added while the API is down](screens/names-err-server/README.md), [Intake, a quick add of water while the API is down](screens/intake-err-server/README.md), [Notifications, a device removed while the API is down](screens/notifications-err-server/README.md), [Export, the PDF asked for while the API is down](screens/export-err-server/README.md)
 
 ### GB-03
 
-**A refused Log dose from Home closes its sheet and leaves Home** · state · this repository · **open**
+**A refused Log dose from Home closes its sheet and leaves Home** · state · this repository · **fixed**
 
 - **Seen:** Log dose on Home opens /doses/new?medication=… in a sheet. When the server refuses the amount, the sheet disappears and the form comes back as a page of its own at /doses/new. From Timeline the same refusal stays in the sheet (dose-log-refused-sheet). The cause is in the app's own helper: update() goes to the address the form was posted to when it differs from the one shown, and /doses/new differs from /doses/new?medication=….
 - **Why it matters:** It happens on the main job of the app, from its first button. DESIGN 4.3: a refused save stays in the sheet with its values. The person looks for Home and finds a form with "‹ Timeline" above it.
 - **Fix:** While a sheet is open, savedInSheet applies a refusal with update({ reset: false, navigate: false }): it stays in the sheet, whatever the address is. That covers every sheet of the app; the kit cures the same fault in savedAs (KIT-65). One end-to-end test: refuse from Home, the dialog is still there.
 - **Code:** ui/src/lib/sheet.ts (savedInSheet: update({ reset: false })); ui/src/routes/(app)/doses/new/+page.svelte:16
 - **Same cause as:** KIT-65
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Log dose from Home, refused: the sheet is gone](screens/dose-log-refused/README.md)
 
 ### GB-04
 
-**A sheet that cannot open replaces the page with an error** · state · this repository · **open**
+**A sheet that cannot open replaces the page with an error** · state · this repository · **fixed**
 
 - **Seen:** Add weight tapped with no connection gives "500 Internal Error" in place of the whole app; with the service down, a bare 503. Nothing was typed and the page behind was fine. An entry that was deleted on another device ends in the same way when its row is tapped, and when it is saved from an open sheet the alert says "Something went wrong on our side" (both read in the code).
 - **Why it matters:** A phone loses its connection often. The words blame the server for a missing connection, and the page the person was reading is gone.
 - **Fix:** When preloadData answers with an error, inSheet keeps the page and an Alert with role="alert" stands beside the pressed button or row until the next try, with the two sentences of KIT-11 (GB-02). A 404 is told apart before that, on opening and on saving: "This entry was deleted on another device." and "This entry was deleted on another device, so it can't be saved.", and the list is read again. DESIGN 8.2 has "Someone deleted this entry" for this, which would frighten the only person who can open the record. A redirect is still followed. Owner question: may the app say these two sentences about an entry deleted on another device in place of DESIGN 8.2's "Someone deleted this entry"?
 - **Code:** ui/src/lib/sheet.ts (inSheet, openInSheet: goto(href); savedInSheet: SERVER_ERROR)
+- **Resolution:** Built the kit’s way: a sheet that cannot open leaves the page as it is, and a toast says so with Try again. The finding asked for an alert beside the row. Open: the words for an entry deleted on another device (question 2).
 - **Screens:** [Add weight, opened with no connection](screens/sheet-err-offline/README.md), [Add weight, opened while the API is down](screens/sheet-err-open/README.md)
 
 ### GB-05
@@ -202,16 +212,18 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** The first screen of a new person whose role was forgotten says something untrue and leads to a refusal. Nothing tells them to ask the administrator.
 - **Fix:** A third mode for an account that is neither member nor admin: "This account has no role yet. Ask an administrator to give you one." and no button. The manager text shows only to an account that can read users (tenantkit_users:read). Owner question: may Home say "This account has no role yet. Ask an administrator to give you one."?
 - **Code:** ui/src/routes/(app)/+page.server.ts:42; ui/src/routes/(app)/+page.svelte:18-27
+- **Resolution:** Waits for the owner’s answer to question 3 in the summary.
 - **Screens:** [Home, an account with no role](screens/home-no-role/README.md), [An account with no role opens Timeline](screens/no-access-role/README.md)
 
 ### GB-06
 
-**On a long form the answer to Save appears out of sight** · state · this repository · **open**
+**On a long form the answer to Save appears out of sight** · state · this repository · **fixed**
 
 - **Seen:** On a phone Save on Profile is 1,835 px down the page. After a save the word "Saved" stands 1,353 px above the screen. A blank name puts "Enter your name" 1,201 px above it, and the focus stays on Save. On Add medication as a page the refusal "Archive one to add another" is 1,488 px above.
 - **Why it matters:** A refused save looks like a tap that did nothing, or like a save. The person leaves with the time zone or the goal unchanged, and due times follow the time zone.
 - **Fix:** Success on Profile and Injection sites becomes a toast, "Profile saved" and "Sites saved", as every other save. A refusal moves the focus to the first field with a message, which scrolls it into view (PATTERNS P1). This follows KIT-50: today FormErrorSummary takes the focus itself, and from the kit's next release it leaves it to the first refused field, so the summary is added to Profile with that release and not before. A refusal without a field stands beside the button and takes the focus.
 - **Code:** ui/src/routes/(app)/profile/+page.svelte:20-40; ui/src/routes/(app)/medications/new/+page.svelte:61-64
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Profile, right after Save](screens/profile-saved/README.md), [Profile, refused](screens/profile-refused/README.md) (phone-360-light, phone-390-light, phone-390-dark, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Add medication, a ninth one, refused by the server](screens/medication-err-limit/README.md)
 
 ### GB-07
@@ -244,6 +256,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** The chart cannot be read: nobody can say which line is which medication. Spec 8.3 asks for one series per medication, in its colour slot and with its name.
 - **Fix:** Dashes stay for the planned part (spec 8.2). Each series gets three marks. A tone, spread over the series drawn and not over eight fixed slots. A filled marker shape at its logged doses, at most one per 40 units of width so that daily doses do not fill the line; the ring stays for side effects. A number, 12 px, at the end of its curve and before its name in the legend, under Now and under Planned. One series has no number. The number stands 4 units right of the end. A curve with a plan ends at the right edge, where the margin R grows from 6 to 24 units. A curve without one ends at now (GB-74): its number stands inside the plot, right of the now line, on a backing in the card's colour. Numbers closer than 12 units are pushed apart in the order of their curves, and a hairline joins a moved number to its end. Eight take 96 of the 162 units of the plot; Home's small chart has 92 and grows by 12 when there are eight. With eight the greys are too close in either theme: the number tells the lines apart, the shape helps to follow one, and the table under the chart has the figures by name. A long name does not fit at the line's end at 390 px. Without an answer the colours stay as they are, and the number and the markers are not built. Owner question: may the curves of Level be told apart in this way in place of the eight colour slots of spec 7.1 and 8.3?
 - **Code:** ui/src/lib/components/LevelChart.svelte:61-63 (colour), the legend; ui/src/routes/(app)/level/+page.svelte (Now, Planned)
+- **Resolution:** Waits for the owner’s answer to question 10 in the summary.
 - **Screens:** [Estimated level, several medications](screens/level-several/README.md), [Home, several medications, a dose due and a question](screens/home-busy/README.md)
 
 ### GB-10
@@ -266,6 +279,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Fix:** Give each tenant entry its icon in nav.ts (possible today). Order the list by subject: Medications, Sites, Weight, Estimated level, Side effects, Intake; then Recap, Export; then Notifications, Profile. For headings ("Your record", "Reports", "You", "People") the kit's NavEntry needs a group name: propose it to the kit together with KIT-25. Owner question: may the menu follow this order in place of the list in spec 17?
 - **Code:** ui/src/lib/nav.ts
 - **Same cause as:** KIT-05, KIT-25
+- **Resolution:** Waits for the owner’s answer to question 4 in the summary.
 - **Screens:** [More sheet](screens/more-sheet/README.md), [More sheet, a person with both roles](screens/more-sheet-both/README.md), [Side navigation, a person with both roles](screens/side-nav-both/README.md), [Home](screens/home/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Timeline](screens/timeline/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Weight](screens/weight/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light)
 
 ### GB-12
@@ -292,57 +306,62 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-51
 
-**There is no error page: 404, 403, 500 and 503 are bare text** · state · kit · **open**
+**There is no error page: 404, 403, 500 and 503 are bare text** · state · kit · **fixed**
 
 - **Seen:** Two lines in the corner of a white or black page, without the app's name, navigation, a title or a way back. The automatic check reports the missing title and landmark.
 - **Why it matters:** A mistyped address or a short outage puts the person out of the app. DESIGN 3.4 describes these pages.
 - **Fix:** Two pages, because two things fail. (1) One generated +error.svelte at the root, drawing a new ErrorScreen (one centred card outside the shell, as DESIGN 3.4 asks: h1, one sentence, one action). 404 and 403: "Page not found", "It may have moved, or you may not have access to it.", "Go to the home page". 503: "Can't reach the server", "You are still signed in. Try again in a moment.", "Try again". Any other status: "Something went wrong", the kit's message for it, "Try again". Without a connection (navigator.onLine is false, also when SvelteKit reports a status of its own): "No connection", "Try again when you're back online.", "Try again", which loads the data again and not the page. A tenant with offline screens lists them there, as KIT-56 does. (2) With the API down the session check fails before any route is chosen, and it must keep failing there (letting the request through would serve pages without a check). SvelteKit answers that with the static error.html, so the kit generates one: the same card and words that hold for every status it can carry ("This page can't be shown", the message, "Try again"), in the device's own system colours, because the app's stylesheet and theme do not reach that file. Both files are the tenant's own, written once like app.html: an upgrade refuses to write a kit file where a tenant has its own, and one tenant has both already. A tenant with its own pages keeps them; the others get these. ErrorScreen stays in the package. In glpbuddy: that a failed save or a sheet reaches this page at all is GB-02 and GB-04.
 - **Code:** go/scaffold/templates/ui/tenant/ui/src/routes (no +error.svelte), go/scaffold/templates/ui/tenant/ui/src (no error.html), go/scaffold/repo.go (tenantFilesSince)
 - **Same cause as:** KIT-03
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Unknown page, signed in](screens/not-found/README.md), [An entry that does not exist](screens/entry-not-found/README.md), [A medication that does not exist](screens/medication-err-not-found/README.md), [A member opens the users page](screens/no-access-admin/README.md), [The API cannot be reached](screens/api-down/README.md), [Home, loaded while the API is down](screens/load-err-home/README.md), [Timeline, opened from the menu while the API is down](screens/nav-err-timeline/README.md), [Export, the PDF asked for while the API is down](screens/export-err-server/README.md), [Your own names, added while the API is down](screens/names-err-server/README.md), [Injection sites, saved while the API is down](screens/sites-err-server/README.md), [Injection sites, saved with no connection](screens/sites-err-offline/README.md), [Intake, a quick add of water while the API is down](screens/intake-err-server/README.md), [Notifications, a device removed while the API is down](screens/notifications-err-server/README.md), [Profile, saved while the API is down](screens/profile-err-server/README.md), [Profile, saved with no connection](screens/profile-err-offline/README.md), [Add weight, opened while the API is down](screens/sheet-err-open/README.md), [Add weight, opened with no connection](screens/sheet-err-offline/README.md)
 
 ### GB-52
 
-**In the light theme the current page is not marked in the side navigation** · usability · kit · **open**
+**In the light theme the current page is not marked in the side navigation** · usability · kit · **fixed**
 
 - **Seen:** On Timeline, Weight or Profile all entries look the same in light; dark has a fill. With 13 equal words nothing says where one is.
 - **Why it matters:** With this many pages the mark matters more here than in the other tenants.
 - **Fix:** Use the selected look the kit already has for a radio row and a pressed chip: --accent fill and a 1 px --primary border, in the side navigation and in More. The border, not the fill, carries it (--accent on --card is 1.09:1); hover stays the fill alone. Changes COMPONENTS 10.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/app-shell/app-shell.svelte:101
 - **Same cause as:** KIT-04
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Home](screens/home/README.md) (tablet-768-light, desktop-1280-light, desktop-1920-light), [Timeline](screens/timeline/README.md) (tablet-768-light, desktop-1280-light, desktop-1920-light), [Weight](screens/weight/README.md) (tablet-768-light, desktop-1280-light, desktop-1920-light), [Insights](screens/insights/README.md) (tablet-768-light, desktop-1280-light, desktop-1920-light), [Profile](screens/profile/README.md) (tablet-768-light, desktop-1280-light, desktop-1920-light), [Users](screens/admin-users/README.md) (tablet-768-light, desktop-1280-light, desktop-1920-light)
 
 ### GB-53
 
-**Navigation entries without an icon leave a hole** · visual · kit · **open**
+**Navigation entries without an icon leave a hole** · visual · kit · **fixed**
 
 - **Seen:** Only Change theme, Sign out and More have an icon. All other words are indented by the space of a missing one, in the side navigation, the More sheet and above the tab labels.
 - **Why it matters:** It looks unfinished on every page.
 - **Fix:** The package exports the icons of the kit's own entries and of Home (navIcons), the generated layout passes them, and an entry without an icon gets a small dot, so the column never has a hole. The layout cannot import an icon library itself: ui/package.json is the tenant's and need not have one. nav.ts is typed NavEntry[], so a tenant can give an icon and mark an entry primary, which its type forbids today; a tenant with entries of its own adds @lucide/svelte at the kit's version, as one already does. In glpbuddy: the 13 entries of nav.ts can have their icons today (GB-11).
 - **Code:** go/scaffold/templates/ui/kit/ui/src/routes/(app)/+layout.svelte.tmpl
 - **Same cause as:** KIT-05
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [More sheet](screens/more-sheet/README.md), [More sheet, a person with both roles](screens/more-sheet-both/README.md), [More sheet, an administrator without a record](screens/more-sheet-admin/README.md), [Home](screens/home/README.md) (phone-360-light, phone-390-light, phone-390-dark, tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Timeline](screens/timeline/README.md) (phone-360-light, phone-390-light, phone-390-dark, tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light)
 
 ### GB-54
 
-**Kit pages and form pages do not use the design's page widths** · layout · kit · **open**
+**Kit pages and form pages do not use the design's page widths** · layout · kit · **fixed**
 
 - **Seen:** Account and Users run from 241 px to the right edge at 1280 and 1920 px. The page form of Log dose, Schedule and Add medication stretches each field to 920 px.
 - **Why it matters:** A 920 px field for "1.7" hides how short the answer is, and the pages do not match the app's own.
 - **Fix:** A Page component with the block built in: one column to 1279 px (720, or 448 for a form), then 448 + 24 + 448 centred, with Page.Main and Page.Aside; the title row spans both, and so does any other child of Page: controls, an alert, a table. FormFrame keeps its 920 px block and offers the same two columns: a form without optional fields uses the left one only, one with its own grid keeps it. Column map: Users, Roles and Access tokens left, their note right; Account: roles and password left, single sign-on and the tenant's sections right; Add user: username and passwords left, Roles right, buttons last on the left. A right column with little in it is accepted by 2.1. A tenant's section may name its column (`column: 'main'` in account-sections; right without it), because an approved design can have it on the left. In glpbuddy: Log dose, Schedule and Add medication split their own fields into the two groups of DESIGN 2.1, what is needed on the left, the optional fields and the note on the right, in that source order.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/app-shell/app-shell.svelte:153; ui/packages/tenant-kit-ui/src/lib/patterns/FormFrame.svelte
 - **Same cause as:** KIT-06
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Account](screens/account/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Users](screens/admin-users/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Roles](screens/admin-roles/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Schedule, as a page (no-JS route)](screens/schedule-page/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Add medication, as a page (no-JS route)](screens/medication-add-page/README.md) (desktop-1280-light, desktop-1280-dark, desktop-1920-light)
 
 ### GB-55
 
-**The submit label of Change single sign-on overflows its button** · visual · kit · **open**
+**The submit label of Change single sign-on overflows its button** · visual · kit · **fixed**
 
 - **Seen:** In the sheet on a phone the label fills the button from edge to edge.
 - **Why it matters:** It looks broken next to Cancel.
 - **Fix:** One FormActions component for the footer of every form, in place of the copied grid class, and the same row inside AlertDialog.Footer: a wrapping row; each button flex 1 1 9.375rem, min-width fit-content, white-space normal. Tried in Chromium: two short labels stay side by side from 326 px up, a long one puts the buttons on two lines, and at 200 % text a label that is wider than the sheet wraps inside its button.
 - **Code:** go/scaffold/templates/ui-sso/kit/ui/src/routes/(app)/admin/users/[id]/relink/+page.svelte.tmpl; ui/packages/tenant-kit-ui/src/lib/components/alert-dialog/alert-dialog-footer.svelte
 - **Same cause as:** KIT-07
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Change single sign-on sheet](screens/admin-users-relink/README.md) (phone-360-light, phone-390-light, phone-390-dark)
 
 ### GB-70
@@ -353,17 +372,19 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** Someone who comes back unsure whether the dose is in logs it again, and the record has it twice, with everything GB-01 names. With a schedule the next due date answers the question; without one nothing does.
 - **Fix:** One line under the medication on Home and at the top of the form: "Last dose today 09:54 · 0.25 mg", then yesterday, then the date. Time and amount come from listDoses, which the form already reads for the amount it fills in (doseFormData): the newest dose of each medication. Not from Medication, which has no amount, and not from NextDose, whose amount is the planned one. The contract does not change. The line does not say whether another dose is due, and in the form it follows the medication chosen. Owner question: may Home and Log dose show the line "Last dose today 09:54 · 0.25 mg"?
 - **Code:** ui/src/routes/(app)/+page.server.ts; ui/src/routes/(app)/+page.svelte (Next dose); ui/src/lib/components/DoseForm.svelte; ui/src/lib/server/doses.ts (doseFormData)
+- **Resolution:** Waits for the owner’s answer to question 1 in the summary.
 - **Screens:** [Home after logging a dose, with the toast](screens/dose-logged-toast/README.md), [Home, a medication without a schedule](screens/home-no-schedule/README.md), [Log dose sheet](screens/dose-log/README.md), [Log dose sheet, several medications](screens/dose-log-several/README.md)
 
 ### GB-71
 
-**A failed save on a long form is told out of sight** · state · kit · **open**
+**A failed save on a long form is told out of sight** · state · kit · **fixed**
 
 - **Seen:** Log dose with the service down: after Save nothing changes on the screen. The message stands above the first field, 649 px above the screen on a phone, and the focus stays on Save. The form is 1,722 px high in a sheet of 775 px, in landscape 1,710 in 358, and it is out of sight at 768 and 1280 px too.
 - **Why it matters:** It looks like a tap that did nothing, on the main job of the app. The person taps again or leaves, believing that the dose is in.
 - **Fix:** The alert sticks to the top of what scrolls: in the sheet at a negative `top` as large as the sheet's own padding, or the form shows in a gap of 10 px above it; in FormFrame as a page (KIT-38) at 0. Its background is opaque. Save stays under the finger as the retry: FormSheet and FormFrame measure the pressed button before and after the alert appears and scroll by the difference, with the browser's own scroll anchoring off for that moment (Safari has none, Chrome would correct twice). Focus does not move. While the alert stands, the scroller gets a scroll-padding of its height, so that a focused field is never under it. It goes at the next `submit` event of the form, which FormSheet listens to itself. PATTERNS P1 says so. A refusal is not touched: there the focus goes to the first refused field, or to the summary when no field was refused (KIT-50).
 - **Code:** ui/packages/tenant-kit-ui/src/lib/patterns/FormSheet.svelte, FormFrame.svelte; ui/design-system/PATTERNS.md P1
 - **Same cause as:** KIT-64
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Log dose sheet from Home, saved while the API is down, seen from Save](screens/dose-err-server/README.md) (phone-390-light, phone-390-dark, landscape-844-light, tablet-768-light, desktop-1280-light)
 
 ## Minor
@@ -387,16 +408,18 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** The level is always called an estimate, and the menu is the one place where it is not. DESIGN 9.2: a thing keeps one name.
 - **Fix:** The titles are fixed by the page specs, so the entries follow them: Estimated level, Injection sites, Your recap. The end-to-end tests that use the names change with them. Owner question: may the menu say "Injection sites" and "Your recap", where spec 17 has "Sites" and no recap?
 - **Code:** ui/src/lib/nav.ts
+- **Resolution:** Waits for the owner’s answer to question 4 in the summary.
 - **Screens:** [More sheet](screens/more-sheet/README.md), [More sheet, a person with both roles](screens/more-sheet-both/README.md), [Side navigation, a person with both roles](screens/side-nav-both/README.md), [Estimated level](screens/level/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Injection sites](screens/sites/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Recap](screens/recap/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light)
 
 ### GB-16
 
-**Filters need a second press, on a button with the name of the filter** · usability · this repository · **open**
+**Filters need a second press, on a button with the name of the filter** · usability · this repository · **fixed**
 
 - **Seen:** On Timeline the group is called Show and so is the button under it; in a custom range there are two Show buttons. Level has a tick box with its own Show button, Weight and Insights a list with one. On a phone the first entry of Timeline starts at 406 px of 844.
 - **Why it matters:** A tick that changes nothing looks broken. The controls take the place of the entries on the page people open to look something up.
 - **Fix:** Draw the four kinds as chips in one row that wraps: a label around a visible checkbox in the GET form, which is what the kit's ToggleGroup prescribes for a page that works without JavaScript; ToggleGroup itself sends nothing there. Once JavaScript runs, a tick or a choice submits the form at once (goto with the new address, keepFocus and noScroll) and the button is left out. Without JavaScript the button stays. The button of the custom range is called "Show these dates", because its dates are typed in two steps.
 - **Code:** ui/src/routes/(app)/timeline/+page.svelte:43-80; ui/src/routes/(app)/level/+page.svelte; ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/insights/+page.svelte:58-80
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Timeline](screens/timeline/README.md), [Timeline, what the first screen holds](screens/timeline-first-view/README.md), [Timeline, custom range](screens/timeline-custom/README.md), [Timeline, nothing logged yet](screens/timeline-empty/README.md), [Estimated level](screens/level/README.md), [Estimated level, three months with side effects](screens/level-side-effects/README.md), [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md), [Insights, several medications](screens/insights-several/README.md)
 
 ### GB-17
@@ -407,6 +430,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** It is the first thing under the title on three pages, and the words have to be put together from pieces.
 - **Fix:** "All" in place of "Since the start", as on Level and Side effects, and segments as wide as their words: flex 1 1 auto, min-width 44 px, 4 px at each side, no wrap inside a segment; the gap stays 4 px. Tried in the browser: Weight stands on one line from 355 px up, Level from 365 px, Insights at every width from 320 px. Below that "All" goes to a second line as a whole segment, on Level also at 360 px. COMPONENTS 7 gives the segments equal widths (flex: 1); with those the words wrap. Owner question: may "Since the start" become "All" on Weight and Insights, and may the segments be as wide as their words, against COMPONENTS 7?
 - **Code:** ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/level/+page.svelte; ui/src/routes/(app)/insights/+page.svelte:20-32
+- **Resolution:** Waits for the owner’s answer to question 5 in the summary.
 - **Screens:** [Weight](screens/weight/README.md), [Weight, six months](screens/weight-six-months/README.md), [Weight, chart data open](screens/weight-data/README.md), [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md), [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md), [Estimated level](screens/level/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Estimated level, three months with side effects](screens/level-side-effects/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Estimated level, several medications](screens/level-several/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Insights](screens/insights/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Insights, nothing logged](screens/insights-empty/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Insights, several medications](screens/insights-several/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Weight, one entry in the range](screens/weight-one/README.md)
 
 ### GB-18
@@ -439,6 +463,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** Beside "Per week" the bar reads as the loss per week, so the dose taken for longest looks like the one that did most. The page says in words that it does not show this.
 - **Fix:** Leave the bars out: the number each one draws stands in the same row. Write "23 Oct to today". insights.md draws both the other way. Owner question: may the bars leave Insights, and may an open period end in "to today"?
 - **Code:** ui/src/routes/(app)/insights/+page.svelte:101,116,138,148; ui/src/lib/server/insights.ts:55,67
+- **Resolution:** Waits for the owner’s answer to question 5 in the summary.
 - **Screens:** [Insights](screens/insights/README.md), [Insights, since the start](screens/insights-since-start/README.md), [Insights, several medications](screens/insights-several/README.md)
 
 ### GB-21
@@ -471,6 +496,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** Two pages answer the same question differently, and here the late dose looks planned.
 - **Fix:** Use the words of Home on Medications: "Due since Tuesday 08:00", with the date when it is a week ago or more (GB-29). Owner question: may Medications say "Due since …" for a late dose?
 - **Code:** ui/src/routes/(app)/medications/+page.svelte; ui/src/lib/server/schedules.ts:29-32
+- **Resolution:** Waits for the owner’s answer to question 7 in the summary.
 - **Screens:** [Medications, several and an archived one](screens/medications-several/README.md)
 
 ### GB-24
@@ -492,16 +518,18 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** Someone who wants to change the strength looks here first, and nothing says that it is done in Schedule.
 - **Fix:** The button and the sheet are named by what they offer: Archive for a medication with doses, Delete for one without, which medications.md allows to be deleted instead. The sheet starts with "Change the amount in its schedule." and a link to it. A medication of one's own keeps Edit. The colour that medications.md lists here is not built. Owner question: may a medication from the catalogue show Archive or Delete in place of Edit, and may its colour leave medications.md, now that the palette is neutral?
 - **Code:** ui/src/routes/(app)/medications/[medication]/+page.svelte:33; ui/src/routes/(app)/medications/+page.svelte
+- **Resolution:** Waits for the owner’s answer to question 6 in the summary.
 - **Screens:** [Edit medication sheet, from the catalogue](screens/medication-edit/README.md)
 
 ### GB-26
 
-**Units and limits stand under the fields instead of beside them** · layout · this repository · **open**
+**Units and limits stand under the fields instead of beside them** · layout · this repository · **fixed**
 
 - **Seen:** Log dose: "Amount", the field, then "In mg" below. Schedule: "Every", 7, "Days". Export: "(at most 366 days)" in brackets under From. The page specs draw "[ 0.5 ] mg" and "[ 7 ] days".
 - **Why it matters:** "Every 7" and "Amount 1.7" are half a sentence until the eye finds the small grey line. For a dose the unit is half of the number.
 - **Fix:** Put the unit in the label, as Weight does: "Amount (mg)", "Every (days)", and in the plan "Step 1 (mg)". Export: "A range of at most 366 days." The accessible names change, so the tests do too. Without an answer the labels stay and the unit stands beside its field, as dose.md and schedule.md draw it. Owner question: may the labels carry the unit: "Amount (mg)", "Every (days)", "Step 1 (mg)"?
 - **Code:** ui/src/lib/components/DoseForm.svelte:75; ui/src/routes/(app)/medications/[medication]/schedule/+page.svelte; ui/src/routes/(app)/export/+page.svelte
+- **Resolution:** Built: units and limits stand beside their fields. Open: the unit in the label (question 7).
 - **Screens:** [Log dose sheet](screens/dose-log/README.md), [Edit dose sheet](screens/dose-edit/README.md), [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md), [Schedule sheet](screens/schedule-edit/README.md), [Schedule sheet, a new schedule](screens/schedule-new/README.md), [Schedule, as a page (no-JS route)](screens/schedule-page/README.md), [Export](screens/export/README.md)
 
 ### GB-27
@@ -523,6 +551,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** The sentence is wrong for everyone who has reached the goal, on the page that offers maintenance for that very reason.
 - **Fix:** "0.4 kg below your goal of 82 kg", or "above" for a goal of gaining, in the plain words the band uses ("Below the band by …"). No praise. Owner question: may Weight say "0.4 kg below your goal of 82 kg" once the goal is passed?
 - **Code:** ui/src/routes/(app)/weight/+page.server.ts:133; api/internal/service/weights.go:274
+- **Resolution:** Waits for the owner’s answer to question 7 in the summary.
 - **Screens:** [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md), [Weight, one entry in the range](screens/weight-one/README.md)
 
 ### GB-29
@@ -533,6 +562,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** Read quickly, it is this Saturday, and that is a dose taken a week early. For a late dose the person cannot tell whether one or two were missed.
 - **Fix:** From seven days on, ahead or behind, add the date: "Due Saturday 2 January 08:00 · in 9 days 21 hours", "Due since Tuesday 15 December 08:00". Owner question: may the date be added to a due day that is a week or more away?
 - **Code:** ui/src/lib/server/schedules.ts:29-32
+- **Resolution:** Waits for the owner’s answer to question 7 in the summary.
 - **Screens:** [Toast: Dose skipped](screens/dose-toast-skipped/README.md), [Home, several medications, a dose due and a question](screens/home-busy/README.md)
 
 ### GB-30
@@ -559,12 +589,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-32
 
-**Before the profile exists, every menu entry leads back to Welcome** · usability · this repository · **open**
+**Before the profile exists, every menu entry leads back to Welcome** · usability · this repository · **fixed**
 
 - **Seen:** On first sign-in the navigation shows all 13 pages of the app. The twelve besides Home send the person back to the same form without a word (read in the code: a page without a profile redirects to Home).
 - **Why it matters:** Twelve links that seem broken are the first thing a new person can try.
 - **Fix:** Until the profile exists the navigation holds Home, Account, Change theme and Sign out. The app's Layout slot can do it without the kit: page from $app/state carries Home's load, which says mode "welcome". What Home said last is kept in the state of the component, because Account's data has no mode; never in a module, which on the server is shared by everyone. After a reload of Account the slot knows nothing and shows the full list, as today. Home stays in the list: from Account it is the only way back to Welcome.
 - **Code:** ui/src/lib/slots/Layout.svelte (shown); ui/src/routes/(app)/+page.server.ts (mode); ui/src/lib/server/glp.ts:156-175
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Home, first sign-in: the welcome form](screens/home-welcome/README.md), [Home, welcome form refused](screens/home-welcome-refused/README.md)
 
 ### GB-33
@@ -575,16 +606,18 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** After the one step that cannot be undone, being signed out looks like an error as much as a success.
 - **Fix:** A public page of the app, /erased, outside the signed-in layout: it says what happened and has one button, Sign in, and nothing about the person. The path goes into ui.public_paths in tenantkit.yaml, and tenantkit upgrade writes it into hooks.server.ts. Both ways to erase redirect there in place of /login: the one with the username and the one that comes back from single sign-on. Owner question: may the page say "Everything you recorded was erased. Your account is still there; signing in again starts an empty record."?
 - **Code:** ui/src/routes/(app)/profile/erase/+page.server.ts:33; ui/src/routes/(app)/profile/erase/confirm/+page.server.ts:22; tenantkit.yaml (ui)
+- **Resolution:** Waits for the owner’s answer to question 11 in the summary.
 - **Screens:** [After Erase everything I recorded: the sign-in page](screens/erase-done/README.md)
 
 ### GB-34
 
-**Refusals are drawn in four ways** · consistency · this repository · **open**
+**Refusals are drawn in four ways** · consistency · this repository · **fixed**
 
 - **Seen:** A red box with a title and a list (forms in sheets); a thin grey box like a note (Injection sites, Notifications, Skip); a black-edged box (Export); bare red text (Insights). On Injection sites "Keep at least one site" has the same look as "Saved".
 - **Why it matters:** The grey box does not read as a refusal, and a person has to learn four signs for one thing.
 - **Fix:** One look, the destructive variant of the kit's Alert, for each refusal that belongs to no field; the summary only where fields have messages. The red box becomes that look with KIT-10 (GB-79).
 - **Code:** ui/src/routes/(app)/sites/+page.svelte:50; ui/src/routes/(app)/notifications/+page.svelte:79; ui/src/routes/(app)/medications/+page.svelte:71; ui/src/routes/(app)/insights/+page.svelte:53; the skip page
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Injection sites, all switched off, refused](screens/sites-refused/README.md), [Notifications, an eleventh device, refused by the server](screens/notifications-err-limit/README.md), [Notifications, the browser cannot subscribe](screens/notifications-err-subscribe/README.md), [Skip sheet, the dose is no longer due](screens/skip-err-gone/README.md), [Medications, restoring a ninth one, refused](screens/medication-err-restore/README.md), [Add medication, a ninth one, refused by the server](screens/medication-err-limit/README.md), [Insights, custom range refused](screens/insights-refused/README.md), [Export, nothing ticked, refused](screens/export-refused/README.md)
 
 ### GB-35
@@ -600,12 +633,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-36
 
-**Water and names offer no Undo, and Restore does not say that the schedule stays paused** · usability · this repository · **open**
+**Water and names offer no Undo, and Restore does not say that the schedule stays paused** · usability · this repository · **fixed**
 
 - **Seen:** Water added and Name removed (one tap, no question) are toasts without an action. Archive also pauses the schedule and Restore does not resume it: the toast says "Medication restored", the row "Paused". The timeline row of a skipped dose is not a link, so a skip cannot be taken back at all, and the sheet does not say so.
 - **Why it matters:** DESIGN 4.5 asks for Undo on reversible edits. +500 ml tapped for +250 ml now takes three steps to mend. Someone who restores a medication expects its reminders back.
 - **Fix:** Undo only where it brings the former state back: water (delete the entry; ?/quick has to return its id) and a removed name, which has no entries (add it again). Archive and Pause get none, because Resume starts from today and an overdue dose would be lost. The toast after Restore says "Medication restored. Its schedule is paused." and has a link Schedule, which opens its sheet. The sheet of Skip says "You cannot take this back.", until the contract has a method for it. Owner question: may Restore and Skip say these two sentences, and is a method that takes back a skip wanted later?
 - **Code:** ui/src/routes/(app)/intake/+page.svelte (quickAdd); ui/src/routes/(app)/intake/+page.server.ts (quick); ui/src/routes/(app)/side-effects/names/+page.svelte; ui/src/routes/(app)/medications/+page.svelte:82; api/internal/store/medications.go:221-262
+- **Resolution:** Built: Undo after water and after a removed name. Open: what Restore and Skip do not bring back (question 8).
 - **Screens:** [Intake after a quick add of water](screens/intake-water-toast/README.md), [Toast: Name removed](screens/names-toast-removed/README.md), [Toast: Dose skipped](screens/dose-toast-skipped/README.md), [Skip this dose sheet](screens/dose-skip/README.md), [Toast: Medication restored](screens/medication-toast-restored/README.md)
 
 ### GB-37
@@ -643,12 +677,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-40
 
-**Notifications has two filled buttons and never says what ntfy is** · hierarchy · this repository · **open**
+**Notifications has two filled buttons and never says what ntfy is** · hierarchy · this repository · **fixed**
 
 - **Seen:** "Turn on reminders on this device" and "Turn on" under the heading "ntfy" are both filled. The section holds the word ntfy, Off and the button; when it is on, a server address and a topic with no explanation.
 - **Why it matters:** The second button competes with the one almost everyone wants, and offers something without saying what it does. Whoever knows the topic can read the reminders, and nothing says so.
 - **Fix:** Turn on under ntfy becomes outline. One sentence under the heading: "ntfy is a separate app that can show the same reminder. Anyone who has the topic can see it." Owner question: may Notifications say this about ntfy?
 - **Code:** ui/src/routes/(app)/notifications/+page.svelte:128-150
+- **Resolution:** Built: one filled button. Open: the sentence that says what ntfy is (question 9).
 - **Screens:** [Notifications, off on this device](screens/notifications-off/README.md), [Notifications, the browser cannot subscribe](screens/notifications-err-subscribe/README.md), [Notifications, an eleventh device, refused by the server](screens/notifications-err-limit/README.md), [Notifications, ntfy on](screens/notifications-ntfy/README.md), [Notifications, just turned on](screens/notifications-on/README.md)
 
 ### GB-41
@@ -664,13 +699,14 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-42
 
-**The messages at the top of a form do not lead to their fields** · accessibility · this repository · **open**
+**The messages at the top of a form do not lead to their fields** · accessibility · this repository · **fixed**
 
 - **Seen:** The summary lists the messages as plain text. For a medication of your own the summary is at the top of a 2,445 px form and the fields with the messages are at its end; in Schedule and Log dose they are a screen apart.
 - **Why it matters:** The person reads "Enter a name" and has to find where. A summary is there to take people to the field, by keyboard and screen reader above all.
 - **Fix:** Pass the id of each field to FormErrorSummary (its errors take a field, and it then draws a link). It comes with the kit's next release, which moves the focus to the first refused field (KIT-50), makes each link 44 px high (KIT-09) and gives the box its look (KIT-10); before that the summary takes the focus itself.
 - **Code:** ui/src/lib/components/DoseForm.svelte:54; ui/src/routes/(app)/medications/new/+page.svelte (summary); the other forms alike
 - **Same cause as:** KIT-50, KIT-09
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Add medication sheet, something else, refused](screens/medication-add-custom-refused/README.md), [Schedule sheet, refused](screens/schedule-refused/README.md), [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md), [Log dose from Timeline, refused in the sheet](screens/dose-log-refused-sheet/README.md), [Add weight sheet, refused](screens/weight-add-refused/README.md), [Turn on maintenance sheet, nothing typed](screens/maintenance-err-blank/README.md)
 
 ### GB-43
@@ -681,105 +717,115 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** With several medications the reader has to open the link to learn what it is about.
 - **Fix:** Show what the screen reader hears: "Metformin: add a half-life and a time to peak to see an estimate", with an outline button "Edit Metformin". Owner question: may this line, which level.md has without a name, start with the medication?
 - **Code:** ui/src/routes/(app)/level/+page.svelte:24-35
+- **Resolution:** Waits for the owner’s answer to question 10 in the summary.
 - **Screens:** [Estimated level, several medications](screens/level-several/README.md)
 
 ### GB-56
 
-**Sign-in and rate limit do not use the fixed sentences** · content · kit · **open**
+**Sign-in and rate limit do not use the fixed sentences** · content · kit · **fixed**
 
 - **Seen:** A wrong password answers "The username or password is not right"; the design fixes "Incorrect username or password". Too many attempts answers "Too many attempts, try again later"; the design says "try again in a minute".
 - **Why it matters:** "Later" leaves the person guessing whether to wait a minute or a day.
 - **Fix:** The kit exports them once and the screens, the generated pages and errors.ts use them, telling offline from a server that fails as savedAs does. Where nothing was being saved (Sign in, Revoke, Disable): "No connection. Try again when you're back online." and "Something went wrong on our side. Try again in a moment." Adds these two to DESIGN 8.2. In glpbuddy: exports and sheets that cannot open use the same two sentences (GB-02, GB-04).
 - **Code:** ui/packages/tenant-kit-server/src/errors.ts:13; go/scaffold/templates/ui/kit/ui/src/routes/login/+page.server.ts.tmpl:74; ui/packages/tenant-kit-ui/src/lib/screens/AccountScreen.svelte:52
 - **Same cause as:** KIT-11
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Sign in, wrong password](screens/login-refused/README.md), [Sign in, too many attempts (the answer made in the browser)](screens/login-err-limit/README.md)
 
 ### GB-57
 
-**Sign in clears the password when the service was the problem** · state · kit · **open**
+**Sign in clears the password when the service was the problem** · state · kit · **fixed**
 
 - **Seen:** With the service down the page says so and empties the password.
 - **Why it matters:** The person has to type it again for each try and may think that it was wrong.
 - **Fix:** LoginScreen takes keepPassword, which the generated page sets for every status but a wrong password.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/screens/LoginScreen.svelte; go/scaffold/templates/ui/kit/ui/src/routes/login/+page.svelte.tmpl
 - **Same cause as:** KIT-49
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Sign in, the API is down](screens/login-err-server/README.md)
 
 ### GB-58
 
-**A blank sign-in is refused by the browser's bubble** · consistency · kit · **open**
+**A blank sign-in is refused by the browser's bubble** · consistency · kit · **fixed**
 
 - **Seen:** Sign in with nothing typed shows the browser's own message, in the browser's language and look; the page itself does not change.
 - **Why it matters:** DESIGN 8.4: blank fields are refused on the field.
 - **Fix:** novalidate on the three forms, each blank field refused under itself ("Enter your username", "Enter your password", "Enter a name").
 - **Code:** ui/packages/tenant-kit-ui/src/lib/screens/LoginScreen.svelte; ui/packages/tenant-kit-ui/src/lib/screens/AccountScreen.svelte; go/scaffold/templates/ui/kit/ui/src/routes/(app)/account/tokens/new/+page.svelte.tmpl
 - **Same cause as:** KIT-48
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Sign in, nothing typed](screens/login-err-blank/README.md)
 
 ### GB-59
 
-**Add user tells one problem at a time, and the action changes its name** · usability · kit · **open**
+**Add user tells one problem at a time, and the action changes its name** · usability · kit · **fixed**
 
 - **Seen:** An empty form marks only the password; the blank username is not mentioned. The button on Users and the title say Add user, the button in the sheet Create user.
 - **Why it matters:** Each try finds the next mistake.
 - **Fix:** Check every field before sending, on the client and on the server; show every message and focus the first refused field, as PATTERNS P1 has it. One name each. "Add user" opens "Add user" and submits "Add user". "Create token" opens "Create token" and submits "Create token". "Reset password" submits "Reset password" (SetPasswordForm takes the label). Listed in the release notes as deliberate renames. The default label of SetPasswordForm stays "Set password", which is right under "Set your password"; only the Reset password page passes its own.
 - **Code:** go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.svelte.tmpl; go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.svelte.tmpl; ui/packages/tenant-kit-ui/src/lib/patterns/SetPasswordForm.svelte
 - **Same cause as:** KIT-22, KIT-12
+- **Resolution:** Fixed by tenant kit v1.7.0. glpbuddy has no page for access tokens, so that part does not apply.
 - **Screens:** [Add user sheet, refused](screens/admin-users-add-refused/README.md), [Add user sheet](screens/admin-users-add/README.md)
 
 ### GB-60
 
-**A username that is taken is refused at the top of the form** · state · kit · **open**
+**A username that is taken is refused at the top of the form** · state · kit · **fixed**
 
 - **Seen:** "That name is already taken" stands in a box above the fields; the username field is not marked.
 - **Why it matters:** The message is away from the field that has to change.
 - **Fix:** The three pages return the field with the message. "That username is already taken" under Username; the subject message under New subject; "Choose at least one scope" under the boxes of Scopes, in a new Fieldset component (legend, controls, hint and message, aria-describedby on the fieldset). An alert stays for what no field caused. A fieldset cannot take focus, so for Scopes the focus and the link of the summary go to its first checkbox. The package gets a NativeSelect in the same step, with the refused state of Input: COMPONENTS 2 leaves it to its first user, and all four tenants have styled one by hand, one of them without that state (happybabytracker HB-63).
 - **Code:** go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.server.ts.tmpl:62; tokens/new; relink
 - **Same cause as:** KIT-35
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Add user sheet, the username is taken](screens/users-err-duplicate/README.md)
 
 ### GB-61
 
-**Change password does not say which password is wrong** · content · kit · **open**
+**Change password does not say which password is wrong** · content · kit · **fixed**
 
 - **Seen:** "The current password is wrong, or the new one is not allowed" covers two problems, and the form gives no rule for the new password.
 - **Why it matters:** The person has to guess which of the two to change.
 - **Fix:** Show the hint and check the length first with passwordProblem, as Reset password does. The refusal left is then the current password: "The current password is wrong", at that field. The hint goes while the field has the message that says the same (KIT-43).
 - **Code:** ui/packages/tenant-kit-ui/src/lib/screens/AccountScreen.svelte; go/scaffold/templates/ui/kit/ui/src/routes/(app)/account/+page.server.ts.tmpl:76
 - **Same cause as:** KIT-36
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Account, the current password is wrong](screens/account-err-wrong/README.md)
 
 ### GB-62
 
-**The signed-in devices cannot be told apart** · usability · kit · **open**
+**The signed-in devices cannot be told apart** · usability · kit · **fixed**
 
 - **Seen:** Account lists each session as "Chrome on Linux, Last used 2026-12-23" with a Sign out button. The date is written as in a file and has no time, so sessions of one day are the same three lines. The number of rows comes from the test bench; the sameness does not. The list is the app's own (SessionsSection.svelte), because the kit has none yet.
 - **Why it matters:** Someone who wants to sign out a lost phone cannot find it.
 - **Fix:** A `DevicesSection` in the package, taken from happybabytracker, whose page spec fixes its words: the title "Signed-in devices"; "Each row is a device or browser where you’re signed in. Signing one out ends that session only."; a row per session with the device, the Badge "This device" with "Active now", or "Last active 3 hours ago" and Sign out; "Sign out all other devices", which opens a second step that names the number, says that this device stays signed in, and works without JavaScript; "No other devices are signed in."; the toasts "Signed out {device}" and "Signed out of all other devices". One line is added: the API moves last_seen_at only for a sliding session, so when it equals created_at the row says "Signed in 3 hours ago". When the list cannot be read the section says so and the rest of Account stays. A generated file exports it as an account section with its load and its two actions; the starter slots/account.ts lists it. An app adds one line; the two that have a list of their own replace it with that line, and for the others it stays their choice. In glpbuddy: the kit's section replaces lib/components/SessionsSection.svelte, its entry in lib/slots/account.ts and the route /sessions/revoke.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/patterns/ (new); go/scaffold/templates/ui/kit/ui/src/lib/devices-section.ts.tmpl (new); ui/tenant/ui/src/lib/slots/account.ts.tmpl; proto/tenantkit/identity/v1/session.proto:39,45
 - **Same cause as:** KIT-63
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Account](screens/account/README.md)
 
 ### GB-63
 
-**Titles stand at two heights, with a wide gap under them** · layout · kit · **open**
+**Titles stand at two heights, with a wide gap under them** · layout · kit · **fixed**
 
 - **Seen:** The title starts at 64 px on Home and Insights and at 75 px on Weight and Medications, where a button is beside it. From the title to the first card there are 42 px; the cards are 18 px apart. From 768 px an empty row stands above the title.
 - **Why it matters:** The title moves up and down from page to page, and a phone loses a card line on each.
 - **Fix:** Draw the header row from 768 px only when it has something in it (a header or actions snippet). Title and action share a row, centred on each other; the description goes under both, over the full width. The action drops below only when the two do not fit on one line (Access tokens at 360 px). The header gives 18 px to what follows, once: screens add no gap of their own. With a rule: 18 px above it and 18 px below.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/app-shell/app-shell.svelte:158; ui/packages/tenant-kit-ui/src/lib/components/page-header/page-header.svelte; ui/packages/tenant-kit-ui/src/lib/components/page-header/page-header.svelte
 - **Same cause as:** KIT-14, KIT-15, KIT-16
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Home](screens/home/README.md), [Weight](screens/weight/README.md), [Medications](screens/medications/README.md), [Insights](screens/insights/README.md), [Timeline](screens/timeline/README.md)
 
 ### GB-64
 
-**The title of a sheet and its Close button are not on one line** · visual · kit · **open**
+**The title of a sheet and its Close button are not on one line** · visual · kit · **fixed**
 
 - **Seen:** In every sheet the title is centred 20 px lower than the ✕ beside it.
 - **Why it matters:** It is the first line of every sheet, and it looks misaligned.
 - **Fix:** Close is centred on the 48 px header block: level with a one-line title, and between the lines of a title with a second line.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/sheet/sheet-content.svelte
 - **Same cause as:** KIT-13
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Log dose sheet](screens/dose-log/README.md), [Add weight sheet](screens/weight-add/README.md), [More sheet](screens/more-sheet/README.md), [Schedule sheet](screens/schedule-edit/README.md), [Log side effect sheet](screens/side-effect-log/README.md), [Add protein sheet](screens/intake-add/README.md), [Turn on maintenance sheet](screens/maintenance-on/README.md)
 
 ### GB-65
@@ -791,17 +837,19 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Fix:** In the slot Home stays for everyone, and for an administrator without the member role Users is marked primary, so the bar holds Home, Users and More. The kit changes only what a new app starts with (KIT-24). Owner question: may an administrator keep Home in the navigation, against spec 5.1, and have Users as a tab?
 - **Code:** ui/src/lib/slots/Layout.svelte (own, shown); ui/src/lib/nav.ts
 - **Same cause as:** KIT-24
+- **Resolution:** Waits for the owner’s answer to question 4 in the summary.
 - **Screens:** [Home, an account that manages people](screens/home-manager/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Users](screens/admin-users/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Erase a record](screens/manage-erase/README.md) (phone-360-light, phone-390-light, phone-390-dark), [An administrator without a record opens Weight](screens/no-access-record/README.md) (phone-390-light, phone-390-dark), [More sheet, an administrator without a record](screens/more-sheet-admin/README.md)
 
 ### GB-66
 
-**Roles draws cards inside a table** · layout · kit · **open**
+**Roles draws cards inside a table** · layout · kit · **fixed**
 
 - **Seen:** Each role is a bordered card in a table cell, so the lines double and the names do not line up.
 - **Why it matters:** Two frames for one short list.
 - **Fix:** One card with a row per role, as on Users (KIT-01): each row is a native disclosure whose summary is the name (15/600) with the count as a muted note, and the permissions are inside.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/screens/RolesScreen.svelte
 - **Same cause as:** KIT-19
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Roles](screens/admin-roles/README.md)
 
 ### GB-72
@@ -812,6 +860,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** Only the unit tells them apart. With two medications in mg nothing does.
 - **Fix:** With several medications each line starts with the name, after its number if GB-09 is built, and the lines follow the dates. Owner question: may the lines under Planned start with the medication's name when there are several?
 - **Code:** ui/src/lib/server/levels.ts (curveView); ui/src/routes/(app)/level/+page.svelte (Planned)
+- **Resolution:** Waits for the owner’s answer to question 10 in the summary.
 - **Screens:** [Estimated level, several medications](screens/level-several/README.md)
 
 ### GB-73
@@ -822,6 +871,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** Reminders stop, silently, and a dose is missed.
 - **Fix:** A line beside the button, before and after the change: "After a new topic, subscribe to it in the ntfy app. The old one gets no more reminders." The actions of this page answer with a redirect, as the record forms do. Owner question: may Notifications say this beside New topic?
 - **Code:** ui/src/routes/(app)/notifications/+page.svelte:142; ui/src/routes/(app)/notifications/+page.server.ts (ntfy_new)
+- **Resolution:** Waits for the owner’s answer to question 9 in the summary.
 - **Screens:** [Toast: New topic made](screens/ntfy-toast-topic/README.md), [Notifications, ntfy on](screens/notifications-ntfy/README.md)
 
 ### GB-74
@@ -848,124 +898,146 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-79
 
-**The error summary is drawn unlike the design** · consistency · kit · **open**
+**The error summary is drawn unlike the design** · consistency · kit · **fixed**
 
 - **Seen:** A red box with red text stands above the fields. The design's alert has a black edge and black text. The words are right: glpbuddy passes "Check the fields with a message." itself.
 - **Why it matters:** Red is the only colour of the app, and one refusal looks more serious than another.
 - **Fix:** Default title "Check the fields with a message." and the Alert look; only the field messages stay --destructive.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/form-error-summary/form-error-summary.svelte
 - **Same cause as:** KIT-10
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md), [Log dose from Home, refused: the sheet is gone](screens/dose-log-refused/README.md), [Log dose from Timeline, refused in the sheet](screens/dose-log-refused-sheet/README.md), [Late or early question sheet, refused](screens/dose-question-refused/README.md), [Add water sheet, refused](screens/intake-add-refused/README.md), [Turn on maintenance sheet, nothing typed](screens/maintenance-err-blank/README.md), [Add medication sheet, something else, refused](screens/medication-add-custom-refused/README.md), [Add medication sheet, nothing chosen](screens/medication-err-none/README.md), [Question sheet, answered elsewhere in the meantime](screens/question-err-lapsed/README.md), [Schedule sheet, refused](screens/schedule-refused/README.md), [Log side effect sheet, refused](screens/side-effect-log-refused/README.md), [Add weight sheet, refused](screens/weight-add-refused/README.md), [Add weight sheet, a date before 2000](screens/weight-err-early/README.md), [Add weight sheet, a weight out of range](screens/weight-err-range/README.md)
 
 ### GB-80
 
-**A user with no role shows an empty cell** · content · kit · **open**
+**A user with no role shows an empty cell** · content · kit · **fixed**
 
 - **Seen:** alexandra.montgomery has nothing under Roles, while Active is repeated on every row.
 - **Why it matters:** It is the account whose Home says something untrue (GB-05), and the list does not show that a role is missing.
 - **Fix:** Say "No roles", and show a badge only for Disabled.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte
 - **Same cause as:** KIT-17
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Users](screens/admin-users/README.md)
 
 ### GB-81
 
-**The names of groups are grey beside bold field names** · consistency · kit · **open**
+**The names of groups are grey beside bold field names** · consistency · kit · **fixed**
 
 - **Seen:** On Log dose "Site" and "When" are grey and light, "Amount", "Date" and "Note" black and bold.
 - **Why it matters:** The name of a group looks less important than the name of a field inside it.
 - **Fix:** The Fieldset of KIT-35 draws every group's legend in the label style; RadioGroup uses it. ThemeSheet hides its legend, which repeats the title. Changes COMPONENTS section 3. In glpbuddy: "When", "What did you feel?", "Include", "Show" and "Counts as" are written by the app and take the same Fieldset.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/radio-group/radio-group.svelte
 - **Same cause as:** KIT-20
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Log dose sheet](screens/dose-log/README.md), [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md), [Edit dose sheet](screens/dose-edit/README.md), [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md), [Add weight sheet](screens/weight-add/README.md), [Log side effect sheet](screens/side-effect-log/README.md), [Export](screens/export/README.md), [Timeline](screens/timeline/README.md)
 
 ### GB-82
 
-**Reset password lays its buttons out unlike other sheets** · consistency · kit · **open**
+**Reset password lays its buttons out unlike other sheets** · consistency · kit · **fixed**
 
 - **Seen:** Set password stands over Cancel, both over the whole width. In every other sheet the two stand side by side.
 - **Why it matters:** The same step looks different in one sheet.
 - **Fix:** SetPasswordForm takes the footer (submit label, cancel) and uses the shared FormActions.
 - **Code:** go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/[id]/password/+page.svelte.tmpl
 - **Same cause as:** KIT-21
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Reset password sheet](screens/admin-users-password/README.md), [Reset password sheet, too short](screens/users-err-password/README.md)
 
 ### GB-84
 
-**The current tab is marked by colour alone, and More never** · accessibility · kit · **open**
+**The current tab is marked by colour alone, and More never** · accessibility · kit · **fixed**
 
 - **Seen:** On Home, Timeline and Insights the word of the current tab is black and the others are grey. On the other eleven pages no tab is marked.
 - **Why it matters:** Most pages of this app are in More, so on a phone nothing says where one is but the title.
 - **Fix:** The icon of the current tab sits in a pill with the selected look of KIT-04 (56 by 28 px, --accent, 1 px --primary). More is marked in the same way when the current entry is in its sheet, and gets aria-current="true"; its name stays "More". Changes the current item of DESIGN 3.1 and the Tab bar row of COMPONENTS 10.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/app-shell/app-shell.svelte:187
 - **Same cause as:** KIT-31
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Home](screens/home/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Timeline](screens/timeline/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Insights](screens/insights/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Weight](screens/weight/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Medications](screens/medications/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Estimated level](screens/level/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Profile](screens/profile/README.md) (phone-360-light, phone-390-light, phone-390-dark)
 
 ### GB-85
 
-**One thing has several names** · content · kit · **open**
+**One thing has several names** · content · kit · **fixed**
 
 - **Seen:** The button on the sign-in page says "Sign in with SSO"; Users and Account say "single sign-on". The second password field is "Repeat the password" in one form and "Repeat the new password" in another.
 - **Why it matters:** A person who is told to use single sign-on looks for those words.
 - **Fix:** "Repeat the password" where there is one password, "Repeat the new password" where there is a current one. "Sign in with single sign-on" on the sign-in button.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/patterns/SetPasswordForm.svelte; ui/packages/tenant-kit-ui/src/lib/screens/LoginScreen.svelte:75
 - **Same cause as:** KIT-37
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Sign in](screens/login/README.md), [Reset password sheet](screens/admin-users-password/README.md), [Add user sheet](screens/admin-users-add/README.md)
 
 ### GB-86
 
-**A failed save on a page is told in a toast that leaves** · state · kit · **open**
+**A failed save on a page is told in a toast that leaves** · state · kit · **fixed**
 
 - **Seen:** Add weight as a page, with the service down: the values stay and a toast says that nothing was saved. After 6 s it is gone and the form looks as if all were well.
 - **Why it matters:** Whoever looks up a moment later sees a filled form and no message.
 - **Fix:** FormFrame, as a page, registers itself the way FormSheet does and shows the same alert above the form, "Couldn't save." and the reason; the submit button is the retry, and the alert goes at the next submit. That is what PATTERNS P1 has for the page. A failure that has a place on the page is said there (KIT-33 for Disable); only a failed Undo has none, and it moves to toast.failure, whose "Try again" posts the Undo again. DESIGN 4.3 gets that wording in place of "only when no sheet is open". When a sheet over such a page closes, the page is registered again: registerSheet holds one value today and lets it go with the sheet. In glpbuddy: the pages without FormFrame are GB-02.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/patterns/drawer.ts:182; ui/packages/tenant-kit-ui/src/lib/patterns/drawer.ts (registerSheet)
 - **Same cause as:** KIT-38
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Toast: a failed save on the full-page form, the API is down](screens/weight-toast-failed/README.md)
 
 ### GB-87
 
-**A field says its rule twice when it is broken** · content · kit · **open**
+**A field says its rule twice when it is broken** · content · kit · **fixed**
 
 - **Seen:** "At least 16 characters" stands under the password and, below it, "Use at least 16 characters".
 - **Why it matters:** Two lines for one rule, and the grey one reads as if it were still to come.
 - **Fix:** The kit's password fields leave their hint out while the field has the message that says the same rule: in SetPasswordForm, in Add user, and in Change password once it has the hint of KIT-36. Field itself stays as it is, with both lines: elsewhere the hint says something that the message does not, such as a unit or a time zone (glpbuddy), and must stay while a person corrects the value. The date of the sample loses its hint with KIT-44.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/patterns/SetPasswordForm.svelte:63; go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.svelte.tmpl:72
 - **Same cause as:** KIT-43
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Reset password sheet, too short](screens/users-err-password/README.md), [Add user sheet, refused](screens/admin-users-add-refused/README.md)
 
 ### GB-88
 
-**Buttons change sides between dialogs and sheets** · consistency · kit · **open**
+**Buttons change sides between dialogs and sheets** · consistency · kit · **fixed**
 
 - **Seen:** From 768 px the question Unlink has Cancel on the left and Unlink on the right. The sheets have their action on the left and Cancel on the right.
 - **Why it matters:** The place that cancels in one confirms in the other.
 - **Fix:** The action first and Cancel second everywhere, in the source order too, as PATTERNS P2 lists them. The component puts the focus on Cancel when a destructive dialog opens; today it is on the dialog's box.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/alert-dialog/alert-dialog-footer.svelte:16; ui/packages/tenant-kit-ui/src/lib/components/dialog/dialog-footer.svelte:16
 - **Same cause as:** KIT-45
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Unlink single sign-on dialog](screens/admin-users-unlink/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light)
 
 ### GB-89
 
-**Words from the code on people's screens** · content · kit · **open**
+**Words from the code on people's screens** · content · kit · **fixed**
 
 - **Seen:** "New subject" and "their sso-sub" in Change single sign-on; "defined in code" and names such as "tenantkit_users:manage" on Roles.
 - **Why it matters:** The administrator of a household app does not know these words.
 - **Fix:** "The id your sign-in provider gives this person (its sso-sub claim)" keeps the term an administrator needs to look up. Roles: "Roles come with the app and cannot be changed here." Scopes keep their code, because a script needs it; a sentence beside it waits for KIT-32.
 - **Code:** go/scaffold/templates/ui-sso/kit/ui/src/routes/(app)/admin/users/[id]/relink/+page.svelte.tmpl; ui/packages/tenant-kit-ui/src/lib/screens/RolesScreen.svelte
 - **Same cause as:** KIT-46
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Change single sign-on sheet](screens/admin-users-relink/README.md), [Roles](screens/admin-roles/README.md)
 
 ### GB-90
 
-**The kit's refused forms have no summary** · state · kit · **open**
+**The kit's refused forms have no summary** · state · kit · **fixed**
 
 - **Seen:** Add user, Reset password and Change password show a message at the field and nothing above the form, while the app's own forms start with "Check the fields with a message."
 - **Why it matters:** The same refusal is told in two ways within one app.
 - **Fix:** FormErrorSummary above the fields of the kit's form pages and of Change password, with the wording and look of KIT-10. Focus goes to the first refused field (PATTERNS P1): the summary takes it only when none of its errors names a field, and role="alert" announces it either way. COMPONENTS 2 ("that takes focus") changes with it. The fields of these forms get an id, which the summary links to. A new refusal clears an older "Couldn't save" alert, in FormSheet and FormFrame. The summary itself moves the focus, to the first field that its errors name, so a form that uses it gets this without code of its own.
 - **Code:** go/scaffold/templates/ui-local/kit/ui/src/routes/(app)/admin/users/new/+page.svelte.tmpl; ui/packages/tenant-kit-ui/src/lib/patterns/SetPasswordForm.svelte; ui/packages/tenant-kit-ui/src/lib/screens/AccountScreen.svelte; ui/packages/tenant-kit-ui/src/lib/components/form-error-summary/form-error-summary.svelte
 - **Same cause as:** KIT-50
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Add user sheet, refused](screens/admin-users-add-refused/README.md), [Reset password sheet, too short](screens/users-err-password/README.md), [Account, the two new passwords differ](screens/account-err-mismatch/README.md)
+
+### GB-92
+
+**The text in the charts shrinks on a narrow phone and with large text** · accessibility · this repository · **fixed**
+
+- **Seen:** The labels are part of the drawing, which is as wide as its card. The design allows 11 px for the numbers of an axis and 12 px for all other text. Measured, smallest number / smallest other text: 10.2 / 11.2 px at 360 px, 8.9 / 9.7 px at 320 px. With 200 % text the card gets narrower and the chart's text smaller: 9.2 / 10.1 px at 390 px.
+- **Why it matters:** A person who needs larger text gets smaller text here.
+- **Fix:** The drawing uses the card's side padding too where the card has less room than the drawing needs.
+- **Code:** ui/src/lib/chart.ts; ui/src/lib/components/LevelChart.svelte; ui/src/lib/components/WeightChart.svelte
+- **Resolution:** Built. Now 11.2 / 12.2 px at 360 px, and 11.1 / 12.1 px at 390 px with 200 % text. Still a little below the rule: 9.8 / 10.7 px at 320 px, 10.1 / 11.0 px at 360 px with 200 % text, and 8.7 / 9.4 px at 768 px with 200 % text. "Chart data" holds every number at full size there. Found after the audit, while its fixes were checked.
+- **Screens:** [Home](screens/home/README.md) (phone-360-light, reflow-320-light), [Home, several medications, a dose due and a question](screens/home-busy/README.md) (phone-360-light, reflow-320-light), [Home, a medication without a schedule](screens/home-no-schedule/README.md) (phone-360-light, reflow-320-light), [Estimated level](screens/level/README.md) (phone-360-light, reflow-320-light), [Estimated level, several medications](screens/level-several/README.md) (phone-360-light, reflow-320-light), [Estimated level, three months with side effects](screens/level-side-effects/README.md) (phone-360-light, reflow-320-light), [Weight](screens/weight/README.md) (phone-360-light, reflow-320-light), [Weight, chart data open](screens/weight-data/README.md) (phone-360-light, reflow-320-light), [Weight, six months](screens/weight-six-months/README.md) (phone-360-light, reflow-320-light), [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md) (phone-360-light, reflow-320-light), [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md) (phone-360-light, reflow-320-light)
 
 ## Polish
 
@@ -999,6 +1071,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** It reads like a gap in the data.
 - **Fix:** "the same day as a dose of Wegovy". It says nothing about a cause, as rule 7 asks. Owner question: may both pages say "the same day as a dose of …" for 0 days?
 - **Code:** ui/src/routes/(app)/side-effects/+page.svelte and ui/src/routes/(app)/level/+page.svelte (the "after" words)
+- **Resolution:** Waits for the owner’s answer to question 7 in the summary.
 - **Screens:** [Side effects](screens/side-effects/README.md), [Side effects, all](screens/side-effects-all/README.md), [Estimated level, three months with side effects](screens/level-side-effects/README.md)
 
 ### GB-47
@@ -1025,24 +1098,26 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-67
 
-**Toasts differ in height and in their full stop** · consistency · kit · **open**
+**Toasts differ in height and in their full stop** · consistency · kit · **fixed**
 
 - **Seen:** The app's toasts are 33 px high and end without a full stop ("Dose saved"); "drew disabled.", with Undo, is 56 px high and ends with one.
 - **Why it matters:** Two styles for one element.
 - **Fix:** A toast of one phrase has no full stop; the fixed failure sentences keep theirs. One minimum height, 48 px. One toast at a time: the package exports a toast that clears the one before, which the kit's own code does by hand and two tenants forget.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte; ui/packages/tenant-kit-ui/src/lib/components/toaster/toaster.svelte
 - **Same cause as:** KIT-40
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Toast: a user disabled, with Undo](screens/users-toast-disabled/README.md), [Toast: after Undo](screens/users-toast-undone/README.md), [Toast: Dose saved](screens/dose-toast-saved/README.md)
 
 ### GB-68
 
-**From 768 px a toast is centred on the window, not on the page** · layout · kit · **open**
+**From 768 px a toast is centred on the window, not on the page** · layout · kit · **fixed**
 
 - **Seen:** At 768 px the toast runs from about 206 to 562 px and lies across the border of the side navigation, which ends at 225 px.
 - **Why it matters:** It belongs to the page, and at this width it looks misplaced.
 - **Fix:** From 768 px the toaster is moved by half the width of the side navigation, to the middle of the main column. svelte-sonner fixes `left: 50%` above 600 px and ignores the offset there, so the shell sets it in CSS on the container. While a sheet or a dialog is open, with `bare` (KIT-58) and on a phone it stays in the middle of the window, where the sheet is. COMPONENTS 8 says so.
 - **Code:** ui/packages/tenant-kit-ui/src/lib/components/toaster; app-shell/app-shell.svelte; ui/design-system/COMPONENTS.md 8
 - **Same cause as:** KIT-62
+- **Resolution:** Fixed by tenant kit v1.7.0.
 - **Screens:** [Toast: Dose saved](screens/dose-toast-saved/README.md) (tablet-768-light), [Toast: Schedule saved](screens/schedule-toast-saved/README.md) (tablet-768-light), [Toast: Medication archived](screens/medication-toast-archived/README.md) (tablet-768-light), [Toast: Weight saved](screens/weight-toast-saved/README.md) (tablet-768-light), [Toast: Protein added](screens/intake-toast-added/README.md) (tablet-768-light)
 
 ### GB-76
@@ -1080,13 +1155,14 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-83
 
-**Home spends a line on "Signed in as", and an administrator's Home says the app's name twice** · redundancy · this repository · **open**
+**Home spends a line on "Signed in as", and an administrator's Home says the app's name twice** · redundancy · this repository · **fixed**
 
 - **Seen:** Under the title every Home says "Signed in as riley", which Account says too. For an administrator and for an account without a role the title is "glpbuddy", under the same word in the bar.
 - **Why it matters:** On a phone the line takes the place of the next dose; for the one person of a phone it says nothing new.
 - **Fix:** The page is the app's own. Its title is "Home" for everyone, and the line goes with the kit's release that takes it out of the generated tests, which welcome.md names as the reason for it. Welcome keeps it: there a new person checks the account.
 - **Code:** ui/src/routes/(app)/+page.svelte:14,19,46
 - **Same cause as:** KIT-23
+- **Resolution:** Built with tenant kit v1.7.0.
 - **Screens:** [Home](screens/home/README.md), [Home, what the first screen holds](screens/home-first-view/README.md), [Home, several medications, a dose due and a question](screens/home-busy/README.md), [Home, an account that manages people](screens/home-manager/README.md), [Home, an account with no role](screens/home-no-role/README.md)
 
 ### GB-91
@@ -1107,27 +1183,27 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 |---|---|---|---|---|---|---|
 | [Sign in](screens/login/README.md) | `/login` | 10 | 0 | 0 | 1 | 0 |
 | [Sign in, wrong password](screens/login-refused/README.md) | `/login` | 10 | 0 | 0 | 1 | 0 |
-| [Sign in, nothing typed](screens/login-err-blank/README.md) | `/login` | 4 | 0 | 0 | 1 | 0 |
-| [Sign in, too many attempts (the answer made in the browser)](screens/login-err-limit/README.md) | `/login` | 4 | 0 | 0 | 1 | 0 |
-| [Sign in, the API is down](screens/login-err-server/README.md) | `/login` | 4 | 0 | 0 | 1 | 0 |
-| [Unknown page, signed in](screens/not-found/README.md) | `/no-such-page` | 10 | 0 | 1 | 0 | 0 |
+| [Sign in, nothing typed](screens/login-err-blank/README.md) | `/login` | 5 | 0 | 0 | 1 | 0 |
+| [Sign in, too many attempts (the answer made in the browser)](screens/login-err-limit/README.md) | `/login` | 5 | 0 | 0 | 1 | 0 |
+| [Sign in, the API is down](screens/login-err-server/README.md) | `/login` | 5 | 0 | 0 | 1 | 0 |
+| [Unknown page, signed in](screens/not-found/README.md) | `/no-such-page` | 12 | 0 | 1 | 0 | 0 |
 | [An entry that does not exist](screens/entry-not-found/README.md) | `/weight/no-such-entry` | 10 | 0 | 1 | 0 | 0 |
-| [A medication that does not exist](screens/medication-err-not-found/README.md) | `/medications/no-such-medication` | 4 | 0 | 1 | 0 | 0 |
-| [A member opens the users page](screens/no-access-admin/README.md) | `/admin/users` | 4 | 0 | 1 | 0 | 0 |
-| [An administrator without a record opens Weight](screens/no-access-record/README.md) | `/` | 4 | 0 | 0 | 1 | 0 |
-| [An account with no role opens Timeline](screens/no-access-role/README.md) | `/` | 4 | 0 | 1 | 0 | 0 |
+| [A medication that does not exist](screens/medication-err-not-found/README.md) | `/medications/no-such-medication` | 5 | 0 | 1 | 0 | 0 |
+| [A member opens the users page](screens/no-access-admin/README.md) | `/admin/users` | 5 | 0 | 1 | 0 | 0 |
+| [An administrator without a record opens Weight](screens/no-access-record/README.md) | `/` | 5 | 0 | 0 | 1 | 0 |
+| [An account with no role opens Timeline](screens/no-access-role/README.md) | `/` | 5 | 0 | 1 | 0 | 0 |
 | [The API cannot be reached](screens/api-down/README.md) | `/` | 10 | 0 | 1 | 0 | 0 |
-| [Home, loaded while the API is down](screens/load-err-home/README.md) | `/` | 4 | 0 | 1 | 0 | 0 |
-| [Timeline, opened from the menu while the API is down](screens/nav-err-timeline/README.md) | `/timeline` | 4 | 0 | 1 | 0 | 0 |
-| [Account](screens/account/README.md) | `/account` | 10 | 0 | 1 | 1 | 0 |
-| [Account, the two new passwords differ](screens/account-err-mismatch/README.md) | `/account` | 4 | 0 | 0 | 1 | 0 |
-| [Account, the current password is wrong](screens/account-err-wrong/README.md) | `/account` | 4 | 0 | 0 | 1 | 0 |
-| [More sheet](screens/more-sheet/README.md) | `/account` | 5 | 0 | 2 | 2 | 0 |
+| [Home, loaded while the API is down](screens/load-err-home/README.md) | `/` | 5 | 0 | 1 | 0 | 0 |
+| [Timeline, opened from the menu while the API is down](screens/nav-err-timeline/README.md) | `/timeline` | 5 | 0 | 1 | 0 | 0 |
+| [Account](screens/account/README.md) | `/account` | 12 | 0 | 1 | 1 | 0 |
+| [Account, the two new passwords differ](screens/account-err-mismatch/README.md) | `/account` | 5 | 0 | 0 | 1 | 0 |
+| [Account, the current password is wrong](screens/account-err-wrong/README.md) | `/account` | 5 | 0 | 0 | 1 | 0 |
+| [More sheet](screens/more-sheet/README.md) | `/account` | 6 | 0 | 2 | 2 | 0 |
 | [More sheet, a person with both roles](screens/more-sheet-both/README.md) | `/` | 5 | 0 | 2 | 1 | 0 |
 | [More sheet, an administrator without a record](screens/more-sheet-admin/README.md) | `/` | 4 | 0 | 1 | 1 | 0 |
-| [Side navigation, a person with both roles](screens/side-nav-both/README.md) | `/sites` | 10 | 0 | 1 | 1 | 0 |
+| [Side navigation, a person with both roles](screens/side-nav-both/README.md) | `/sites` | 12 | 0 | 1 | 1 | 0 |
 | [Change theme sheet](screens/theme-sheet/README.md) | `/account` | 10 | 0 | 0 | 0 | 0 |
-| [Users](screens/admin-users/README.md) | `/admin/users` | 10 | 1 | 2 | 2 | 0 |
+| [Users](screens/admin-users/README.md) | `/admin/users` | 12 | 1 | 2 | 2 | 0 |
 | [Add user sheet](screens/admin-users-add/README.md) | `/admin/users/new` | 10 | 0 | 0 | 2 | 1 |
 | [Add user, as a page (no-JS route)](screens/admin-users-add-page/README.md) | `/admin/users/new` | 10 | 0 | 0 | 0 | 0 |
 | [Add user sheet, refused](screens/admin-users-add-refused/README.md) | `/admin/users/new` | 10 | 0 | 0 | 3 | 0 |
@@ -1135,81 +1211,81 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Reset password sheet](screens/admin-users-password/README.md) | `/admin/users/[id]/password` | 10 | 0 | 0 | 2 | 0 |
 | [Change single sign-on sheet](screens/admin-users-relink/README.md) | `/admin/users/[id]/relink` | 10 | 0 | 1 | 1 | 0 |
 | [Unlink single sign-on dialog](screens/admin-users-unlink/README.md) | `/admin/users` | 10 | 0 | 0 | 1 | 0 |
-| [Roles](screens/admin-roles/README.md) | `/admin/roles` | 10 | 0 | 1 | 2 | 0 |
-| [Add user sheet, the username is taken](screens/users-err-duplicate/README.md) | `/admin/users/new` | 4 | 0 | 0 | 1 | 0 |
-| [Reset password sheet, too short](screens/users-err-password/README.md) | `/admin/users/[id]/password` | 4 | 0 | 0 | 3 | 0 |
-| [Users, the last administrator cannot be disabled](screens/users-err-last-admin/README.md) | `/admin/users` | 4 | 1 | 0 | 0 | 0 |
-| [Toast: a user disabled, with Undo](screens/users-toast-disabled/README.md) | `/admin/users` | 4 | 1 | 0 | 0 | 1 |
-| [Toast: after Undo](screens/users-toast-undone/README.md) | `/admin/users` | 4 | 1 | 0 | 0 | 1 |
-| [Toast: User added](screens/users-toast-added/README.md) | `/admin/users` | 4 | 1 | 0 | 0 | 0 |
-| [Toast: Password reset](screens/users-toast-password/README.md) | `/admin/users` | 4 | 1 | 0 | 0 | 0 |
-| [Home](screens/home/README.md) | `/` | 10 | 0 | 4 | 5 | 1 |
+| [Roles](screens/admin-roles/README.md) | `/admin/roles` | 12 | 0 | 1 | 2 | 0 |
+| [Add user sheet, the username is taken](screens/users-err-duplicate/README.md) | `/admin/users/new` | 5 | 0 | 0 | 1 | 0 |
+| [Reset password sheet, too short](screens/users-err-password/README.md) | `/admin/users/[id]/password` | 5 | 0 | 0 | 3 | 0 |
+| [Users, the last administrator cannot be disabled](screens/users-err-last-admin/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 0 |
+| [Toast: a user disabled, with Undo](screens/users-toast-disabled/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 1 |
+| [Toast: after Undo](screens/users-toast-undone/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 1 |
+| [Toast: User added](screens/users-toast-added/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 0 |
+| [Toast: Password reset](screens/users-toast-password/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 0 |
+| [Home](screens/home/README.md) | `/` | 12 | 0 | 4 | 6 | 1 |
 | [Home, what the first screen holds](screens/home-first-view/README.md) | `/` | 10 | 0 | 1 | 0 | 1 |
-| [Home, several medications, a dose due and a question](screens/home-busy/README.md) | `/` | 10 | 0 | 2 | 2 | 1 |
+| [Home, several medications, a dose due and a question](screens/home-busy/README.md) | `/` | 10 | 0 | 2 | 3 | 1 |
 | [Home, first sign-in: the welcome form](screens/home-welcome/README.md) | `/` | 10 | 0 | 0 | 2 | 0 |
 | [Home, welcome form refused](screens/home-welcome-refused/README.md) | `/` | 10 | 0 | 0 | 2 | 0 |
-| [Home, no medication yet](screens/home-no-medication/README.md) | `/` | 10 | 0 | 1 | 0 | 0 |
-| [Home, a medication without a schedule](screens/home-no-schedule/README.md) | `/` | 10 | 0 | 2 | 0 | 0 |
-| [Home, an account that manages people](screens/home-manager/README.md) | `/` | 10 | 0 | 0 | 1 | 1 |
+| [Home, no medication yet](screens/home-no-medication/README.md) | `/` | 12 | 0 | 1 | 0 | 0 |
+| [Home, a medication without a schedule](screens/home-no-schedule/README.md) | `/` | 12 | 0 | 2 | 1 | 0 |
+| [Home, an account that manages people](screens/home-manager/README.md) | `/` | 12 | 0 | 0 | 1 | 1 |
 | [Home, an account with no role](screens/home-no-role/README.md) | `/` | 10 | 0 | 1 | 0 | 1 |
-| [Timeline](screens/timeline/README.md) | `/timeline` | 10 | 0 | 3 | 5 | 1 |
+| [Timeline](screens/timeline/README.md) | `/timeline` | 12 | 0 | 3 | 5 | 1 |
 | [Timeline, what the first screen holds](screens/timeline-first-view/README.md) | `/timeline` | 10 | 0 | 0 | 1 | 0 |
-| [Timeline, custom range](screens/timeline-custom/README.md) | `/timeline?range=custom&from=2026-12-03&to=2026-12-09` | 10 | 0 | 0 | 1 | 0 |
+| [Timeline, custom range](screens/timeline-custom/README.md) | `/timeline?range=custom&from=2026-12-03&to=2026-12-09` | 12 | 0 | 0 | 1 | 0 |
 | [Timeline, nothing in the range](screens/timeline-nothing/README.md) | `/timeline?range=custom&from=2020-01-01&to=2020-01-05` | 10 | 0 | 0 | 0 | 0 |
-| [Timeline, nothing logged yet](screens/timeline-empty/README.md) | `/timeline` | 10 | 0 | 0 | 2 | 0 |
-| [Log dose sheet](screens/dose-log/README.md) | `/doses/new?medication=[id]` | 11 | 0 | 3 | 4 | 0 |
+| [Timeline, nothing logged yet](screens/timeline-empty/README.md) | `/timeline` | 12 | 0 | 0 | 2 | 0 |
+| [Log dose sheet](screens/dose-log/README.md) | `/doses/new?medication=[id]` | 13 | 0 | 3 | 4 | 0 |
 | [Log dose sheet, scrolled to Save](screens/dose-log-end/README.md) | `/doses/new?medication=[id]` | 11 | 1 | 1 | 0 | 0 |
-| [Log dose from Home, refused: the sheet is gone](screens/dose-log-refused/README.md) | `/doses/new` | 10 | 0 | 1 | 1 | 0 |
+| [Log dose from Home, refused: the sheet is gone](screens/dose-log-refused/README.md) | `/doses/new` | 12 | 0 | 1 | 1 | 0 |
 | [Log dose from Timeline, refused in the sheet](screens/dose-log-refused-sheet/README.md) | `/doses/new` | 11 | 0 | 1 | 3 | 0 |
-| [Log dose sheet, several medications](screens/dose-log-several/README.md) | `/doses/new` | 11 | 0 | 3 | 0 | 0 |
-| [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md) | `/doses/new` | 10 | 1 | 3 | 3 | 0 |
+| [Log dose sheet, several medications](screens/dose-log-several/README.md) | `/doses/new` | 13 | 0 | 3 | 0 | 0 |
+| [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md) | `/doses/new` | 12 | 1 | 3 | 3 | 0 |
 | [Edit dose sheet](screens/dose-edit/README.md) | `/doses/[id]` | 11 | 1 | 2 | 3 | 0 |
 | [Edit dose sheet, delete confirm](screens/dose-edit-delete/README.md) | `/doses/[id]` | 11 | 0 | 0 | 0 | 0 |
 | [Skip this dose sheet](screens/dose-skip/README.md) | `/medications/[id]/schedule/occurrences/[id]/skip` | 10 | 0 | 0 | 1 | 0 |
 | [Late or early question sheet](screens/dose-question/README.md) | `/doses/[id]/question` | 10 | 0 | 0 | 0 | 0 |
 | [Late or early question sheet, refused](screens/dose-question-refused/README.md) | `/doses/[id]/question` | 10 | 0 | 0 | 1 | 0 |
-| [Question sheet, answered elsewhere in the meantime](screens/question-err-lapsed/README.md) | `/doses/[id]/question` | 4 | 0 | 0 | 2 | 0 |
-| [Skip sheet, the dose is no longer due](screens/skip-err-gone/README.md) | `/medications/[id]/schedule/occurrences/[id]/skip` | 4 | 0 | 0 | 2 | 1 |
+| [Question sheet, answered elsewhere in the meantime](screens/question-err-lapsed/README.md) | `/doses/[id]/question` | 5 | 0 | 0 | 2 | 0 |
+| [Skip sheet, the dose is no longer due](screens/skip-err-gone/README.md) | `/medications/[id]/schedule/occurrences/[id]/skip` | 5 | 0 | 0 | 2 | 1 |
 | [Home after logging a dose, with the toast](screens/dose-logged-toast/README.md) | `/` | 10 | 0 | 2 | 1 | 0 |
-| [Toast: Dose saved](screens/dose-toast-saved/README.md) | `/timeline` | 4 | 0 | 0 | 0 | 2 |
-| [Toast: Dose deleted](screens/dose-toast-deleted/README.md) | `/timeline` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Dose skipped](screens/dose-toast-skipped/README.md) | `/` | 4 | 0 | 1 | 2 | 0 |
-| [Toast: Answer saved](screens/dose-toast-answer/README.md) | `/` | 4 | 0 | 1 | 0 | 0 |
-| [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md) | `/doses/new` | 5 | 0 | 1 | 4 | 1 |
-| [Log dose sheet from Home, saved while the API is down, seen from Save](screens/dose-err-server/README.md) | `/doses/new?medication=[id]` | 6 | 0 | 1 | 0 | 0 |
-| [Log dose: the dose is stored, but the answer is lost](screens/dose-lost-answer/README.md) | `/doses/new?medication=[id]` | 5 | 1 | 0 | 0 | 0 |
-| [Toast: Dose logged, after signing in again, though no dose was stored](screens/session-ended-toast/README.md) | `/` | 4 | 1 | 0 | 0 | 0 |
+| [Toast: Dose saved](screens/dose-toast-saved/README.md) | `/timeline` | 5 | 0 | 0 | 0 | 2 |
+| [Toast: Dose deleted](screens/dose-toast-deleted/README.md) | `/timeline` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Dose skipped](screens/dose-toast-skipped/README.md) | `/` | 5 | 0 | 1 | 2 | 0 |
+| [Toast: Answer saved](screens/dose-toast-answer/README.md) | `/` | 5 | 0 | 1 | 0 | 0 |
+| [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md) | `/doses/new` | 6 | 0 | 1 | 4 | 1 |
+| [Log dose sheet from Home, saved while the API is down, seen from Save](screens/dose-err-server/README.md) | `/doses/new?medication=[id]` | 7 | 0 | 1 | 0 | 0 |
+| [Log dose: the dose is stored, but the answer is lost](screens/dose-lost-answer/README.md) | `/doses/new?medication=[id]` | 6 | 1 | 0 | 0 | 0 |
+| [Toast: Dose logged, after signing in again, though no dose was stored](screens/session-ended-toast/README.md) | `/` | 5 | 1 | 0 | 0 | 0 |
 | [Medications](screens/medications/README.md) | `/medications` | 10 | 0 | 0 | 3 | 0 |
-| [Medications, several and an archived one](screens/medications-several/README.md) | `/medications` | 10 | 0 | 0 | 1 | 0 |
+| [Medications, several and an archived one](screens/medications-several/README.md) | `/medications` | 12 | 0 | 0 | 1 | 0 |
 | [Medications, eight active](screens/medications-full/README.md) | `/medications` | 10 | 0 | 0 | 0 | 0 |
-| [Medications, none yet](screens/medications-empty/README.md) | `/medications` | 10 | 0 | 0 | 0 | 0 |
-| [Add medication sheet](screens/medication-add/README.md) | `/medications/new` | 11 | 0 | 0 | 0 | 1 |
+| [Medications, none yet](screens/medications-empty/README.md) | `/medications` | 12 | 0 | 0 | 0 | 0 |
+| [Add medication sheet](screens/medication-add/README.md) | `/medications/new` | 13 | 0 | 0 | 0 | 1 |
 | [Add medication sheet, one chosen](screens/medication-add-chosen/README.md) | `/medications/new` | 11 | 1 | 0 | 0 | 0 |
 | [Add medication sheet, something else, refused](screens/medication-add-custom-refused/README.md) | `/medications/new` | 11 | 0 | 0 | 2 | 0 |
-| [Add medication, as a page (no-JS route)](screens/medication-add-page/README.md) | `/medications/new` | 10 | 0 | 1 | 0 | 1 |
+| [Add medication, as a page (no-JS route)](screens/medication-add-page/README.md) | `/medications/new` | 12 | 0 | 1 | 0 | 1 |
 | [Edit medication sheet, from the catalogue](screens/medication-edit/README.md) | `/medications/[id]` | 10 | 0 | 0 | 1 | 0 |
 | [Edit medication sheet, your own](screens/medication-edit-custom/README.md) | `/medications/[id]` | 10 | 0 | 0 | 0 | 0 |
-| [Toast: Medication added](screens/medication-toast-added/README.md) | `/medications` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Medication saved](screens/medication-toast-saved/README.md) | `/medications` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Medication archived](screens/medication-toast-archived/README.md) | `/medications` | 4 | 0 | 0 | 1 | 1 |
-| [Toast: Medication deleted](screens/medication-toast-deleted/README.md) | `/medications` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Medication restored](screens/medication-toast-restored/README.md) | `/medications` | 4 | 0 | 0 | 1 | 0 |
-| [Add medication, a ninth one, refused by the server](screens/medication-err-limit/README.md) | `/medications/new` | 4 | 0 | 1 | 1 | 0 |
-| [Medications, restoring a ninth one, refused](screens/medication-err-restore/README.md) | `/medications` | 4 | 0 | 0 | 1 | 0 |
-| [Add medication sheet, nothing chosen](screens/medication-err-none/README.md) | `/medications/new` | 5 | 0 | 0 | 1 | 1 |
+| [Toast: Medication added](screens/medication-toast-added/README.md) | `/medications` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Medication saved](screens/medication-toast-saved/README.md) | `/medications` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Medication archived](screens/medication-toast-archived/README.md) | `/medications` | 5 | 0 | 0 | 1 | 1 |
+| [Toast: Medication deleted](screens/medication-toast-deleted/README.md) | `/medications` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Medication restored](screens/medication-toast-restored/README.md) | `/medications` | 5 | 0 | 0 | 1 | 0 |
+| [Add medication, a ninth one, refused by the server](screens/medication-err-limit/README.md) | `/medications/new` | 5 | 0 | 1 | 1 | 0 |
+| [Medications, restoring a ninth one, refused](screens/medication-err-restore/README.md) | `/medications` | 5 | 0 | 0 | 1 | 0 |
+| [Add medication sheet, nothing chosen](screens/medication-err-none/README.md) | `/medications/new` | 6 | 0 | 0 | 1 | 1 |
 | [Schedule sheet](screens/schedule-edit/README.md) | `/medications/[id]/schedule` | 11 | 0 | 0 | 2 | 0 |
 | [Schedule sheet, scrolled to Save](screens/schedule-edit-end/README.md) | `/medications/[id]/schedule` | 11 | 1 | 0 | 0 | 0 |
 | [Schedule sheet, a new schedule](screens/schedule-new/README.md) | `/medications/[id]/schedule` | 11 | 0 | 0 | 1 | 0 |
 | [Schedule sheet, refused](screens/schedule-refused/README.md) | `/medications/[id]/schedule` | 11 | 0 | 0 | 2 | 0 |
-| [Schedule, as a page (no-JS route)](screens/schedule-page/README.md) | `/medications/[id]/schedule` | 10 | 0 | 1 | 1 | 0 |
-| [Toast: Schedule saved](screens/schedule-toast-saved/README.md) | `/medications` | 4 | 0 | 0 | 0 | 1 |
-| [Toast: Schedule paused](screens/schedule-toast-paused/README.md) | `/medications` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Schedule resumed](screens/schedule-toast-resumed/README.md) | `/medications` | 4 | 0 | 0 | 0 | 0 |
-| [Weight](screens/weight/README.md) | `/weight` | 10 | 0 | 2 | 5 | 0 |
-| [Weight, six months](screens/weight-six-months/README.md) | `/weight?range=6m` | 10 | 0 | 0 | 3 | 0 |
-| [Weight, chart data open](screens/weight-data/README.md) | `/weight` | 10 | 0 | 0 | 2 | 0 |
-| [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md) | `/weight?range=6m` | 10 | 0 | 0 | 4 | 0 |
-| [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md) | `/weight?range=3m` | 10 | 0 | 0 | 3 | 0 |
+| [Schedule, as a page (no-JS route)](screens/schedule-page/README.md) | `/medications/[id]/schedule` | 12 | 0 | 1 | 1 | 0 |
+| [Toast: Schedule saved](screens/schedule-toast-saved/README.md) | `/medications` | 5 | 0 | 0 | 0 | 1 |
+| [Toast: Schedule paused](screens/schedule-toast-paused/README.md) | `/medications` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Schedule resumed](screens/schedule-toast-resumed/README.md) | `/medications` | 5 | 0 | 0 | 0 | 0 |
+| [Weight](screens/weight/README.md) | `/weight` | 12 | 0 | 2 | 6 | 0 |
+| [Weight, six months](screens/weight-six-months/README.md) | `/weight?range=6m` | 12 | 0 | 0 | 4 | 0 |
+| [Weight, chart data open](screens/weight-data/README.md) | `/weight` | 12 | 0 | 0 | 3 | 0 |
+| [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md) | `/weight?range=6m` | 12 | 0 | 0 | 5 | 0 |
+| [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md) | `/weight?range=3m` | 12 | 0 | 0 | 4 | 0 |
 | [Weight, one entry in the range](screens/weight-one/README.md) | `/weight?range=week` | 10 | 0 | 0 | 2 | 0 |
 | [Weight, none yet](screens/weight-empty/README.md) | `/weight` | 10 | 0 | 0 | 0 | 0 |
 | [Add weight sheet](screens/weight-add/README.md) | `/weight/new` | 10 | 1 | 0 | 2 | 0 |
@@ -1217,101 +1293,101 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Add weight sheet, no connection](screens/weight-add-offline/README.md) | `/weight/new` | 10 | 0 | 0 | 0 | 0 |
 | [Edit weight sheet, delete confirm](screens/weight-edit/README.md) | `/weight/[id]` | 10 | 0 | 0 | 0 | 0 |
 | [Weight after adding one, with the toast](screens/weight-added-toast/README.md) | `/weight` | 10 | 0 | 0 | 0 | 0 |
-| [Toast: Weight saved](screens/weight-toast-saved/README.md) | `/weight` | 4 | 0 | 0 | 0 | 1 |
-| [Toast: Weight deleted](screens/weight-toast-deleted/README.md) | `/weight` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: a failed save on the full-page form, the API is down](screens/weight-toast-failed/README.md) | `/weight/new` | 4 | 0 | 0 | 1 | 0 |
-| [Add weight sheet, a date before 2000](screens/weight-err-early/README.md) | `/weight/new` | 4 | 0 | 0 | 1 | 1 |
-| [Add weight sheet, a weight out of range](screens/weight-err-range/README.md) | `/weight/new` | 4 | 0 | 0 | 1 | 0 |
-| [Add weight sheet, saved while the API is down](screens/weight-err-server/README.md) | `/weight/new` | 4 | 0 | 0 | 0 | 0 |
-| [Add weight, opened while the API is down](screens/sheet-err-open/README.md) | `/weight/new` | 4 | 0 | 2 | 0 | 0 |
-| [Add weight, opened with no connection](screens/sheet-err-offline/README.md) | `/weight/new` | 4 | 0 | 2 | 0 | 0 |
-| [Estimated level](screens/level/README.md) | `/level` | 10 | 0 | 0 | 4 | 1 |
-| [Estimated level, three months with side effects](screens/level-side-effects/README.md) | `/level?range=3m&effects=1` | 10 | 0 | 0 | 3 | 1 |
+| [Toast: Weight saved](screens/weight-toast-saved/README.md) | `/weight` | 5 | 0 | 0 | 0 | 1 |
+| [Toast: Weight deleted](screens/weight-toast-deleted/README.md) | `/weight` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: a failed save on the full-page form, the API is down](screens/weight-toast-failed/README.md) | `/weight/new` | 5 | 0 | 0 | 1 | 0 |
+| [Add weight sheet, a date before 2000](screens/weight-err-early/README.md) | `/weight/new` | 5 | 0 | 0 | 1 | 1 |
+| [Add weight sheet, a weight out of range](screens/weight-err-range/README.md) | `/weight/new` | 5 | 0 | 0 | 1 | 0 |
+| [Add weight sheet, saved while the API is down](screens/weight-err-server/README.md) | `/weight/new` | 5 | 0 | 0 | 0 | 0 |
+| [Add weight, opened while the API is down](screens/sheet-err-open/README.md) | `/weight/new` | 5 | 0 | 2 | 0 | 0 |
+| [Add weight, opened with no connection](screens/sheet-err-offline/README.md) | `/weight/new` | 5 | 0 | 2 | 0 | 0 |
+| [Estimated level](screens/level/README.md) | `/level` | 12 | 0 | 0 | 5 | 1 |
+| [Estimated level, three months with side effects](screens/level-side-effects/README.md) | `/level?range=3m&effects=1` | 10 | 0 | 0 | 4 | 1 |
 | [Estimated level, how it is worked out and the chart data](screens/level-worked-out/README.md) | `/level` | 10 | 0 | 0 | 1 | 0 |
-| [Estimated level, several medications](screens/level-several/README.md) | `/level?range=1m` | 10 | 0 | 1 | 3 | 0 |
+| [Estimated level, several medications](screens/level-several/README.md) | `/level?range=1m` | 12 | 0 | 1 | 4 | 0 |
 | [Estimated level, no medication](screens/level-empty/README.md) | `/level` | 10 | 0 | 0 | 0 | 0 |
-| [Estimated level, no dose yet](screens/level-no-dose/README.md) | `/level` | 10 | 0 | 0 | 0 | 0 |
-| [Side effects](screens/side-effects/README.md) | `/side-effects` | 10 | 0 | 0 | 3 | 2 |
+| [Estimated level, no dose yet](screens/level-no-dose/README.md) | `/level` | 12 | 0 | 0 | 0 | 0 |
+| [Side effects](screens/side-effects/README.md) | `/side-effects` | 12 | 0 | 0 | 3 | 2 |
 | [Side effects, all](screens/side-effects-all/README.md) | `/side-effects?range=all` | 10 | 0 | 0 | 1 | 2 |
 | [Side effects, none yet](screens/side-effects-empty/README.md) | `/side-effects` | 10 | 0 | 0 | 0 | 0 |
 | [Log side effect sheet](screens/side-effect-log/README.md) | `/side-effects/new` | 11 | 0 | 0 | 2 | 0 |
 | [Log side effect sheet, scrolled to Save](screens/side-effect-log-end/README.md) | `/side-effects/new` | 11 | 1 | 0 | 0 | 0 |
 | [Log side effect sheet, refused](screens/side-effect-log-refused/README.md) | `/side-effects/new` | 11 | 0 | 0 | 1 | 0 |
 | [Edit side effect sheet](screens/side-effect-edit/README.md) | `/side-effects/[id]` | 11 | 0 | 0 | 0 | 0 |
-| [Your own names](screens/side-effect-names/README.md) | `/side-effects/names` | 10 | 0 | 0 | 2 | 0 |
+| [Your own names](screens/side-effect-names/README.md) | `/side-effects/names` | 12 | 0 | 0 | 2 | 0 |
 | [Your own names, removal refused](screens/side-effect-names-refused/README.md) | `/side-effects/names` | 10 | 0 | 0 | 0 | 0 |
-| [Your own names, none yet](screens/side-effect-names-empty/README.md) | `/side-effects/names` | 10 | 0 | 0 | 1 | 0 |
-| [Toast: Side effect saved, after logging one](screens/side-effect-toast-logged/README.md) | `/side-effects` | 4 | 0 | 0 | 0 | 1 |
-| [Toast: Side effects saved, after logging two](screens/side-effect-toast-several/README.md) | `/side-effects` | 4 | 0 | 0 | 0 | 1 |
-| [Toast: Side effect deleted](screens/side-effect-toast-deleted/README.md) | `/side-effects` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Name added](screens/names-toast-added/README.md) | `/side-effects/names` | 4 | 0 | 0 | 2 | 0 |
-| [Toast: Name renamed](screens/names-toast-renamed/README.md) | `/side-effects/names` | 4 | 0 | 0 | 0 | 1 |
-| [Toast: Name removed](screens/names-toast-removed/README.md) | `/side-effects/names` | 4 | 0 | 0 | 1 | 0 |
-| [Your own names, a blank name](screens/names-err-blank/README.md) | `/side-effects/names` | 4 | 0 | 0 | 0 | 0 |
-| [Your own names, a name used twice](screens/names-err-duplicate/README.md) | `/side-effects/names` | 4 | 0 | 0 | 1 | 0 |
-| [Your own names, thirty names, the most allowed](screens/names-err-limit/README.md) | `/side-effects/names` | 4 | 0 | 0 | 1 | 0 |
-| [Your own names, added while the API is down](screens/names-err-server/README.md) | `/side-effects/names` | 4 | 0 | 2 | 0 | 0 |
-| [Intake](screens/intake/README.md) | `/intake` | 10 | 0 | 0 | 3 | 0 |
-| [Intake, nothing logged and no targets](screens/intake-empty/README.md) | `/intake` | 10 | 0 | 0 | 0 | 0 |
+| [Your own names, none yet](screens/side-effect-names-empty/README.md) | `/side-effects/names` | 12 | 0 | 0 | 1 | 0 |
+| [Toast: Side effect saved, after logging one](screens/side-effect-toast-logged/README.md) | `/side-effects` | 5 | 0 | 0 | 0 | 1 |
+| [Toast: Side effects saved, after logging two](screens/side-effect-toast-several/README.md) | `/side-effects` | 5 | 0 | 0 | 0 | 1 |
+| [Toast: Side effect deleted](screens/side-effect-toast-deleted/README.md) | `/side-effects` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Name added](screens/names-toast-added/README.md) | `/side-effects/names` | 5 | 0 | 0 | 2 | 0 |
+| [Toast: Name renamed](screens/names-toast-renamed/README.md) | `/side-effects/names` | 5 | 0 | 0 | 0 | 1 |
+| [Toast: Name removed](screens/names-toast-removed/README.md) | `/side-effects/names` | 5 | 0 | 0 | 1 | 0 |
+| [Your own names, a blank name](screens/names-err-blank/README.md) | `/side-effects/names` | 5 | 0 | 0 | 0 | 0 |
+| [Your own names, a name used twice](screens/names-err-duplicate/README.md) | `/side-effects/names` | 5 | 0 | 0 | 1 | 0 |
+| [Your own names, thirty names, the most allowed](screens/names-err-limit/README.md) | `/side-effects/names` | 5 | 0 | 0 | 1 | 0 |
+| [Your own names, added while the API is down](screens/names-err-server/README.md) | `/side-effects/names` | 5 | 0 | 2 | 0 | 0 |
+| [Intake](screens/intake/README.md) | `/intake` | 12 | 0 | 0 | 3 | 0 |
+| [Intake, nothing logged and no targets](screens/intake-empty/README.md) | `/intake` | 12 | 0 | 0 | 0 | 0 |
 | [Add protein sheet](screens/intake-add/README.md) | `/intake/new?kind=protein` | 10 | 1 | 0 | 1 | 0 |
 | [Add water sheet, refused](screens/intake-add-refused/README.md) | `/intake/new?kind=water` | 10 | 0 | 0 | 1 | 0 |
 | [Edit intake sheet](screens/intake-edit/README.md) | `/intake/[id]` | 10 | 0 | 0 | 0 | 0 |
 | [Intake after a quick add of water](screens/intake-water-toast/README.md) | `/intake` | 10 | 0 | 0 | 2 | 0 |
-| [Toast: Protein added](screens/intake-toast-added/README.md) | `/intake` | 4 | 0 | 0 | 0 | 1 |
-| [Toast: Protein saved](screens/intake-toast-saved/README.md) | `/intake` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Protein deleted](screens/intake-toast-deleted/README.md) | `/intake` | 4 | 0 | 0 | 0 | 0 |
-| [Intake, a quick add of water while the API is down](screens/intake-err-server/README.md) | `/intake` | 4 | 0 | 2 | 0 | 0 |
-| [Injection sites](screens/sites/README.md) | `/sites` | 10 | 0 | 1 | 2 | 1 |
+| [Toast: Protein added](screens/intake-toast-added/README.md) | `/intake` | 5 | 0 | 0 | 0 | 1 |
+| [Toast: Protein saved](screens/intake-toast-saved/README.md) | `/intake` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Protein deleted](screens/intake-toast-deleted/README.md) | `/intake` | 5 | 0 | 0 | 0 | 0 |
+| [Intake, a quick add of water while the API is down](screens/intake-err-server/README.md) | `/intake` | 5 | 0 | 2 | 0 | 0 |
+| [Injection sites](screens/sites/README.md) | `/sites` | 12 | 0 | 1 | 2 | 1 |
 | [Injection sites, none used yet](screens/sites-unused/README.md) | `/sites` | 10 | 0 | 1 | 0 | 0 |
-| [Injection sites, no injections](screens/sites-no-injection/README.md) | `/sites` | 10 | 0 | 0 | 1 | 0 |
+| [Injection sites, no injections](screens/sites-no-injection/README.md) | `/sites` | 12 | 0 | 0 | 1 | 0 |
 | [Injection sites, all switched off, refused](screens/sites-refused/README.md) | `/sites` | 10 | 0 | 1 | 1 | 1 |
-| [Injection sites, saved while the API is down](screens/sites-err-server/README.md) | `/sites` | 4 | 0 | 2 | 0 | 0 |
-| [Injection sites, saved with no connection](screens/sites-err-offline/README.md) | `/sites` | 4 | 0 | 2 | 0 | 0 |
+| [Injection sites, saved while the API is down](screens/sites-err-server/README.md) | `/sites` | 5 | 0 | 2 | 0 | 0 |
+| [Injection sites, saved with no connection](screens/sites-err-offline/README.md) | `/sites` | 5 | 0 | 2 | 0 | 0 |
 | [Insights](screens/insights/README.md) | `/insights` | 10 | 0 | 2 | 4 | 0 |
-| [Insights, since the start](screens/insights-since-start/README.md) | `/insights?range=start` | 10 | 0 | 1 | 1 | 0 |
+| [Insights, since the start](screens/insights-since-start/README.md) | `/insights?range=start` | 12 | 0 | 1 | 1 | 0 |
 | [Insights, custom range refused](screens/insights-refused/README.md) | `/insights?range=custom&from=2026-05-01&to=2026-01-01` | 10 | 0 | 0 | 1 | 0 |
-| [Insights, several medications](screens/insights-several/README.md) | `/insights` | 10 | 0 | 1 | 3 | 0 |
-| [Insights, nothing logged](screens/insights-empty/README.md) | `/insights` | 10 | 0 | 0 | 1 | 0 |
-| [Recap](screens/recap/README.md) | `/recap` | 10 | 0 | 0 | 1 | 0 |
+| [Insights, several medications](screens/insights-several/README.md) | `/insights` | 12 | 0 | 1 | 3 | 0 |
+| [Insights, nothing logged](screens/insights-empty/README.md) | `/insights` | 12 | 0 | 0 | 1 | 0 |
+| [Recap](screens/recap/README.md) | `/recap` | 12 | 0 | 0 | 1 | 0 |
 | [Recap, several medications and maintenance](screens/recap-several/README.md) | `/recap` | 10 | 0 | 0 | 0 | 0 |
-| [Recap, too little to recap](screens/recap-empty/README.md) | `/recap` | 10 | 0 | 0 | 1 | 0 |
-| [Export](screens/export/README.md) | `/export` | 10 | 0 | 0 | 3 | 0 |
+| [Recap, too little to recap](screens/recap-empty/README.md) | `/recap` | 12 | 0 | 0 | 1 | 0 |
+| [Export](screens/export/README.md) | `/export` | 12 | 0 | 0 | 3 | 0 |
 | [Export, nothing ticked, refused](screens/export-refused/README.md) | `/export?pdf=no_sections` | 10 | 0 | 0 | 1 | 0 |
-| [Export, a range over 366 days](screens/export-err-long/README.md) | `/export?pdf=too_long` | 4 | 0 | 0 | 0 | 0 |
-| [Export, another export is running (the reason word opened directly)](screens/export-err-busy/README.md) | `/export?data=running&format=json` | 4 | 0 | 0 | 0 | 0 |
-| [Export, the PDF asked for while the API is down](screens/export-err-server/README.md) | `/export/pdf` | 4 | 0 | 2 | 0 | 0 |
+| [Export, a range over 366 days](screens/export-err-long/README.md) | `/export?pdf=too_long` | 5 | 0 | 0 | 0 | 0 |
+| [Export, another export is running (the reason word opened directly)](screens/export-err-busy/README.md) | `/export?data=running&format=json` | 5 | 0 | 0 | 0 | 0 |
+| [Export, the PDF asked for while the API is down](screens/export-err-server/README.md) | `/export/pdf` | 5 | 0 | 2 | 0 | 0 |
 | [Notifications, off on this device](screens/notifications-off/README.md) | `/notifications` | 10 | 0 | 0 | 3 | 1 |
 | [Notifications, just turned on](screens/notifications-on/README.md) | `/notifications` | 10 | 0 | 0 | 2 | 1 |
 | [Notifications, blocked by the browser](screens/notifications-blocked/README.md) | `/notifications` | 10 | 0 | 0 | 1 | 0 |
 | [Notifications, an iPhone without the app installed](screens/notifications-iphone/README.md) | `/notifications` | 10 | 0 | 0 | 0 | 0 |
 | [Notifications, ntfy on](screens/notifications-ntfy/README.md) | `/notifications` | 10 | 0 | 0 | 2 | 0 |
-| [Toast: Reminders off for this device](screens/notifications-toast-off/README.md) | `/notifications` | 4 | 0 | 0 | 1 | 0 |
-| [Toast: Device removed](screens/notifications-toast-removed/README.md) | `/notifications` | 4 | 0 | 0 | 1 | 0 |
-| [Toast: ntfy on](screens/ntfy-toast-on/README.md) | `/notifications` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: New topic made](screens/ntfy-toast-topic/README.md) | `/notifications` | 4 | 0 | 0 | 1 | 0 |
-| [Toast: Topic copied](screens/ntfy-toast-copied/README.md) | `/notifications` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: ntfy off](screens/ntfy-toast-off/README.md) | `/notifications` | 4 | 0 | 0 | 0 | 0 |
-| [Notifications, an eleventh device, refused by the server](screens/notifications-err-limit/README.md) | `/notifications` | 4 | 0 | 0 | 3 | 0 |
-| [Notifications, the browser cannot subscribe](screens/notifications-err-subscribe/README.md) | `/notifications` | 4 | 0 | 0 | 2 | 0 |
-| [Notifications, a device removed while the API is down](screens/notifications-err-server/README.md) | `/notifications` | 4 | 0 | 2 | 0 | 0 |
-| [Profile](screens/profile/README.md) | `/profile` | 10 | 0 | 1 | 4 | 0 |
-| [Profile, maintenance on, other units](screens/profile-maintenance/README.md) | `/profile` | 10 | 0 | 0 | 1 | 0 |
+| [Toast: Reminders off for this device](screens/notifications-toast-off/README.md) | `/notifications` | 5 | 0 | 0 | 1 | 0 |
+| [Toast: Device removed](screens/notifications-toast-removed/README.md) | `/notifications` | 5 | 0 | 0 | 1 | 0 |
+| [Toast: ntfy on](screens/ntfy-toast-on/README.md) | `/notifications` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: New topic made](screens/ntfy-toast-topic/README.md) | `/notifications` | 5 | 0 | 0 | 1 | 0 |
+| [Toast: Topic copied](screens/ntfy-toast-copied/README.md) | `/notifications` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: ntfy off](screens/ntfy-toast-off/README.md) | `/notifications` | 5 | 0 | 0 | 0 | 0 |
+| [Notifications, an eleventh device, refused by the server](screens/notifications-err-limit/README.md) | `/notifications` | 5 | 0 | 0 | 3 | 0 |
+| [Notifications, the browser cannot subscribe](screens/notifications-err-subscribe/README.md) | `/notifications` | 5 | 0 | 0 | 2 | 0 |
+| [Notifications, a device removed while the API is down](screens/notifications-err-server/README.md) | `/notifications` | 5 | 0 | 2 | 0 | 0 |
+| [Profile](screens/profile/README.md) | `/profile` | 12 | 0 | 1 | 4 | 0 |
+| [Profile, maintenance on, other units](screens/profile-maintenance/README.md) | `/profile` | 12 | 0 | 0 | 1 | 0 |
 | [Profile, refused](screens/profile-refused/README.md) | `/profile` | 10 | 0 | 1 | 1 | 0 |
 | [Profile, right after Save](screens/profile-saved/README.md) | `/profile` | 10 | 0 | 1 | 1 | 0 |
-| [Profile, saved while the API is down](screens/profile-err-server/README.md) | `/profile` | 4 | 0 | 2 | 0 | 0 |
-| [Profile, saved with no connection](screens/profile-err-offline/README.md) | `/profile` | 4 | 0 | 2 | 0 | 0 |
+| [Profile, saved while the API is down](screens/profile-err-server/README.md) | `/profile` | 5 | 0 | 2 | 0 | 0 |
+| [Profile, saved with no connection](screens/profile-err-offline/README.md) | `/profile` | 5 | 0 | 2 | 0 | 0 |
 | [Turn on maintenance sheet](screens/maintenance-on/README.md) | `/profile/maintenance` | 10 | 1 | 0 | 1 | 0 |
 | [Edit maintenance sheet](screens/maintenance-edit/README.md) | `/profile/maintenance` | 10 | 0 | 0 | 0 | 0 |
 | [Turn off maintenance sheet](screens/maintenance-off/README.md) | `/profile/maintenance/off` | 10 | 0 | 0 | 0 | 0 |
-| [Turn on maintenance sheet, nothing typed](screens/maintenance-err-blank/README.md) | `/profile/maintenance` | 4 | 0 | 0 | 2 | 0 |
-| [Toast: Maintenance on](screens/maintenance-toast-on/README.md) | `/profile` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Maintenance saved](screens/maintenance-toast-saved/README.md) | `/profile` | 4 | 0 | 0 | 0 | 0 |
-| [Toast: Maintenance off](screens/maintenance-toast-off/README.md) | `/profile` | 4 | 0 | 0 | 0 | 0 |
-| [Erase everything I recorded](screens/erase/README.md) | `/profile/erase` | 10 | 0 | 1 | 1 | 0 |
+| [Turn on maintenance sheet, nothing typed](screens/maintenance-err-blank/README.md) | `/profile/maintenance` | 5 | 0 | 0 | 2 | 0 |
+| [Toast: Maintenance on](screens/maintenance-toast-on/README.md) | `/profile` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Maintenance saved](screens/maintenance-toast-saved/README.md) | `/profile` | 5 | 0 | 0 | 0 | 0 |
+| [Toast: Maintenance off](screens/maintenance-toast-off/README.md) | `/profile` | 5 | 0 | 0 | 0 | 0 |
+| [Erase everything I recorded](screens/erase/README.md) | `/profile/erase` | 12 | 0 | 1 | 1 | 0 |
 | [Erase everything I recorded, wrong username](screens/erase-refused/README.md) | `/profile/erase` | 10 | 0 | 1 | 0 | 0 |
-| [Erase everything I recorded, single sign-on did not confirm](screens/erase-sso-failed/README.md) | `/profile/erase?sso=1` | 4 | 0 | 1 | 0 | 0 |
-| [After Erase everything I recorded: the sign-in page](screens/erase-done/README.md) | `/login` | 4 | 0 | 0 | 1 | 0 |
-| [Erase a record](screens/manage-erase/README.md) | `/manage/erase` | 10 | 0 | 0 | 2 | 0 |
+| [Erase everything I recorded, single sign-on did not confirm](screens/erase-sso-failed/README.md) | `/profile/erase?sso=1` | 5 | 0 | 1 | 0 | 0 |
+| [After Erase everything I recorded: the sign-in page](screens/erase-done/README.md) | `/login` | 5 | 0 | 0 | 1 | 0 |
+| [Erase a record](screens/manage-erase/README.md) | `/manage/erase` | 12 | 0 | 0 | 2 | 0 |
 | [Erase a record, confirm](screens/manage-erase-confirm/README.md) | `/manage/erase/[id]` | 10 | 0 | 0 | 0 | 0 |
 | [Erase a record, confirm refused](screens/manage-erase-refused/README.md) | `/manage/erase/[id]` | 10 | 0 | 0 | 0 | 0 |
-| [Erase a record, done](screens/manage-erase-done/README.md) | `/manage/erase?erased=1` | 4 | 0 | 0 | 0 | 0 |
+| [Erase a record, done](screens/manage-erase-done/README.md) | `/manage/erase?erased=1` | 5 | 0 | 0 | 0 | 0 |

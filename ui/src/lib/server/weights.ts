@@ -21,6 +21,7 @@ import {
 	MIN_WEIGHT_CENTI_POUNDS,
 	MIN_WEIGHT_GRAMS
 } from '../glp.js';
+import type { When } from '../dates.js';
 import {
 	formatBand,
 	formatMass,
@@ -34,8 +35,7 @@ import {
 	type PairFields,
 	type WeightUnitName
 } from '../weight.js';
-import { FUTURE_TOLERANCE_MS } from './constants.js';
-import { formatDay, formatWhen, localFields, msOf, zonedToMs } from './records.js';
+import { formatDay, formatWhen, localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
 
 export const massView = (m: Mass | undefined): MassView | undefined =>
 	m ? { grams: Number(m.grams), centiPounds: Number(m.centiPounds) } : undefined;
@@ -187,21 +187,20 @@ export function pairOf(form: FormData, name: string, unit: WeightUnitName | Heig
 	return { main: text(form, name), minor: '' };
 }
 
-export type WeightValues = PairFields & { date: string; time: string; note: string; kept: Kept | null };
+/** A weight form's fields, and the unit they are in: a form that comes back is drawn in it again. */
+export type WeightValues = PairFields & { unit: WeightUnitName; when: When; note: string; kept: Kept | null };
 
 /** A new weight's fields: empty, now. */
-export function newWeightValues(zone: string): WeightValues {
-	const now = localFields(Date.now(), zone);
-	return { main: '', minor: '', date: now.date, time: now.time, note: '', kept: null };
+export function newWeightValues(unit: WeightUnitName, zone: string): WeightValues {
+	return { main: '', minor: '', unit, when: whenNow(zone), note: '', kept: null };
 }
 
 /** A stored weight's fields, in unit, with the value as it was typed. */
 export function weightValues(w: Weight | undefined, unit: WeightUnitName, zone: string): WeightValues {
-	const at = localFields(msOf(w?.measuredAt) ?? 0, zone);
 	return {
 		...massFields(massView(w?.weight), unit),
-		date: at.date,
-		time: at.time,
+		unit,
+		when: whenOf(msOf(w?.measuredAt) ?? 0, zone),
 		note: w?.note ?? '',
 		kept: keptMass(w?.weight, w?.typedUnit ?? WeightUnit.KG, unit)
 	};
@@ -212,20 +211,18 @@ export function readWeightForm(form: FormData, profileUnit: WeightUnitName, zone
 	const unit = weightUnitName(text(form, 'weight_shown') || profileUnit);
 	const pair = pairOf(form, 'weight', unit);
 	const raw = form.get('note');
+	const when = readWhen(form, zone);
 	const values: WeightValues = {
 		...pair,
-		date: text(form, 'date'),
-		time: text(form, 'time'),
+		unit,
+		when: when.when,
 		note: typeof raw === 'string' ? raw : '',
 		kept: readKept(form, 'weight')
 	};
 	const errors: Record<string, string> = {};
 	const mass = readMass(pair, unit, 'a weight', values.kept);
 	if (!mass.ok) errors.weight = mass.error;
-	const at = zonedToMs(values.date, values.time, zone);
-	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
+	if (when.error) errors.when = when.error;
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
 	return {
@@ -233,9 +230,10 @@ export function readWeightForm(form: FormData, profileUnit: WeightUnitName, zone
 		errors,
 		ok,
 		fields:
-			ok && mass.ok ? { measuredAt: timestampFromMs(at ?? 0), weight: mass.input, note: values.note } : undefined
+			ok && mass.ok ? { measuredAt: timestampFromMs(when.at), weight: mass.input, note: values.note } : undefined
 	};
 }
 
-/** A refused weight form: 400 with every value. */
-export const refusedWeight = (values: WeightValues, errors: Record<string, string>) => fail(400, { values, errors });
+/** A refused weight form: 400 with every value, and the key of one that adds. */
+export const refusedWeight = (values: WeightValues, errors: Record<string, string>, key?: string) =>
+	fail(400, { values, errors, key });

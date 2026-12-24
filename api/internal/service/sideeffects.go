@@ -73,6 +73,10 @@ func (s *Service) sideEffectResponse(ctx context.Context, id string) (*apiv1.Sid
 }
 
 func (s *Service) LogSideEffects(ctx context.Context, req *connect.Request[apiv1.LogSideEffectsRequest]) (*connect.Response[apiv1.LogSideEffectsResponse], error) {
+	key, err := submissionKey(req.Header())
+	if err != nil {
+		return nil, err
+	}
 	base := store.SideEffect{OccurredAt: req.Msg.GetOccurredAt().AsTime().Unix(), Severity: severityNames[req.Msg.GetSeverity()],
 		Note: req.Msg.GetNote(), Source: sourceOf(ctx)}
 	builtins := slices.Clone(req.Msg.GetBuiltin())
@@ -88,11 +92,13 @@ func (s *Service) LogSideEffects(ctx context.Context, req *connect.Request[apiv1
 		e.TypeID = id
 		entries = append(entries, e)
 	}
-	ids, err := store.LogSideEffects(ctx, s.db, caller(ctx), entries, s.now())
-	if errors.Is(err, sql.ErrNoRows) {
+	ids, err := store.LogSideEffects(ctx, s.db, caller(ctx), entries, key, s.now())
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
 		return nil, notFound()
-	}
-	if err != nil {
+	case errors.Is(err, store.ErrAlreadySaved):
+		return nil, alreadySaved()
+	case err != nil:
 		return nil, s.internal(ctx, "log side effects", err)
 	}
 	res := &apiv1.LogSideEffectsResponse{}

@@ -68,6 +68,41 @@ test('a titrated schedule set from Medications shows the next dose and its count
 	await expect(sheet.getByText('Saving changes future doses only.')).toBeVisible();
 });
 
+test('the step chosen is the one its row names: an empty row before it does not move it, its own empty row is refused', async ({
+	browser,
+	page
+}) => {
+	const stored = async () => {
+		const res = await page.request.get('/export/data?format=json');
+		const { schedules, schedule_steps: steps } = (await res.json()).tables;
+		return {
+			amounts: steps.map((s: { amount_minor: number }) => s.amount_minor),
+			position: schedules.map((s: { position_step: number }) => s.position_step)
+		};
+	};
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
+	await sheet.getByRole('button', { name: 'Add a step' }).click();
+	await sheet.getByRole('button', { name: 'Add a step' }).click();
+	await sheet.getByLabel('Step 3, in mg').fill('1');
+	await sheet.getByLabel('Step 1, in mg').fill('');
+	await sheet.getByLabel('Step', { exact: true }).selectOption('2');
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	const own = sheet.getByLabel('Step 2, in mg');
+	await expect(own).toHaveAccessibleDescription(/Enter an amount, like 0\.25$/);
+	expect(await stored()).toEqual({ amounts: [], position: [] });
+
+	await own.fill('0.5');
+	await sheet.getByLabel('Step 2, doses').fill('4');
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet).toBeHidden();
+	expect(await stored()).toEqual({ amounts: [500, 1000], position: [1] });
+	await expect(page.getByText('Ozempic · injection · 0.5 mg every 7 days')).toBeVisible();
+});
+
 test('a late dose asks the question; "Decide later" leaves it on Home, "Count from this dose" moves the next dose', async ({
 	browser,
 	page

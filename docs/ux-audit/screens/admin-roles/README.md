@@ -6,15 +6,15 @@
 
 **What works:** Each role with what it allows.
 
-**Verdict:** Correct, drawn as cards inside a table, in the program's words.
+**Verdict before the fixes:** Correct, drawn as cards inside a table, in the program's words.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-54](../../README.md#gb-54) Kit pages and form pages do not use the design's page widths | open |
-| minor | [GB-66](../../README.md#gb-66) Roles draws cards inside a table | open |
-| minor | [GB-89](../../README.md#gb-89) Words from the code on people's screens | open |
+| major | [GB-54](../../README.md#gb-54) Kit pages and form pages do not use the design's page widths | fixed |
+| minor | [GB-66](../../README.md#gb-66) Roles draws cards inside a table | fixed |
+| minor | [GB-89](../../README.md#gb-89) Words from the code on people's screens | fixed |
 
 ## Screenshots
 
@@ -22,19 +22,25 @@
 
 - **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
 
-<img src="before/phone-390-light.webp" width="260" alt="Roles, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Roles, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Roles, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
 
-<img src="before/phone-390-dark.webp" width="260" alt="Roles, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Roles, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Roles, phone-390-dark, after"> |
 
 ### phone-360-light
 
 - **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
 
-<img src="before/phone-360-light.webp" width="260" alt="Roles, phone-360-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-360-light.webp" width="260" alt="Roles, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Roles, phone-360-light, after"> |
 
 ### reflow-320-light
 
@@ -52,7 +58,9 @@
 
 - **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
 
-<img src="before/tablet-768-light.webp" width="720" alt="Roles, tablet-768-light">
+| Before | After |
+|---|---|
+| <img src="before/tablet-768-light.webp" width="420" alt="Roles, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Roles, tablet-768-light, after"> |
 
 ### tablet-1024-light
 
@@ -65,14 +73,18 @@
 - **major:** [GB-54](../../README.md#gb-54) Kit pages and form pages do not use the design's page widths
 - **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Roles, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Roles, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Roles, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **major:** [GB-54](../../README.md#gb-54) Kit pages and form pages do not use the design's page widths
 - **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Roles, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Roles, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Roles, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 
@@ -80,3 +92,15 @@
 - **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Roles, desktop-1920-light">
+
+### phone-360-dark
+
+- **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
+
+<img src="after/phone-360-dark.webp" width="260" alt="Roles, phone-360-dark, after">
+
+### tablet-768-dark
+
+- **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
+
+<img src="after/tablet-768-dark.webp" width="720" alt="Roles, tablet-768-dark, after">

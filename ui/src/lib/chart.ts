@@ -1,5 +1,9 @@
-// What the weight chart and the level chart share: the axis steps. Everything else each chart draws itself
+// What the weight chart and the level chart share: the axis steps and the room. Everything else each chart draws itself
 // (COMPONENTS §12: a chart is not a kit component).
+
+/** The drawing's size. A card (`@container`) with less room than its 320 px gives it the side padding too (`px-3.5`),
+ * or its text gets too small. */
+export const DRAWING = 'h-auto w-full max-w-100 @max-[320px]:-mx-3.5 @max-[320px]:w-[calc(100%+var(--spacing)*7)]';
 
 /** The axis for a range of values: a rounded low and high and the ticks between them, four or so. */
 export function ticksFor(lo: number, hi: number): { low: number; high: number; ticks: number[] } {

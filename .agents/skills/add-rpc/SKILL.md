@@ -23,6 +23,12 @@ and serves Connect, gRPC, gRPC-Web and, when marked, MCP alike. Files whose firs
   `buf breaking` against the base branch. A breaking change is a new `v2` package.
 - Never check permissions in the method and never write a second handler for the same operation: the chain decided.
 - An internal failure returns `internal error` to the caller and logs the cause; never log request content.
+- A method an offline screen's outbox sends (`ui: {offline: true}`) is also replay-marked,
+  `(tenantkit.auth.v1.replay) = {}`, and does all its work inside `rpc.ReplayTx`; code generation refuses the mark on
+  a streaming method and beside `public` or `service`. The `add-offline-screen` skill shows the method and its test.
+- The chain refuses any other call carrying an `Idempotency-Key` header (`idempotency_key_not_supported`). A method
+  that reads that header itself, for its own deduplication, is marked `(tenantkit.auth.v1.own_idempotency_key) = {}`:
+  its handler gets the header as sent and nothing is replayed. Code generation refuses it beside `replay`.
 
 ## Steps
 

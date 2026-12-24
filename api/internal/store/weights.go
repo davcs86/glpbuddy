@@ -52,16 +52,24 @@ func scanWeights(rows *sql.Rows, err error) ([]Weight, error) {
 	return out, rows.Err()
 }
 
-// LogWeight adds w to userID's record and returns its id.
-func LogWeight(ctx context.Context, db *kitstore.DB, userID string, w Weight, now time.Time) (string, error) {
-	id := newID()
-	_, err := db.Writer().ExecContext(ctx, `INSERT INTO weights (id, user_id, measured_at, grams, centi_pounds,
-		typed_unit, note, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, w.MeasuredAt,
-		w.Grams, w.CentiPounds, w.TypedUnit, nullable(w.Note), w.Source, now.Unix(), now.Unix())
-	if err != nil {
-		return "", fmt.Errorf("store: log weight: %w", err)
-	}
-	return id, nil
+// LogWeight adds w to userID's record and returns its id. A key already stored adds nothing: the id is of the weight
+// stored with it, or ErrAlreadySaved when that has other values.
+func LogWeight(ctx context.Context, db *kitstore.DB, userID string, w Weight, key string, now time.Time) (string, error) {
+	var id string
+	err := inTx(ctx, db, "log weight", func(tx *sql.Tx) (err error) {
+		if id, err = submitted(ctx, tx, "weights", userID, key, `measured_at = ? AND grams = ? AND centi_pounds = ?
+			AND typed_unit = ? AND note IS ?`, w.MeasuredAt, w.Grams, w.CentiPounds, w.TypedUnit,
+			nullable(w.Note)); err != nil || id != "" {
+			return err
+		}
+		id = newID()
+		_, err = tx.ExecContext(ctx, `INSERT INTO weights (id, user_id, measured_at, grams, centi_pounds, typed_unit,
+			note, source, submission_key, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID,
+			w.MeasuredAt, w.Grams, w.CentiPounds, w.TypedUnit, nullable(w.Note), w.Source, nullable(key), now.Unix(),
+			now.Unix())
+		return err
+	})
+	return id, err
 }
 
 // UpdateWeight replaces userID's weight w.ID with w, or returns sql.ErrNoRows.

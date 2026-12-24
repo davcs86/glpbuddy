@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { sessionCookie } from './env';
 import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 // What a form's answer may do: one toast at a time, nobody moved, nothing typed since the submit lost. An answer is
@@ -111,7 +112,7 @@ test('what is typed while a save runs stays, in a sheet and on a page', async ({
 	await saved.asked;
 	await page.getByLabel('Display name').fill('Robin B');
 	saved.release();
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Profile saved')).toBeVisible();
 	await expect(page.getByLabel('Display name')).toHaveValue('Robin B');
 });
 
@@ -124,7 +125,7 @@ test('a number typed in the old unit while a save changes the unit is not read i
 	await page.getByLabel('Goal weight (kg)').fill('80');
 	await page.getByLabel('Water (ml)').fill('2000');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Profile saved')).toBeVisible();
 
 	await hydrated(page, '/profile');
 	await page.getByRole('radio', { name: 'lb', exact: true }).check();
@@ -230,6 +231,23 @@ test('what is chosen and typed before the script runs is what the form shows and
 	await page.waitForLoadState('networkidle');
 	await expect(page.getByRole('radio', { name: 'lb', exact: true })).toBeChecked();
 	await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Lisbon');
+});
+
+test('a text marked before the script runs is typed over after it, not added to', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	const script = await hold(page, /_app\/immutable\/.*\.js$/, 'GET');
+	await page.goto('/doses/new', { waitUntil: 'commit' });
+	const amount = page.getByLabel('Amount');
+	await expect(amount).toHaveValue('0.25');
+	await amount.press('ControlOrMeta+a');
+	script.release();
+	await expect(page.getByRole('button', { name: 'Left thigh, not used yet' })).toBeVisible();
+	await page.keyboard.type('0.5');
+	await expect(amount).toHaveValue('0.5');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.5 mg/ })).toBeVisible();
 });
 
 test('a medication chosen before its page was left is there on Back, with its own amount', async ({ browser, page }) => {
@@ -350,50 +368,65 @@ async function twoDaysLate(browser: Browser, page: Page) {
 	await expect(schedule).toBeHidden();
 }
 
-for (const [when, path] of [
-	['the page is loaded again', '/timeline/__data.json'],
-	['the question is loaded', /^\/doses\/[^/]+\/question\/__data\.json$/]
-] as const)
-	test(`the question about a late dose does not take the place of a sheet opened while ${when}`, async ({
-		browser,
-		page
-	}) => {
-		await twoDaysLate(browser, page);
-		await hydrated(page, '/timeline');
-		const load = await hold(page, path, 'GET');
-		await page.getByRole('link', { name: 'Log dose' }).first().click();
-		const sheet = page.getByRole('dialog', { name: 'Log dose' });
-		await sheet.getByRole('button', { name: 'Save' }).click();
-		await load.asked;
-		await page.getByRole('link', { name: 'Log dose' }).first().click();
-		await sheet.getByLabel('Note').fill('the next one');
-		load.release();
-		await expect(page.getByText('Dose logged')).toBeVisible();
-		await page.waitForLoadState('networkidle');
-		await expect(page.getByRole('dialog', { name: 'A question about a dose' })).toHaveCount(0);
-		await expect(sheet.getByLabel('Note')).toHaveValue('the next one');
-		await sheet.getByRole('button', { name: 'Cancel' }).click();
-		await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.25 mg/ })).toBeVisible();
-		await hydrated(page, '/');
-		await expect(page.getByRole('link', { name: 'Answer' })).toBeVisible();
-	});
+const QUESTION = /^\/doses\/[^/]+\/question\/__data\.json$/;
+
+test('the question about a late dose does not take the place of a sheet opened while it is loaded', async ({
+	browser,
+	page
+}) => {
+	await twoDaysLate(browser, page);
+	await hydrated(page, '/timeline');
+	const load = await hold(page, QUESTION, 'GET');
+	await page.getByRole('link', { name: 'Log dose' }).first().click();
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await load.asked;
+	await expect(page.getByText('Dose logged')).toBeVisible();
+	await page.getByRole('link', { name: 'Log dose' }).first().click();
+	await sheet.getByLabel('Note').fill('the next one');
+	load.release();
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('dialog', { name: 'A question about a dose' })).toHaveCount(0);
+	await expect(sheet.getByLabel('Note')).toHaveValue('the next one');
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.25 mg/ })).toBeVisible();
+	await hydrated(page, '/');
+	await expect(page.getByRole('link', { name: 'Answer' })).toBeVisible();
+});
 
 test('the question about a late dose does not open over a page the person went on to', async ({ browser, page }) => {
 	await twoDaysLate(browser, page);
 	await hydrated(page, '/timeline');
-	const load = await hold(page, '/timeline/__data.json', 'GET');
+	const load = await hold(page, QUESTION, 'GET');
 	await page.getByRole('link', { name: 'Log dose' }).first().click();
 	await page.getByRole('dialog', { name: 'Log dose' }).getByRole('button', { name: 'Save' }).click();
 	await load.asked;
 	await page.getByRole('link', { name: 'Weight', exact: true }).first().click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
 	load.release();
-	await expect(page.getByText('Dose logged')).toBeVisible();
 	await page.waitForLoadState('networkidle');
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(page).toHaveURL('/weight');
 	await hydrated(page, '/');
 	await expect(page.getByRole('link', { name: 'Answer' })).toBeVisible();
+});
+
+test('the question about a late dose does not wait for the page under it, which shows the dose once it closes', async ({
+	browser,
+	page
+}) => {
+	await twoDaysLate(browser, page);
+	await hydrated(page, '/timeline');
+	const load = await hold(page, '/timeline/__data.json', 'GET');
+	await page.getByRole('link', { name: 'Log dose' }).first().click();
+	await page.getByRole('dialog', { name: 'Log dose' }).getByRole('button', { name: 'Save' }).click();
+	const question = page.getByRole('dialog', { name: 'A question about a dose' });
+	await expect(question.getByRole('button', { name: 'Continue' })).toBeVisible();
+	load.release();
+	await question.getByRole('button', { name: 'Close' }).click();
+	await expect(question).toBeHidden();
+	await expect(page).toHaveURL('/timeline');
+	await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.25 mg/ })).toBeVisible();
 });
 
 test('a refusal that comes late says why, whatever form it is of', async ({ browser, page }) => {
@@ -459,7 +492,11 @@ test('a page left open is loaded again when it is shown, or a sheet over it clos
 		await expect(other).toHaveURL('/weight');
 	};
 	let loads = 0;
-	page.on('request', (r) => void (loads += Number(new URL(r.url()).pathname === '/weight/__data.json')));
+	// The kit asks for the data before it loads them; only SvelteKit's own load says what it needs.
+	page.on('request', (r) => {
+		const { pathname, searchParams } = new URL(r.url());
+		loads += Number(pathname === '/weight/__data.json' && searchParams.has('x-sveltekit-invalidated'));
+	});
 
 	const sheet = page.getByRole('dialog', { name: 'Add weight' });
 	const cancel = () => sheet.getByRole('button', { name: 'Cancel' }).click();
@@ -473,13 +510,13 @@ test('a page left open is loaded again when it is shown, or a sheet over it clos
 	await expect(sheet).toBeHidden();
 	await minutes(2);
 	// Not context.setOffline: a browser on a machine without a network never hears "online".
-	await page.route('/healthz', (route) => route.abort());
-	const tried = page.waitForEvent('requestfailed', (r) => new URL(r.url()).pathname === '/healthz');
+	await page.route('**/weight/__data.json*', (route) => route.abort());
+	const tried = page.waitForEvent('requestfailed', (r) => new URL(r.url()).pathname === '/weight/__data.json');
 	await show();
 	await tried;
 	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
 	expect(loads, 'the same day, or no connection').toBe(0);
-	await page.unroute('/healthz');
+	await page.unroute('**/weight/__data.json*');
 	await page.evaluate(() => dispatchEvent(new Event('online')));
 	await expect(page.getByRole('link', { name: /80 kg$/ })).toBeVisible();
 	expect(loads).toBe(1);
@@ -502,4 +539,66 @@ test('a page left open is loaded again when it is shown, or a sheet over it clos
 	await page.getByRole('link', { name: 'Add weight' }).first().click();
 	await cancel();
 	await expect(page.getByRole('link', { name: /83 kg$/ })).toBeVisible();
+});
+
+test('a dose refused from Home stays in its sheet, over Home', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/');
+	await page.getByRole('link', { name: 'Log dose' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await sheet.getByLabel('Date').fill('2099-01-01');
+	await sheet.getByLabel('Note').fill('typed');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet.getByText('The time can’t be in the future').first()).toBeVisible();
+	await expect(sheet.getByLabel('Note')).toHaveValue('typed');
+	await expect(page.getByRole('heading', { level: 1, name: 'Home', includeHidden: true })).toBeAttached();
+});
+
+test('a dose saved after the session has ended is not announced as logged; the sheet stays', async ({
+	browser,
+	context,
+	page
+}) => {
+	const who = await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/');
+	await page.getByRole('link', { name: 'Log dose' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await sheet.getByLabel('Note').fill('typed');
+	await context.clearCookies({ name: sessionCookie });
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet.getByRole('alert')).toHaveText(
+		/Couldn't save\. You've been signed out, so this wasn't saved\. Sign in, then save again\./
+	);
+	await expect(sheet.getByRole('link', { name: 'Sign in' })).toHaveAttribute('target', '_blank');
+	await expect(toasts(page)).toHaveCount(0);
+	await expect(sheet.getByLabel('Note')).toHaveValue('typed');
+
+	// The same person signs in again in another tab: the next Save goes through.
+	const tab = await context.newPage();
+	await signInMember(tab, who);
+	await expect(tab.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText('Dose logged')).toBeVisible();
+});
+
+test('a dose is not saved for somebody else who has signed in on this device', async ({ browser, context, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/');
+	await page.getByRole('link', { name: 'Log dose' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	const tab = await context.newPage();
+	const other = await createMember(browser);
+	await context.clearCookies({ name: sessionCookie });
+	await signInMember(tab, other);
+	await welcome(tab);
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet.getByRole('alert')).toHaveText(/Someone else is signed in on this device\./);
+	await expect(sheet.getByRole('button', { name: 'Reload' })).toBeVisible();
+	await expect(toasts(page)).toHaveCount(0);
+	await hydrated(tab, '/timeline');
+	await expect(tab.getByText('Nothing logged yet')).toBeVisible();
 });

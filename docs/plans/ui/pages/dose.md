@@ -30,6 +30,8 @@ This dose is {n} days later|earlier than planned. What about your next doses?
 Delete this dose ›   [ Yes, delete this dose ]                      (edit only)
 ```
 
+Wide page: medication, amount, when and site on the left; Counts as and the note on the right (audit, GB-54).
+
 ## Fixed words
 - Body map buttons: the site's full name, then "last used {date}" or "not used yet"; the suggestion adds
   "Next". These are the accessible names.
@@ -42,3 +44,8 @@ Delete this dose ›   [ Yes, delete this dose ]                      (edit only
 New; new from a due occurrence (linked); new with nothing to link; edit; the late-or-early question; an
 amount that is not one of the catalogue's strengths (accepted, no warning); pill (no Site). The question answered
 too late: only "This question has lapsed, so your usual day stays." and [ Close ] (owner, 2026-12-23).
+
+Without JavaScript the amount does not follow another medication when one is chosen. The save is then refused once, at
+the amount, with every other value kept: "Check the amount. It is now for {name}, in {unit}." The field holds the
+chosen medication's own amount, or the one that was typed; the next Save stores it. (Review of 2026-12-24; the
+sentence waits for the owner.)

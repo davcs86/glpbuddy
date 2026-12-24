@@ -1,7 +1,6 @@
 # Profile
 
-Route: `/profile`. Spec 5.2, 6.1, 6.2, 9.1, 9.4. The kit owns `/account` (password, single sign-on linking; glpbuddy adds its signed-in devices section there,
-spec 5.3); this page holds only what is glpbuddy's and links there.
+Route: `/profile`. Spec 5.2, 6.1, 6.2, 9.1, 9.4. The kit owns `/account` (password, single sign-on linking, signed-in devices, spec 5.3); this page holds only what is glpbuddy's and links there.
 
 ## Content, in order
 
@@ -36,6 +35,7 @@ The last block is also shown once on the welcome page (`welcome.md`).
   Past entries do not move." (owner, 2026-12-23)
 - Turning maintenance on: "The weight chart will show a band instead of the distance to your goal. Nothing
   about your medications or reminders changes."
+- After a save: a toast, "Profile saved" (without JavaScript the same words above the fields).
 - Changing units: "Your entries are kept exactly as you typed them and shown in the new unit."
 
 ## States

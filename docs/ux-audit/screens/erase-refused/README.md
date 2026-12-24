@@ -6,7 +6,7 @@
 
 **What works:** Nothing is erased, what was typed is kept and the message is on the field.
 
-**Verdict:** Clear.
+**Verdict before the fixes:** Clear.
 
 ## Findings on this screen
 
@@ -20,13 +20,17 @@
 
 - **major:** [GB-13](../../README.md#gb-13) Erase does not offer a copy first
 
-<img src="before/phone-390-light.webp" width="260" alt="Erase everything I recorded, wrong username, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Erase everything I recorded, wrong username, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Erase everything I recorded, wrong username, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **major:** [GB-13](../../README.md#gb-13) Erase does not offer a copy first
 
-<img src="before/phone-390-dark.webp" width="260" alt="Erase everything I recorded, wrong username, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Erase everything I recorded, wrong username, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Erase everything I recorded, wrong username, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -62,13 +66,17 @@
 
 - **major:** [GB-13](../../README.md#gb-13) Erase does not offer a copy first
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Erase everything I recorded, wrong username, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Erase everything I recorded, wrong username, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Erase everything I recorded, wrong username, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **major:** [GB-13](../../README.md#gb-13) Erase does not offer a copy first
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Erase everything I recorded, wrong username, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Erase everything I recorded, wrong username, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Erase everything I recorded, wrong username, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

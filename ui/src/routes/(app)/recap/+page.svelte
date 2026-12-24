@@ -1,18 +1,26 @@
 <script lang="ts">
 	import { Alert, Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
-	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
-	import { inSheet } from '../../../lib/sheet.js';
 	import { appName } from '../../../lib/app.js';
+	import { download } from '../../../lib/download.js';
 
 	let { data } = $props();
+	// Why the download failed, until the next one.
+	let failed = $state('');
+	const refusal = $derived(failed || data.refusal);
+
+	function save(event: MouseEvent & { currentTarget: HTMLElement }) {
+		if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+		event.preventDefault();
+		void download('/recap/pdf', event.currentTarget, (sentence) => (failed = sentence));
+	}
 </script>
 
 <svelte:head><title>Recap · {appName}</title></svelte:head>
 
 <div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
-	<PageHeader title="Your recap" />
-	{#if data.refusal}
-		<Alert.Root variant="destructive"><Alert.Description>{data.refusal}</Alert.Description></Alert.Root>
+	<PageHeader class="mb-0" title="Your recap" />
+	{#if refusal}
+		<Alert.Root variant="destructive"><Alert.Description>{refusal}</Alert.Description></Alert.Root>
 	{/if}
 	{#if data.enough}
 		<p>{data.since}</p>
@@ -30,22 +38,25 @@
 				</dl>
 			</Card.Content>
 		</Card.Root>
-		<Button href="/recap/pdf" data-sveltekit-reload class="h-auto min-h-11 self-start py-2 whitespace-normal">Download as a one-page PDF</Button>
+		<Button
+			href="/recap/pdf"
+			data-sveltekit-reload
+			class="h-auto min-h-11 self-start py-2 whitespace-normal"
+			onclick={save}>Download as a one-page PDF</Button
+		>
 	{:else}
 		<Card.Root class="max-w-180 border-dashed">
 			<Card.Content class="flex flex-col gap-2">
 				<p>Log a dose and a weight to see your recap.</p>
 				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 					{#if data.canLog}
-						<Button href="/doses/new" data-drawer="Log dose" onclick={inSheet}>Log dose</Button>
+						<Button href="/doses/new" data-drawer="Log dose">Log dose</Button>
 					{:else}
-						<Button href="/medications/new" data-drawer="Add medication" onclick={inSheet}>Add medication</Button>
+						<Button href="/medications/new" data-drawer="Add medication">Add medication</Button>
 					{/if}
-					<Button href="/weight/new" variant="outline" data-drawer="Add weight" onclick={inSheet}>Add weight</Button>
+					<Button href="/weight/new" variant="outline" data-drawer="Add weight">Add weight</Button>
 				</div>
 			</Card.Content>
 		</Card.Root>
 	{/if}
 </div>
-
-<RecordSheet />

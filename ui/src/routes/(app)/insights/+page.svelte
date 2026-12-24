@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Button, Card, cn, Field, Input, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
+	import { Alert, Button, Card, cn, Field, Input, NativeSelect, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
+	import FilterForm from '../../../lib/components/FilterForm.svelte';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
@@ -14,7 +15,7 @@
 {/snippet}
 
 <div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
-	<PageHeader title="Insights" />
+	<PageHeader class="mb-0" title="Insights" />
 	<div class="flex max-w-180 flex-col gap-3.5 xl:max-w-none">
 		<nav aria-label="Range" class="flex flex-wrap gap-1 rounded-(--radius-control) bg-muted p-1">
 			{#each data.ranges as r (r.value)}
@@ -48,14 +49,14 @@
 				{#if data.medicationId && data.medications.length > 1}
 					<input type="hidden" name="medication" value={data.medicationId} />
 				{/if}
-				<Button type="submit" variant="outline">Show</Button>
+				<Button type="submit" variant="outline">Show these dates</Button>
 			</form>
 		{/if}
 		{#if data.refusal}
-			<p role="alert" class="font-semibold text-destructive">{data.refusal}</p>
+			<Alert.Root variant="destructive"><Alert.Description>{data.refusal}</Alert.Description></Alert.Root>
 		{/if}
 		{#if data.medications.length > 1}
-			<form method="GET" class="flex flex-col gap-2">
+			<FilterForm>
 				<input type="hidden" name="range" value={data.range} />
 				{#if data.range === 'custom'}
 					<input type="hidden" name="from" value={data.from} />
@@ -63,19 +64,14 @@
 				{/if}
 				<Field label="Medication">
 					{#snippet children(control)}
-						<select
-							{...control}
-							name="medication"
-							class="h-(--control-height) w-full min-w-0 rounded-(--radius-input) border border-input bg-background px-3 text-(length:--font-size-input) text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/32 focus-visible:outline-none"
-						>
+						<NativeSelect {...control} name="medication" value={data.medicationId}>
 							{#each data.medications as m (m.id)}
-								<option value={m.id} selected={m.id === data.medicationId}>{m.name}</option>
+								<option value={m.id}>{m.name}</option>
 							{/each}
-						</select>
+						</NativeSelect>
 					{/snippet}
 				</Field>
-				<Button type="submit" variant="outline">Show</Button>
-			</form>
+			</FilterForm>
 		{/if}
 	</div>
 	{#if !data.refusal}

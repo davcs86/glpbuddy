@@ -6,14 +6,14 @@
 
 **What works:** The words say that the service is not responding. The API was down.
 
-**Verdict:** The page behind is lost for a sheet that did not open.
+**Verdict before the fixes:** The page behind is lost for a sheet that did not open.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-04](../../README.md#gb-04) A sheet that cannot open replaces the page with an error | open |
-| major | [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text | open |
+| major | [GB-04](../../README.md#gb-04) A sheet that cannot open replaces the page with an error | fixed |
+| major | [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text | fixed |
 
 ## Screenshots
 
@@ -21,13 +21,17 @@
 
 - **major:** [GB-04](../../README.md#gb-04) A sheet that cannot open replaces the page with an error; [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
 
-<img src="before/phone-390-light.webp" width="260" alt="Add weight, opened while the API is down, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Add weight, opened while the API is down, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Add weight, opened while the API is down, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **major:** [GB-04](../../README.md#gb-04) A sheet that cannot open replaces the page with an error; [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
 
-<img src="before/phone-390-dark.webp" width="260" alt="Add weight, opened while the API is down, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Add weight, opened while the API is down, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Add weight, opened while the API is down, phone-390-dark, after"> |
 
 ### tablet-768-light
 
@@ -39,4 +43,12 @@
 
 - **major:** [GB-04](../../README.md#gb-04) A sheet that cannot open replaces the page with an error; [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Add weight, opened while the API is down, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Add weight, opened while the API is down, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Add weight, opened while the API is down, desktop-1280-light, after"> |
+
+### desktop-1280-dark
+
+- **major:** [GB-04](../../README.md#gb-04) A sheet that cannot open replaces the page with an error; [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
+
+<img src="after/desktop-1280-dark.webp" width="720" alt="Add weight, opened while the API is down, desktop-1280-dark, after">

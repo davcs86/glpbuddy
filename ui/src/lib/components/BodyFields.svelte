@@ -6,6 +6,7 @@
 
 	// The profile's Body group (the profile page spec): a height, used only for BMI, and a goal weight, both optional.
 	let {
+		uid,
 		heightUnit,
 		weightUnit,
 		height,
@@ -14,6 +15,7 @@
 		goalKept = null,
 		errors = {}
 	}: {
+		uid: string;
 		heightUnit: HeightUnitName;
 		weightUnit: WeightUnitName;
 		height: PairFields;
@@ -31,7 +33,7 @@
 	<KeptFields name="height" kept={heightKept} />
 	{#if heightUnit === 'ft_in'}
 		<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
-			<Field label="Height (ft)" {hint} error={errors.height}>
+			<Field id="{uid}-height" label="Height (ft)" {hint} error={errors.height}>
 				{#snippet children(control)}
 					<Input {...control} name="height_ft" inputmode="numeric" autocomplete="off" value={height.main} />
 				{/snippet}
@@ -43,13 +45,14 @@
 			</Field>
 		</div>
 	{:else}
-		<Field label="Height (cm)" {hint} error={errors.height}>
+		<Field id="{uid}-height" label="Height (cm)" {hint} error={errors.height}>
 			{#snippet children(control)}
 				<Input {...control} name="height" inputmode="decimal" autocomplete="off" value={height.main} />
 			{/snippet}
 		</Field>
 	{/if}
 	<MassFields
+		id="{uid}-goal"
 		name="goal"
 		label="Goal weight"
 		unit={weightUnit}

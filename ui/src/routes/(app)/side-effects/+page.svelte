@@ -2,8 +2,6 @@
 	import { Button, Card, cn, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
-	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
-	import { inSheet } from '../../../lib/sheet.js';
 	import { SIDE_EFFECTS_SENTENCE } from '../../../lib/sideEffects.js';
 	import { appName } from '../../../lib/app.js';
 
@@ -13,10 +11,10 @@
 <svelte:head><title>Side effects · {appName}</title></svelte:head>
 
 <div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
-	<PageHeader title="Side effects">
+	<PageHeader class="mb-0" title="Side effects">
 		{#snippet actions()}
 			{#if data.ever}
-				<Button href="/side-effects/new" data-drawer="Log side effect" onclick={inSheet}>Log side effect</Button>
+				<Button href="/side-effects/new" data-drawer="Log side effect">Log side effect</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
@@ -24,7 +22,7 @@
 		<Card.Root class="border-dashed">
 			<Card.Content class="flex flex-col gap-2">
 				<p>No side effects logged yet.</p>
-				<Button href="/side-effects/new" data-drawer="Log side effect" onclick={inSheet}>Log side effect</Button>
+				<Button href="/side-effects/new" data-drawer="Log side effect">Log side effect</Button>
 			</Card.Content>
 		</Card.Root>
 	{:else}
@@ -70,5 +68,3 @@
 	{/if}
 	<p class="text-muted-foreground">{SIDE_EFFECTS_SENTENCE}</p>
 </div>
-
-<RecordSheet />

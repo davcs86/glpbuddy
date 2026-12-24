@@ -149,8 +149,8 @@ export function readNewMedication(form: FormData, groups: CatalogGroup[]) {
 /** The refusal of a medication write the API made: eight active, or a value it would not take. */
 export function medicationWriteFailed(err: unknown, values: object) {
 	if (codeOf(err) === Code.FailedPrecondition)
-		return fail(409, { values, errors: { form: 'Archive one to add another' } });
+		return fail(409, { values, message: 'Archive one to add another' });
 	if (codeOf(err) === Code.InvalidArgument)
-		return fail(400, { values, errors: { form: 'Check the fields with a message.' } });
+		return fail(400, { values, message: 'Check the fields with a message.' });
 	throw toHttpError(err);
 }

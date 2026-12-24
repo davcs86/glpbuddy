@@ -86,12 +86,18 @@ func (s *Service) LogDose(ctx context.Context, req *connect.Request[apiv1.LogDos
 	if err != nil {
 		return nil, err
 	}
-	d.Source = sourceOf(ctx)
-	id, err := store.LogDose(ctx, s.db, caller(ctx), d, s.now())
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, notFound()
-	}
+	key, err := submissionKey(req.Header())
 	if err != nil {
+		return nil, err
+	}
+	d.Source = sourceOf(ctx)
+	id, err := store.LogDose(ctx, s.db, caller(ctx), d, key, s.now())
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+		return nil, notFound()
+	case errors.Is(err, store.ErrAlreadySaved):
+		return nil, alreadySaved()
+	case err != nil:
 		return nil, s.internal(ctx, "log dose", err)
 	}
 	msg, err := s.doseResponse(ctx, id)

@@ -50,7 +50,8 @@ type TableRows struct {
 // ErrTooManyRows reports a record holding more rows than the export's cap.
 var ErrTooManyRows = errors.New("store: the record holds too many rows to export")
 
-// ReadRecord reads every exported table of userID in one read transaction, columns in table order without user_id,
+// ReadRecord reads every exported table of userID in one read transaction, columns in table order without user_id
+// and submission_key, which is a form's and nothing recorded,
 // rows in insertion order; more than maxRows rows in all is ErrTooManyRows.
 func ReadRecord(ctx context.Context, db *kitstore.DB, userID string, maxRows int) ([]TableRows, error) {
 	tx, err := db.Reader().BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
@@ -102,7 +103,8 @@ func ReadRecord(ctx context.Context, db *kitstore.DB, userID string, maxRows int
 }
 
 func exportColumns(ctx context.Context, tx *sql.Tx, table string) ([]string, error) {
-	rows, err := tx.QueryContext(ctx, `SELECT name FROM pragma_table_info(?) WHERE name <> 'user_id' ORDER BY cid`, table)
+	rows, err := tx.QueryContext(ctx, `SELECT name FROM pragma_table_info(?) WHERE name NOT IN ('user_id', 'submission_key')
+		ORDER BY cid`, table)
 	if err != nil {
 		return nil, fmt.Errorf("store: export %s: %w", table, err)
 	}

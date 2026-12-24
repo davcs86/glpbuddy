@@ -42,9 +42,16 @@ func (s *Service) weightResponse(ctx context.Context, id string) (*apiv1.Weight,
 }
 
 func (s *Service) LogWeight(ctx context.Context, req *connect.Request[apiv1.LogWeightRequest]) (*connect.Response[apiv1.LogWeightResponse], error) {
+	key, err := submissionKey(req.Header())
+	if err != nil {
+		return nil, err
+	}
 	w := weightFrom(req.Msg.GetWeight())
 	w.Source = sourceOf(ctx)
-	id, err := store.LogWeight(ctx, s.db, caller(ctx), w, s.now())
+	id, err := store.LogWeight(ctx, s.db, caller(ctx), w, key, s.now())
+	if errors.Is(err, store.ErrAlreadySaved) {
+		return nil, alreadySaved()
+	}
 	if err != nil {
 		return nil, s.internal(ctx, "log weight", err)
 	}

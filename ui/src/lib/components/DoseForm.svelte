@@ -1,16 +1,21 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { Checkbox, Field, FormErrorSummary, Input, RadioGroup, Textarea } from '@hom3lab/tenant-kit-ui';
+	import { Checkbox, Fieldset, FormErrorSummary, Page, RadioGroup } from '@hom3lab/tenant-kit-ui';
+	import type { When } from '../dates.js';
+	import { summaryOf } from '../errors.js';
 	import type { SiteView } from '../dose.js';
 	import BodyMap from './BodyMap.svelte';
+	import NoteField from './NoteField.svelte';
+	import UnitField from './UnitField.svelte';
+	import WhenFields from './WhenFields.svelte';
 
 	// The fields of a dose (the dose page spec), for logging one and editing one; the page draws the buttons.
 	type Med = { id: string; name: string; route: string; routeWord: string; unit: string; amount: string };
 	type Values = {
 		medication: string;
 		amount: string;
-		date: string;
-		time: string;
+		amountFor: string;
+		when: When;
 		site: string;
 		note: string;
 		unlinked: boolean;
@@ -35,6 +40,7 @@
 	// Writable: the server renders the given values, and a choice made here overrides them until the next answer.
 	let medication = $derived(values.medication);
 	let amount = $derived(values.amount);
+	let amountFor = $derived(values.amountFor);
 	let site = $derived(values.site);
 	const chosen = $derived(medications.find((m) => m.id === medication));
 	const match = $derived(matches[medication]);
@@ -48,66 +54,66 @@
 	function choose(id: string) {
 		const next = medications.find((m) => m.id === id);
 		amount = next?.amount ?? '';
+		amountFor = id;
 		if (next?.route === 'injection' && !site) site = sites.find((s) => s.next)?.site ?? '';
 	}
 
-	const summary = $derived(Object.values(errors).map((message) => ({ message })));
+	const uid = $props.id();
+	const summary = $derived(summaryOf(uid, errors));
 </script>
 
-<FormErrorSummary errors={summary} title="Check the fields with a message." />
-{#if medications.length === 1}
-	<p class="wrap-anywhere"><span class="font-semibold">{medications[0].name}</span> · {medications[0].routeWord}</p>
-	<input type="hidden" name="medication" value={medications[0].id} />
-{:else}
-	<RadioGroup.Root
-		name="medication"
-		legend="Medication"
-		bind:value={medication}
-		onValueChange={choose}
-	>
-		{#each medications as m (m.id)}
-			<RadioGroup.Item value={m.id} description="{m.routeWord} · {m.unit}">{m.name}</RadioGroup.Item>
-		{/each}
-	</RadioGroup.Root>
-	{#if errors.medication}
-		<p class="text-(length:--font-size-secondary-sm) font-semibold text-destructive">{errors.medication}</p>
-	{/if}
-{/if}
-<Field label="Amount" hint={chosen ? `In ${chosen.unit}` : undefined} error={errors.amount}>
-	{#snippet children(control)}
-		<Input {...control} name="amount" inputmode="decimal" autocomplete="off" bind:value={amount} />
-	{/snippet}
-</Field>
-<fieldset class="grid min-w-0 gap-3.5">
-	<legend class="mb-2 text-(length:--font-size-secondary-sm) text-muted-foreground">When</legend>
-	<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
-		<Field label="Date" error={errors.when}>
-			{#snippet children(control)}
-				<Input {...control} type="date" name="date" value={values.date} />
-			{/snippet}
-		</Field>
-		<Field label="Time">
-			{#snippet children(control)}
-				<Input {...control} type="time" name="time" value={values.time} />
-			{/snippet}
-		</Field>
-	</div>
-</fieldset>
-{#if showSite}
-	<BodyMap {sites} mode="select" bind:value={site} error={errors.site} />
-{:else}
-	<input type="hidden" name="site" value={site} />
-{/if}
-{#if match}
-	<div class="flex flex-col gap-1">
-		<p class="text-(length:--font-size-secondary-sm) text-muted-foreground">Counts as</p>
-		<p>{match.label}</p>
-		<Checkbox name="unlinked" checked={values.unlinked}>Don’t link</Checkbox>
-	</div>
-{/if}
-<Field label="Note" hint="Optional" error={errors.note}>
-	{#snippet children(control)}
-		<Textarea {...control} name="note" value={values.note} />
-	{/snippet}
-</Field>
-{@render actions()}
+<FormErrorSummary errors={summary} />
+<Page.Columns>
+	<Page.Main>
+		{#if medications.length === 1}
+			<p class="wrap-anywhere">
+				<span class="font-semibold">{medications[0].name}</span> · {medications[0].routeWord}
+			</p>
+			<input type="hidden" name="medication" value={medications[0].id} />
+		{:else}
+			<RadioGroup.Root
+				name="medication"
+				legend="Medication"
+				bind:value={medication}
+				onValueChange={choose}
+				error={errors.medication}
+			>
+				{#each medications as m, i (m.id)}
+					<RadioGroup.Item
+						id={i === 0 ? `${uid}-medication` : undefined}
+						value={m.id}
+						description="{m.routeWord} · {m.unit}">{m.name}</RadioGroup.Item
+					>
+				{/each}
+			</RadioGroup.Root>
+		{/if}
+		<!-- Without JavaScript the amount does not follow the medication: the server asks when it was for another. -->
+		<input type="hidden" name="amount_for" value={amountFor} />
+		<input type="hidden" name="amount_drawn" value={amount} />
+		<UnitField
+			id="{uid}-amount"
+			label="Amount"
+			unit={chosen?.unit}
+			name="amount"
+			inputmode="decimal"
+			bind:value={amount}
+			error={errors.amount}
+		/>
+		<WhenFields id="{uid}-when" when={values.when} error={errors.when} />
+		{#if showSite}
+			<BodyMap id="{uid}-site" {sites} mode="select" bind:value={site} error={errors.site} />
+		{:else}
+			<input type="hidden" name="site" value={site} />
+		{/if}
+	</Page.Main>
+	<Page.Aside>
+		{#if match}
+			<Fieldset legend="Counts as">
+				<p>{match.label}</p>
+				<Checkbox name="unlinked" checked={values.unlinked}>Don’t link</Checkbox>
+			</Fieldset>
+		{/if}
+		<NoteField id="{uid}-note" value={values.note} error={errors.note} />
+	</Page.Aside>
+	{@render actions()}
+</Page.Columns>

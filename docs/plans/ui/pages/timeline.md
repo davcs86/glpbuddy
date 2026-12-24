@@ -6,8 +6,8 @@ Route: `/timeline?from=&to=&types=`. Spec 6.4.
 
 ```text
 Timeline                                   (h1)
-Range   Last 7 days | Last 30 days | Custom [from] [to]
-Show    [x] Doses  [x] Weight  [x] Side effects  [x] Intake
+Range   Last 7 days | Last 30 days | Custom [from] [to]  [ Show these dates ]
+Show    [x] Doses  [x] Weight  [x] Side effects  [x] Intake      (chips)
 
 {day, in your time zone}
   08:10  Dose · {medication} {amount} · {site}  ›
@@ -19,6 +19,8 @@ Show    [x] Doses  [x] Weight  [x] Side effects  [x] Intake
 ```
 
 Each row is a link to its edit form. An entry a client added through MCP says "added through MCP" (spec 21). Skipped doses appear as "Skipped · {medication} {amount}".
+A tick shows its result at once; without JavaScript a button Show does it (audit, GB-16). With none ticked every kind is
+shown and ticked.
 Wide layout: controls left, entries right.
 
 ## States

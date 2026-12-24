@@ -3,17 +3,18 @@
 	import { Button, Card, PageHeader, Table } from '@hom3lab/tenant-kit-ui';
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
-	import RecordSheet from '../../../lib/components/RecordSheet.svelte';
-	import { inSheet, savedInPage } from '../../../lib/sheet.js';
+	import SaveAlert from '../../../lib/components/SaveAlert.svelte';
+	import { savedOnPage, type Told } from '../../../lib/saved.js';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
+	let told = $state.raw<Told>();
 </script>
 
 <svelte:head><title>Intake · {appName}</title></svelte:head>
 
 <div class="flex max-w-180 flex-col gap-4.5 xl:mx-auto xl:w-230 xl:max-w-none xl:pr-50">
-	<PageHeader title="Intake" />
+	<PageHeader class="mb-0" title="Intake" />
 	<Card.Root>
 		<Card.Header><Card.Title level={2}>Today</Card.Title></Card.Header>
 		<Card.Content class="flex flex-col gap-2">
@@ -27,7 +28,6 @@
 						aria-label={row.add}
 						title={row.add}
 						data-drawer={row.add}
-						onclick={inSheet}
 					>
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 							<path d="M12 5v14M5 12h14" />
@@ -35,12 +35,26 @@
 					</Button>
 				</div>
 			{/each}
-			<form method="POST" action="?/quick" class="flex flex-wrap gap-2" use:enhance={savedInPage('Water added')}>
-				<input type="hidden" name="water_shown" value={data.unit} />
+			<div class="flex flex-wrap gap-2">
 				{#each data.quick as q (q.value)}
-					<Button type="submit" variant="outline" name="amount" value={q.value}>{q.label}</Button>
+					<form
+						method="POST"
+						action="?/quick"
+						use:enhance={savedOnPage({
+							tell: (t) => (told = t),
+							message: 'Water added',
+							undo: ({ id }) => (id ? { action: '/intake?/undo', data: { id } } : undefined),
+							again: true
+						})}
+					>
+						<input type="hidden" name="idempotency-key" value={q.key} />
+						<input type="hidden" name="water_shown" value={data.unit} />
+						<input type="hidden" name="amount" value={q.value} />
+						<Button type="submit" variant="outline">{q.label}</Button>
+					</form>
 				{/each}
-			</form>
+			</div>
+			<SaveAlert {told} />
 		</Card.Content>
 	</Card.Root>
 	<Card.Root>
@@ -86,5 +100,3 @@
 	</Card.Root>
 	<Button href="/profile" variant="outline">Set daily targets</Button>
 </div>
-
-<RecordSheet />

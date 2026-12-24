@@ -4,17 +4,18 @@ import { fail, type RequestEvent } from '@sveltejs/kit';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Site } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
 import { formatNumber, NOT_SURE, parseAmount, type SiteView } from '../dose.js';
+import type { When } from '../dates.js';
 import { MAX_NOTE } from '../glp.js';
-import { FUTURE_TOLERANCE_MS, PREFILL_DOSES } from './constants.js';
+import { PREFILL_DOSES } from './constants.js';
 import { codeOf, glp, profileOf } from './glp.js';
 import {
 	formatDay,
-	localFields,
 	medications,
 	msOf,
+	readWhen,
 	siteOf,
 	siteViews,
-	zonedToMs,
+	whenNow,
 	type MedicationView
 } from './records.js';
 
@@ -26,8 +27,9 @@ export type DoseMedication = Pick<MedicationView, 'id' | 'name' | 'route' | 'rou
 export type DoseValues = {
 	medication: string;
 	amount: string;
-	date: string;
-	time: string;
+	/** The medication amount is for; without JavaScript another one can be chosen and the amount stays. */
+	amountFor: string;
+	when: When;
 	site: string;
 	note: string;
 	/** "Don't link". */
@@ -115,12 +117,11 @@ export function newValues(
 	chosen: string | null
 ): DoseValues {
 	const med = meds.find((m) => m.id === chosen) ?? meds[0];
-	const now = localFields(Date.now(), zone);
 	return {
 		medication: med?.id ?? '',
 		amount: med?.amount ?? '',
-		date: now.date,
-		time: now.time,
+		amountFor: med?.id ?? '',
+		when: whenNow(zone),
 		site: med?.route === 'injection' ? (sites.find((s) => s.next)?.site ?? '') : '',
 		note: '',
 		unlinked: false
@@ -132,13 +133,22 @@ const text = (form: FormData, name: string) => {
 	return typeof v === 'string' ? v : '';
 };
 
-/** Reads and checks the dose form; a refusal carries every value and a message per field. */
-export function readDoseForm(form: FormData, meds: DoseMedication[], zone: string) {
+/**
+ * Reads and checks the dose form; a refusal carries every value and a message per field. An amount drawn for another
+ * medication is refused: one left as drawn gives way to ownAmount, the one the form draws for the medication chosen.
+ */
+export async function readDoseForm(
+	form: FormData,
+	meds: DoseMedication[],
+	zone: string,
+	ownAmount: (m: DoseMedication) => string | Promise<string> = (m) => m.amount
+) {
+	const when = readWhen(form, zone);
 	const values: DoseValues = {
 		medication: text(form, 'medication'),
 		amount: text(form, 'amount').trim(),
-		date: text(form, 'date'),
-		time: text(form, 'time'),
+		amountFor: text(form, 'amount_for') || text(form, 'medication'),
+		when: when.when,
 		site: text(form, 'site'),
 		note: text(form, 'note'),
 		unlinked: text(form, 'unlinked') === 'on'
@@ -146,13 +156,16 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 	const errors: Record<string, string> = {};
 	const med = meds.find((m) => m.id === values.medication);
 	if (!med) errors.medication = 'Choose a medication';
+	const forAnother = med !== undefined && values.amountFor !== med.id;
+	if (forAnother) {
+		if (values.amount === text(form, 'amount_drawn')) values.amount = await ownAmount(med);
+		values.amountFor = med.id;
+	}
 	const amount = med ? parseAmount(values.amount, med.unit) : null;
 	if (med && amount === null)
 		errors.amount = med.unit === 'mcg' ? 'Enter a whole amount, like 250' : 'Enter an amount, like 0.25';
-	const at = zonedToMs(values.date, values.time, zone);
-	if (at === null) errors.when = 'Enter a date and a time';
-	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
-	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
+	else if (forAnother) errors.amount = `Check the amount. It is now for ${med.name}, in ${med.unit}.`;
+	if (when.error) errors.when = when.error;
 	// A pill takes no site; the one chosen before it goes back to the form with a refusal.
 	const site = med?.route === 'injection' ? values.site : '';
 	if (site !== '' && site !== NOT_SURE && siteOf(site) === Site.UNSPECIFIED) errors.site = 'Choose a site';
@@ -165,7 +178,7 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 		fields: ok
 			? {
 					medicationId: values.medication,
-					takenAt: timestampFromMs(at ?? 0),
+					takenAt: timestampFromMs(when.at),
 					amountMinor: amount ?? 0n,
 					site: siteOf(site),
 					note: values.note,
@@ -175,9 +188,9 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 	};
 }
 
-/** A refused dose form: 400 with every value. */
-export const refusedDose = (values: DoseValues, errors: Record<string, string>) =>
-	fail(400, { values, errors });
+/** A refused dose form: 400 with every value, and the key of one that adds. */
+export const refusedDose = (values: DoseValues, errors: Record<string, string>, key?: string) =>
+	fail(400, { values, errors, key });
 
 /** The API's answer to a dose write: a medication that is gone reads as one to choose again. */
 export function doseWriteFailed(err: unknown, values: DoseValues) {

@@ -6,14 +6,14 @@
 
 **What works:** Signing in works and the person is not shown an error.
 
-**Verdict:** Says something untrue: this account manages nobody.
+**Verdict before the fixes:** Says something untrue: this account manages nobody.
 
 ## Findings on this screen
 
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-05](../../README.md#gb-05) An account with no role is told that it manages people | open |
-| polish | [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice | open |
+| polish | [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice | fixed |
 
 ## Screenshots
 
@@ -22,14 +22,18 @@
 - **major:** [GB-05](../../README.md#gb-05) An account with no role is told that it manages people
 - **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
 
-<img src="before/phone-390-light.webp" width="260" alt="Home, an account with no role, phone-390-light">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-light.webp" width="260" alt="Home, an account with no role, phone-390-light, before"> | <img src="after/phone-390-light.webp" width="260" alt="Home, an account with no role, phone-390-light, after"> |
 
 ### phone-390-dark
 
 - **major:** [GB-05](../../README.md#gb-05) An account with no role is told that it manages people
 - **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
 
-<img src="before/phone-390-dark.webp" width="260" alt="Home, an account with no role, phone-390-dark">
+| Before | After |
+|---|---|
+| <img src="before/phone-390-dark.webp" width="260" alt="Home, an account with no role, phone-390-dark, before"> | <img src="after/phone-390-dark.webp" width="260" alt="Home, an account with no role, phone-390-dark, after"> |
 
 ### phone-360-light
 
@@ -71,14 +75,18 @@
 - **major:** [GB-05](../../README.md#gb-05) An account with no role is told that it manages people
 - **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
 
-<img src="before/desktop-1280-light.webp" width="720" alt="Home, an account with no role, desktop-1280-light">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-light.webp" width="420" alt="Home, an account with no role, desktop-1280-light, before"> | <img src="after/desktop-1280-light.webp" width="420" alt="Home, an account with no role, desktop-1280-light, after"> |
 
 ### desktop-1280-dark
 
 - **major:** [GB-05](../../README.md#gb-05) An account with no role is told that it manages people
 - **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
 
-<img src="before/desktop-1280-dark.webp" width="720" alt="Home, an account with no role, desktop-1280-dark">
+| Before | After |
+|---|---|
+| <img src="before/desktop-1280-dark.webp" width="420" alt="Home, an account with no role, desktop-1280-dark, before"> | <img src="after/desktop-1280-dark.webp" width="420" alt="Home, an account with no role, desktop-1280-dark, after"> |
 
 ### desktop-1920-light
 

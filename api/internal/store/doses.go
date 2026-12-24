@@ -50,15 +50,22 @@ type Range struct {
 }
 
 // LogDose adds d to userID's record and returns its id, settling an occurrence of its medication's schedule when
-// one matches; sql.ErrNoRows when d.MedicationID is not userID's.
-func LogDose(ctx context.Context, db *kitstore.DB, userID string, d Dose, now time.Time) (string, error) {
-	id := newID()
-	err := inTx(ctx, db, "log dose", func(tx *sql.Tx) error {
+// one matches; sql.ErrNoRows when d.MedicationID is not userID's. A key already stored adds nothing: the id is of the
+// dose stored with it, or ErrAlreadySaved when that has other values.
+func LogDose(ctx context.Context, db *kitstore.DB, userID string, d Dose, key string, now time.Time) (string, error) {
+	var id string
+	err := inTx(ctx, db, "log dose", func(tx *sql.Tx) (err error) {
+		if id, err = submitted(ctx, tx, "doses", userID, key, `medication_id = ? AND taken_at = ? AND amount_minor = ?
+			AND site IS ? AND note IS ? AND unlinked = ?`, d.MedicationID, d.TakenAt, d.AmountMinor, nullable(d.Site),
+			nullable(d.Note), d.Unlinked); err != nil || id != "" {
+			return err
+		}
+		id = newID()
 		res, err := tx.ExecContext(ctx, `INSERT INTO doses (id, user_id, medication_id, taken_at, amount_minor, site,
-			note, unlinked, source, created_at, updated_at)
-			SELECT ?, ?, m.id, ?, ?, ?, ?, ?, ?, ?, ? FROM medications m WHERE m.user_id = ? AND m.id = ?`,
-			id, userID, d.TakenAt, d.AmountMinor, nullable(d.Site), nullable(d.Note), d.Unlinked, d.Source, now.Unix(),
-			now.Unix(), userID, d.MedicationID)
+			note, unlinked, source, submission_key, created_at, updated_at)
+			SELECT ?, ?, m.id, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM medications m WHERE m.user_id = ? AND m.id = ?`,
+			id, userID, d.TakenAt, d.AmountMinor, nullable(d.Site), nullable(d.Note), d.Unlinked, d.Source, nullable(key),
+			now.Unix(), now.Unix(), userID, d.MedicationID)
 		if err := affectedOne(res, err, "log dose"); err != nil {
 			return err
 		}

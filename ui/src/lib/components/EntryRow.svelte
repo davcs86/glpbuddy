@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { inSheet } from '../sheet.js';
-
 	// One entry in an EntryList: when it was and what it says; with a href the row opens its edit form.
 	let { time, text, href = '', title = '' }: { time: string; text: string; href?: string; title?: string } = $props();
 	const row = '-mx-3.5 col-span-full grid min-h-14 grid-cols-subgrid items-center px-3.5 py-2';
@@ -12,7 +10,7 @@
 {/snippet}
 
 {#if href}
-	<a {href} data-drawer={title} onclick={inSheet} class="{row} hover:bg-accent">
+	<a {href} data-drawer={title} class="{row} hover:bg-accent">
 		{@render cells()}<svg
 			viewBox="0 0 24 24"
 			fill="none"

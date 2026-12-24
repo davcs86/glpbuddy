@@ -347,9 +347,9 @@ shown to that person and printed on their PDF, and it is health-adjacent data: a
   lifetime in `tenantkit.yaml` (13.1): **30 days, sliding, for people; 12 hours, fixed, for administrators**
   **(call, HBT's values)**. A session follows the shortest policy among its person's roles, so an account
   holding both roles gets 12 hours **(kit)**.
-- The kit draws no screen for a person's sessions. glpbuddy adds one as a section of the kit's account page
-  (`ui/src/lib/slots/account.ts`): each session's device label and last use, and "Sign out that device"
-  **(call)**.
+- A person's sessions are the kit's section "Signed-in devices" of its account page, which glpbuddy lists in
+  `ui/src/lib/slots/account.ts`: each device and its last use, Sign out on every other one, and "Sign out all other
+  devices" **(kit, v1.7.0)**.
 - Every glpbuddy page that shows a record is sent `Cache-Control: no-store`.
 - **Personal access tokens reach nothing here.** The API's chain accepts the internal token and sessions only,
   and the MCP listener accepts them only with `MCP_ACCEPT_ACCESS_TOKENS=true` **(kit)**, which glpbuddy leaves
@@ -409,14 +409,19 @@ The reminder worker also skips a person whose `users` row is disabled, read at e
 
 - `store: sqlite`. The kit opens the database and applies its own migration stream, then the tenant's
   numbered files, then the role migration. Tenant tables are `STRICT`. Ids are UUIDv7 **(call)**.
+- Migrations go forward only. Once a newer image has opened the database, an older one refuses to start **(kit)**:
+  kit v1.7.0 moves the kit's stream from version 6 to 8, and migration 0011 the tenant's own. Going back to an
+  older image therefore needs the backup of `glpbuddy.db` from before, without what was logged since.
 - Every record table carries `user_id` (references `users (id)`, `ON DELETE CASCADE`), `created_at`,
   `updated_at`, and the tables of entries carry an
-  optional `note`. Plan 11 adds a `source` column (`app` or `mcp`, 21).
+  optional `note`. Plan 11 adds a `source` column (`app` or `mcp`, 21), and migration 0011 a nullable
+  `submission_key`, unique per person (the effects of one save share theirs): the key of the form that saved it.
 - Instants are unix seconds UTC in INTEGER columns. Calendar dates are stored as dates.
 - Each person has an IANA time zone in their profile, set from the device at first use and editable.
   "Today", day boundaries, schedule clock times and reminder times use it. Changing it materialises every
   `pending` occurrence again at the same clock time in the new zone (6.5, 7.3) and changes no other stored
-  instant **(call)**.
+  instant **(call)**. An entry's date and time are read in the zone its form was drawn in; left as drawn, they
+  keep the stored instant.
 - The `profiles` row is created on a welcome page, `/welcome`, that every record page redirects to while the
   row is missing. It asks for the time zone (prefilled from the browser, else a list) and the three units, and
   shows once the sentences of 18, residual 4, on who can see what **(call)**.
@@ -505,6 +510,10 @@ create, get, list, update and delete its table needs:
   sentence and status (400, 404, 409, 401, 403, 429, 503, else 500) and never the API's text **(kit)**. Form
   actions map the codes above to the page's own fixed sentences themselves, since `resource_exhausted` would
   otherwise read "Too many attempts" **(call)**.
+- The four Log methods read the `Idempotency-Key` header themselves (`own_idempotency_key`), which the UI's forms
+  send. A key already stored with the same values answers with what is stored and writes nothing; with other values
+  it is `failed_precondition` `entry_already_saved`; one outside `^[A-Za-z0-9_-]{22,64}$` is `invalid_argument`.
+  Without the header, as from an MCP client, every call stores.
 - `EraseDisabledUserRecord` is the one method whose request names a person (5.1, 5.5).
 - The contract is additive from its first merge on: a method, a message or a field is never renamed,
   renumbered or removed. The method list above is therefore worth the owner's read before plan 3.
@@ -852,7 +861,8 @@ maintenance and the share of days inside the band. It is facts in a fixed order 
 
 The `ExportRecord` RPC returns the whole record: one JSON document with a schema version and every table of 6.3
 that belongs to the person (push endpoints excluded; the kit's tables are not the tenant's to export), or a ZIP of one CSV per
-table. Values appear as stored: both unit columns and the typed unit, instants as RFC 3339 UTC. It is the
+table. Values appear as stored: both unit columns and the typed unit, instants as RFC 3339 UTC; `submission_key`
+is left out, since the person recorded nothing in it. It is the
 person's own backup and is not an import format (non-goal). One export at a time per person.
 
 ## 13. Processes and configuration
@@ -1071,7 +1081,8 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
   `@hom3lab/tenant-kit-ui` **(kit)**. It is HBT's design system made product-neutral, so the page specs of
   `docs/plans/ui/` already follow its rules: forms open in sheets over their own pages, one primary action per
   screen, `Tabs` as the segmented control for ranges, `RadioGroup` rows for a single choice (the choices of a unit
-  side by side **(owner, 2026-12-23)**), `ToggleGroup` chips for filters, text buttons for destructive actions
+  side by side **(owner, 2026-12-23)**), chips for filters (the kit's look on a label around its checkbox:
+  `ToggleGroup` sends nothing without JavaScript), text buttons for destructive actions
   (Remove in a list has an outline **(owner, 2026-12-23)**), 48 px controls, colour never the only signal, neutral
   wording about a person's health. Its `AGENTS.md` and `VERIFICATION.md` define done: axe in light and dark at
   390, 980 and 1280 px, targets, the palette, the shell and the no-JS project.
