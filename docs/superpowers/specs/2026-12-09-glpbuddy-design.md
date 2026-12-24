@@ -347,9 +347,9 @@ shown to that person and printed on their PDF, and it is health-adjacent data: a
   lifetime in `tenantkit.yaml` (13.1): **30 days, sliding, for people; 12 hours, fixed, for administrators**
   **(call, HBT's values)**. A session follows the shortest policy among its person's roles, so an account
   holding both roles gets 12 hours **(kit)**.
-- The kit draws no screen for a person's sessions. glpbuddy adds one as a section of the kit's account page
-  (`ui/src/lib/slots/account.ts`): each session's device label and last use, and "Sign out that device"
-  **(call)**.
+- A person's sessions are the kit's section "Signed-in devices" of its account page, which glpbuddy lists in
+  `ui/src/lib/slots/account.ts`: each device and its last use, Sign out on every other one, and "Sign out all other
+  devices" **(kit, v1.7.0)**.
 - Every glpbuddy page that shows a record is sent `Cache-Control: no-store`.
 - **Personal access tokens reach nothing here.** The API's chain accepts the internal token and sessions only,
   and the MCP listener accepts them only with `MCP_ACCEPT_ACCESS_TOKENS=true` **(kit)**, which glpbuddy leaves
