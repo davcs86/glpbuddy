@@ -199,6 +199,9 @@ test.describe('without JavaScript', () => {
 		await page.getByLabel('Amount').fill('0.25');
 		await page.getByRole('radio', { name: 'Right thigh, not used yet' }).check();
 		await page.getByRole('button', { name: 'Save' }).click();
+		// The amount was drawn for the pill, so it is asked about once.
+		await expect(page.getByText('Check the amount. It is now for Ozempic, in mg.').first()).toBeVisible();
+		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/timeline');
 		await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.25 mg · Right thigh/ })).toBeVisible();
 	});
@@ -230,6 +233,8 @@ test.describe('without JavaScript', () => {
 		await hydrated(page, '/doses/new');
 		await page.getByRole('radio', { name: 'Rybelsus' }).check();
 		await page.getByLabel('Amount').fill('3');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('Check the amount. It is now for Rybelsus, in mg.').first()).toBeVisible();
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/timeline');
 		await expect(page.getByRole('link', { name: 'Dose · Rybelsus 3 mg', exact: false })).toBeVisible();

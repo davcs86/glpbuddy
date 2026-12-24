@@ -26,6 +26,8 @@ export type DoseMedication = Pick<MedicationView, 'id' | 'name' | 'route' | 'rou
 export type DoseValues = {
 	medication: string;
 	amount: string;
+	/** The medication amount is for; without JavaScript another one can be chosen and the amount stays. */
+	amountFor: string;
 	date: string;
 	time: string;
 	site: string;
@@ -119,6 +121,7 @@ export function newValues(
 	return {
 		medication: med?.id ?? '',
 		amount: med?.amount ?? '',
+		amountFor: med?.id ?? '',
 		date: now.date,
 		time: now.time,
 		site: med?.route === 'injection' ? (sites.find((s) => s.next)?.site ?? '') : '',
@@ -132,11 +135,20 @@ const text = (form: FormData, name: string) => {
 	return typeof v === 'string' ? v : '';
 };
 
-/** Reads and checks the dose form; a refusal carries every value and a message per field. */
-export function readDoseForm(form: FormData, meds: DoseMedication[], zone: string) {
+/**
+ * Reads and checks the dose form; a refusal carries every value and a message per field. An amount drawn for another
+ * medication is refused: one left as drawn gives way to ownAmount, the one the form draws for the medication chosen.
+ */
+export async function readDoseForm(
+	form: FormData,
+	meds: DoseMedication[],
+	zone: string,
+	ownAmount: (m: DoseMedication) => string | Promise<string> = (m) => m.amount
+) {
 	const values: DoseValues = {
 		medication: text(form, 'medication'),
 		amount: text(form, 'amount').trim(),
+		amountFor: text(form, 'amount_for') || text(form, 'medication'),
 		date: text(form, 'date'),
 		time: text(form, 'time'),
 		site: text(form, 'site'),
@@ -146,9 +158,15 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 	const errors: Record<string, string> = {};
 	const med = meds.find((m) => m.id === values.medication);
 	if (!med) errors.medication = 'Choose a medication';
+	const forAnother = med !== undefined && values.amountFor !== med.id;
+	if (forAnother) {
+		if (values.amount === text(form, 'amount_drawn')) values.amount = await ownAmount(med);
+		values.amountFor = med.id;
+	}
 	const amount = med ? parseAmount(values.amount, med.unit) : null;
 	if (med && amount === null)
 		errors.amount = med.unit === 'mcg' ? 'Enter a whole amount, like 250' : 'Enter an amount, like 0.25';
+	else if (forAnother) errors.amount = `Check the amount. It is now for ${med.name}, in ${med.unit}.`;
 	const at = zonedToMs(values.date, values.time, zone);
 	if (at === null) errors.when = 'Enter a date and a time';
 	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";

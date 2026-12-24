@@ -38,6 +38,7 @@ export const load: PageServerLoad = async (event) => {
 		values: {
 			medication: d?.medicationId ?? '',
 			amount: d ? formatNumber(d.amountMinor, d.unit) : '',
+			amountFor: d?.medicationId ?? '',
 			date: at.date,
 			time: at.time,
 			// An injection logged without a site shows as "Not sure".
@@ -52,7 +53,7 @@ export const actions: Actions = {
 	save: async (event) => {
 		const d = await dose(event);
 		const { zone, medications } = await doseFormData(event, d?.medicationId);
-		const form = readDoseForm(await event.request.formData(), medications, zone);
+		const form = await readDoseForm(await event.request.formData(), medications, zone);
 		if (!form.ok || !form.fields) return refusedDose(form.values, form.errors);
 		let asks = false;
 		try {

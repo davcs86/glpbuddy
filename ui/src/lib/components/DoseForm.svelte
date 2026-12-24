@@ -13,6 +13,7 @@
 	type Values = {
 		medication: string;
 		amount: string;
+		amountFor: string;
 		date: string;
 		time: string;
 		site: string;
@@ -39,6 +40,7 @@
 	// Writable: the server renders the given values, and a choice made here overrides them until the next answer.
 	let medication = $derived(values.medication);
 	let amount = $derived(values.amount);
+	let amountFor = $derived(values.amountFor);
 	let site = $derived(values.site);
 	const chosen = $derived(medications.find((m) => m.id === medication));
 	const match = $derived(matches[medication]);
@@ -52,6 +54,7 @@
 	function choose(id: string) {
 		const next = medications.find((m) => m.id === id);
 		amount = next?.amount ?? '';
+		amountFor = id;
 		if (next?.route === 'injection' && !site) site = sites.find((s) => s.next)?.site ?? '';
 	}
 
@@ -84,6 +87,9 @@
 				{/each}
 			</RadioGroup.Root>
 		{/if}
+		<!-- Without JavaScript the amount does not follow the medication: the server asks when it was for another. -->
+		<input type="hidden" name="amount_for" value={amountFor} />
+		<input type="hidden" name="amount_drawn" value={amount} />
 		<UnitField
 			id="{uid}-amount"
 			label="Amount"

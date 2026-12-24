@@ -34,7 +34,12 @@ export const actions: Actions = {
 		const { zone, medications } = await doseFormData(event);
 		const data = await event.request.formData();
 		const key = keyOf(data);
-		const form = readDoseForm(data, medications, zone);
+		const form = await readDoseForm(
+			data,
+			medications,
+			zone,
+			async (m) => (await matchesFor(event, [m], Date.now(), zone))[m.id]?.amount ?? m.amount
+		);
 		if (!form.ok || !form.fields) return refusedDose(form.values, form.errors, key);
 		let asks = false;
 		let id = '';
