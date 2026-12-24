@@ -34,6 +34,8 @@ Wide page: every, starting, at and the dose plan on the left; where you are, the
 - There is no "remove": a schedule with history can only be paused (spec 7.3).
 - Under Dose plan: "glpbuddy follows the plan you enter. It does not suggest doses."
 - A step counts doses you logged; a skipped dose does not use one up. Said once, under the plan.
+- A row left empty is no step. "Step" names the row as it is drawn; a chosen row that is empty is refused at its
+  amount: "Enter an amount, like 0.25", in mcg "Enter a whole amount, like 250".
 - Skip (from Home): "Skip the dose due {date}? It stays in your timeline as skipped and your plan does not
   move on."
   Refused, only: "This dose is no longer due, so it can't be skipped." and [ Close ] (owner, 2026-12-23).
