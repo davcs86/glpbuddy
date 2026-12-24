@@ -36,7 +36,8 @@ export const actions: Actions = {
 		try {
 			await glp(event).skipOccurrence({ id: event.params.occurrence });
 		} catch (err) {
-			if (codeOf(err) === Code.FailedPrecondition)
+			const code = codeOf(err);
+			if (code === Code.FailedPrecondition || code === Code.NotFound)
 				return fail(409, { errors: { form: 'This dose is no longer due, so it can’t be skipped.' } });
 			throw toHttpError(err);
 		}

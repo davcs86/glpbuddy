@@ -49,6 +49,7 @@ fixed words are copied, not reworded.
 | When an entry was, `{when}` in a list | "Today 08:10", "Yesterday 08:10", else its date and time, without the year when it is this year; no dot after it (owner, 2026-12-23) |
 | A row of a list that opens its edit form | ends with "›" (owner, 2026-12-23) |
 | A save refused after its form was closed | a toast, "Couldn't save. {reason}" (owner, 2026-12-23) |
+| An entry deleted on another device | on opening "This entry was deleted on another device.", on saving "This entry was deleted on another device, so it can't be saved."; the page stays and its list is read again (owner, 2026-12-24). Its address, visited, is the kit's 404 |
 | A form of a page itself whose save fails | the page and every value stay; the kit's sentence stands beside the button (audit, GB-02) |
 | A download that fails | in its card: the kit's "No connection…" or "Something went wrong on our side…" (audit, GB-02) |
 | A form that adds an entry, sent twice | one entry; with other values "This was already saved, with the values from before your change…" (audit, GB-01) |

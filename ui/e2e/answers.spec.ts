@@ -541,6 +541,64 @@ test('a page left open is loaded again when it is shown, or a sheet over it clos
 	await expect(page.getByRole('link', { name: /83 kg$/ })).toBeVisible();
 });
 
+test('an entry deleted on another device: its row, its sheet and its delete say so, and the list is read again', async ({
+	browser,
+	context,
+	page
+}) => {
+	await freshMember(browser, page);
+	const row = (kg: string) => page.getByRole('link', { name: new RegExp(` ${kg} kg$`) });
+	const add = async (kg: string) => {
+		await hydrated(page, '/weight/new');
+		await page.getByLabel('Weight (kg)').fill(kg);
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/weight');
+	};
+	for (const kg of ['81', '82', '83', '84']) await add(kg);
+	await hydrated(page, '/weight');
+	const paths = new Map<string, string>();
+	for (const kg of ['81', '82', '83', '84']) paths.set(kg, (await row(kg).getAttribute('href')) ?? '');
+	const other = await context.newPage();
+	const remove = async (kg: string) => {
+		await hydrated(other, paths.get(kg) ?? '');
+		await other.getByText('Delete this weight', { exact: true }).click();
+		await other.getByRole('button', { name: 'Yes, delete this weight' }).click();
+		await expect(other).toHaveURL('/weight');
+	};
+	const sheet = page.getByRole('dialog', { name: 'Edit weight' });
+
+	await remove('81');
+	await row('81').click();
+	await expect(toasts(page)).toHaveText(/^\s*This entry was deleted on another device\.\s*$/);
+	await expect(page).toHaveURL('/weight');
+	await expect(row('81')).toHaveCount(0);
+	await expect(row('82')).toBeVisible();
+
+	await row('82').click();
+	await sheet.getByLabel('Note').fill('typed');
+	await remove('82');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet.getByRole('alert')).toContainText('This entry was deleted on another device, so it can’t be saved.');
+	await expect(sheet.getByLabel('Note')).toHaveValue('typed');
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(row('82')).toHaveCount(0);
+
+	await row('83').click();
+	await sheet.getByText('Delete this weight', { exact: true }).click();
+	await remove('83');
+	await sheet.getByRole('button', { name: 'Yes, delete this weight' }).click();
+	await expect(sheet.getByRole('alert')).toContainText(/This entry was deleted on another device\.\s*$/);
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(row('83')).toHaveCount(0);
+
+	// Its own page, with nothing under it.
+	await hydrated(page, paths.get('84') ?? '');
+	await remove('84');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('alert')).toContainText('This entry was deleted on another device, so it can’t be saved.');
+	expect((await page.goto(paths.get('84') ?? ''))?.status()).toBe(404);
+});
+
 test('a dose refused from Home stays in its sheet, over Home', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');

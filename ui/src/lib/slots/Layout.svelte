@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
+	import { beforeNavigate, goto, preloadData } from '$app/navigation';
 	import { page } from '$app/state';
-	import { AppShell, DrawerHost, drawerRoutes, loadAgain, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
+	import { AppShell, DrawerHost, drawerRoutes, loadAgain, toast, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
 	import { givenEarly } from '../early.js';
 	import { hasRecord } from '../glp.js';
 	import { manageNav, nav } from '../nav.js';
-	import { sheetOpen } from '../saved.js';
+	import { DELETED, sheetOpen } from '../saved.js';
 
 	// The kit's AppShell, with glpbuddy's record entries shown only to someone who has a record (design spec 5.1),
 	// and the erase-a-record entry only to someone who manages people.
@@ -56,6 +57,24 @@
 			'/src/routes/*/profile/maintenance/**/+page.svelte'
 		])
 	);
+
+	// A form page that does not open in its sheet is visited by the kit. For an entry that is gone the page stays instead.
+	const ENTRY = /^\/(doses|intake|medications|side-effects|weight)\/[^/]+$/;
+	let visited = '';
+	beforeNavigate(({ type, shallow, to, cancel }) => {
+		const href = to?.url.href ?? '';
+		if (type !== 'goto' || shallow || href === visited || !to || !ENTRY.test(to.url.pathname)) return;
+		cancel();
+		void preloadData(href).then((result) => {
+			if (result.type === 'error' && result.status === 404) {
+				toast.failure(DELETED);
+				loadAgain();
+				return;
+			}
+			visited = href;
+			return goto(href).finally(() => (visited = ''));
+		});
+	});
 
 	// Without a profile every page of the record leads back to Welcome. Only Home's load says so, so it is kept: here, and
 	// not in a module, which every person of the server would share.
