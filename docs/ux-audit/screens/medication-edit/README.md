@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-25](../../README.md#gb-25) Edit opens a sheet with nothing to edit | open |
+| minor | [GB-25](../../README.md#gb-25) Edit opens a sheet with nothing to edit | fixed |
 
 ## Screenshots
 

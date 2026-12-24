@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-40](../../README.md#gb-40) Notifications has two filled buttons and never says what ntfy is | fixed |
-| minor | [GB-73](../../README.md#gb-73) New topic stops the reminders on every phone that has the old one, and does not say so | open |
+| minor | [GB-73](../../README.md#gb-73) New topic stops the reminders on every phone that has the old one, and does not say so | fixed |
 
 ## Screenshots
 

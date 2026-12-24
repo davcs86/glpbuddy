@@ -12,11 +12,11 @@ What matters most:
 
 Keep: the estimate sentences, every chart's numbers as text, the late-or-early question, the sheets that hold every value after a failure, the plain weight words, and the dark theme.
 
-**Progress.** 74 of the 92 findings are fixed: 28 on kit 1.4.1, and the rest with the upgrade to kit 1.7.0. 17 wait for the owner's answer to a question below, and GB-91, a line that says what a role allows, is put off with KIT-32. Each finding says what was built, and what is left of it. While the fixes were made and checked, more faults of saving were found and fixed: a corrected dose could move when the time zone had been changed on another device, a schedule step after an empty one stored the values of the next, and without JavaScript an amount could be saved for another medication than the one it was drawn for.
+**Progress.** 91 of the 92 findings are fixed: 28 on kit 1.4.1, 46 with the upgrade to kit 1.7.0, and 17 after the owner had said yes to all eleven questions below on 2026-12-24. Of GB-65, Users as a tab waits for the kit's next version. GB-91, a line that says what a role allows, is put off with KIT-32. Each finding says what was built, and what is left of it. While the fixes were made and checked, more faults of saving were found and fixed: a corrected dose could move when the time zone had been changed on another device, a schedule step after an empty one stored the values of the next, without JavaScript an amount could be saved for another medication than the one it was drawn for, and nobody whose account is linked to single sign-on could confirm erasing their record.
 
-The pictures under "after" show every screen, most of them at 390 and 1280 px in light and dark. The points above describe the app as it was before the fixes.
+The pictures under "after" show every screen at 390 and 1280 px in light and dark. The points above describe the app as it was before the fixes.
 
-Questions for the owner. Without an answer the design stays as it is.
+Questions for the owner, answered yes to all on 2026-12-24 and built. After each stands what the answer changes.
 
 1. May Home and Log dose show "Last dose today 09:54 · 0.25 mg" (GB-70)? Yes; without it nothing there tells a person without a schedule whether the dose is in.
 2. May the app say "This entry was deleted on another device" (GB-04)? Yes; without it the design's "Someone deleted this entry" stands, to the only person who can open the record.
@@ -30,16 +30,16 @@ Questions for the owner. Without an answer the design stays as it is.
 10. May the curves of Level be told apart by tone, shape and number in place of the colour slots of spec 7.1 and 8.3 (GB-09), and may the planned lines and the line about the half-life name the medication (GB-72, GB-43)? Yes to all; without it the colours and words stay, and two medications cannot be told apart.
 11. May a page after erasing say that it worked (GB-33)? Yes; without it the person lands on the sign-in page.
 
-Not covered: real devices, Safari, screen readers, a push message or an ntfy message that arrives, single sign-on, the content of the PDFs, a level chart with eight medications, and whether a new tab shares the sign-in with the installed app on an iPhone (GB-69). The rate limit of sign-in was answered in the browser, and the failures of the service came from a copy of the UI with its API cut off. Three outcomes were opened by their address: a running export, a failed single sign-on before erasing, and a finished erase by an administrator. Not reached: the toast after changing single sign-on, and a server without push. All data is synthetic.
+Not covered: real devices, Safari, screen readers, a push message or an ntfy message that arrives, single sign-on, the content of the PDFs, and whether a new tab shares the sign-in with the installed app on an iPhone (GB-69). The rate limit of sign-in was answered in the browser, and the failures of the service came from a copy of the UI with its API cut off. Three outcomes were opened by their address: a running export, a failed single sign-on before erasing, and a finished erase by an administrator. Not reached: the toast after changing single sign-on, and a server without push. All data is synthetic.
 
 ## Tracker
 
 | Severity | open | fixed | kit | deferred | rejected | total |
 |---|---|---|---|---|---|---|
 | critical | 0 | 4 | 0 | 0 | 0 | 4 |
-| major | 4 | 15 | 0 | 0 | 0 | 19 |
-| minor | 12 | 45 | 0 | 0 | 0 | 57 |
-| polish | 1 | 10 | 0 | 1 | 0 | 12 |
+| major | 0 | 19 | 0 | 0 | 0 | 19 |
+| minor | 0 | 57 | 0 | 0 | 0 | 57 |
+| polish | 0 | 11 | 0 | 1 | 0 | 12 |
 
 ## Consolidated: one cause, several screens
 
@@ -201,18 +201,18 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** A phone loses its connection often. The words blame the server for a missing connection, and the page the person was reading is gone.
 - **Fix:** When preloadData answers with an error, inSheet keeps the page and an Alert with role="alert" stands beside the pressed button or row until the next try, with the two sentences of KIT-11 (GB-02). A 404 is told apart before that, on opening and on saving: "This entry was deleted on another device." and "This entry was deleted on another device, so it can't be saved.", and the list is read again. DESIGN 8.2 has "Someone deleted this entry" for this, which would frighten the only person who can open the record. A redirect is still followed. Owner question: may the app say these two sentences about an entry deleted on another device in place of DESIGN 8.2's "Someone deleted this entry"?
 - **Code:** ui/src/lib/sheet.ts (inSheet, openInSheet: goto(href); savedInSheet: SERVER_ERROR)
-- **Resolution:** Built the kit’s way: a sheet that cannot open leaves the page as it is, and a toast says so with Try again. The finding asked for an alert beside the row. Open: the words for an entry deleted on another device (question 2).
+- **Resolution:** Built the kit’s way: a sheet that cannot open leaves the page as it is, and a toast says so with Try again. An entry that is gone says "This entry was deleted on another device." when it is opened and "…, so it can’t be saved." when it is saved, and the list is read again (owner, 2026-12-24). The finding asked for an alert beside the row.
 - **Screens:** [Add weight, opened with no connection](screens/sheet-err-offline/README.md), [Add weight, opened while the API is down](screens/sheet-err-open/README.md)
 
 ### GB-05
 
-**An account with no role is told that it manages people** · content · this repository · **open**
+**An account with no role is told that it manages people** · content · this repository · **fixed**
 
 - **Seen:** jordan has no role. Home says "This account manages people. It has no record of its own." and offers Manage people, which answers 403. Every account without the member role gets the administrator's text.
 - **Why it matters:** The first screen of a new person whose role was forgotten says something untrue and leads to a refusal. Nothing tells them to ask the administrator.
 - **Fix:** A third mode for an account that is neither member nor admin: "This account has no role yet. Ask an administrator to give you one." and no button. The manager text shows only to an account that can read users (tenantkit_users:read). Owner question: may Home say "This account has no role yet. Ask an administrator to give you one."?
 - **Code:** ui/src/routes/(app)/+page.server.ts:42; ui/src/routes/(app)/+page.svelte:18-27
-- **Resolution:** Waits for the owner’s answer to question 3 in the summary.
+- **Resolution:** Built as written (owner, 2026-12-24).
 - **Screens:** [Home, an account with no role](screens/home-no-role/README.md), [An account with no role opens Timeline](screens/no-access-role/README.md)
 
 ### GB-06
@@ -250,13 +250,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-09
 
-**Two medications share one black in the level chart** · visual · this repository · **open**
+**Two medications share one black in the level chart** · visual · this repository · **fixed**
 
 - **Seen:** Zepbound and the compounded semaglutide are two solid black lines with two identical black dots in the legend. The colour of slot 1 is 100 % of the text colour, of slot 2 it is 92 %.
 - **Why it matters:** The chart cannot be read: nobody can say which line is which medication. Spec 8.3 asks for one series per medication, in its colour slot and with its name.
 - **Fix:** Dashes stay for the planned part (spec 8.2). Each series gets three marks. A tone, spread over the series drawn and not over eight fixed slots. A filled marker shape at its logged doses, at most one per 40 units of width so that daily doses do not fill the line; the ring stays for side effects. A number, 12 px, at the end of its curve and before its name in the legend, under Now and under Planned. One series has no number. The number stands 4 units right of the end. A curve with a plan ends at the right edge, where the margin R grows from 6 to 24 units. A curve without one ends at now (GB-74): its number stands inside the plot, right of the now line, on a backing in the card's colour. Numbers closer than 12 units are pushed apart in the order of their curves, and a hairline joins a moved number to its end. Eight take 96 of the 162 units of the plot; Home's small chart has 92 and grows by 12 when there are eight. With eight the greys are too close in either theme: the number tells the lines apart, the shape helps to follow one, and the table under the chart has the figures by name. A long name does not fit at the line's end at 390 px. Without an answer the colours stay as they are, and the number and the markers are not built. Owner question: may the curves of Level be told apart in this way in place of the eight colour slots of spec 7.1 and 8.3?
 - **Code:** ui/src/lib/components/LevelChart.svelte:61-63 (colour), the legend; ui/src/routes/(app)/level/+page.svelte (Now, Planned)
-- **Resolution:** Waits for the owner’s answer to question 10 in the summary.
+- **Resolution:** Built as written (owner, 2026-12-24).
 - **Screens:** [Estimated level, several medications](screens/level-several/README.md), [Home, several medications, a dose due and a question](screens/home-busy/README.md)
 
 ### GB-10
@@ -272,14 +272,14 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-11
 
-**The menu is one flat list of up to nineteen entries** · usability · this repository · **open**
+**The menu is one flat list of up to nineteen entries** · usability · this repository · **fixed**
 
 - **Seen:** A member has 14 pages, someone with both roles 17, each with Change theme and Sign out after them. After the first three they stand in no visible order: Account, then eight record pages, then Notifications and Profile, so the three settings pages are apart. No tenant entry has an icon. The More sheet is 886 px high in 775, with both roles 1,066. In the side navigation at 1280 × 800 a person with both roles does not see Profile whole, Erase a record, Change theme or Sign out.
 - **Why it matters:** Everything but Home, Timeline and Insights is reached through this list, on a phone always. It has to be read from the top each time.
 - **Fix:** Give each tenant entry its icon in nav.ts (possible today). Order the list by subject: Medications, Sites, Weight, Estimated level, Side effects, Intake; then Recap, Export; then Notifications, Profile. For headings ("Your record", "Reports", "You", "People") the kit's NavEntry needs a group name: propose it to the kit together with KIT-25. Owner question: may the menu follow this order in place of the list in spec 17?
 - **Code:** ui/src/lib/nav.ts
 - **Same cause as:** KIT-05, KIT-25
-- **Resolution:** Waits for the owner’s answer to question 4 in the summary.
+- **Resolution:** Built: the new order, with the entries of the record before the account’s (owner, 2026-12-24).
 - **Screens:** [More sheet](screens/more-sheet/README.md), [More sheet, a person with both roles](screens/more-sheet-both/README.md), [Side navigation, a person with both roles](screens/side-nav-both/README.md), [Home](screens/home/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Timeline](screens/timeline/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Weight](screens/weight/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light)
 
 ### GB-12
@@ -366,13 +366,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-70
 
-**Nothing beside Log dose says when the last dose was** · content · this repository · **open**
+**Nothing beside Log dose says when the last dose was** · content · this repository · **fixed**
 
 - **Seen:** Right after a dose is logged for a medication without a schedule, Home shows "Ozempic · No schedule" and the same filled Log dose as before. The entry is only in Latest entries, the last card of the page, below the first screen on a phone. The form does not name a last dose either.
 - **Why it matters:** Someone who comes back unsure whether the dose is in logs it again, and the record has it twice, with everything GB-01 names. With a schedule the next due date answers the question; without one nothing does.
 - **Fix:** One line under the medication on Home and at the top of the form: "Last dose today 09:54 · 0.25 mg", then yesterday, then the date. Time and amount come from listDoses, which the form already reads for the amount it fills in (doseFormData): the newest dose of each medication. Not from Medication, which has no amount, and not from NextDose, whose amount is the planned one. The contract does not change. The line does not say whether another dose is due, and in the form it follows the medication chosen. Owner question: may Home and Log dose show the line "Last dose today 09:54 · 0.25 mg"?
 - **Code:** ui/src/routes/(app)/+page.server.ts; ui/src/routes/(app)/+page.svelte (Next dose); ui/src/lib/components/DoseForm.svelte; ui/src/lib/server/doses.ts (doseFormData)
-- **Resolution:** Waits for the owner’s answer to question 1 in the summary.
+- **Resolution:** Built as written (owner, 2026-12-24). The line comes from the newest 200 doses.
 - **Screens:** [Home after logging a dose, with the toast](screens/dose-logged-toast/README.md), [Home, a medication without a schedule](screens/home-no-schedule/README.md), [Log dose sheet](screens/dose-log/README.md), [Log dose sheet, several medications](screens/dose-log-several/README.md)
 
 ### GB-71
@@ -402,13 +402,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-15
 
-**Menu names and page titles differ** · consistency · this repository · **open**
+**Menu names and page titles differ** · consistency · this repository · **fixed**
 
 - **Seen:** "Level" opens "Estimated level", "Sites" opens "Injection sites", "Recap" opens "Your recap". Spec 17 lists the first entry as "Estimated level".
 - **Why it matters:** The level is always called an estimate, and the menu is the one place where it is not. DESIGN 9.2: a thing keeps one name.
 - **Fix:** The titles are fixed by the page specs, so the entries follow them: Estimated level, Injection sites, Your recap. The end-to-end tests that use the names change with them. Owner question: may the menu say "Injection sites" and "Your recap", where spec 17 has "Sites" and no recap?
 - **Code:** ui/src/lib/nav.ts
-- **Resolution:** Waits for the owner’s answer to question 4 in the summary.
+- **Resolution:** Built: "Injection sites", "Your recap" and "Estimated level" in the menu, as the pages are called (owner, 2026-12-24).
 - **Screens:** [More sheet](screens/more-sheet/README.md), [More sheet, a person with both roles](screens/more-sheet-both/README.md), [Side navigation, a person with both roles](screens/side-nav-both/README.md), [Estimated level](screens/level/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Injection sites](screens/sites/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light), [Recap](screens/recap/README.md) (tablet-768-light, desktop-1280-light, desktop-1280-dark, desktop-1920-light)
 
 ### GB-16
@@ -424,13 +424,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-17
 
-**The range control breaks into two and three lines on a phone** · layout · this repository · **open**
+**The range control breaks into two and three lines on a phone** · layout · this repository · **fixed**
 
 - **Seen:** On Weight five ranges share 358 px, 67 px each: "Since the start" takes three lines and "1 month" two, so the control is 68 px high. Level and Insights wrap in the same way, and "Since the start" on Weight takes two lines at every other width. At 320 px the control is 100 px high.
 - **Why it matters:** It is the first thing under the title on three pages, and the words have to be put together from pieces.
 - **Fix:** "All" in place of "Since the start", as on Level and Side effects, and segments as wide as their words: flex 1 1 auto, min-width 44 px, 4 px at each side, no wrap inside a segment; the gap stays 4 px. Tried in the browser: Weight stands on one line from 355 px up, Level from 365 px, Insights at every width from 320 px. Below that "All" goes to a second line as a whole segment, on Level also at 360 px. COMPONENTS 7 gives the segments equal widths (flex: 1); with those the words wrap. Owner question: may "Since the start" become "All" on Weight and Insights, and may the segments be as wide as their words, against COMPONENTS 7?
 - **Code:** ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/level/+page.svelte; ui/src/routes/(app)/insights/+page.svelte:20-32
-- **Resolution:** Waits for the owner’s answer to question 5 in the summary.
+- **Resolution:** Built: "All", and segments as wide as their words (owner, 2026-12-24).
 - **Screens:** [Weight](screens/weight/README.md), [Weight, six months](screens/weight-six-months/README.md), [Weight, chart data open](screens/weight-data/README.md), [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md), [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md), [Estimated level](screens/level/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Estimated level, three months with side effects](screens/level-side-effects/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Estimated level, several medications](screens/level-several/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Insights](screens/insights/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Insights, nothing logged](screens/insights-empty/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Insights, several medications](screens/insights-several/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Weight, one entry in the range](screens/weight-one/README.md)
 
 ### GB-18
@@ -457,13 +457,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-20
 
-**The bars of Insights have no heading, and an open period ends in "…"** · content · this repository · **open**
+**The bars of Insights have no heading, and an open period ends in "…"** · content · this repository · **fixed**
 
 - **Seen:** The last column of By dose and By injection site is a black bar with no visible heading. In By dose it stands beside "Per week" and draws the length of the period; for the sites it draws the injections, and all six bars are the same length. The current dose has the dates "23 Oct – …".
 - **Why it matters:** Beside "Per week" the bar reads as the loss per week, so the dose taken for longest looks like the one that did most. The page says in words that it does not show this.
 - **Fix:** Leave the bars out: the number each one draws stands in the same row. Write "23 Oct to today". insights.md draws both the other way. Owner question: may the bars leave Insights, and may an open period end in "to today"?
 - **Code:** ui/src/routes/(app)/insights/+page.svelte:101,116,138,148; ui/src/lib/server/insights.ts:55,67
-- **Resolution:** Waits for the owner’s answer to question 5 in the summary.
+- **Resolution:** Built: the bars are gone, and an open period ends "to today" (owner, 2026-12-24).
 - **Screens:** [Insights](screens/insights/README.md), [Insights, since the start](screens/insights-since-start/README.md), [Insights, several medications](screens/insights-several/README.md)
 
 ### GB-21
@@ -490,13 +490,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-23
 
-**A late dose is called "Next dose" with a date in the past** · content · this repository · **open**
+**A late dose is called "Next dose" with a date in the past** · content · this repository · **fixed**
 
 - **Seen:** On 23 December Medications says "Next dose 22 Dec 2026" for Zepbound. Home says "Due since Tuesday 08:00" for the same dose.
 - **Why it matters:** Two pages answer the same question differently, and here the late dose looks planned.
 - **Fix:** Use the words of Home on Medications: "Due since Tuesday 08:00", with the date when it is a week ago or more (GB-29). Owner question: may Medications say "Due since …" for a late dose?
 - **Code:** ui/src/routes/(app)/medications/+page.svelte; ui/src/lib/server/schedules.ts:29-32
-- **Resolution:** Waits for the owner’s answer to question 7 in the summary.
+- **Resolution:** Built: Medications says "Due since …" for a late dose, as Home does (owner, 2026-12-24).
 - **Screens:** [Medications, several and an archived one](screens/medications-several/README.md)
 
 ### GB-24
@@ -512,13 +512,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-25
 
-**Edit opens a sheet with nothing to edit** · usability · this repository · **open**
+**Edit opens a sheet with nothing to edit** · usability · this repository · **fixed**
 
 - **Seen:** For a medication from the catalogue Edit opens "Edit medication" with its name, a fold "Archive this medication" and Cancel. No field and no Save.
 - **Why it matters:** Someone who wants to change the strength looks here first, and nothing says that it is done in Schedule.
 - **Fix:** The button and the sheet are named by what they offer: Archive for a medication with doses, Delete for one without, which medications.md allows to be deleted instead. The sheet starts with "Change the amount in its schedule." and a link to it. A medication of one's own keeps Edit. The colour that medications.md lists here is not built. Owner question: may a medication from the catalogue show Archive or Delete in place of Edit, and may its colour leave medications.md, now that the palette is neutral?
 - **Code:** ui/src/routes/(app)/medications/[medication]/+page.svelte:33; ui/src/routes/(app)/medications/+page.svelte
-- **Resolution:** Waits for the owner’s answer to question 6 in the summary.
+- **Resolution:** Built: a medication from the catalogue shows Archive, or Delete while it has no dose, and its sheet says that the amount is changed in the schedule (owner, 2026-12-24).
 - **Screens:** [Edit medication sheet, from the catalogue](screens/medication-edit/README.md)
 
 ### GB-26
@@ -529,7 +529,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** "Every 7" and "Amount 1.7" are half a sentence until the eye finds the small grey line. For a dose the unit is half of the number.
 - **Fix:** Put the unit in the label, as Weight does: "Amount (mg)", "Every (days)", and in the plan "Step 1 (mg)". Export: "A range of at most 366 days." The accessible names change, so the tests do too. Without an answer the labels stay and the unit stands beside its field, as dose.md and schedule.md draw it. Owner question: may the labels carry the unit: "Amount (mg)", "Every (days)", "Step 1 (mg)"?
 - **Code:** ui/src/lib/components/DoseForm.svelte:75; ui/src/routes/(app)/medications/[medication]/schedule/+page.svelte; ui/src/routes/(app)/export/+page.svelte
-- **Resolution:** Built: units and limits stand beside their fields. Open: the unit in the label (question 7).
+- **Resolution:** Built as written (owner, 2026-12-24). The two labels of the medication form that have a sentence of their own, "Half-life, in hours" and "Time to peak, in hours", stay.
 - **Screens:** [Log dose sheet](screens/dose-log/README.md), [Edit dose sheet](screens/dose-edit/README.md), [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md), [Schedule sheet](screens/schedule-edit/README.md), [Schedule sheet, a new schedule](screens/schedule-new/README.md), [Schedule, as a page (no-JS route)](screens/schedule-page/README.md), [Export](screens/export/README.md)
 
 ### GB-27
@@ -545,24 +545,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-28
 
-**Past the goal, the distance still reads as if the goal were ahead** · content · this repository · **open**
+**Past the goal, the distance still reads as if the goal were ahead** · content · this repository · **fixed**
 
 - **Seen:** With a goal of 82 kg and a last weight of 81.6 kg, Weight says "0.4 kg to your goal of 82 kg", with the offer of maintenance (weight-offer) and with a single entry in the range (weight-one). The service sends the distance without its direction.
 - **Why it matters:** The sentence is wrong for everyone who has reached the goal, on the page that offers maintenance for that very reason.
 - **Fix:** "0.4 kg below your goal of 82 kg", or "above" for a goal of gaining, in the plain words the band uses ("Below the band by …"). No praise. Owner question: may Weight say "0.4 kg below your goal of 82 kg" once the goal is passed?
 - **Code:** ui/src/routes/(app)/weight/+page.server.ts:133; api/internal/service/weights.go:274
-- **Resolution:** Waits for the owner’s answer to question 7 in the summary.
+- **Resolution:** Built: "0.4 kg below your goal of 82 kg" once the goal is passed (owner, 2026-12-24).
 - **Screens:** [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md), [Weight, one entry in the range](screens/weight-one/README.md)
 
 ### GB-29
 
-**A due day a week away or a week late is only a weekday** · content · this repository · **open**
+**A due day a week away or a week late is only a weekday** · content · this repository · **fixed**
 
 - **Seen:** After a skip on Wednesday 23 December, Home says "Due Saturday 08:00 · in 9 days 21 hours". This Saturday is the 26th; the dose is due on 2 January. A late dose has no such second half: "Due since Tuesday 08:00" reads the same one day and eight days late (home-busy shows it one day late; read in dueLine).
 - **Why it matters:** Read quickly, it is this Saturday, and that is a dose taken a week early. For a late dose the person cannot tell whether one or two were missed.
 - **Fix:** From seven days on, ahead or behind, add the date: "Due Saturday 2 January 08:00 · in 9 days 21 hours", "Due since Tuesday 15 December 08:00". Owner question: may the date be added to a due day that is a week or more away?
 - **Code:** ui/src/lib/server/schedules.ts:29-32
-- **Resolution:** Waits for the owner’s answer to question 7 in the summary.
+- **Resolution:** Built: from seven days on, ahead or behind, a due day has its date (owner, 2026-12-24).
 - **Screens:** [Toast: Dose skipped](screens/dose-toast-skipped/README.md), [Home, several medications, a dose due and a question](screens/home-busy/README.md)
 
 ### GB-30
@@ -600,13 +600,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-33
 
-**After erasing everything, nothing says that it worked** · state · this repository · **open**
+**After erasing everything, nothing says that it worked** · state · this repository · **fixed**
 
 - **Seen:** The person lands on the plain sign-in page. erase.md lists the state "Everything you recorded was erased."
 - **Why it matters:** After the one step that cannot be undone, being signed out looks like an error as much as a success.
 - **Fix:** A public page of the app, /erased, outside the signed-in layout: it says what happened and has one button, Sign in, and nothing about the person. The path goes into ui.public_paths in tenantkit.yaml, and tenantkit upgrade writes it into hooks.server.ts. Both ways to erase redirect there in place of /login: the one with the username and the one that comes back from single sign-on. Owner question: may the page say "Everything you recorded was erased. Your account is still there; signing in again starts an empty record."?
 - **Code:** ui/src/routes/(app)/profile/erase/+page.server.ts:33; ui/src/routes/(app)/profile/erase/confirm/+page.server.ts:22; tenantkit.yaml (ui)
-- **Resolution:** Waits for the owner’s answer to question 11 in the summary.
+- **Resolution:** Built as written (owner, 2026-12-24): both ways to erase end on /erased.
 - **Screens:** [After Erase everything I recorded: the sign-in page](screens/erase-done/README.md)
 
 ### GB-34
@@ -639,7 +639,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** DESIGN 4.5 asks for Undo on reversible edits. +500 ml tapped for +250 ml now takes three steps to mend. Someone who restores a medication expects its reminders back.
 - **Fix:** Undo only where it brings the former state back: water (delete the entry; ?/quick has to return its id) and a removed name, which has no entries (add it again). Archive and Pause get none, because Resume starts from today and an overdue dose would be lost. The toast after Restore says "Medication restored. Its schedule is paused." and has a link Schedule, which opens its sheet. The sheet of Skip says "You cannot take this back.", until the contract has a method for it. Owner question: may Restore and Skip say these two sentences, and is a method that takes back a skip wanted later?
 - **Code:** ui/src/routes/(app)/intake/+page.svelte (quickAdd); ui/src/routes/(app)/intake/+page.server.ts (quick); ui/src/routes/(app)/side-effects/names/+page.svelte; ui/src/routes/(app)/medications/+page.svelte:82; api/internal/store/medications.go:221-262
-- **Resolution:** Built: Undo after water and after a removed name. Open: what Restore and Skip do not bring back (question 8).
+- **Resolution:** Built: Undo after water and after a removed name; Restore says that the schedule stays paused and links to it, and Skip says that it is final (owner, 2026-12-24).
 - **Screens:** [Intake after a quick add of water](screens/intake-water-toast/README.md), [Toast: Name removed](screens/names-toast-removed/README.md), [Toast: Dose skipped](screens/dose-toast-skipped/README.md), [Skip this dose sheet](screens/dose-skip/README.md), [Toast: Medication restored](screens/medication-toast-restored/README.md)
 
 ### GB-37
@@ -683,7 +683,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** The second button competes with the one almost everyone wants, and offers something without saying what it does. Whoever knows the topic can read the reminders, and nothing says so.
 - **Fix:** Turn on under ntfy becomes outline. One sentence under the heading: "ntfy is a separate app that can show the same reminder. Anyone who has the topic can see it." Owner question: may Notifications say this about ntfy?
 - **Code:** ui/src/routes/(app)/notifications/+page.svelte:128-150
-- **Resolution:** Built: one filled button. Open: the sentence that says what ntfy is (question 9).
+- **Resolution:** Built as written (owner, 2026-12-24).
 - **Screens:** [Notifications, off on this device](screens/notifications-off/README.md), [Notifications, the browser cannot subscribe](screens/notifications-err-subscribe/README.md), [Notifications, an eleventh device, refused by the server](screens/notifications-err-limit/README.md), [Notifications, ntfy on](screens/notifications-ntfy/README.md), [Notifications, just turned on](screens/notifications-on/README.md)
 
 ### GB-41
@@ -711,13 +711,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-43
 
-**Level asks for a half-life without saying for which medication** · content · this repository · **open**
+**Level asks for a half-life without saying for which medication** · content · this repository · **fixed**
 
 - **Seen:** "Add a half-life and a time to peak to see an estimate" is an underlined line in a card above the chart. The name of the medication is there for screen readers only.
 - **Why it matters:** With several medications the reader has to open the link to learn what it is about.
 - **Fix:** Show what the screen reader hears: "Metformin: add a half-life and a time to peak to see an estimate", with an outline button "Edit Metformin". Owner question: may this line, which level.md has without a name, start with the medication?
 - **Code:** ui/src/routes/(app)/level/+page.svelte:24-35
-- **Resolution:** Waits for the owner’s answer to question 10 in the summary.
+- **Resolution:** Built as written (owner, 2026-12-24).
 - **Screens:** [Estimated level, several medications](screens/level-several/README.md)
 
 ### GB-56
@@ -830,14 +830,14 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-65
 
-**An administrator has a tab bar with one tab and no way back to Home** · layout · this repository · **open**
+**An administrator has a tab bar with one tab and no way back to Home** · layout · this repository · **fixed**
 
 - **Seen:** morgan sees only More in the bar on Home, Users and Erase a record. Home is not in the More sheet either: the app's own Layout slot counts it among the record pages. Spec 5.1 leaves the app's entries out for an account without the member role.
 - **Why it matters:** A whole bar for one button, and Users, the only job of the role, is two taps away. The page that explains why there is no record cannot be reached again.
 - **Fix:** In the slot Home stays for everyone, and for an administrator without the member role Users is marked primary, so the bar holds Home, Users and More. The kit changes only what a new app starts with (KIT-24). Owner question: may an administrator keep Home in the navigation, against spec 5.1, and have Users as a tab?
 - **Code:** ui/src/lib/slots/Layout.svelte (own, shown); ui/src/lib/nav.ts
 - **Same cause as:** KIT-24
-- **Resolution:** Waits for the owner’s answer to question 4 in the summary.
+- **Resolution:** Built: an administrator keeps Home (owner, 2026-12-24). Users as a tab, also decided, comes with the kit’s next version.
 - **Screens:** [Home, an account that manages people](screens/home-manager/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Users](screens/admin-users/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Erase a record](screens/manage-erase/README.md) (phone-360-light, phone-390-light, phone-390-dark), [An administrator without a record opens Weight](screens/no-access-record/README.md) (phone-390-light, phone-390-dark), [More sheet, an administrator without a record](screens/more-sheet-admin/README.md)
 
 ### GB-66
@@ -854,24 +854,24 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-72
 
-**The planned lines of Level do not say which medication** · content · this repository · **open**
+**The planned lines of Level do not say which medication** · content · this repository · **fixed**
 
 - **Seen:** With two medications the card Planned reads "29 Dec 2026: about 5.41 mg if you take 5 mg on time", then "27 Dec 2026: about 36.28 units if you take 20 units on time". No name, and the later date first.
 - **Why it matters:** Only the unit tells them apart. With two medications in mg nothing does.
 - **Fix:** With several medications each line starts with the name, after its number if GB-09 is built, and the lines follow the dates. Owner question: may the lines under Planned start with the medication's name when there are several?
 - **Code:** ui/src/lib/server/levels.ts (curveView); ui/src/routes/(app)/level/+page.svelte (Planned)
-- **Resolution:** Waits for the owner’s answer to question 10 in the summary.
+- **Resolution:** Built as written (owner, 2026-12-24).
 - **Screens:** [Estimated level, several medications](screens/level-several/README.md)
 
 ### GB-73
 
-**New topic stops the reminders on every phone that has the old one, and does not say so** · content · this repository · **open**
+**New topic stops the reminders on every phone that has the old one, and does not say so** · content · this repository · **fixed**
 
 - **Seen:** One tap on New topic changes the topic. The toast says "New topic made", and neither the toast nor the page says that the ntfy app has to subscribe to the new one. Without JavaScript the answer is a page without a redirect, so a reload makes a further topic (read in the code).
 - **Why it matters:** Reminders stop, silently, and a dose is missed.
 - **Fix:** A line beside the button, before and after the change: "After a new topic, subscribe to it in the ntfy app. The old one gets no more reminders." The actions of this page answer with a redirect, as the record forms do. Owner question: may Notifications say this beside New topic?
 - **Code:** ui/src/routes/(app)/notifications/+page.svelte:142; ui/src/routes/(app)/notifications/+page.server.ts (ntfy_new)
-- **Resolution:** Waits for the owner’s answer to question 9 in the summary.
+- **Resolution:** Built: a sentence under the buttons says to subscribe to the new topic, and the page’s buttons answer with a redirect, so a reload repeats nothing (owner, 2026-12-24).
 - **Screens:** [Toast: New topic made](screens/ntfy-toast-topic/README.md), [Notifications, ntfy on](screens/notifications-ntfy/README.md)
 
 ### GB-74
@@ -1065,13 +1065,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-46
 
-**"0 days after a dose" for the same day** · content · this repository · **open**
+**"0 days after a dose" for the same day** · content · this repository · **fixed**
 
 - **Seen:** Side effects and Level write "0 days after a dose of Wegovy".
 - **Why it matters:** It reads like a gap in the data.
 - **Fix:** "the same day as a dose of Wegovy". It says nothing about a cause, as rule 7 asks. Owner question: may both pages say "the same day as a dose of …" for 0 days?
 - **Code:** ui/src/routes/(app)/side-effects/+page.svelte and ui/src/routes/(app)/level/+page.svelte (the "after" words)
-- **Resolution:** Waits for the owner’s answer to question 7 in the summary.
+- **Resolution:** Built: "the same day as a dose of …" (owner, 2026-12-24).
 - **Screens:** [Side effects](screens/side-effects/README.md), [Side effects, all](screens/side-effects-all/README.md), [Estimated level, three months with side effects](screens/level-side-effects/README.md)
 
 ### GB-47
@@ -1201,7 +1201,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [More sheet](screens/more-sheet/README.md) | `/account` | 6 | 0 | 2 | 2 | 0 |
 | [More sheet, a person with both roles](screens/more-sheet-both/README.md) | `/` | 5 | 0 | 2 | 1 | 0 |
 | [More sheet, an administrator without a record](screens/more-sheet-admin/README.md) | `/` | 4 | 0 | 1 | 1 | 0 |
-| [Side navigation, a person with both roles](screens/side-nav-both/README.md) | `/sites` | 12 | 0 | 1 | 1 | 0 |
+| [Side navigation, a person with both roles](screens/side-nav-both/README.md) | `/sites` | 10 | 0 | 1 | 1 | 0 |
 | [Change theme sheet](screens/theme-sheet/README.md) | `/account` | 10 | 0 | 0 | 0 | 0 |
 | [Users](screens/admin-users/README.md) | `/admin/users` | 12 | 1 | 2 | 2 | 0 |
 | [Add user sheet](screens/admin-users-add/README.md) | `/admin/users/new` | 10 | 0 | 0 | 2 | 1 |
@@ -1219,26 +1219,26 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Toast: after Undo](screens/users-toast-undone/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 1 |
 | [Toast: User added](screens/users-toast-added/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 0 |
 | [Toast: Password reset](screens/users-toast-password/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 0 |
-| [Home](screens/home/README.md) | `/` | 12 | 0 | 4 | 6 | 1 |
+| [Home](screens/home/README.md) | `/` | 10 | 0 | 4 | 6 | 1 |
 | [Home, what the first screen holds](screens/home-first-view/README.md) | `/` | 10 | 0 | 1 | 0 | 1 |
 | [Home, several medications, a dose due and a question](screens/home-busy/README.md) | `/` | 10 | 0 | 2 | 3 | 1 |
 | [Home, first sign-in: the welcome form](screens/home-welcome/README.md) | `/` | 10 | 0 | 0 | 2 | 0 |
 | [Home, welcome form refused](screens/home-welcome-refused/README.md) | `/` | 10 | 0 | 0 | 2 | 0 |
 | [Home, no medication yet](screens/home-no-medication/README.md) | `/` | 12 | 0 | 1 | 0 | 0 |
-| [Home, a medication without a schedule](screens/home-no-schedule/README.md) | `/` | 12 | 0 | 2 | 1 | 0 |
-| [Home, an account that manages people](screens/home-manager/README.md) | `/` | 12 | 0 | 0 | 1 | 1 |
+| [Home, a medication without a schedule](screens/home-no-schedule/README.md) | `/` | 10 | 0 | 2 | 1 | 0 |
+| [Home, an account that manages people](screens/home-manager/README.md) | `/` | 10 | 0 | 0 | 1 | 1 |
 | [Home, an account with no role](screens/home-no-role/README.md) | `/` | 10 | 0 | 1 | 0 | 1 |
-| [Timeline](screens/timeline/README.md) | `/timeline` | 12 | 0 | 3 | 5 | 1 |
+| [Timeline](screens/timeline/README.md) | `/timeline` | 10 | 0 | 3 | 5 | 1 |
 | [Timeline, what the first screen holds](screens/timeline-first-view/README.md) | `/timeline` | 10 | 0 | 0 | 1 | 0 |
-| [Timeline, custom range](screens/timeline-custom/README.md) | `/timeline?range=custom&from=2026-12-03&to=2026-12-09` | 12 | 0 | 0 | 1 | 0 |
+| [Timeline, custom range](screens/timeline-custom/README.md) | `/timeline?range=custom&from=2026-12-03&to=2026-12-09` | 10 | 0 | 0 | 1 | 0 |
 | [Timeline, nothing in the range](screens/timeline-nothing/README.md) | `/timeline?range=custom&from=2020-01-01&to=2020-01-05` | 10 | 0 | 0 | 0 | 0 |
 | [Timeline, nothing logged yet](screens/timeline-empty/README.md) | `/timeline` | 12 | 0 | 0 | 2 | 0 |
-| [Log dose sheet](screens/dose-log/README.md) | `/doses/new?medication=[id]` | 13 | 0 | 3 | 4 | 0 |
+| [Log dose sheet](screens/dose-log/README.md) | `/doses/new?medication=[id]` | 11 | 0 | 3 | 4 | 0 |
 | [Log dose sheet, scrolled to Save](screens/dose-log-end/README.md) | `/doses/new?medication=[id]` | 11 | 1 | 1 | 0 | 0 |
-| [Log dose from Home, refused: the sheet is gone](screens/dose-log-refused/README.md) | `/doses/new` | 12 | 0 | 1 | 1 | 0 |
+| [Log dose from Home, refused: the sheet is gone](screens/dose-log-refused/README.md) | `/doses/new` | 10 | 0 | 1 | 1 | 0 |
 | [Log dose from Timeline, refused in the sheet](screens/dose-log-refused-sheet/README.md) | `/doses/new` | 11 | 0 | 1 | 3 | 0 |
-| [Log dose sheet, several medications](screens/dose-log-several/README.md) | `/doses/new` | 13 | 0 | 3 | 0 | 0 |
-| [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md) | `/doses/new` | 12 | 1 | 3 | 3 | 0 |
+| [Log dose sheet, several medications](screens/dose-log-several/README.md) | `/doses/new` | 11 | 0 | 3 | 0 | 0 |
+| [Log dose, as a page (no-JS route)](screens/dose-log-page/README.md) | `/doses/new` | 10 | 1 | 3 | 3 | 0 |
 | [Edit dose sheet](screens/dose-edit/README.md) | `/doses/[id]` | 11 | 1 | 2 | 3 | 0 |
 | [Edit dose sheet, delete confirm](screens/dose-edit-delete/README.md) | `/doses/[id]` | 11 | 0 | 0 | 0 | 0 |
 | [Skip this dose sheet](screens/dose-skip/README.md) | `/medications/[id]/schedule/occurrences/[id]/skip` | 10 | 0 | 0 | 1 | 0 |
@@ -1256,7 +1256,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Log dose: the dose is stored, but the answer is lost](screens/dose-lost-answer/README.md) | `/doses/new?medication=[id]` | 6 | 1 | 0 | 0 | 0 |
 | [Toast: Dose logged, after signing in again, though no dose was stored](screens/session-ended-toast/README.md) | `/` | 5 | 1 | 0 | 0 | 0 |
 | [Medications](screens/medications/README.md) | `/medications` | 10 | 0 | 0 | 3 | 0 |
-| [Medications, several and an archived one](screens/medications-several/README.md) | `/medications` | 12 | 0 | 0 | 1 | 0 |
+| [Medications, several and an archived one](screens/medications-several/README.md) | `/medications` | 10 | 0 | 0 | 1 | 0 |
 | [Medications, eight active](screens/medications-full/README.md) | `/medications` | 10 | 0 | 0 | 0 | 0 |
 | [Medications, none yet](screens/medications-empty/README.md) | `/medications` | 12 | 0 | 0 | 0 | 0 |
 | [Add medication sheet](screens/medication-add/README.md) | `/medications/new` | 13 | 0 | 0 | 0 | 1 |
@@ -1277,15 +1277,15 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Schedule sheet, scrolled to Save](screens/schedule-edit-end/README.md) | `/medications/[id]/schedule` | 11 | 1 | 0 | 0 | 0 |
 | [Schedule sheet, a new schedule](screens/schedule-new/README.md) | `/medications/[id]/schedule` | 11 | 0 | 0 | 1 | 0 |
 | [Schedule sheet, refused](screens/schedule-refused/README.md) | `/medications/[id]/schedule` | 11 | 0 | 0 | 2 | 0 |
-| [Schedule, as a page (no-JS route)](screens/schedule-page/README.md) | `/medications/[id]/schedule` | 12 | 0 | 1 | 1 | 0 |
+| [Schedule, as a page (no-JS route)](screens/schedule-page/README.md) | `/medications/[id]/schedule` | 10 | 0 | 1 | 1 | 0 |
 | [Toast: Schedule saved](screens/schedule-toast-saved/README.md) | `/medications` | 5 | 0 | 0 | 0 | 1 |
 | [Toast: Schedule paused](screens/schedule-toast-paused/README.md) | `/medications` | 5 | 0 | 0 | 0 | 0 |
 | [Toast: Schedule resumed](screens/schedule-toast-resumed/README.md) | `/medications` | 5 | 0 | 0 | 0 | 0 |
-| [Weight](screens/weight/README.md) | `/weight` | 12 | 0 | 2 | 6 | 0 |
-| [Weight, six months](screens/weight-six-months/README.md) | `/weight?range=6m` | 12 | 0 | 0 | 4 | 0 |
-| [Weight, chart data open](screens/weight-data/README.md) | `/weight` | 12 | 0 | 0 | 3 | 0 |
-| [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md) | `/weight?range=6m` | 12 | 0 | 0 | 5 | 0 |
-| [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md) | `/weight?range=3m` | 12 | 0 | 0 | 4 | 0 |
+| [Weight](screens/weight/README.md) | `/weight` | 10 | 0 | 2 | 6 | 0 |
+| [Weight, six months](screens/weight-six-months/README.md) | `/weight?range=6m` | 10 | 0 | 0 | 4 | 0 |
+| [Weight, chart data open](screens/weight-data/README.md) | `/weight` | 10 | 0 | 0 | 3 | 0 |
+| [Weight, in maintenance, stones and pounds](screens/weight-maintenance/README.md) | `/weight?range=6m` | 10 | 0 | 0 | 5 | 0 |
+| [Weight, the goal is reached: the maintenance offer](screens/weight-offer/README.md) | `/weight?range=3m` | 10 | 0 | 0 | 4 | 0 |
 | [Weight, one entry in the range](screens/weight-one/README.md) | `/weight?range=week` | 10 | 0 | 0 | 2 | 0 |
 | [Weight, none yet](screens/weight-empty/README.md) | `/weight` | 10 | 0 | 0 | 0 | 0 |
 | [Add weight sheet](screens/weight-add/README.md) | `/weight/new` | 10 | 1 | 0 | 2 | 0 |
@@ -1301,13 +1301,13 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Add weight sheet, saved while the API is down](screens/weight-err-server/README.md) | `/weight/new` | 5 | 0 | 0 | 0 | 0 |
 | [Add weight, opened while the API is down](screens/sheet-err-open/README.md) | `/weight/new` | 5 | 0 | 2 | 0 | 0 |
 | [Add weight, opened with no connection](screens/sheet-err-offline/README.md) | `/weight/new` | 5 | 0 | 2 | 0 | 0 |
-| [Estimated level](screens/level/README.md) | `/level` | 12 | 0 | 0 | 5 | 1 |
+| [Estimated level](screens/level/README.md) | `/level` | 10 | 0 | 0 | 5 | 1 |
 | [Estimated level, three months with side effects](screens/level-side-effects/README.md) | `/level?range=3m&effects=1` | 10 | 0 | 0 | 4 | 1 |
 | [Estimated level, how it is worked out and the chart data](screens/level-worked-out/README.md) | `/level` | 10 | 0 | 0 | 1 | 0 |
-| [Estimated level, several medications](screens/level-several/README.md) | `/level?range=1m` | 12 | 0 | 1 | 4 | 0 |
+| [Estimated level, several medications](screens/level-several/README.md) | `/level?range=1m` | 10 | 0 | 1 | 4 | 0 |
 | [Estimated level, no medication](screens/level-empty/README.md) | `/level` | 10 | 0 | 0 | 0 | 0 |
 | [Estimated level, no dose yet](screens/level-no-dose/README.md) | `/level` | 12 | 0 | 0 | 0 | 0 |
-| [Side effects](screens/side-effects/README.md) | `/side-effects` | 12 | 0 | 0 | 3 | 2 |
+| [Side effects](screens/side-effects/README.md) | `/side-effects` | 10 | 0 | 0 | 3 | 2 |
 | [Side effects, all](screens/side-effects-all/README.md) | `/side-effects?range=all` | 10 | 0 | 0 | 1 | 2 |
 | [Side effects, none yet](screens/side-effects-empty/README.md) | `/side-effects` | 10 | 0 | 0 | 0 | 0 |
 | [Log side effect sheet](screens/side-effect-log/README.md) | `/side-effects/new` | 11 | 0 | 0 | 2 | 0 |
@@ -1327,7 +1327,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Your own names, a name used twice](screens/names-err-duplicate/README.md) | `/side-effects/names` | 5 | 0 | 0 | 1 | 0 |
 | [Your own names, thirty names, the most allowed](screens/names-err-limit/README.md) | `/side-effects/names` | 5 | 0 | 0 | 1 | 0 |
 | [Your own names, added while the API is down](screens/names-err-server/README.md) | `/side-effects/names` | 5 | 0 | 2 | 0 | 0 |
-| [Intake](screens/intake/README.md) | `/intake` | 12 | 0 | 0 | 3 | 0 |
+| [Intake](screens/intake/README.md) | `/intake` | 10 | 0 | 0 | 3 | 0 |
 | [Intake, nothing logged and no targets](screens/intake-empty/README.md) | `/intake` | 12 | 0 | 0 | 0 | 0 |
 | [Add protein sheet](screens/intake-add/README.md) | `/intake/new?kind=protein` | 10 | 1 | 0 | 1 | 0 |
 | [Add water sheet, refused](screens/intake-add-refused/README.md) | `/intake/new?kind=water` | 10 | 0 | 0 | 1 | 0 |
@@ -1337,21 +1337,21 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Toast: Protein saved](screens/intake-toast-saved/README.md) | `/intake` | 5 | 0 | 0 | 0 | 0 |
 | [Toast: Protein deleted](screens/intake-toast-deleted/README.md) | `/intake` | 5 | 0 | 0 | 0 | 0 |
 | [Intake, a quick add of water while the API is down](screens/intake-err-server/README.md) | `/intake` | 5 | 0 | 2 | 0 | 0 |
-| [Injection sites](screens/sites/README.md) | `/sites` | 12 | 0 | 1 | 2 | 1 |
+| [Injection sites](screens/sites/README.md) | `/sites` | 10 | 0 | 1 | 2 | 1 |
 | [Injection sites, none used yet](screens/sites-unused/README.md) | `/sites` | 10 | 0 | 1 | 0 | 0 |
 | [Injection sites, no injections](screens/sites-no-injection/README.md) | `/sites` | 12 | 0 | 0 | 1 | 0 |
 | [Injection sites, all switched off, refused](screens/sites-refused/README.md) | `/sites` | 10 | 0 | 1 | 1 | 1 |
 | [Injection sites, saved while the API is down](screens/sites-err-server/README.md) | `/sites` | 5 | 0 | 2 | 0 | 0 |
 | [Injection sites, saved with no connection](screens/sites-err-offline/README.md) | `/sites` | 5 | 0 | 2 | 0 | 0 |
 | [Insights](screens/insights/README.md) | `/insights` | 10 | 0 | 2 | 4 | 0 |
-| [Insights, since the start](screens/insights-since-start/README.md) | `/insights?range=start` | 12 | 0 | 1 | 1 | 0 |
+| [Insights, since the start](screens/insights-since-start/README.md) | `/insights?range=start` | 10 | 0 | 1 | 1 | 0 |
 | [Insights, custom range refused](screens/insights-refused/README.md) | `/insights?range=custom&from=2026-05-01&to=2026-01-01` | 10 | 0 | 0 | 1 | 0 |
-| [Insights, several medications](screens/insights-several/README.md) | `/insights` | 12 | 0 | 1 | 3 | 0 |
-| [Insights, nothing logged](screens/insights-empty/README.md) | `/insights` | 12 | 0 | 0 | 1 | 0 |
-| [Recap](screens/recap/README.md) | `/recap` | 12 | 0 | 0 | 1 | 0 |
+| [Insights, several medications](screens/insights-several/README.md) | `/insights` | 10 | 0 | 1 | 3 | 0 |
+| [Insights, nothing logged](screens/insights-empty/README.md) | `/insights` | 10 | 0 | 0 | 1 | 0 |
+| [Recap](screens/recap/README.md) | `/recap` | 10 | 0 | 0 | 1 | 0 |
 | [Recap, several medications and maintenance](screens/recap-several/README.md) | `/recap` | 10 | 0 | 0 | 0 | 0 |
 | [Recap, too little to recap](screens/recap-empty/README.md) | `/recap` | 12 | 0 | 0 | 1 | 0 |
-| [Export](screens/export/README.md) | `/export` | 12 | 0 | 0 | 3 | 0 |
+| [Export](screens/export/README.md) | `/export` | 10 | 0 | 0 | 3 | 0 |
 | [Export, nothing ticked, refused](screens/export-refused/README.md) | `/export?pdf=no_sections` | 10 | 0 | 0 | 1 | 0 |
 | [Export, a range over 366 days](screens/export-err-long/README.md) | `/export?pdf=too_long` | 5 | 0 | 0 | 0 | 0 |
 | [Export, another export is running (the reason word opened directly)](screens/export-err-busy/README.md) | `/export?data=running&format=json` | 5 | 0 | 0 | 0 | 0 |
@@ -1370,8 +1370,8 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Notifications, an eleventh device, refused by the server](screens/notifications-err-limit/README.md) | `/notifications` | 5 | 0 | 0 | 3 | 0 |
 | [Notifications, the browser cannot subscribe](screens/notifications-err-subscribe/README.md) | `/notifications` | 5 | 0 | 0 | 2 | 0 |
 | [Notifications, a device removed while the API is down](screens/notifications-err-server/README.md) | `/notifications` | 5 | 0 | 2 | 0 | 0 |
-| [Profile](screens/profile/README.md) | `/profile` | 12 | 0 | 1 | 4 | 0 |
-| [Profile, maintenance on, other units](screens/profile-maintenance/README.md) | `/profile` | 12 | 0 | 0 | 1 | 0 |
+| [Profile](screens/profile/README.md) | `/profile` | 10 | 0 | 1 | 4 | 0 |
+| [Profile, maintenance on, other units](screens/profile-maintenance/README.md) | `/profile` | 10 | 0 | 0 | 1 | 0 |
 | [Profile, refused](screens/profile-refused/README.md) | `/profile` | 10 | 0 | 1 | 1 | 0 |
 | [Profile, right after Save](screens/profile-saved/README.md) | `/profile` | 10 | 0 | 1 | 1 | 0 |
 | [Profile, saved while the API is down](screens/profile-err-server/README.md) | `/profile` | 5 | 0 | 2 | 0 | 0 |
@@ -1387,7 +1387,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Erase everything I recorded, wrong username](screens/erase-refused/README.md) | `/profile/erase` | 10 | 0 | 1 | 0 | 0 |
 | [Erase everything I recorded, single sign-on did not confirm](screens/erase-sso-failed/README.md) | `/profile/erase?sso=1` | 5 | 0 | 1 | 0 | 0 |
 | [After Erase everything I recorded: the sign-in page](screens/erase-done/README.md) | `/login` | 5 | 0 | 0 | 1 | 0 |
-| [Erase a record](screens/manage-erase/README.md) | `/manage/erase` | 12 | 0 | 0 | 2 | 0 |
+| [Erase a record](screens/manage-erase/README.md) | `/manage/erase` | 10 | 0 | 0 | 2 | 0 |
 | [Erase a record, confirm](screens/manage-erase-confirm/README.md) | `/manage/erase/[id]` | 10 | 0 | 0 | 0 | 0 |
 | [Erase a record, confirm refused](screens/manage-erase-refused/README.md) | `/manage/erase/[id]` | 10 | 0 | 0 | 0 | 0 |
 | [Erase a record, done](screens/manage-erase-done/README.md) | `/manage/erase?erased=1` | 5 | 0 | 0 | 0 | 0 |

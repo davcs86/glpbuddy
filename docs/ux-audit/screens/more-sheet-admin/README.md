@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-53](../../README.md#gb-53) Navigation entries without an icon leave a hole | fixed |
-| minor | [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home | open |
+| minor | [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home | fixed |
 
 ## Screenshots
 

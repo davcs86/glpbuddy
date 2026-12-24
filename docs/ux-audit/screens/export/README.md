@@ -38,9 +38,7 @@
 
 - **minor:** [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them; [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Export, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Export, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Export, phone-360-light">
 
 ### reflow-320-light
 
@@ -58,9 +56,7 @@
 
 - **minor:** [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them; [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Export, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Export, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Export, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -89,15 +85,3 @@
 - **minor:** [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop; [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them; [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Export, desktop-1920-light">
-
-### phone-360-dark
-
-- **minor:** [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them; [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names
-
-<img src="after/phone-360-dark.webp" width="260" alt="Export, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **minor:** [GB-26](../../README.md#gb-26) Units and limits stand under the fields instead of beside them; [GB-81](../../README.md#gb-81) The names of groups are grey beside bold field names
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Export, tablet-768-dark, after">

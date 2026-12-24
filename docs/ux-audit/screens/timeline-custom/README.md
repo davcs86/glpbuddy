@@ -36,9 +36,7 @@
 
 - **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Timeline, custom range, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Timeline, custom range, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Timeline, custom range, phone-360-light">
 
 ### reflow-320-light
 
@@ -56,9 +54,7 @@
 
 - **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Timeline, custom range, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Timeline, custom range, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Timeline, custom range, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -87,15 +83,3 @@
 - **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Timeline, custom range, desktop-1920-light">
-
-### phone-360-dark
-
-- **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
-
-<img src="after/phone-360-dark.webp" width="260" alt="Timeline, custom range, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Timeline, custom range, tablet-768-dark, after">

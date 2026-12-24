@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past | open |
+| minor | [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past | fixed |
 
 ## Screenshots
 
@@ -36,9 +36,7 @@
 
 - **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Medications, several and an archived one, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Medications, several and an archived one, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Medications, several and an archived one, phone-360-light">
 
 ### reflow-320-light
 
@@ -56,9 +54,7 @@
 
 - **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Medications, several and an archived one, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Medications, several and an archived one, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Medications, several and an archived one, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -87,15 +83,3 @@
 - **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Medications, several and an archived one, desktop-1920-light">
-
-### phone-360-dark
-
-- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
-
-<img src="after/phone-360-dark.webp" width="260" alt="Medications, several and an archived one, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **minor:** [GB-23](../../README.md#gb-23) A late dose is called "Next dose" with a date in the past
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Medications, several and an archived one, tablet-768-dark, after">

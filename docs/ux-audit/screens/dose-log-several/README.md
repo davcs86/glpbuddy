@@ -14,7 +14,7 @@
 |---|---|---|
 | major | [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away | fixed |
 | major | [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other | fixed |
-| major | [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was | open |
+| major | [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was | fixed |
 
 ## Screenshots
 
@@ -44,9 +44,7 @@
 
 - **major:** [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away; [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other; [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Log dose sheet, several medications, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Log dose sheet, several medications, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Log dose sheet, several medications, phone-360-light">
 
 ### reflow-320-light
 
@@ -64,9 +62,7 @@
 
 - **major:** [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away; [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other; [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Log dose sheet, several medications, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Log dose sheet, several medications, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Log dose sheet, several medications, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -95,15 +91,3 @@
 - **major:** [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away; [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other; [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Log dose sheet, several medications, desktop-1920-light">
-
-### phone-360-dark
-
-- **major:** [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away; [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other; [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was
-
-<img src="after/phone-360-dark.webp" width="260" alt="Log dose sheet, several medications, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **major:** [GB-07](../../README.md#gb-07) Log dose asks for the site twice, and Save is a screen and a half away; [GB-08](../../README.md#gb-08) The circles of the body drawing run into each other; [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Log dose sheet, several medications, tablet-768-dark, after">

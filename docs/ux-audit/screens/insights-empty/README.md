@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
+| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | fixed |
 
 ## Screenshots
 
@@ -36,9 +36,7 @@
 
 - **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Insights, nothing logged, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Insights, nothing logged, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Insights, nothing logged, phone-360-light">
 
 ### reflow-320-light
 
@@ -56,9 +54,7 @@ No finding in this capture.
 
 No finding in this capture.
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Insights, nothing logged, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Insights, nothing logged, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Insights, nothing logged, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -87,15 +83,3 @@ No finding in this capture.
 No finding in this capture.
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Insights, nothing logged, desktop-1920-light">
-
-### phone-360-dark
-
-No finding in this capture.
-
-<img src="after/phone-360-dark.webp" width="260" alt="Insights, nothing logged, phone-360-dark, after">
-
-### tablet-768-dark
-
-No finding in this capture.
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Insights, nothing logged, tablet-768-dark, after">

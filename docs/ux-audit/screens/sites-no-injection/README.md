@@ -88,14 +88,14 @@
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Injection sites, no injections, desktop-1920-light">
 
-### phone-360-dark
-
-- **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
-
-<img src="after/phone-360-dark.webp" width="260" alt="Injection sites, no injections, phone-360-dark, after">
-
 ### tablet-768-dark
 
 - **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
 
 <img src="after/tablet-768-dark.webp" width="720" alt="Injection sites, no injections, tablet-768-dark, after">
+
+### phone-360-dark
+
+- **minor:** [GB-41](../../README.md#gb-41) Four empty pages stop without a next step or a word
+
+<img src="after/phone-360-dark.webp" width="260" alt="Injection sites, no injections, phone-360-dark, after">

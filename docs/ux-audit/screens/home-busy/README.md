@@ -12,10 +12,10 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-09](../../README.md#gb-09) Two medications share one black in the level chart | open |
+| major | [GB-09](../../README.md#gb-09) Two medications share one black in the level chart | fixed |
 | major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | fixed |
 | minor | [GB-21](../../README.md#gb-21) Every row carries the full date with the year | fixed |
-| minor | [GB-29](../../README.md#gb-29) A due day a week away or a week late is only a weekday | open |
+| minor | [GB-29](../../README.md#gb-29) A due day a week away or a week late is only a weekday | fixed |
 | minor | [GB-92](../../README.md#gb-92) The text in the charts shrinks on a narrow phone and with large text | fixed |
 | polish | [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice | fixed |
 

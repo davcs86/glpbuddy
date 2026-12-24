@@ -93,14 +93,14 @@
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Roles, desktop-1920-light">
 
-### phone-360-dark
-
-- **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
-
-<img src="after/phone-360-dark.webp" width="260" alt="Roles, phone-360-dark, after">
-
 ### tablet-768-dark
 
 - **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
 
 <img src="after/tablet-768-dark.webp" width="720" alt="Roles, tablet-768-dark, after">
+
+### phone-360-dark
+
+- **minor:** [GB-66](../../README.md#gb-66) Roles draws cards inside a table; [GB-89](../../README.md#gb-89) Words from the code on people's screens
+
+<img src="after/phone-360-dark.webp" width="260" alt="Roles, phone-360-dark, after">

@@ -40,9 +40,7 @@
 - **major:** [GB-03](../../README.md#gb-03) A refused Log dose from Home closes its sheet and leaves Home
 - **minor:** [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Log dose from Home, refused: the sheet is gone, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Log dose from Home, refused: the sheet is gone, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Log dose from Home, refused: the sheet is gone, phone-360-light">
 
 ### reflow-320-light
 
@@ -63,9 +61,7 @@
 - **major:** [GB-03](../../README.md#gb-03) A refused Log dose from Home closes its sheet and leaves Home
 - **minor:** [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Log dose from Home, refused: the sheet is gone, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Log dose from Home, refused: the sheet is gone, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Log dose from Home, refused: the sheet is gone, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -98,17 +94,3 @@
 - **minor:** [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Log dose from Home, refused: the sheet is gone, desktop-1920-light">
-
-### phone-360-dark
-
-- **major:** [GB-03](../../README.md#gb-03) A refused Log dose from Home closes its sheet and leaves Home
-- **minor:** [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design
-
-<img src="after/phone-360-dark.webp" width="260" alt="Log dose from Home, refused: the sheet is gone, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **major:** [GB-03](../../README.md#gb-03) A refused Log dose from Home closes its sheet and leaves Home
-- **minor:** [GB-79](../../README.md#gb-79) The error summary is drawn unlike the design
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Log dose from Home, refused: the sheet is gone, tablet-768-dark, after">

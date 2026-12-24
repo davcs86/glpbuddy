@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
-| minor | [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home | open |
+| minor | [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home | fixed |
 
 ## Screenshots
 
@@ -37,9 +37,7 @@
 
 - **minor:** [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Erase a record, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Erase a record, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Erase a record, phone-360-light">
 
 ### reflow-320-light
 
@@ -57,9 +55,7 @@ No finding in this capture.
 
 No finding in this capture.
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Erase a record, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Erase a record, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Erase a record, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -88,15 +84,3 @@ No finding in this capture.
 - **minor:** [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Erase a record, desktop-1920-light">
-
-### phone-360-dark
-
-No finding in this capture.
-
-<img src="after/phone-360-dark.webp" width="260" alt="Erase a record, phone-360-dark, after">
-
-### tablet-768-dark
-
-No finding in this capture.
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Erase a record, tablet-768-dark, after">

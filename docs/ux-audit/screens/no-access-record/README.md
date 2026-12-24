@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home | open |
+| minor | [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home | fixed |
 
 ## Screenshots
 

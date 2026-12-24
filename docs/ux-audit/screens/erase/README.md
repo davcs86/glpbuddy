@@ -92,14 +92,14 @@
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Erase everything I recorded, desktop-1920-light">
 
-### phone-360-dark
-
-- **major:** [GB-13](../../README.md#gb-13) Erase does not offer a copy first
-
-<img src="after/phone-360-dark.webp" width="260" alt="Erase everything I recorded, phone-360-dark, after">
-
 ### tablet-768-dark
 
 - **major:** [GB-13](../../README.md#gb-13) Erase does not offer a copy first
 
 <img src="after/tablet-768-dark.webp" width="720" alt="Erase everything I recorded, tablet-768-dark, after">
+
+### phone-360-dark
+
+- **major:** [GB-13](../../README.md#gb-13) Erase does not offer a copy first
+
+<img src="after/phone-360-dark.webp" width="260" alt="Erase everything I recorded, phone-360-dark, after">

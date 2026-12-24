@@ -92,14 +92,14 @@
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Account, desktop-1920-light">
 
-### phone-360-dark
-
-- **minor:** [GB-62](../../README.md#gb-62) The signed-in devices cannot be told apart
-
-<img src="after/phone-360-dark.webp" width="260" alt="Account, phone-360-dark, after">
-
 ### tablet-768-dark
 
 - **minor:** [GB-62](../../README.md#gb-62) The signed-in devices cannot be told apart
 
 <img src="after/tablet-768-dark.webp" width="720" alt="Account, tablet-768-dark, after">
+
+### phone-360-dark
+
+- **minor:** [GB-62](../../README.md#gb-62) The signed-in devices cannot be told apart
+
+<img src="after/phone-360-dark.webp" width="260" alt="Account, phone-360-dark, after">
