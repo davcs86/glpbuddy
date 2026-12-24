@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openUserRow, person, signIn } from './env';
+import { atProvider, openUserRow, person, roleGroup, signIn, ssoSigner, ssoSignIn } from './env';
 import { createMember, signInMember, welcome } from './glp-setup';
 
 const ERASED =
@@ -26,6 +26,21 @@ test('erasing needs the username typed, then signs out; the next sign-in starts 
 	await expect(page).toHaveURL('/login');
 	await signInMember(page, who);
 	await expect(page.getByRole('heading', { level: 1, name: 'Welcome to glpbuddy' })).toBeVisible();
+});
+
+test('erasing after a fresh single sign-on ends on the same page', async ({ page }) => {
+	const who = ssoSigner(roleGroup('member'));
+	await ssoSignIn(page, who);
+	await welcome(page);
+	await page.goto('/profile/erase');
+	await page.getByLabel('Type your username to confirm').fill(who.username);
+	await page.getByRole('button', { name: 'Erase everything I recorded' }).click();
+	await atProvider(who);
+	await page.getByRole('button', { name: 'Confirm with single sign-on' }).click();
+	await expect(page).toHaveURL('/erased');
+	await expect(page.getByText(ERASED, { exact: true })).toBeVisible();
+	await page.goto('/profile');
+	await expect(page).toHaveURL('/login?next=%2Fprofile');
 });
 
 test("the administrator erases a disabled person's record without seeing it", async ({ browser, page }) => {
