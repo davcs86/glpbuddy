@@ -9,6 +9,7 @@ Medications                                (h1)          [ Add medication ]
 
   ● {name} · injection · {current amount} every 7 days          (series colour + its name)
     Next dose {date}                     [ Schedule ]  [ Edit ]
+    | Due since {weekday} {time}         (a late dose, in Home's words; owner, 2026-12-24)
   ● {name} · pill · no schedule          [ Set a schedule ]  [ Edit ]
 
 Archived

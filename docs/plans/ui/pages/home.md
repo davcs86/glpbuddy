@@ -17,6 +17,8 @@ A question about a dose                    (only while one is pending; spec 7.3)
 Next dose
   {medication} · {planned amount}
   Due {weekday} {time} · in 2 days 4 hours           |  Due since {weekday} {time}
+  (a due day seven days away or more, ahead or behind, has its date: "Due Saturday 2 January 08:00 · in 9 days
+   21 hours", "Due since Tuesday 15 December 08:00"; owner, 2026-12-24)
   [ Log dose ]                                        (the page's one primary action)
   [ Skip this dose ]                                  (secondary, behind a confirm)
   (one block per medication with a schedule, soonest first)

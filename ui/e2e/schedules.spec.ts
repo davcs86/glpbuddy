@@ -15,15 +15,16 @@ async function axeClean(page: Page) {
 	}
 }
 
-/** Saves a one-step schedule for medication on its page: every 7 days from start (days from today) at 09:00. */
-async function weekly(page: Page, medication: string, start: number) {
+/** Saves a one-step schedule for medication on its page: every 7 days at 09:00, or as given, from start (days from
+ * today). */
+async function weekly(page: Page, medication: string, start: number, { every = '7', at = '09:00' } = {}) {
 	await page.goto('/medications');
-	const href = await page.getByRole('link', { name: `Set a schedule ${medication}` }).getAttribute('href');
+	const href = await page.getByRole('link', { name: new RegExp(`chedule ${medication}$`) }).getAttribute('href');
 	await page.goto(href ?? '');
 	await expect(page.getByRole('heading', { level: 1, name: `Schedule for ${medication}` })).toBeVisible();
-	await page.getByLabel('Every', { exact: true }).fill('7');
+	await page.getByLabel('Every', { exact: true }).fill(every);
 	await page.getByLabel('Starting').fill(madridDate(start));
-	await page.getByLabel('At', { exact: true }).fill('09:00');
+	await page.getByLabel('At', { exact: true }).fill(at);
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/medications');
 }
@@ -66,6 +67,38 @@ test('a titrated schedule set from Medications shows the next dose and its count
 	await page.getByRole('link', { name: 'Schedule Ozempic' }).click();
 	await expect(sheet.getByText('Step 1, dose 1 of 4')).toBeVisible();
 	await expect(sheet.getByText('Saving changes future doses only.')).toBeVisible();
+});
+
+test('a due day a week or more away, ahead or behind, has its date; Medications says a late dose as Home does', async ({
+	browser,
+	page
+}) => {
+	const spoken = (days: number, date: boolean) =>
+		new Intl.DateTimeFormat('en-GB', {
+			timeZone: 'Europe/Madrid',
+			weekday: 'long',
+			...(date ? { day: 'numeric', month: 'long' } : {})
+		}).format(madridDay(days));
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	const due = async (start: number, when: { every?: string; at?: string }) => {
+		await weekly(page, 'Ozempic', start, when);
+		const onMedications = await page.getByText(/^(Next dose|Due since) /).innerText();
+		await page.goto('/');
+		return { home: await nextDose(page).getByText(/^Due /).innerText(), medications: onMedications };
+	};
+	// Midnight a week from today is less than seven times 24 hours away, and has today's weekday.
+	const week = await due(7, { at: '00:00' });
+	expect(week.home).toMatch(new RegExp(`^Due ${spoken(7, true)} 00:00 · in 6 days`));
+	expect(week.medications).toMatch(/^Next dose /);
+	const near = await due(6, { at: '23:59' });
+	expect(near.home).toMatch(new RegExp(`^Due ${spoken(6, false)} 23:59 · in 6 days`));
+	const late = await due(-6, { every: '14', at: '00:00' });
+	expect(late.home).toBe(`Due since ${spoken(-6, false)} 00:00`);
+	expect(late.medications).toBe(late.home);
+	const later = await due(-8, { every: '14' });
+	expect(later.home).toBe(`Due since ${spoken(-8, true)} 09:00`);
+	expect(later.medications).toBe(later.home);
 });
 
 test('the step chosen is the one its row names: an empty row before it does not move it, its own empty row is refused', async ({
@@ -131,7 +164,7 @@ test('a late dose asks the question; "Decide later" leaves it on Home, "Count fr
 	await question.getByRole('button', { name: 'Continue' }).click();
 	await expect(question).toBeHidden();
 	await expect(row).toBeHidden();
-	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in [67] days/)).toBeVisible();
+	await expect(nextDose(page).getByText(/^Due \w+ \d+ \w+ 09:00 · in [67] days/)).toBeVisible();
 });
 
 test('a dose is skipped from Home behind its confirm and stays on the timeline as skipped', async ({
@@ -152,7 +185,7 @@ test('a dose is skipped from Home behind its confirm and stays on the timeline a
 	await sheet.getByRole('button', { name: 'Skip this dose' }).click();
 	await expect(sheet).toBeHidden();
 	await expect(page.getByText('Dose skipped')).toBeVisible();
-	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toBeVisible();
+	await expect(nextDose(page).getByText(/^Due \w+ \d+ \w+ 09:00 · in (7|8) days/)).toBeVisible();
 	await page.goto('/timeline');
 	await expect(page.getByText('Skipped · Ozempic 0.25 mg')).toBeVisible();
 });
@@ -179,10 +212,10 @@ test('a dose settled on another device leaves only the sentence and Close, and H
 	await expect(skip.getByRole('alert')).toHaveText(/This dose is no longer due, so it can.t be skipped\./);
 	await expect(skip.getByRole('button', { name: 'Skip this dose' })).toHaveCount(0);
 	await expect(skip.getByText('Skip the dose due')).toHaveCount(0);
-	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toHaveCount(0);
+	await expect(nextDose(page).getByText(/^Due \w+ \d+ \w+ 09:00 · in (7|8) days/)).toHaveCount(0);
 	await skip.getByRole('button', { name: 'Close' }).last().click();
 	await expect(skip).toBeHidden();
-	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toBeVisible();
+	await expect(nextDose(page).getByText(/^Due \w+ \d+ \w+ 09:00 · in (7|8) days/)).toBeVisible();
 
 	// The late question, answered elsewhere while it is open here.
 	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
@@ -233,10 +266,10 @@ test('a skip refused after its sheet was closed is said, and Home catches up', a
 	await skip.getByRole('button', { name: 'Skip this dose' }).click();
 	await page.keyboard.press('Escape');
 	await expect(skip).toBeHidden();
-	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toHaveCount(0);
+	await expect(nextDose(page).getByText(/^Due \w+ \d+ \w+ 09:00 · in (7|8) days/)).toHaveCount(0);
 	release();
 	await expect(page.getByText(/Couldn.t save\. This dose is no longer due, so it can.t be skipped\./)).toBeVisible();
-	await expect(nextDose(page).getByText(/^Due \w+ 09:00 · in (7|8) days/)).toBeVisible();
+	await expect(nextDose(page).getByText(/^Due \w+ \d+ \w+ 09:00 · in (7|8) days/)).toBeVisible();
 });
 
 test('a schedule is paused and resumed', async ({ browser, page }) => {

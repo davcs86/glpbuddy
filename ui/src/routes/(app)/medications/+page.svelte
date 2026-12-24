@@ -40,7 +40,9 @@
 								{m.schedule?.scheduled ? m.schedule.plan : 'no schedule'}
 							</p>
 							{#if m.schedule?.next}
-								<p class="text-muted-foreground">Next dose {m.schedule.next.date}</p>
+								<p class="text-muted-foreground">
+									{m.schedule.next.late ? m.schedule.next.line : `Next dose ${m.schedule.next.date}`}
+								</p>
 							{:else if m.schedule?.paused}
 								<p class="text-muted-foreground">Paused</p>
 							{/if}

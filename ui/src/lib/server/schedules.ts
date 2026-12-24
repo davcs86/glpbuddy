@@ -26,9 +26,12 @@ export function countdown(ms: number): string {
 	return `in ${[days ? plural(days, 'day') : '', hours ? plural(hours, 'hour') : ''].filter(Boolean).join(' ')}`;
 }
 
-/** "Due Monday 09:00 · in 2 days 4 hours", or "Due since Monday 09:00" once it is due. */
+/** "Due Monday 09:00 · in 2 days 4 hours", or "Due since Monday 09:00" once it is due; from seven calendar days on,
+ * ahead or behind, with its date: "Due Saturday 2 January 08:00 · in 9 days 21 hours". */
 export function dueLine(due: number, now: number, zone: string): string {
-	const at = `${weekday(due, zone)} ${formatTime(due, zone)}`;
+	const day = (ms: number) => Date.parse(localFields(ms, zone).date);
+	const near = Math.abs(day(due) - day(now)) < 7 * DAY;
+	const at = `${near ? weekday(due, zone) : formatDay(due, zone)} ${formatTime(due, zone)}`;
 	return due > now ? `Due ${at} · ${countdown(due - now)}` : `Due since ${at}`;
 }
 
@@ -43,7 +46,7 @@ export type NextDoseView = {
 	paused: boolean;
 	/** "0.25 mg every 7 days": the current step's amount. */
 	plan: string;
-	next: { id: string; amount: string; line: string; date: string } | null;
+	next: { id: string; amount: string; line: string; late: boolean; date: string } | null;
 };
 
 export function nextDoseViews(list: NextDose[], names: Map<string, string>, zone: string, now: number): NextDoseView[] {
@@ -61,6 +64,7 @@ export function nextDoseViews(list: NextDose[], names: Map<string, string>, zone
 							id: n.next.id,
 							amount: formatAmount(n.next.plannedAmountMinor, n.next.unit),
 							line: dueLine(due, now, zone),
+							late: due <= now,
 							date: formatDate(due, zone)
 						}
 					: null
