@@ -90,7 +90,7 @@ test('an archived medication keeps its doses on the timeline, and is restored', 
 
 	await hydrated(page, '/medications');
 	await page.getByRole('button', { name: 'Restore Mounjaro' }).click();
-	await expect(page.getByText('Medication restored')).toBeVisible();
+	await expect(page.locator('[data-sonner-toast]').last()).toHaveText(/^\s*Medication restored\s*$/);
 	await expect(page.getByText('Mounjaro · injection')).toBeVisible();
 	await expect(page.getByRole('heading', { level: 2, name: 'Archived' })).toHaveCount(0);
 });

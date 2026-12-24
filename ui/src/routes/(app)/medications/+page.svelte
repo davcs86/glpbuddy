@@ -82,7 +82,12 @@
 							class="flex flex-col gap-2 py-2"
 							use:enhance={savedOnPage({
 								tell: (told) => (failed = { id: m.id, told }),
-								message: 'Medication restored',
+								message: ({ paused }) =>
+									paused ? 'Medication restored. Its schedule is paused.' : 'Medication restored',
+								next: ({ paused }) =>
+									paused
+										? { label: 'Schedule', href: `/medications/${m.id}/schedule`, title: `Schedule for ${m.name}` }
+										: undefined,
 								again: true
 							})}
 						>

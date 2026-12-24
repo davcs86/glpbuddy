@@ -133,12 +133,14 @@ type OnPage = {
 	message?: string | ((data: Record<string, any>) => string);
 	/** What Undo in that toast posts, made from the action's data. */
 	undo?: (data: Record<string, any>) => Undo | undefined;
+	/** A form page that the toast leads to, made from the action's data; it opens in its sheet. */
+	next?: (data: Record<string, any>) => { label: string; href: string; title: string } | undefined;
 	/** The page shows what is stored: it loads again after a save, and after no answer. */
 	again?: boolean;
 };
 
 /** The submit function of a form of a page itself. A failure keeps the page and every value. */
-export const savedOnPage = ({ tell, message = '', undo, again = false }: OnPage): SubmitFunction =>
+export const savedOnPage = ({ tell, message = '', undo, next, again = false }: OnPage): SubmitFunction =>
 	sent(({ formElement, action }) => {
 		const sentence = deleted(action);
 		const here = stillAt(formElement);
@@ -157,7 +159,9 @@ export const savedOnPage = ({ tell, message = '', undo, again = false }: OnPage)
 			const text = typeof message === 'string' ? message : message(data);
 			// The toast waits for no load.
 			const back = isSaved ? undo?.(data) : undefined;
+			const to = isSaved ? next?.(data) : undefined;
 			if (back) toastUndo(text, back);
+			else if (to) toast(text, { action: { label: to.label, onClick: () => openSheet(to.href, to.title) } });
 			else if (isSaved && text) toast(text);
 			if (!(await here())) {
 				// once's update says what did not work, and loads the page they are on now.

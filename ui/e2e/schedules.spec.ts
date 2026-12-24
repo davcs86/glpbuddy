@@ -181,6 +181,7 @@ test('a dose is skipped from Home behind its confirm and stays on the timeline a
 	await expect(
 		sheet.getByText(/^Skip the dose due \w+ \d+ \w+\? It stays in your timeline as skipped and your plan does not move on\.$/)
 	).toBeVisible();
+	await expect(sheet.getByText('You cannot take this back.', { exact: true })).toBeVisible();
 	await axeClean(page);
 	await sheet.getByRole('button', { name: 'Skip this dose' }).click();
 	await expect(sheet).toBeHidden();
@@ -270,6 +271,28 @@ test('a skip refused after its sheet was closed is said, and Home catches up', a
 	release();
 	await expect(page.getByText(/Couldn.t save\. This dose is no longer due, so it can.t be skipped\./)).toBeVisible();
 	await expect(nextDose(page).getByText(/^Due \w+ \d+ \w+ 09:00 · in (7|8) days/)).toBeVisible();
+});
+
+test('Restore says that the schedule stays paused, and leads to it', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await weekly(page, 'Ozempic', 1);
+	await hydrated(page, '/doses/new');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/\/timeline|\/question/);
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Archive Ozempic' }).click();
+	await page.getByRole('dialog', { name: 'Archive medication' }).getByRole('button', { name: 'Archive' }).click();
+	await page.getByRole('button', { name: 'Restore Ozempic' }).click();
+	const toast = page.locator('[data-sonner-toast]').last();
+	await expect(toast).toContainText('Medication restored. Its schedule is paused.');
+	await expect(page.getByText('Paused', { exact: true })).toBeVisible();
+	await toast.getByRole('button', { name: 'Schedule' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
+	await expect(sheet.getByRole('button', { name: 'Resume this schedule' })).toBeVisible();
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page).toHaveURL('/medications');
 });
 
 test('a schedule is paused and resumed', async ({ browser, page }) => {

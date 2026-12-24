@@ -37,6 +37,10 @@ export const actions: Actions = {
 			if (codeOf(err) === Code.FailedPrecondition) return fail(409, { id, message: 'Archive one to add another' });
 			throw toHttpError(err);
 		}
-		return { restored: true };
+		// What the toast says; a schedule that cannot be read now shows its state on the page.
+		const { schedule } = await glp(event)
+			.getSchedule({ medicationId: id })
+			.catch(() => ({ schedule: undefined }));
+		return { restored: true, paused: schedule?.paused ?? false };
 	}
 };

@@ -16,6 +16,9 @@ Archived
   {name} · {first dose} to {last dose} · {n} doses              [ Restore ]
 ```
 
+Restoring does not resume the schedule, so its toast says "Medication restored. Its schedule is paused.", with a link
+Schedule that opens its sheet; without a schedule only "Medication restored" (owner, 2026-12-24).
+
 **Add medication** (form):
 
 ```text

@@ -37,7 +37,7 @@ Wide page: every, starting, at and the dose plan on the left; where you are, the
 - A row left empty is no step. "Step" names the row as it is drawn; a chosen row that is empty is refused at its
   amount: "Enter an amount, like 0.25", in mcg "Enter a whole amount, like 250".
 - Skip (from Home): "Skip the dose due {date}? It stays in your timeline as skipped and your plan does not
-  move on."
+  move on." Then "You cannot take this back.", while no method takes a skip back (owner, 2026-12-24).
   Refused, only: "This dose is no longer due, so it can't be skipped." and [ Close ] (owner, 2026-12-23).
 
 ## States
