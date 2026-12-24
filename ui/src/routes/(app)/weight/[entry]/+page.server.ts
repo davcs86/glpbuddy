@@ -16,9 +16,8 @@ async function weight(event: RequestEvent<{ entry: string }>) {
 // Edit weight: another person's weight, or none, is the kit's 404.
 export const load: PageServerLoad = async (event) => {
 	const profile = await profileOrRedirect(event);
-	const unit = weightUnitName(profile.weightUnit);
-	const w = await weight(event);
-	return { id: event.params.entry, unit, values: weightValues(w, unit, profile.timeZone) };
+	const values = weightValues(await weight(event), weightUnitName(profile.weightUnit), profile.timeZone);
+	return { id: event.params.entry, values };
 };
 
 export const actions: Actions = {

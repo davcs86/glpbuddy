@@ -19,15 +19,13 @@ async function intake(event: RequestEvent<{ entry: string }>) {
 // Edit protein, calories or water, the kind fixed by the entry: another person's entry, or none, is the kit's 404.
 export const load: PageServerLoad = async (event) => {
 	const profile = await profileOrRedirect(event);
-	const unit = waterUnitName(profile.waterUnit);
 	const i = await intake(event);
 	const kind = kindOfIntake(i);
 	return {
 		id: event.params.entry,
 		kind,
 		label: INTAKE_KINDS.find((k) => k.value === kind)?.label ?? '',
-		unit,
-		values: intakeValues(i, unit, profile.timeZone)
+		values: intakeValues(i, waterUnitName(profile.waterUnit), profile.timeZone)
 	};
 };
 

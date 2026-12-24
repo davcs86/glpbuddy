@@ -8,7 +8,7 @@ import type { Actions, PageServerLoad } from './$types';
 // Add weight (the weight page spec's form): in the person's unit, now by default.
 export const load: PageServerLoad = async (event) => {
 	const profile = await profileOrRedirect(event);
-	return { key: newKey(), unit: weightUnitName(profile.weightUnit), values: newWeightValues(profile.timeZone) };
+	return { key: newKey(), values: newWeightValues(weightUnitName(profile.weightUnit), profile.timeZone) };
 };
 
 export const actions: Actions = {

@@ -1,13 +1,13 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { addMedication, freshMember, hydrated } from './glp-setup';
 
-// A number means what its field was drawn for: here, a medication's unit. Without JavaScript the field does not follow
-// a medication chosen beside it. The stored rows are read from the export.
+// A number means what its field was drawn for: a medication's unit, or the person's. Without JavaScript the field does
+// not follow a choice made beside it, or a unit changed on another device. The stored rows are read from the export.
 
 type Row = Record<string, unknown>;
 
 /** The rows a table of the person's record holds. */
-async function stored(page: Page, table: 'doses'): Promise<Row[]> {
+async function stored(page: Page, table: 'doses' | 'weights' | 'intakes'): Promise<Row[]> {
 	const res = await page.request.get('/export/data?format=json');
 	expect(res.status()).toBe(200);
 	return (await res.json()).tables[table];
@@ -131,5 +131,63 @@ test.describe('without JavaScript', () => {
 		expect(await amounts(page)).toEqual([10_000]);
 		await expect(page.getByLabel('Amount')).toHaveAccessibleDescription(new RegExp(`${CHECK}$`));
 		await expect(page.getByLabel('Amount')).toHaveValue('5');
+	});
+
+	/** Changes the person's units on another device. */
+	async function unitsElsewhere(page: Page, weight: string, water: string) {
+		const other = await page.context().newPage();
+		await other.goto('/profile');
+		await other.getByRole('radio', { name: weight, exact: true }).check();
+		await other.getByRole('radio', { name: water, exact: true }).check();
+		await save(other);
+		await expect(other.getByText('Profile saved')).toBeVisible();
+		await other.close();
+	}
+
+	test('a weight and a water amount refused after the unit changed elsewhere keep the unit they were typed in', async ({
+		browser,
+		page
+	}) => {
+		await freshMember(browser, page);
+		const refusedThenSaved = async (path: string | null, label: string, value: string, list: string) => {
+			if (path) await page.goto(path);
+			await page.getByLabel(label, { exact: true }).fill(value);
+			const time = await page.getByLabel('Time', { exact: true }).inputValue();
+			await page.getByLabel('Time', { exact: true }).fill('');
+			await unitsElsewhere(page, 'lb', 'US fl oz');
+			await save(page);
+			await expect(page.getByText('Enter a date and a time').first()).toBeVisible();
+			await page.getByLabel('Time', { exact: true }).fill(time);
+			await save(page);
+			await expect(page).toHaveURL(list);
+			await unitsElsewhere(page, 'kg', 'ml');
+		};
+		await refusedThenSaved('/weight/new', 'Weight (kg)', '80', '/weight');
+		expect((await stored(page, 'weights')).map((w) => [w.grams, w.typed_unit])).toEqual([[80_000, 'kg']]);
+		await refusedThenSaved('/intake/new?kind=water', 'Amount (ml)', '250', '/intake');
+		expect((await stored(page, 'intakes')).map((i) => [i.amount, i.typed_unit])).toEqual([[250, 'ml']]);
+
+		await page.goto('/weight');
+		await page.getByRole('link', { name: /80 kg$/ }).click();
+		await refusedThenSaved(null, 'Weight (kg)', '81', '/weight');
+		expect((await stored(page, 'weights')).map((w) => [w.grams, w.typed_unit])).toEqual([[81_000, 'kg']]);
+		await page.goto('/intake');
+		await page.getByRole('link', { name: /Water 250 ml/ }).click();
+		await refusedThenSaved(null, 'Amount (ml)', '300', '/intake');
+		expect((await stored(page, 'intakes')).map((i) => [i.amount, i.typed_unit])).toEqual([[300, 'ml']]);
+	});
+
+	test('a weight in stones and pounds comes back in its two fields', async ({ browser, page }) => {
+		await freshMember(browser, page);
+		await unitsElsewhere(page, 'st and lb', 'ml');
+		await page.goto('/weight/new');
+		await page.getByLabel('Weight (st)').fill('12');
+		await page.getByLabel('Weight (lb)').fill('8.4');
+		await page.getByLabel('Date').fill('');
+		await unitsElsewhere(page, 'kg', 'ml');
+		await save(page);
+		await expect(page.getByLabel('Weight (st)')).toHaveValue('12');
+		await expect(page.getByLabel('Weight (lb)')).toHaveValue('8.4');
+		expect(await stored(page, 'weights')).toHaveLength(0);
 	});
 });

@@ -187,12 +187,13 @@ export function pairOf(form: FormData, name: string, unit: WeightUnitName | Heig
 	return { main: text(form, name), minor: '' };
 }
 
-export type WeightValues = PairFields & { date: string; time: string; note: string; kept: Kept | null };
+/** A weight form's fields, and the unit they are in: a form that comes back is drawn in it again. */
+export type WeightValues = PairFields & { unit: WeightUnitName; date: string; time: string; note: string; kept: Kept | null };
 
 /** A new weight's fields: empty, now. */
-export function newWeightValues(zone: string): WeightValues {
+export function newWeightValues(unit: WeightUnitName, zone: string): WeightValues {
 	const now = localFields(Date.now(), zone);
-	return { main: '', minor: '', date: now.date, time: now.time, note: '', kept: null };
+	return { main: '', minor: '', unit, date: now.date, time: now.time, note: '', kept: null };
 }
 
 /** A stored weight's fields, in unit, with the value as it was typed. */
@@ -200,6 +201,7 @@ export function weightValues(w: Weight | undefined, unit: WeightUnitName, zone: 
 	const at = localFields(msOf(w?.measuredAt) ?? 0, zone);
 	return {
 		...massFields(massView(w?.weight), unit),
+		unit,
 		date: at.date,
 		time: at.time,
 		note: w?.note ?? '',
@@ -214,6 +216,7 @@ export function readWeightForm(form: FormData, profileUnit: WeightUnitName, zone
 	const raw = form.get('note');
 	const values: WeightValues = {
 		...pair,
+		unit,
 		date: text(form, 'date'),
 		time: text(form, 'time'),
 		note: typeof raw === 'string' ? raw : '',

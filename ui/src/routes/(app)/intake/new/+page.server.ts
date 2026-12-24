@@ -20,8 +20,7 @@ export const load: PageServerLoad = async (event) => {
 		key: newKey(),
 		kind,
 		label: INTAKE_KINDS.find((k) => k.value === kind)?.label ?? '',
-		unit: waterUnitName(profile.waterUnit),
-		values: newIntakeValues(profile.timeZone)
+		values: newIntakeValues(waterUnitName(profile.waterUnit), profile.timeZone)
 	};
 };
 

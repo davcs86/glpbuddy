@@ -9,15 +9,14 @@
 	import WhenFields from './WhenFields.svelte';
 
 	// The fields of an intake (the intake page spec's form), for adding one and editing one; the page draws the buttons.
-	type Values = { amount: string; date: string; time: string; note: string; kept: Kept | null };
+	type Values = { amount: string; unit: WaterUnitName; date: string; time: string; note: string; kept: Kept | null };
 	let {
 		kind,
-		unit,
 		values,
 		errors = {},
 		actions
-	}: { kind: IntakeKind; unit: WaterUnitName; values: Values; errors?: Record<string, string>; actions: Snippet } =
-		$props();
+	}: { kind: IntakeKind; values: Values; errors?: Record<string, string>; actions: Snippet } = $props();
+	const unit = $derived(values.unit);
 	const uid = $props.id();
 	const summary = $derived(summaryOf(uid, errors));
 	const label = $derived(

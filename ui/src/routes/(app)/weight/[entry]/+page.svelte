@@ -19,7 +19,7 @@
 		novalidate
 		use:enhance={saved('Weight saved')}
 	>
-		<WeightForm unit={data.unit} values={form?.values ?? data.values} errors={form?.errors}>
+		<WeightForm values={form?.values ?? data.values} errors={form?.errors}>
 			{#snippet actions()}
 				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 					<Button type="submit" size="lg">Save</Button>

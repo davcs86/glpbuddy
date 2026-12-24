@@ -20,7 +20,7 @@
 		novalidate
 		use:enhance={saved(`${data.label} saved`)}
 	>
-		<IntakeForm kind={data.kind} unit={data.unit} values={form?.values ?? data.values} errors={form?.errors}>
+		<IntakeForm kind={data.kind} values={form?.values ?? data.values} errors={form?.errors}>
 			{#snippet actions()}
 				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 					<Button type="submit" size="lg">Save</Button>

@@ -172,13 +172,14 @@ function readWater(typed: string, unit: WaterUnitName, what: string, kept: Kept 
 
 type IntakeFieldsInit = MessageInitShape<typeof IntakeFieldsSchema>;
 
-/** An entry's fields: the amount as text, the time and the note, and the amount's kept value (water). */
-export type IntakeValues = { amount: string; date: string; time: string; note: string; kept: Kept | null };
+/** An entry's fields: the amount as text, the unit water is in (a form that comes back is drawn in it again), the time
+ * and the note, and the amount's kept value (water). */
+export type IntakeValues = { amount: string; unit: WaterUnitName; date: string; time: string; note: string; kept: Kept | null };
 
 /** A new intake's fields: empty, now. */
-export function newIntakeValues(zone: string): IntakeValues {
+export function newIntakeValues(unit: WaterUnitName, zone: string): IntakeValues {
 	const now = localFields(Date.now(), zone);
-	return { amount: '', date: now.date, time: now.time, note: '', kept: null };
+	return { amount: '', unit, date: now.date, time: now.time, note: '', kept: null };
 }
 
 /** A stored intake's fields, water in unit and as it was typed. */
@@ -187,6 +188,7 @@ export function intakeValues(i: Intake, water: WaterUnitName, zone: string): Int
 	const volume = i.amount.case === 'water' ? i.amount.value : undefined;
 	return {
 		amount: intakeView(i, water, zone).amount,
+		unit: water,
 		date: at.date,
 		time: at.time,
 		note: i.note,
@@ -200,6 +202,7 @@ export function readIntakeForm(form: FormData, kind: IntakeKind, water: WaterUni
 	const raw = form.get('note');
 	const values: IntakeValues = {
 		amount: text(form, 'amount'),
+		unit,
 		date: text(form, 'date'),
 		time: text(form, 'time'),
 		note: typeof raw === 'string' ? raw : '',
