@@ -411,7 +411,8 @@ The reminder worker also skips a person whose `users` row is disabled, read at e
   numbered files, then the role migration. Tenant tables are `STRICT`. Ids are UUIDv7 **(call)**.
 - Every record table carries `user_id` (references `users (id)`, `ON DELETE CASCADE`), `created_at`,
   `updated_at`, and the tables of entries carry an
-  optional `note`. Plan 11 adds a `source` column (`app` or `mcp`, 21).
+  optional `note`. Plan 11 adds a `source` column (`app` or `mcp`, 21), and migration 0011 a nullable
+  `submission_key`, unique per person (the effects of one save share theirs): the key of the form that saved it.
 - Instants are unix seconds UTC in INTEGER columns. Calendar dates are stored as dates.
 - Each person has an IANA time zone in their profile, set from the device at first use and editable.
   "Today", day boundaries, schedule clock times and reminder times use it. Changing it materialises every
@@ -505,6 +506,10 @@ create, get, list, update and delete its table needs:
   sentence and status (400, 404, 409, 401, 403, 429, 503, else 500) and never the API's text **(kit)**. Form
   actions map the codes above to the page's own fixed sentences themselves, since `resource_exhausted` would
   otherwise read "Too many attempts" **(call)**.
+- The four Log methods read the `Idempotency-Key` header themselves (`own_idempotency_key`), which the UI's forms
+  send. A key already stored with the same values answers with what is stored and writes nothing; with other values
+  it is `failed_precondition` `entry_already_saved`; one outside `^[A-Za-z0-9_-]{22,64}$` is `invalid_argument`.
+  Without the header, as from an MCP client, every call stores.
 - `EraseDisabledUserRecord` is the one method whose request names a person (5.1, 5.5).
 - The contract is additive from its first merge on: a method, a message or a field is never renamed,
   renumbered or removed. The method list above is therefore worth the owner's read before plan 3.
@@ -852,7 +857,8 @@ maintenance and the share of days inside the band. It is facts in a fixed order 
 
 The `ExportRecord` RPC returns the whole record: one JSON document with a schema version and every table of 6.3
 that belongs to the person (push endpoints excluded; the kit's tables are not the tenant's to export), or a ZIP of one CSV per
-table. Values appear as stored: both unit columns and the typed unit, instants as RFC 3339 UTC. It is the
+table. Values appear as stored: both unit columns and the typed unit, instants as RFC 3339 UTC; `submission_key`
+is left out, since the person recorded nothing in it. It is the
 person's own backup and is not an import format (non-goal). One export at a time per person.
 
 ## 13. Processes and configuration

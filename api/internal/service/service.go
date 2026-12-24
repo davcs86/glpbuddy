@@ -8,11 +8,14 @@ import (
 	"database/sql"
 	"errors"
 	"log/slog"
+	"net/http"
 	"os"
+	"regexp"
 	"time"
 
 	"connectrpc.com/connect"
 	"github.com/davcs86/homelab-tenant-kit/go/principal"
+	"github.com/davcs86/homelab-tenant-kit/go/rpc"
 	kitstore "github.com/davcs86/homelab-tenant-kit/go/store"
 
 	"github.com/davcs86/glpbuddy/api/internal/catalog"
@@ -86,6 +89,22 @@ func sourceOf(ctx context.Context) string {
 	}
 	return store.SourceApp
 }
+
+var submissionKeyPattern = regexp.MustCompile(constants.SubmissionKeyPattern)
+
+// submissionKey is the key a form sends with its new entry, "" without one: the same key again stores nothing.
+func submissionKey(h http.Header) (string, error) {
+	keys := h.Values("Idempotency-Key")
+	if len(keys) == 0 {
+		return "", nil
+	}
+	if len(keys) != 1 || !submissionKeyPattern.MatchString(keys[0]) {
+		return "", invalid("idempotency_key")
+	}
+	return keys[0], nil
+}
+
+func alreadySaved() error { return rpc.Refuse(connect.CodeFailedPrecondition, "entry_already_saved") }
 
 func sourceMsg(s string) apiv1.EntrySource {
 	switch s {

@@ -166,3 +166,6 @@ const (
 	MaxRecapSteps       = 12
 	RecapTopEffects     = 5
 )
+
+// SubmissionKeyPattern is the form of an Idempotency-Key, the kit's own.
+const SubmissionKeyPattern = `^[A-Za-z0-9_-]{22,64}$`

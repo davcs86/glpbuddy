@@ -81,6 +81,7 @@ service GlpbuddyService {
   // Records a dose taken.
   rpc LogDose(LogDoseRequest) returns (LogDoseResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
     option (tenantkit.auth.v1.mcp_tool) = {description: "Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy."};
   }
 
@@ -171,6 +172,7 @@ service GlpbuddyService {
   // Records a weight.
   rpc LogWeight(LogWeightRequest) returns (LogWeightResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
     option (tenantkit.auth.v1.mcp_tool) = {description: "Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note."};
   }
 
@@ -212,6 +214,7 @@ service GlpbuddyService {
   // Records side effects: one entry per effect picked, all at one moment, with one severity and note.
   rpc LogSideEffects(LogSideEffectsRequest) returns (LogSideEffectsResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
     option (tenantkit.auth.v1.mcp_tool) = {description: "Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note."};
   }
 
@@ -250,6 +253,7 @@ service GlpbuddyService {
   // Records an intake: protein, calories or water.
   rpc LogIntake(LogIntakeRequest) returns (LogIntakeResponse) {
     option (tenantkit.auth.v1.access) = {permission: "record:write"};
+    option (tenantkit.auth.v1.own_idempotency_key) = {};
     option (tenantkit.auth.v1.mcp_tool) = {description: "Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note."};
   }
 

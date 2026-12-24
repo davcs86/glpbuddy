@@ -96,9 +96,16 @@ func (s *Service) intakeResponse(ctx context.Context, id string) (*apiv1.Intake,
 }
 
 func (s *Service) LogIntake(ctx context.Context, req *connect.Request[apiv1.LogIntakeRequest]) (*connect.Response[apiv1.LogIntakeResponse], error) {
+	key, err := submissionKey(req.Header())
+	if err != nil {
+		return nil, err
+	}
 	in := intakeFrom(req.Msg.GetIntake())
 	in.Source = sourceOf(ctx)
-	id, err := store.LogIntake(ctx, s.db, caller(ctx), in, s.now())
+	id, err := store.LogIntake(ctx, s.db, caller(ctx), in, key, s.now())
+	if errors.Is(err, store.ErrAlreadySaved) {
+		return nil, alreadySaved()
+	}
 	if err != nil {
 		return nil, s.internal(ctx, "log intake", err)
 	}

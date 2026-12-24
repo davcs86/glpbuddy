@@ -13204,7 +13204,7 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x12PDF_SECTION_WEIGHT\x10\x03\x12\x1c\n" +
 	"\x18PDF_SECTION_SIDE_EFFECTS\x10\x04\x12\x16\n" +
 	"\x12PDF_SECTION_INTAKE\x10\x05\x12\x15\n" +
-	"\x11PDF_SECTION_LEVEL\x10\x062\xd5Y\n" +
+	"\x11PDF_SECTION_LEVEL\x10\x062\xe5Y\n" +
 	"\x0fGlpbuddyService\x12R\n" +
 	"\tGetStatus\x12\x1d.glpbuddy.v1.GetStatusRequest\x1a\x1e.glpbuddy.v1.GetStatusResponse\"\x06\x8a\xb5\x18\x02\x10\x01\x12`\n" +
 	"\n" +
@@ -13233,10 +13233,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x11RestoreMedication\x12%.glpbuddy.v1.RestoreMedicationRequest\x1a&.glpbuddy.v1.RestoreMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12s\n" +
 	"\x10DeleteMedication\x12$.glpbuddy.v1.DeleteMedicationRequest\x1a%.glpbuddy.v1.DeleteMedicationResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12\xa7\x04\n" +
-	"\aLogDose\x12\x1b.glpbuddy.v1.LogDoseRequest\x1a\x1c.glpbuddy.v1.LogDoseResponse\"\xe0\x03\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x12\xab\x04\n" +
+	"\aLogDose\x12\x1b.glpbuddy.v1.LogDoseRequest\x1a\x1c.glpbuddy.v1.LogDoseResponse\"\xe4\x03\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x92\xb5\x18\xc9\x03\n" +
-	"\xc6\x03Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy.\x12a\n" +
+	"\xc6\x03Adds a dose to the caller's own health record and returns it: the medication's id as list_medications gives it, the time taken, the amount in the unit's minor unit (micrograms for mg and mcg, thousandths for units and ml), an optional injection site and note. The dose settles the scheduled dose it matches; when that was due more than 12 hours earlier or later, the dose's late-or-early question stays unanswered until the person answers it in glpbuddy.\xa2\xb5\x18\x00\x12a\n" +
 	"\n" +
 	"UpdateDose\x12\x1e.glpbuddy.v1.UpdateDoseRequest\x1a\x1f.glpbuddy.v1.UpdateDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12W\n" +
@@ -13275,10 +13275,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x0eAnswerLateDose\x12\".glpbuddy.v1.AnswerLateDoseRequest\x1a#.glpbuddy.v1.AnswerLateDoseResponse\"\x12\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x12]\n" +
 	"\tMatchDose\x12\x1d.glpbuddy.v1.MatchDoseRequest\x1a\x1e.glpbuddy.v1.MatchDoseResponse\"\x11\x8a\xb5\x18\r\n" +
-	"\vrecord:read\x12\x83\x02\n" +
-	"\tLogWeight\x12\x1d.glpbuddy.v1.LogWeightRequest\x1a\x1e.glpbuddy.v1.LogWeightResponse\"\xb6\x01\x8a\xb5\x18\x0e\n" +
+	"\vrecord:read\x12\x87\x02\n" +
+	"\tLogWeight\x12\x1d.glpbuddy.v1.LogWeightRequest\x1a\x1e.glpbuddy.v1.LogWeightResponse\"\xba\x01\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x92\xb5\x18\x9f\x01\n" +
-	"\x9c\x01Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note.\x12]\n" +
+	"\x9c\x01Adds a weight to the caller's own health record and returns it: the time measured and the value as grams or as hundredths of a pound, with an optional note.\xa2\xb5\x18\x00\x12]\n" +
 	"\tGetWeight\x12\x1d.glpbuddy.v1.GetWeightRequest\x1a\x1e.glpbuddy.v1.GetWeightResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12g\n" +
 	"\fUpdateWeight\x12 .glpbuddy.v1.UpdateWeightRequest\x1a!.glpbuddy.v1.UpdateWeightResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -13293,10 +13293,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\xd8\x03Returns the weight chart of a range from the caller's own health record: each day's last weight and 7-day trend, the dose amount of one medication in effect, the days that amount changes, the change over the range and per week, the goal weight and the distance to it, while maintenance mode is on the band, where the latest weight stands against it and the change per week since maintenance began, whether to offer maintenance mode, and BMI in tenths when a height is set.\x12\x9c\x04\n" +
 	"\tGetLevels\x12\x1d.glpbuddy.v1.GetLevelsRequest\x1a\x1e.glpbuddy.v1.GetLevelsResponse\"\xcf\x03\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x92\xb5\x18\xb9\x03\n" +
-	"\xb6\x03Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves.\x12\xc0\x02\n" +
-	"\x0eLogSideEffects\x12\".glpbuddy.v1.LogSideEffectsRequest\x1a#.glpbuddy.v1.LogSideEffectsResponse\"\xe4\x01\x8a\xb5\x18\x0e\n" +
+	"\xb6\x03Returns the estimated medication level from the caller's own health record over a range, one curve per medication: dose-equivalent amounts in the medication's minor unit, recorded and planned samples, the peak, trough and value now, the doses, the published half-life and time to peak with their citations, and the fixed sentence saying it is an estimate and not a measurement. Optionally the side effects in the range against the curves.\x12\xc4\x02\n" +
+	"\x0eLogSideEffects\x12\".glpbuddy.v1.LogSideEffectsRequest\x1a#.glpbuddy.v1.LogSideEffectsResponse\"\xe8\x01\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x92\xb5\x18\xcd\x01\n" +
-	"\xca\x01Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note.\x12i\n" +
+	"\xca\x01Adds side effects to the caller's own health record and returns them: one entry per built-in effect, or own effect id as list_side_effects gives it, all at one time, with one optional severity and note.\xa2\xb5\x18\x00\x12i\n" +
 	"\rGetSideEffect\x12!.glpbuddy.v1.GetSideEffectRequest\x1a\".glpbuddy.v1.GetSideEffectResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12s\n" +
 	"\x10UpdateSideEffect\x12$.glpbuddy.v1.UpdateSideEffectRequest\x1a%.glpbuddy.v1.UpdateSideEffectResponse\"\x12\x8a\xb5\x18\x0e\n" +
@@ -13309,10 +13309,10 @@ const file_glpbuddy_v1_glpbuddy_proto_rawDesc = "" +
 	"\x13ListSideEffectTypes\x12'.glpbuddy.v1.ListSideEffectTypesRequest\x1a(.glpbuddy.v1.ListSideEffectTypesResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12y\n" +
 	"\x12PutSideEffectTypes\x12&.glpbuddy.v1.PutSideEffectTypesRequest\x1a'.glpbuddy.v1.PutSideEffectTypesResponse\"\x12\x8a\xb5\x18\x0e\n" +
-	"\frecord:write\x12\xb3\x02\n" +
-	"\tLogIntake\x12\x1d.glpbuddy.v1.LogIntakeRequest\x1a\x1e.glpbuddy.v1.LogIntakeResponse\"\xe6\x01\x8a\xb5\x18\x0e\n" +
+	"\frecord:write\x12\xb7\x02\n" +
+	"\tLogIntake\x12\x1d.glpbuddy.v1.LogIntakeRequest\x1a\x1e.glpbuddy.v1.LogIntakeResponse\"\xea\x01\x8a\xb5\x18\x0e\n" +
 	"\frecord:write\x92\xb5\x18\xcf\x01\n" +
-	"\xcc\x01Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note.\x12]\n" +
+	"\xcc\x01Adds one intake to the caller's own health record and returns it: protein in grams, calories in kilocalories, or water in millilitres or hundredths of a US fluid ounce, with its time and an optional note.\xa2\xb5\x18\x00\x12]\n" +
 	"\tGetIntake\x12\x1d.glpbuddy.v1.GetIntakeRequest\x1a\x1e.glpbuddy.v1.GetIntakeResponse\"\x11\x8a\xb5\x18\r\n" +
 	"\vrecord:read\x12g\n" +
 	"\fUpdateIntake\x12 .glpbuddy.v1.UpdateIntakeRequest\x1a!.glpbuddy.v1.UpdateIntakeResponse\"\x12\x8a\xb5\x18\x0e\n" +

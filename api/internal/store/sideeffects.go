@@ -87,23 +87,28 @@ func scanSideEffect(r scanner) (SideEffect, error) {
 }
 
 // LogSideEffects adds entries to userID's record in one transaction and returns their ids in order; sql.ErrNoRows,
-// writing nothing, when an entry's TypeID is not userID's.
-func LogSideEffects(ctx context.Context, db *kitstore.DB, userID string, entries []SideEffect, now time.Time) ([]string, error) {
-	ids := make([]string, 0, len(entries))
-	err := inTx(ctx, db, "log side effects", func(tx *sql.Tx) error {
+// writing nothing, when an entry's TypeID is not userID's. A key already stored adds nothing: the ids are of the side
+// effects stored with it, or ErrAlreadySaved when those are others or have other values.
+func LogSideEffects(ctx context.Context, db *kitstore.DB, userID string, entries []SideEffect, key string, now time.Time) ([]string, error) {
+	var ids []string
+	err := inTx(ctx, db, "log side effects", func(tx *sql.Tx) (err error) {
+		if ids, err = submittedEffects(ctx, tx, userID, key, entries); err != nil || ids != nil {
+			return err
+		}
 		for _, e := range entries {
 			id := newID()
 			var res sql.Result
 			var err error
 			if e.TypeID != "" {
 				res, err = tx.ExecContext(ctx, `INSERT INTO side_effects (id, user_id, occurred_at, effect, type_id, severity,
-					note, source, created_at, updated_at) SELECT ?, ?, ?, NULL, t.id, ?, ?, ?, ?, ? FROM side_effect_types t
-					WHERE t.user_id = ? AND t.id = ?`, id, userID, e.OccurredAt, nullable(e.Severity), nullable(e.Note),
-					e.Source, now.Unix(), now.Unix(), userID, e.TypeID)
+					note, source, submission_key, created_at, updated_at) SELECT ?, ?, ?, NULL, t.id, ?, ?, ?, ?, ?, ?
+					FROM side_effect_types t WHERE t.user_id = ? AND t.id = ?`, id, userID, e.OccurredAt, nullable(e.Severity),
+					nullable(e.Note), e.Source, nullable(key), now.Unix(), now.Unix(), userID, e.TypeID)
 			} else {
 				res, err = tx.ExecContext(ctx, `INSERT INTO side_effects (id, user_id, occurred_at, effect, type_id, severity,
-					note, source, created_at, updated_at) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`, id, userID, e.OccurredAt, e.Effect,
-					nullable(e.Severity), nullable(e.Note), e.Source, now.Unix(), now.Unix())
+					note, source, submission_key, created_at, updated_at) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)`, id, userID,
+					e.OccurredAt, e.Effect, nullable(e.Severity), nullable(e.Note), e.Source, nullable(key), now.Unix(),
+					now.Unix())
 			}
 			if err := affectedOne(res, err, "log side effects"); err != nil {
 				return err

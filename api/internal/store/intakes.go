@@ -32,16 +32,24 @@ func scanIntake(r scanner) (Intake, error) {
 	return in, err
 }
 
-// LogIntake adds in to userID's record and returns its id.
-func LogIntake(ctx context.Context, db *kitstore.DB, userID string, in Intake, now time.Time) (string, error) {
-	id := newID()
-	_, err := db.Writer().ExecContext(ctx, `INSERT INTO intakes (id, user_id, at, kind, amount, centi_floz, typed_unit,
-		note, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, in.At, in.Kind, in.Amount,
-		positive(in.CentiFloz), nullable(in.TypedUnit), nullable(in.Note), in.Source, now.Unix(), now.Unix())
-	if err != nil {
-		return "", fmt.Errorf("store: log intake: %w", err)
-	}
-	return id, nil
+// LogIntake adds in to userID's record and returns its id. A key already stored adds nothing: the id is of the intake
+// stored with it, or ErrAlreadySaved when that has other values.
+func LogIntake(ctx context.Context, db *kitstore.DB, userID string, in Intake, key string, now time.Time) (string, error) {
+	var id string
+	err := inTx(ctx, db, "log intake", func(tx *sql.Tx) (err error) {
+		if id, err = submitted(ctx, tx, "intakes", userID, key, `at = ? AND kind = ? AND amount = ? AND centi_floz IS ?
+			AND typed_unit IS ? AND note IS ?`, in.At, in.Kind, in.Amount, positive(in.CentiFloz), nullable(in.TypedUnit),
+			nullable(in.Note)); err != nil || id != "" {
+			return err
+		}
+		id = newID()
+		_, err = tx.ExecContext(ctx, `INSERT INTO intakes (id, user_id, at, kind, amount, centi_floz, typed_unit, note,
+			source, submission_key, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, userID, in.At,
+			in.Kind, in.Amount, positive(in.CentiFloz), nullable(in.TypedUnit), nullable(in.Note), in.Source, nullable(key),
+			now.Unix(), now.Unix())
+		return err
+	})
+	return id, err
 }
 
 // UpdateIntake replaces userID's intake in.ID with in, or returns sql.ErrNoRows.
