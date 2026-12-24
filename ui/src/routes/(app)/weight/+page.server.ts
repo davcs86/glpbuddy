@@ -15,7 +15,7 @@ const RANGES = [
 	{ value: 'month', label: '1 month', range: WeightRange.MONTH },
 	{ value: '3m', label: '3 months', range: WeightRange.THREE_MONTHS },
 	{ value: '6m', label: '6 months', range: WeightRange.SIX_MONTHS },
-	{ value: 'start', label: 'Since the start', range: WeightRange.SINCE_START }
+	{ value: 'start', label: 'All', range: WeightRange.SINCE_START }
 ] as const;
 
 const addDays = (date: string, days: number) => {

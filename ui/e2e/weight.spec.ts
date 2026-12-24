@@ -277,7 +277,7 @@ test('long dose labels keep clear of their lines and of the axis when the first 
 	for (const [amount, day] of doses) await doseOn(page, amount, day);
 	await hydrated(page, '/weight');
 	for (const [kg, day] of [['89', -150], ['86', -75], ['82', -1]] as const) await addWeight(page, kg, day);
-	await page.getByRole('link', { name: 'Since the start' }).click();
+	await page.getByRole('link', { name: 'All', exact: true }).click();
 	await expect(page.locator('svg [data-dose]')).toHaveText(doses.map(([amount]) => `${amount} units`));
 	expect(await doseLabels(page)).toEqual({ apart: true, offAxis: true, lines: 6, atLine: true, clear: true, inside: true });
 });

@@ -85,10 +85,10 @@ test('progress by dose and by site', async ({ browser, page }) => {
 	await expect(rows.nth(1).getByRole('cell').nth(3)).toContainText('→');
 	await expect(rows.nth(1).getByRole('cell').nth(4)).toHaveText(/^[−+]?[\d.]+ kg$/);
 	await expect(rows.nth(2)).toContainText('0.5 mg');
-	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} – …$/);
+	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} to today$/);
 	await expect(rows.nth(2).getByRole('cell').nth(1)).toHaveText('4');
 	await expect(rows.nth(2).getByRole('cell').nth(3)).toContainText('→');
-	await expect(dose.getByRole('table').locator('svg[aria-hidden="true"]')).toHaveCount(2);
+	await expect(page.getByRole('main').locator('svg')).toHaveCount(0);
 
 	const sites = block(page, 'By injection site');
 	await expect(sites.getByRole('row')).toHaveCount(3);
@@ -139,7 +139,7 @@ test('ranges', async ({ browser, page }) => {
 	await nav.getByRole('link', { name: '6 months' }).click();
 	await expect(page).toHaveURL(/\?range=6m$/);
 	await expect(block(page, 'By dose').getByRole('row')).toHaveCount(3);
-	await nav.getByRole('link', { name: 'Since the start' }).click();
+	await nav.getByRole('link', { name: 'All', exact: true }).click();
 	await expect(page).toHaveURL(/\?range=start$/);
 	await expect(block(page, 'By dose').getByRole('row')).toHaveCount(3);
 
@@ -218,7 +218,7 @@ test('a custom range ending after today stops the last period at today', async (
 	await page.goto(`/insights?range=custom&from=${madridDate(-63)}&to=${madridDate(30)}`);
 	const rows = block(page, 'By dose').getByRole('row');
 	await expect(rows).toHaveCount(3);
-	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} – …$/);
+	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} to today$/);
 	await expect(rows.nth(2).getByRole('cell').nth(2)).toHaveText('5.1');
 });
 
@@ -246,7 +246,7 @@ test.describe('without JavaScript', () => {
 		await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
 		await doseOn(page, '3', -7, undefined, 'Rybelsus', true);
 		await page.goto('/insights');
-		await page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: 'Since the start' }).click();
+		await page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: 'All', exact: true }).click();
 		await expect(page).toHaveURL(/\?range=start$/);
 		await expect(page.getByRole('heading', { level: 2, name: 'By dose' })).toBeVisible();
 		await page.getByRole('navigation', { name: 'Range' }).getByRole('link', { name: 'Custom' }).click();
@@ -261,7 +261,7 @@ test.describe('without JavaScript', () => {
 	});
 });
 
-/** The latest Monday on or before today and the Monday of the same date 5 or 6 years earlier, as dates; both stay inside "Since the start". */
+/** The latest Monday on or before today and the Monday of the same date 5 or 6 years earlier, as dates; both stay inside "All". */
 function mondaysSharingALabel(): [string, string] {
 	const DAY = 86_400_000;
 	const today = Date.parse(`${madridDate(0)}T00:00:00Z`);

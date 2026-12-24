@@ -145,6 +145,38 @@ test('with only archived medications the card does not say "yet"', async ({ brow
 	await expect(page.getByText('No medications yet.')).toHaveCount(0);
 });
 
+test('the range control stands on one line at 390 px, and no name in it breaks at 320 px', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await page.goto('/doses/new');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await page.goto('/weight/new');
+	await page.getByLabel('Weight (kg)').fill('80');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/weight');
+	await page.goto('/side-effects/new');
+	await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/side-effects');
+	for (const path of ['/weight', '/level', '/insights', '/timeline', '/side-effects']) {
+		await page.goto(path);
+		const range = page.getByRole('main').getByRole('navigation', { name: 'Range' });
+		const boxes = () =>
+			range.getByRole('link').evaluateAll((all) =>
+				all.map((a) => {
+					const { y, width, height } = a.getBoundingClientRect();
+					return { y: Math.round(y), small: width < 44, height };
+				})
+			);
+		await page.setViewportSize({ width: 390, height: 844 });
+		const wide = await boxes();
+		expect(new Set(wide.map((b) => b.y)).size, path).toBe(1);
+		await page.setViewportSize({ width: 320, height: 844 });
+		for (const b of [...wide, ...(await boxes())]) expect(b, path).toMatchObject({ small: false, height: 44 });
+	}
+});
+
 test('erasing offers a copy first, in every state', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/profile/erase');

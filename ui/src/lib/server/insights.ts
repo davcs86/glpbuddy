@@ -10,7 +10,7 @@ import { massView } from './weights.js';
 export const INSIGHTS_RANGES = [
 	{ value: '3m', label: '3 months', range: InsightsRange.THREE_MONTHS },
 	{ value: '6m', label: '6 months', range: InsightsRange.SIX_MONTHS },
-	{ value: 'start', label: 'Since the start', range: InsightsRange.SINCE_START },
+	{ value: 'start', label: 'All', range: InsightsRange.SINCE_START },
 	{ value: 'custom', label: 'Custom', range: InsightsRange.CUSTOM }
 ] as const;
 
@@ -39,7 +39,6 @@ export function insightsView(
 	res: GetInsightsResponse,
 	o: { weightUnit: WeightUnitName; water: WaterUnitName; today: string }
 ) {
-	const longest = Math.max(1, ...res.byDose.map((p) => p.days));
 	const byDose = res.byDose.map((p) => {
 		const start = massView(p.weightStart);
 		const end = massView(p.weightEnd);
@@ -48,18 +47,16 @@ export function insightsView(
 		return {
 			key: `${p.amountMinor}:${p.fromDate}`,
 			amount: formatAmount(p.amountMinor, res.unit),
-			dates: `${short(p.fromDate)} – ${p.toDate === o.today ? '…' : short(p.toDate)}`,
+			dates: p.toDate === o.today ? `${short(p.fromDate)} to today` : `${short(p.fromDate)} – ${short(p.toDate)}`,
 			doses: p.doses,
 			weeks: weeksOf(p.days),
 			count: `${some(p.doses, 'dose')} in ${some(weeksOf(p.days), 'week')}`,
 			weights: start && end ? `${formatMass(start, o.weightUnit, false)} → ${formatMass(end, o.weightUnit, false)}` : null,
 			change: change ? formatChange(change, o.weightUnit) : null,
-			perWeek: perWeek ? formatChange(perWeek, o.weightUnit) : null,
-			bar: p.days / longest
+			perWeek: perWeek ? formatChange(perWeek, o.weightUnit) : null
 		};
 	});
 	const showWeights = res.byDose.some((p) => p.weightStart || p.weightEnd);
-	const most = Math.max(1, ...res.bySite.map((s) => s.injections));
 	const sites = res.hasInjections
 		? res.bySite.map((s) => ({
 				key: s.site,
@@ -67,8 +64,7 @@ export function insightsView(
 				injections: s.injections,
 				last: full(s.lastDate),
 				count: `${some(s.injections, 'injection')} · last ${s.lastDate.slice(0, 4) === o.today.slice(0, 4) ? short(s.lastDate) : full(s.lastDate)}`,
-				effects: counts(s.sideEffects) || 'none logged',
-				bar: s.injections / most
+				effects: counts(s.sideEffects) || 'none logged'
 			}))
 		: null;
 	const months = res.sideEffectsByMonth.map((m) => ({ key: m.month, label: monthLabel(m.month), text: counts(m.counts) }));

@@ -723,13 +723,13 @@ high or enough.
 
 ### 9.1 Entries and trend
 
-- "The start", wherever a page uses it (the weight range "Since the start", the recap, Insights), is the day of
+- "The start", wherever a page uses it (the range "All" of Weight and Insights, the recap), is the day of
   the person's first dose of any medication; before any dose, the day of their first weight **(call)**.
 - A weight has an instant and a value. Several a day are allowed; charts use the last one of each day.
 - The **trend** is the mean of the daily values in the 7 days ending on each day, drawn as a second line
   over the points **(call)**. The page states the change over the visible range and the average change per
   week, both from the trend line.
-- Ranges: 1 week, 1 month, 3 months, 6 months, since the start. The reference's "weekly, monthly, or since
+- Ranges: 1 week, 1 month, 3 months, 6 months, all since the start. The reference's "weekly, monthly, or since
   you started".
 - A goal weight is optional. With one set, the chart draws it as a labelled line and the page states the
   distance to it as a plain number. No congratulation, streak or score (3.2, item 3).
@@ -744,8 +744,8 @@ high or enough.
 
 ### 9.3 Progress by dose and by site
 
-Both have a bar per row, on the Insights page (12.1): from 1024 px a table, below that a block per row
-**(owner, 2026-12-23)**.
+Both stand on the Insights page (12.1): from 1024 px a table, below that a block per row **(owner, 2026-12-23)**, with
+their numbers and no bar **(owner, 2026-12-24)**.
 
 - **By dose**: for each period during which one amount of a medication was in effect, in time order
   (an amount that recurs after another is a new row) **(call)**: the dates it was in effect,

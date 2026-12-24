@@ -50,7 +50,7 @@
 							href="?range={r.value}{data.typesQuery}"
 							aria-current={data.range === r.value ? 'page' : undefined}
 							class={cn(
-								'flex min-h-11 flex-1 items-center justify-center rounded-(--radius-input) px-2 text-center text-sm font-semibold text-muted-foreground',
+								'flex min-h-11 min-w-11 flex-auto items-center justify-center rounded-(--radius-input) px-1 text-sm font-semibold whitespace-nowrap text-muted-foreground',
 								data.range === r.value && 'bg-card text-foreground shadow-xs'
 							)}
 						>
