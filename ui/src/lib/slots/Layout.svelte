@@ -61,9 +61,11 @@
 	// A form page that does not open in its sheet is visited by the kit. For an entry that is gone the page stays instead.
 	const ENTRY = /^\/(doses|intake|medications|side-effects|weight)\/[^/]+$/;
 	let visited = '';
-	beforeNavigate(({ type, shallow, to, cancel }) => {
+	beforeNavigate(({ type, shallow, from, to, cancel }) => {
 		const href = to?.url.href ?? '';
 		if (type !== 'goto' || shallow || href === visited || !to || !ENTRY.test(to.url.pathname)) return;
+		// A form that comes back to its own page loads it again.
+		if (to.url.pathname === from?.url.pathname) return;
 		cancel();
 		void preloadData(href).then((result) => {
 			if (result.type === 'error' && result.status === 404) {
