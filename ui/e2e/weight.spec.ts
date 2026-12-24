@@ -166,6 +166,28 @@ test('a note-only edit keeps a weight typed in pounds exactly as typed', async (
 	await expect(page.getByLabel('Note')).toHaveValue('after breakfast');
 });
 
+/** How the chart's dose labels lie to each other, to their lines and to the numbers of the axes. */
+async function doseLabels(page: Page) {
+	const chart = page.getByRole('img', { name: /^Weight from/ });
+	return chart.evaluate((node) => {
+		const svg = node as SVGSVGElement;
+		const box = (e: Element) => (e as SVGGraphicsElement).getBBox();
+		const labels = [...svg.querySelectorAll('[data-dose]')].map(box);
+		const lines = [...svg.querySelectorAll('line')]
+			.map((l) => ({ x: l.x1.baseVal.value, x2: l.x2.baseVal.value, top: l.y1.baseVal.value, bottom: l.y2.baseVal.value }))
+			.filter((l) => l.x === l.x2);
+		const apart = (a: DOMRect, b: DOMRect) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+		return {
+			apart: labels.every((a, i) => labels.every((b, j) => i === j || apart(a, b))),
+			offAxis: [...svg.querySelectorAll('[data-tick]')].map(box).every((t) => labels.every((l) => apart(l, t))),
+			lines: lines.length,
+			atLine: labels.every((l, i) => Math.min(Math.abs(l.x - 3 - lines[i].x), Math.abs(l.x + l.width + 3 - lines[i].x)) < 1),
+			clear: labels.every((l) => !lines.some((v) => v.x > l.x && v.x < l.x + l.width && v.top < l.y + l.height && v.bottom > l.y)),
+			inside: labels.every((l) => l.x >= svg.viewBox.baseVal.x && l.x + l.width <= svg.viewBox.baseVal.x + svg.viewBox.baseVal.width)
+		};
+	});
+}
+
 test('every dose change has its label, beside its line and touching no other; the goal keeps clear of the weights', async ({
 	browser,
 	page
@@ -185,14 +207,9 @@ test('every dose change has its label, beside its line and touching no other; th
 	await hydrated(page, '/weight');
 
 	await expect(page.locator('svg [data-dose]')).toHaveText(doses.map(([amount]) => `${amount} mg`));
-	const chart = page.getByRole('img', { name: /^Weight from/ });
-	const found = await chart.evaluate((node) => {
+	const goal = await page.getByRole('img', { name: /^Weight from/ }).evaluate((node) => {
 		const svg = node as SVGSVGElement;
 		const box = (e: Element) => (e as SVGGraphicsElement).getBBox();
-		const labels = [...svg.querySelectorAll('[data-dose]')].map(box);
-		const lines = [...svg.querySelectorAll('line')]
-			.map((l) => ({ x: l.x1.baseVal.value, x2: l.x2.baseVal.value, top: l.y1.baseVal.value, bottom: l.y2.baseVal.value }))
-			.filter((l) => l.x === l.x2);
 		const goal = box(svg.querySelector('[data-goal]') as Element);
 		const backing = box((svg.querySelector('[data-goal]') as Element).previousElementSibling as Element);
 		const trend = svg.querySelector('polyline') as SVGPolylineElement;
@@ -200,16 +217,13 @@ test('every dose change has its label, beside its line and touching no other; th
 			(p) => p.x >= goal.x && p.x <= goal.x + goal.width && p.y >= goal.y && p.y <= goal.y + goal.height
 		);
 		return {
-			apart: labels.every((a, i) => labels.every((b, j) => i === j || a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y)),
-			lines: lines.length,
-			atLine: labels.every((l, i) => Math.min(Math.abs(l.x - 3 - lines[i].x), Math.abs(l.x + l.width + 3 - lines[i].x)) < 1),
-			clear: labels.every((l) => !lines.some((v) => v.x > l.x && v.x < l.x + l.width && v.top < l.y + l.height && v.bottom > l.y)),
-			inside: [...labels, goal].every((l) => l.x >= 0 && l.x + l.width <= 320),
+			inside: goal.x >= 0 && goal.x + goal.width <= 320,
 			backed: backing.x <= goal.x && backing.x + backing.width >= goal.x + goal.width,
 			crossed
 		};
 	});
-	expect(found).toEqual({ apart: true, lines: 6, atLine: true, clear: true, inside: true, backed: true, crossed: false });
+	expect(await doseLabels(page)).toEqual({ apart: true, offAxis: true, lines: 6, atLine: true, clear: true, inside: true });
+	expect(goal).toEqual({ inside: true, backed: true, crossed: false });
 
 	// The table is the chart's numbers as text: all of it stands on a phone, a line to a row.
 	await page.getByText('Chart data').click();
@@ -217,6 +231,28 @@ test('every dose change has its label, beside its line and touching no other; th
 	expect(await table.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
 	const heights = await table.locator('tbody tr').evaluateAll((rows) => rows.map((e) => e.getBoundingClientRect().height));
 	expect(Math.max(...heights)).toBeLessThan(50);
+});
+
+test('long dose labels keep clear of their lines and of the axis when the first change is at the left edge', async ({
+	browser,
+	page
+}) => {
+	test.setTimeout(60_000);
+	await freshMember(browser, page);
+	await page.goto('/medications/new');
+	await page.getByRole('radio', { name: 'Something else' }).check();
+	await page.getByLabel('Name', { exact: true }).fill('My compound');
+	await page.getByRole('radio', { name: 'units' }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+	// A step a month: every label is wider than the room to the next line, so all of them run left.
+	const doses = [['100', -150], ['110', -120], ['120', -90], ['130', -60], ['140', -30], ['150', 0]] as const;
+	for (const [amount, day] of doses) await doseOn(page, amount, day);
+	await hydrated(page, '/weight');
+	for (const [kg, day] of [['89', -150], ['86', -75], ['82', -1]] as const) await addWeight(page, kg, day);
+	await page.getByRole('link', { name: 'Since the start' }).click();
+	await expect(page.locator('svg [data-dose]')).toHaveText(doses.map(([amount]) => `${amount} units`));
+	expect(await doseLabels(page)).toEqual({ apart: true, offAxis: true, lines: 6, atLine: true, clear: true, inside: true });
 });
 
 test('the chart is coloured by the dose in effect, and two medications offer a choice', async ({ browser, page }) => {

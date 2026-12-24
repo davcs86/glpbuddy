@@ -34,23 +34,24 @@
 	} = $props();
 
 	const W = 320;
-	const L = 50;
+	/** Where the plot starts, with room for the axis numbers. */
+	const AXIS = 50;
 	const R = 6;
 	const B = 20;
 	/** About the width of a label of 12 px type; never less than it takes. */
 	const widthOf = (text: string) => text.length * 7;
 	const dayOf = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
 	const span = $derived(Math.max(1, dayOf(to) - dayOf(from)));
-	const x = (date: string) => L + ((dayOf(date) - dayOf(from)) / span) * (W - L - R);
+	const xFrom = (left: number, date: string) => left + ((dayOf(date) - dayOf(from)) / span) * (W - left - R);
 
 	// A dose label runs right from its line; where that would pass the edge, or the line of one that runs left, it runs left.
 	// It goes a line down for every label its own line would cross, so none is left out, crossed or touched.
-	const marks = $derived.by(() => {
+	function place(left: number) {
 		let edge = W;
-		const all = changes.map((c) => ({ ...c, at: x(c.date), width: widthOf(c.label), left: 0, row: 0, runsLeft: false }));
+		const all = changes.map((c) => ({ ...c, at: xFrom(left, c.date), width: widthOf(c.label), left: 0, row: 0, runsLeft: false }));
 		for (const m of all.toReversed()) {
 			m.runsLeft = m.at + 3 + m.width > edge;
-			m.left = m.runsLeft ? Math.max(0, m.at - 3 - m.width) : m.at + 3;
+			m.left = m.runsLeft ? m.at - 3 - m.width : m.at + 3;
 			if (m.runsLeft) edge = m.at;
 		}
 		const placed: typeof all = [];
@@ -62,8 +63,14 @@
 			placed.push(m);
 		}
 		return all;
-	});
-	const T = $derived(18 + 16 * Math.max(0, ...marks.map((m) => m.row)));
+	}
+	// Where a label that runs left would pass the edge, the plot starts further right; a wider viewBox shrinks all text.
+	const L = $derived(place(AXIS).some((m) => m.left < 0) ? 3 + Math.max(...changes.map((c) => widthOf(c.label))) : AXIS);
+	const x = (date: string) => xFrom(L, date);
+	const marks = $derived(place(L));
+	const rows = $derived(Math.max(0, ...marks.map((m) => m.row)));
+	// A label of the last row that reaches over the axis numbers keeps clear of the top one.
+	const T = $derived(18 + 16 * rows + (marks.some((m) => m.row === rows && m.left < L) ? 5 : 0));
 	const H = $derived(T + 182);
 
 	const scale = $derived.by(() => {

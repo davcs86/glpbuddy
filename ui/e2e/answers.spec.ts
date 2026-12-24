@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 // What a form's answer may do: one toast at a time, nobody moved, nothing typed since the submit lost. An answer is
@@ -115,6 +115,35 @@ test('what is typed while a save runs stays, in a sheet and on a page', async ({
 	await expect(page.getByLabel('Display name')).toHaveValue('Robin B');
 });
 
+test('a number typed in the old unit while a save changes the unit is not read in the new one', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/profile');
+	await page.getByLabel('Goal weight (kg)').fill('80');
+	await page.getByLabel('Water (ml)').fill('2000');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+
+	await hydrated(page, '/profile');
+	await page.getByRole('radio', { name: 'lb', exact: true }).check();
+	await page.getByRole('radio', { name: 'US fl oz' }).check();
+	await page.getByRole('radio', { name: 'ft and in' }).check();
+	const answer = await hold(page, '/profile');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await answer.asked;
+	await page.getByLabel('Goal weight (kg)').fill('78');
+	await page.getByLabel('Water (ml)').fill('1900');
+	await page.getByRole('radio', { name: 'cm', exact: true }).check();
+	answer.release();
+	await expect(page.getByLabel('Goal weight (lb)')).toBeVisible();
+	// The unit chosen meanwhile is given back, after the numbers.
+	await expect(page.getByRole('radio', { name: 'cm', exact: true })).toBeChecked();
+	await expect(page.getByLabel('Goal weight (lb)')).toHaveValue('176.37');
+	await expect(page.getByLabel('Water (US fl oz)')).toHaveValue('67.63');
+});
+
 const madridDate = (days: number) =>
 	new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 
@@ -203,6 +232,52 @@ test('what is chosen and typed before the script runs is what the form shows and
 	await expect(page.getByLabel('Time zone')).toHaveValue('Europe/Lisbon');
 });
 
+test('a medication chosen before its page was left is there on Back, with its own amount', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await hydrated(page, '/doses/new');
+	await page.getByRole('radio', { name: 'Mounjaro' }).check();
+	await page.getByRole('button', { name: 'Left thigh, not used yet' }).click();
+	await page.getByLabel('Note').fill('typed before');
+	await page.goto('/weight');
+	await page.goBack();
+	await expect(page.getByLabel('Note')).toHaveValue('typed before');
+	await expect(page.locator('[data-choice]')).toHaveText('Left thigh · not used yet');
+	await expect(page.getByRole('radio', { name: 'Mounjaro' })).toBeChecked();
+	// The browser gives back no field with autocomplete="off": the amount is served as the first medication’s.
+	await expect(page.getByLabel('Amount')).toHaveValue('2.5');
+});
+
+test('a site chosen before a pill is still there when the injection is chosen again; the pill stores none', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
+	await hydrated(page, '/timeline');
+	await page.getByRole('link', { name: 'Log dose' }).first().click();
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await sheet.getByRole('button', { name: 'Left thigh, not used yet' }).click();
+	await sheet.getByRole('radio', { name: 'Rybelsus' }).check();
+	await sheet.getByLabel('Date').fill('2099-01-01');
+	const answer = await hold(page, '/doses/new');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await answer.asked;
+	await sheet.getByRole('radio', { name: 'Ozempic' }).check();
+	answer.release();
+	await expect(sheet.getByText('The time can’t be in the future').first()).toBeVisible();
+	await expect(sheet.getByRole('radio', { name: 'Ozempic' })).toBeChecked();
+	await expect(sheet.locator('[data-choice]')).toHaveText('Left thigh · not used yet');
+
+	await sheet.getByRole('radio', { name: 'Rybelsus' }).check();
+	await sheet.getByLabel('Date').fill(madridDate(-1));
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByRole('link', { name: /Dose · Rybelsus 3 mg$/ })).toBeVisible();
+});
+
 test('a sheet opened while the page under it is loaded again leaves nothing out once it closes', async ({
 	browser,
 	page
@@ -263,6 +338,18 @@ test('a late answer leaves a sheet opened meanwhile as it is, its refusal and it
 	await expect(page.getByRole('link', { name: /Weight · 80 kg$/ })).toBeVisible();
 });
 
+/** A fresh member whose next dose of Ozempic was due two days ago, so logging it now asks the late-dose question. */
+async function twoDaysLate(browser: Browser, page: Page) {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
+	const schedule = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
+	await schedule.getByLabel('Starting').fill(madridDate(-2));
+	await schedule.getByRole('button', { name: 'Save' }).click();
+	await expect(schedule).toBeHidden();
+}
+
 for (const [when, path] of [
 	['the page is loaded again', '/timeline/__data.json'],
 	['the question is loaded', /^\/doses\/[^/]+\/question\/__data\.json$/]
@@ -271,15 +358,7 @@ for (const [when, path] of [
 		browser,
 		page
 	}) => {
-		await freshMember(browser, page);
-		await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
-		await hydrated(page, '/medications');
-		await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
-		const schedule = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
-		await schedule.getByLabel('Starting').fill(madridDate(-2));
-		await schedule.getByRole('button', { name: 'Save' }).click();
-		await expect(schedule).toBeHidden();
-
+		await twoDaysLate(browser, page);
 		await hydrated(page, '/timeline');
 		const load = await hold(page, path, 'GET');
 		await page.getByRole('link', { name: 'Log dose' }).first().click();
@@ -298,6 +377,24 @@ for (const [when, path] of [
 		await hydrated(page, '/');
 		await expect(page.getByRole('link', { name: 'Answer' })).toBeVisible();
 	});
+
+test('the question about a late dose does not open over a page the person went on to', async ({ browser, page }) => {
+	await twoDaysLate(browser, page);
+	await hydrated(page, '/timeline');
+	const load = await hold(page, '/timeline/__data.json', 'GET');
+	await page.getByRole('link', { name: 'Log dose' }).first().click();
+	await page.getByRole('dialog', { name: 'Log dose' }).getByRole('button', { name: 'Save' }).click();
+	await load.asked;
+	await page.getByRole('link', { name: 'Weight', exact: true }).first().click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible();
+	load.release();
+	await expect(page.getByText('Dose logged')).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(page).toHaveURL('/weight');
+	await hydrated(page, '/');
+	await expect(page.getByRole('link', { name: 'Answer' })).toBeVisible();
+});
 
 test('a refusal that comes late says why, whatever form it is of', async ({ browser, page }) => {
 	await freshMember(browser, page);
@@ -335,7 +432,7 @@ test('a refusal that comes late says why, whatever form it is of', async ({ brow
 	await expect(toasts(page)).toHaveText(/^\s*Couldn’t save\. Archive one to add another\s*$/);
 });
 
-test('a page left open is loaded again when it is shown on another day in its person’s zone', async ({
+test('a page left open is loaded again when it is shown, or a sheet over it closes, on another day in its person’s zone', async ({
 	browser,
 	context,
 	page
@@ -364,10 +461,16 @@ test('a page left open is loaded again when it is shown on another day in its pe
 	let loads = 0;
 	page.on('request', (r) => void (loads += Number(new URL(r.url()).pathname === '/weight/__data.json')));
 
+	const sheet = page.getByRole('dialog', { name: 'Add weight' });
+	const cancel = () => sheet.getByRole('button', { name: 'Cancel' }).click();
+
 	await minutes(0);
 	await hydrated(page, '/weight');
 	await add('80');
 	await show();
+	await page.getByRole('link', { name: 'Add weight' }).first().click();
+	await cancel();
+	await expect(sheet).toBeHidden();
 	await minutes(2);
 	// Not context.setOffline: a browser on a machine without a network never hears "online".
 	await page.route('/healthz', (route) => route.abort());
@@ -384,12 +487,19 @@ test('a page left open is loaded again when it is shown on another day in its pe
 	// Under an open sheet it waits, and what is typed there stays.
 	await add('81');
 	await page.getByRole('link', { name: 'Add weight' }).first().click();
-	const sheet = page.getByRole('dialog', { name: 'Add weight' });
 	await sheet.getByLabel('Weight (kg)').fill('82');
 	await minutes(24 * 60 + 2);
 	await show();
 	await expect(sheet.getByLabel('Weight (kg)')).toHaveValue('82');
 	expect(loads).toBe(1);
-	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await cancel();
 	await expect(page.getByRole('link', { name: /81 kg$/ })).toBeVisible();
+
+	// In view all the time: the first sheet that closes on the new day loads it.
+	await page.waitForLoadState('networkidle');
+	await add('83');
+	await minutes(2 * 24 * 60 + 2);
+	await page.getByRole('link', { name: 'Add weight' }).first().click();
+	await cancel();
+	await expect(page.getByRole('link', { name: /83 kg$/ })).toBeVisible();
 });

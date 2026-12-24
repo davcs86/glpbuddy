@@ -95,6 +95,8 @@
 </fieldset>
 {#if showSite}
 	<BodyMap {sites} mode="select" bind:value={site} error={errors.site} />
+{:else}
+	<input type="hidden" name="site" value={site} />
 {/if}
 {#if match}
 	<div class="flex flex-col gap-1">

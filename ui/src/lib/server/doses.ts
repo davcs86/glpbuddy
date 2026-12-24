@@ -153,10 +153,9 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 	if (at === null) errors.when = 'Enter a date and a time';
 	else if (at > Date.now() + FUTURE_TOLERANCE_MS) errors.when = "The time can’t be in the future.";
 	else if (at < Date.UTC(2000, 0, 1)) errors.when = "The date can’t be before 2000.";
-	// A pill takes no site; the form may still post the suggestion when JavaScript did not hide it.
-	if (med?.route !== 'injection') values.site = '';
-	if (values.site !== '' && values.site !== NOT_SURE && siteOf(values.site) === Site.UNSPECIFIED)
-		errors.site = 'Choose a site';
+	// A pill takes no site; the one chosen before it goes back to the form with a refusal.
+	const site = med?.route === 'injection' ? values.site : '';
+	if (site !== '' && site !== NOT_SURE && siteOf(site) === Site.UNSPECIFIED) errors.site = 'Choose a site';
 	if ([...values.note].length > MAX_NOTE) errors.note = `At most ${MAX_NOTE} characters`;
 	const ok = Object.keys(errors).length === 0;
 	return {
@@ -168,7 +167,7 @@ export function readDoseForm(form: FormData, meds: DoseMedication[], zone: strin
 					medicationId: values.medication,
 					takenAt: timestampFromMs(at ?? 0),
 					amountMinor: amount ?? 0n,
-					site: siteOf(values.site),
+					site: siteOf(site),
 					note: values.note,
 					unlinked: values.unlinked
 				}
