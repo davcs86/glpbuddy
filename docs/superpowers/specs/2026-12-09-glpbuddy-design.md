@@ -409,6 +409,9 @@ The reminder worker also skips a person whose `users` row is disabled, read at e
 
 - `store: sqlite`. The kit opens the database and applies its own migration stream, then the tenant's
   numbered files, then the role migration. Tenant tables are `STRICT`. Ids are UUIDv7 **(call)**.
+- Migrations go forward only. Once a newer image has opened the database, an older one refuses to start **(kit)**:
+  kit v1.7.0 moves the kit's stream from version 6 to 8, and migration 0011 the tenant's own. Going back to an
+  older image therefore needs the backup of `glpbuddy.db` from before, without what was logged since.
 - Every record table carries `user_id` (references `users (id)`, `ON DELETE CASCADE`), `created_at`,
   `updated_at`, and the tables of entries carry an
   optional `note`. Plan 11 adds a `source` column (`app` or `mcp`, 21), and migration 0011 a nullable
@@ -1078,7 +1081,8 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
   `@hom3lab/tenant-kit-ui` **(kit)**. It is HBT's design system made product-neutral, so the page specs of
   `docs/plans/ui/` already follow its rules: forms open in sheets over their own pages, one primary action per
   screen, `Tabs` as the segmented control for ranges, `RadioGroup` rows for a single choice (the choices of a unit
-  side by side **(owner, 2026-12-23)**), `ToggleGroup` chips for filters, text buttons for destructive actions
+  side by side **(owner, 2026-12-23)**), chips for filters (the kit's look on a label around its checkbox:
+  `ToggleGroup` sends nothing without JavaScript), text buttons for destructive actions
   (Remove in a list has an outline **(owner, 2026-12-23)**), 48 px controls, colour never the only signal, neutral
   wording about a person's health. Its `AGENTS.md` and `VERIFICATION.md` define done: axe in light and dark at
   390, 980 and 1280 px, targets, the palette, the shell and the no-JS project.
