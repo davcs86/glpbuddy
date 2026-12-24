@@ -41,8 +41,8 @@ test('a chip on Timeline shows its kind at once and keeps the focus; with none t
 	}
 
 	await page.getByRole('link', { name: 'Custom' }).click();
-	await page.getByLabel('To').fill('2026-01-31');
-	await page.getByLabel('From').fill('2026-01-01');
+	await page.getByLabel('To', { exact: true }).fill('2026-01-31');
+	await page.getByLabel('From', { exact: true }).fill('2026-01-01');
 	await page.getByRole('button', { name: 'Show these dates' }).click();
 	await expect(page).toHaveURL(/from=2026-01-01&to=2026-01-31/);
 	await expect(weight).toHaveCount(0);
