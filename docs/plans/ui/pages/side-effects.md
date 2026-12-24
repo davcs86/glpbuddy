@@ -31,6 +31,7 @@ Note                 [__________]
 
 **Your own names** (form): add, rename, remove. Removing a name with entries is refused: "You have entries
 with this name." With none: "No names of your own yet." (owner, 2026-12-23).
+Removing one toasts "Name removed" with Undo, which adds it again (audit, GB-36).
 
 Fixed sentence under the list: "glpbuddy records what you felt and when. It cannot tell what caused it. If
 something worries you, contact your care team."

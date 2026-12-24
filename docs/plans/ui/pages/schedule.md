@@ -26,6 +26,9 @@ Coming up  {date} {amount} · {date} {amount} · {date} {amount}     (read-only 
 Pause this schedule ›
 ```
 
+Wide page: every, starting, at and the dose plan on the left; where you are, the reminders and Coming up on the right
+(audit, GB-54).
+
 ## Fixed words
 - Under Where you are: "Set this if you started before using glpbuddy or changed the plan."
 - There is no "remove": a schedule with history can only be paused (spec 7.3).

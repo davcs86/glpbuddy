@@ -30,6 +30,8 @@ Half-life [___] hours   Time to peak [___] hours        (both optional)
 [ Save ]
 ```
 
+Wide page: the medication on the left; the two optional values of "Something else" on the right (audit, GB-54).
+
 **Edit** (form): the name of a custom medication, its two values, its colour; Archive behind a disclosure
 ("Its schedule ends. Its doses stay on your timeline."). A medication with no doses can be deleted instead.
 

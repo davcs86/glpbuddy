@@ -30,6 +30,8 @@ This dose is {n} days later|earlier than planned. What about your next doses?
 Delete this dose ›   [ Yes, delete this dose ]                      (edit only)
 ```
 
+Wide page: medication, amount, when and site on the left; Counts as and the note on the right (audit, GB-54).
+
 ## Fixed words
 - Body map buttons: the site's full name, then "last used {date}" or "not used yet"; the suggestion adds
   "Next". These are the accessible names.

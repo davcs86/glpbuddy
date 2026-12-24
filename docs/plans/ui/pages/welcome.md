@@ -1,13 +1,14 @@
 # Welcome
 
 Route: `/`, as Home's content while the person has no profile (spec 6.1, 18, residual 4). Every other glpbuddy
-page redirects to `/` until the profile exists. Ruling (plan 1): not a page of its own, because the kit's tests
-require signing in to land on `/` and Home to say "Signed in as …".
+page redirects to `/` until the profile exists, so until then the navigation holds Home, Account, Change theme and
+Sign out only (audit, GB-32). Ruling (plan 1): not a page of its own; signing in lands on `/`.
 
 ## Content, in order
 
 ```text
 Welcome to glpbuddy                        (h1)
+Signed in as {username}                    (a new person checks the account here; Home does not say it)
 
 Who can see what you record
   Only you, inside glpbuddy. Administrators manage accounts and cannot open records.

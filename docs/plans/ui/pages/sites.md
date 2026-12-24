@@ -21,6 +21,7 @@ Sites you use      [x] Abdomen, upper left  [x] …  [ ] Back of right upper arm
 ```
 
 Fixed sentence: "The next site is the one you used longest ago. You can always pick another."
+After a save: a toast, "Sites saved" (without JavaScript the same words above the button).
 
 ## States
 No injections yet (every site "not used yet"; the first in the list is Next); one site enabled; only pills

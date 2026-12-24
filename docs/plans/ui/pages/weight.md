@@ -7,7 +7,7 @@ Routes: `/weight`, `/weight/new`, `/weight/[entry]`. Spec 9.
 ```text
 Weight                                     (h1)          [ Add weight ]
 Range   1 week | 1 month | 3 months | 6 months | Since the start
-Colour by dose of   [ {medication} ▾ ]     (only with two or more)
+Colour by dose of   [ {medication} ▾ ]     (only with two or more; at once, without JavaScript a button Show)
 
 {chart: daily points, the 7-day trend line, segments coloured by the dose in effect,
  a labelled marker where the dose changes, the goal as a labelled line

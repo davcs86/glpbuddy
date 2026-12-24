@@ -6,7 +6,8 @@ Route: `/insights?from=&to=&medication=`. Spec 9.3, 10.2, 12.1.
 
 ```text
 Insights                                   (h1)
-Range   3 months | 6 months | Since the start | Custom       Medication [ {name} ▾ ]
+Range   3 months | 6 months | Since the start | Custom [from] [to] [ Show these dates ]
+Medication [ {name} ▾ ]                    (at once; without JavaScript a button Show; audit, GB-16)
 
 By dose
   Amount    Dates              Doses  Weeks  Weight at start → end   Change    Per week
