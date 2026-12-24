@@ -9,7 +9,8 @@ Medications. Spec 7.2, 7.3.
 Log dose | Edit dose                       (h1)
 Medication   {name} · injection|pill       (always named; the chooser [ {name} ▾ ] is hidden when there
                                             is one; owner, 2026-12-23)
-Amount       [ 0.5 ] mg                    (prefilled from the plan, else the last dose)
+Amount (mg)  [ 0.5 ]                       (the unit in the label; owner, 2026-12-24. Prefilled from the plan,
+                                            else the last dose)
 When         [ date ] [ time ]             (prefilled now)
 Site         {body map: eight labelled buttons; the suggested one is selected and says "Next"}
              {chosen site} · last used {date} · Next

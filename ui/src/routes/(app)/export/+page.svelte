@@ -42,7 +42,7 @@
 							<Input {...control} aria-describedby="{uid}-limit" type="date" name="to" value={data.values.to} />
 						{/snippet}
 					</Field>
-					<p id="{uid}-limit" class="col-span-full flex items-center sm:col-span-1 sm:min-h-(--control-height)">(at most {MAX_PDF_RANGE_DAYS} days)</p>
+					<p id="{uid}-limit" class="col-span-full flex items-center sm:col-span-1 sm:min-h-(--control-height)">A range of at most {MAX_PDF_RANGE_DAYS} days.</p>
 				</div>
 				<Fieldset legend="Include">
 					{#each PDF_SECTIONS as s (s.value)}

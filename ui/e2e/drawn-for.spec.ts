@@ -44,10 +44,9 @@ test('a medication chosen in the dose form brings its own amount, and is saved a
 	await twoMedications(browser, page);
 	await hydrated(page, '/doses/new');
 	await expect(page.getByRole('radio', { name: 'Pen X' })).toBeChecked();
-	await expect(page.getByLabel('Amount')).toHaveValue('10');
+	await expect(page.getByLabel('Amount (units)', { exact: true })).toHaveValue('10');
 	await page.getByRole('radio', { name: 'Mounjaro' }).check();
-	await expect(page.getByLabel('Amount')).toHaveValue('5');
-	await expect(page.getByLabel('Amount')).toHaveAccessibleDescription('mg');
+	await expect(page.getByLabel('Amount (mg)', { exact: true })).toHaveValue('5');
 	await page.getByLabel('Amount').fill('7.5');
 	await save(page);
 	await expect(page).toHaveURL('/timeline');

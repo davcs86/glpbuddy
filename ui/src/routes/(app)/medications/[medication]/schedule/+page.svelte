@@ -14,7 +14,6 @@
 		Page,
 		PageHeader
 	} from '@hom3lab/tenant-kit-ui';
-	import UnitField from '../../../../../lib/components/UnitField.svelte';
 	import { summaryOf } from '../../../../../lib/errors.js';
 	import { saved } from '../../../../../lib/saved.js';
 	import { MAX_SCHEDULE_STEPS } from '../../../../../lib/glp.js';
@@ -60,15 +59,11 @@
 			<FormErrorSummary errors={summary} />
 			<Page.Columns>
 				<Page.Main>
-					<UnitField
-						id="{uid}-interval"
-						label="Every"
-						unit="days"
-						name="interval"
-						inputmode="numeric"
-						value={values.interval}
-						error={errors.interval}
-					/>
+					<Field id="{uid}-interval" label="Every (days)" error={errors.interval}>
+						{#snippet children(control)}
+							<Input {...control} name="interval" inputmode="numeric" autocomplete="off" value={values.interval} />
+						{/snippet}
+					</Field>
 					<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
 						<Field id="{uid}-start" label="Starting" error={errors.start}>
 							{#snippet children(control)}
@@ -87,7 +82,7 @@
 						<input type="hidden" name="steps" value={values.steps.length} />
 						{#each values.steps as s, i (i)}
 							<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] items-end gap-2">
-								<Field id="{uid}-amount_{i}" label="Step {i + 1}, in {m.unit}" error={errors[`amount_${i}`]}>
+								<Field id="{uid}-amount_{i}" label="Step {i + 1} ({m.unit})" error={errors[`amount_${i}`]}>
 									{#snippet children(control)}
 										<Input {...control} name="amount_{i}" inputmode="decimal" autocomplete="off" value={s.amount} />
 									{/snippet}

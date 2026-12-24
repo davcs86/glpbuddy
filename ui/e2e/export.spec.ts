@@ -32,7 +32,7 @@ test('the page and its defaults', async ({ browser, page }) => {
 	await expect(page.getByRole('heading', { level: 2, name: 'All your data' })).toBeVisible();
 	await expect(page.getByLabel('From', { exact: true })).toHaveValue(madridDate(-89));
 	await expect(page.getByLabel('To', { exact: true })).toHaveValue(madridDate(0));
-	await expect(page.getByText('(at most 366 days)')).toBeVisible();
+	await expect(page.getByText('A range of at most 366 days.', { exact: true })).toBeVisible();
 	for (const name of [
 		'Medications and schedules',
 		'Dose history',

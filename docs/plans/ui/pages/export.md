@@ -8,7 +8,7 @@ Routes: `/export`, `GET /export/pdf?from=&to=&sections=&notes=`, `GET /export/da
 Export                                     (h1)
 
 A PDF for your care team
-  From [date]  To [date]                   (at most 366 days)
+  From [date]  To [date]                   A range of at most 366 days.
   Include  [x] Medications and schedules  [x] Dose history  [x] Weight  [x] Side effects
            [x] Intake  [x] Estimated level
            [ ] Include my notes

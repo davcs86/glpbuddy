@@ -7,13 +7,13 @@ Medications and Home. Spec 7.3, 11.
 
 ```text
 Schedule for {medication}                  (h1)
-Every      [ 7 ] days
+Every (days)  [ 7 ]                        (units in the labels; owner, 2026-12-24)
 Starting   [ date ]        At  [ time ]    ({your time zone})
 
 Dose plan  — what your prescriber told you —
-  1.  [ 0.25 ] mg   for [ 4 ] doses
-  2.  [ 0.5  ] mg   for [ 4 ] doses
-  3.  [ 1    ] mg   from then on
+  Step 1 (mg)  [ 0.25 ]   Step 1, doses  [ 4 ]
+  Step 2 (mg)  [ 0.5  ]   Step 2, doses  [ 4 ]
+  Step 3 (mg)  [ 1    ]   from then on
   [ Add a step ]
 Where you are  Step [ 1 ▾ ], [ 0 ] of its doses already taken     (default: the start of the plan)
 
