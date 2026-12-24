@@ -25,8 +25,8 @@
 		if (mode === 'ready') held = (await (await registration()).pushManager.getSubscription()) !== null;
 	});
 
-	const after = (at: string) =>
-		savedOnPage({ tell: (told) => (failed = { at, told }), message: (data) => data.toast, again: true });
+	const after = (at: string, message: string) =>
+		savedOnPage({ tell: (told) => (failed = { at, told }), message, again: true });
 
 	const turnOn = once(async (input) => {
 		const { formData, cancel } = input;
@@ -55,9 +55,9 @@
 			trouble = NOT_ON;
 			return cancel();
 		}
-		const saved = await after('this')(input);
+		const saved = await after('this', 'Reminders on for this device')(input);
 		return async (answer) => {
-			if (answer.result.type === 'success') held = true;
+			if (answer.result.type === 'redirect' && answer.result.location === '/notifications') held = true;
 			await saved?.(answer);
 		};
 	});
@@ -84,7 +84,7 @@
 			{:else if mode === 'unsupported' || (mode === 'server' && !data.thisDevice)}
 				<p>{NO_BROWSER}</p>
 			{:else if mode === 'server' || (held && data.thisDevice)}
-				<form method="POST" action="?/off" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after('this')}>
+				<form method="POST" action="?/off" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after('this', 'Reminders off for this device')}>
 					<p class="font-semibold">On · {data.thisDevice?.label}</p>
 					<Button type="submit" variant="outline">Turn off</Button>
 				</form>
@@ -109,7 +109,7 @@
 								method="POST"
 								action="?/remove"
 								class="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"
-								use:enhance={after(d.id)}
+								use:enhance={after(d.id, 'Device removed')}
 							>
 								<input type="hidden" name="id" value={d.id} />
 								<p class="wrap-anywhere">{d.text}{d.id === data.thisDevice?.id ? ' · This device' : ''}</p>
@@ -129,8 +129,9 @@
 	{#if data.ntfy}
 		<section class="flex flex-col gap-2" aria-labelledby="ntfy">
 			<h2 id="ntfy" class="font-heading text-lg">ntfy</h2>
+			<p>ntfy is a separate app that can show the same reminder. Anyone who has the topic can see it.</p>
 			{#if data.topic === ''}
-				<form method="POST" action="?/ntfy_on" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after('ntfy')}>
+				<form method="POST" action="?/ntfy_on" class="flex flex-wrap items-center justify-between gap-3" use:enhance={after('ntfy', 'ntfy on')}>
 					<p class="font-semibold">Off</p>
 					<Button type="submit" variant="outline">Turn on</Button>
 				</form>
@@ -140,13 +141,16 @@
 					{#if mode !== 'server'}
 						<Button type="button" variant="outline" onclick={copy}>Copy</Button>
 					{/if}
-					<form method="POST" action="?/ntfy_new" use:enhance={after('ntfy')}>
+					<form method="POST" action="?/ntfy_new" use:enhance={after('ntfy', 'New topic made')}>
 						<Button type="submit" variant="outline">New topic</Button>
 					</form>
-					<form method="POST" action="?/ntfy_off" use:enhance={after('ntfy')}>
+					<form method="POST" action="?/ntfy_off" use:enhance={after('ntfy', 'ntfy off')}>
 						<Button type="submit" variant="outline">Turn off</Button>
 					</form>
 				</div>
+				<p class="text-muted-foreground">
+					After a new topic, subscribe to it in the ntfy app. The old one gets no more reminders.
+				</p>
 			{/if}
 			<SaveAlert told={toldAt('ntfy')} />
 		</section>

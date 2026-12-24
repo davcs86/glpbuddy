@@ -9,6 +9,8 @@ const IOS = 'Add glpbuddy to your Home Screen first, then open it from there and
 const BLOCKED = "Notifications are blocked for this site. Allow them in your browser’s site settings, then reload this page.";
 const NO_DEVICE = 'No device has reminders on.';
 const SCHEDULE = "Which doses remind you is set on each medication’s schedule.";
+const NTFY = 'ntfy is a separate app that can show the same reminder. Anyone who has the topic can see it.';
+const NEW_TOPIC = 'After a new topic, subscribe to it in the ntfy app. The old one gets no more reminders.';
 const IPHONE_UA =
 	'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const MAC_UA =
@@ -161,10 +163,14 @@ test('ntfy on, a new topic, off', async ({ browser, context, page }) => {
 	await open(page);
 	const ntfy = region(page, 'ntfy');
 	await expect(ntfy.getByText('Off', { exact: true })).toBeVisible();
+	await expect(ntfy.getByText(NTFY, { exact: true })).toBeVisible();
+	await expect(ntfy.getByText(NEW_TOPIC, { exact: true })).toHaveCount(0);
 	await ntfy.getByRole('button', { name: 'Turn on' }).click();
 	const on = ntfy.getByText(/^On: server https:\/\/ntfy\.invalid · topic glpbuddy-[0-9A-Za-z]{22}$/);
 	await expect(on).toBeVisible();
 	await expect(page.getByText('ntfy on', { exact: true })).toBeVisible();
+	await expect(ntfy.getByText(NTFY, { exact: true })).toBeVisible();
+	await expect(ntfy.getByText(NEW_TOPIC, { exact: true })).toBeVisible();
 	const topic = ((await on.textContent()) ?? '').split('topic ')[1];
 
 	await ntfy.getByRole('button', { name: 'Copy' }).click();
@@ -175,6 +181,7 @@ test('ntfy on, a new topic, off', async ({ browser, context, page }) => {
 	await expect(page.getByText('New topic made')).toBeVisible();
 	await expect(on).toBeVisible();
 	await expect(on).not.toHaveText(new RegExp(`topic ${topic}$`));
+	await expect(ntfy.getByText(NEW_TOPIC, { exact: true })).toBeVisible();
 
 	await ntfy.getByRole('button', { name: 'Turn off' }).click();
 	await expect(ntfy.getByText('Off', { exact: true })).toBeVisible();
@@ -197,7 +204,14 @@ test.describe('without JavaScript', () => {
 		await expect(region(page, 'This device').getByText(NO_BROWSER, { exact: true })).toBeVisible();
 		const ntfy = region(page, 'ntfy');
 		await ntfy.getByRole('button', { name: 'Turn on' }).click();
-		await expect(ntfy.getByText(/^On: server https:\/\/ntfy\.invalid · topic glpbuddy-[0-9A-Za-z]{22}$/)).toBeVisible();
+		const on = ntfy.getByText(/^On: server https:\/\/ntfy\.invalid · topic glpbuddy-[0-9A-Za-z]{22}$/);
+		await expect(on).toBeVisible();
+		await ntfy.getByRole('button', { name: 'New topic' }).click();
+		// A reload asks for the page, and makes no further topic.
+		await expect(page).toHaveURL('/notifications');
+		const topic = await on.textContent();
+		await page.reload();
+		await expect(on).toHaveText(topic ?? '');
 		await ntfy.getByRole('button', { name: 'Turn off' }).click();
 		await expect(ntfy.getByText('Off', { exact: true })).toBeVisible();
 	});
