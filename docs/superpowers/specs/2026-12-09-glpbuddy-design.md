@@ -320,6 +320,8 @@ An account that holds `admin` and not `member` has no record. The home page, `ui
 is the tenant's **(kit)** and receives the signed-in person's roles, so for such an account it shows one card,
 "This account manages people. It has no record of its own.", linking to the kit's administration, and
 glpbuddy's navigation entries are left out for it **(call)**.
+An account that can read no users either has no role: its card says "This account has no role yet. Ask an
+administrator to give you one." and offers nothing **(owner, 2026-12-24)**.
 
 ### 5.2 Accounts
 

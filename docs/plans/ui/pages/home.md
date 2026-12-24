@@ -52,6 +52,8 @@ hold (owner, 2026-12-23).
 ## States
 - **An account that only manages people**: one card, "This account manages people. It has no record of its
   own." [ Manage people ] (spec 5.1). Nothing else.
+- **An account without a role**: one card, "This account has no role yet. Ask an administrator to give you one."
+  No button (owner, 2026-12-24).
 - **No profile yet**: Home shows the welcome form (`welcome.md`).
 - **No medication yet**: "Add your medication to start." [ Add your medication ]
 - Medication but no schedule: the Next dose block says "No schedule" with [ Set a schedule ] and [ Log dose ].

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { person, signIn } from './env';
+import { member, person, signIn } from './env';
 import { createMember, signInMember, welcome } from './glp-setup';
 
 const OPERATOR = 'The person who operates the server glpbuddy runs on could read its database and its backups.';
@@ -103,6 +103,16 @@ test('an account that only manages people sees one card on Home and no record pa
 	await expect(page.getByRole('link', { name: 'Profile' })).toHaveCount(0);
 	await page.goto('/profile');
 	await expect(page).toHaveURL('/');
+	await axeClean(page);
+});
+
+test('an account without a role is told that it has none', async ({ page }) => {
+	await signIn(page, member);
+	await page.goto('/');
+	await expect(page.getByText('This account has no role yet. Ask an administrator to give you one.')).toBeVisible();
+	await expect(page.getByText(/manages people/)).toHaveCount(0);
+	await expect(page.getByRole('main').getByRole('link')).toHaveCount(0);
+	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
 	await axeClean(page);
 });
 

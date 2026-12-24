@@ -29,6 +29,11 @@
 				<Button href="/admin/users" variant="secondary">Manage people</Button>
 			</Card.Content>
 		</Card.Root>
+	{:else if data.mode === 'no-role'}
+		<PageHeader class="mb-0" title="Home" />
+		<Card.Root>
+			<Card.Content><p>This account has no role yet. Ask an administrator to give you one.</p></Card.Content>
+		</Card.Root>
 	{:else if data.mode === 'welcome'}
 		<PageHeader class="mb-0" title="Welcome to glpbuddy" description="Signed in as {data.user.username}" />
 		<Card.Root class="max-w-112">

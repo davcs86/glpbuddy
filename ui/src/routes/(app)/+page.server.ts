@@ -34,12 +34,12 @@ type Latest =
 	| (ReturnType<typeof sideEffectView> & { kind: 'side_effect' })
 	| (Omit<ReturnType<typeof intakeView>, 'kind'> & { kind: 'intake' });
 
-// Home: the one card for an account that manages people, the welcome form for a person with no profile yet, else
+// Home: the one card for an account that manages people or has no role, the welcome form for a person with no profile yet, else
 // the person's home: the rows of design spec 7.4 whose plans have shipped (the welcome form lives here so that
 // signing in always lands on /).
 export const load: PageServerLoad = async (event) => {
-	const { user } = await event.parent();
-	if (!hasRecord(user.roles)) return { mode: 'manager' as const };
+	const { user, canReadUsers } = await event.parent();
+	if (!hasRecord(user.roles)) return canReadUsers ? { mode: 'manager' as const } : { mode: 'no-role' as const };
 	noStore(event);
 	let profile;
 	try {
