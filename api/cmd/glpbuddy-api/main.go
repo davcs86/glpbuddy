@@ -135,6 +135,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 	if err != nil {
 		return err
 	}
+	// The tenant's user-created hook runs inside every creation's transaction: the admin CLI's, the admin RPCs', a first
+	// sign-in's and identity.CreateUserTx's.
+	identity.SetUserCreatedHook(hooks.UserCreated)
 	var db *store.DB
 	var lock *importer.Lock
 	defer func() {
@@ -368,7 +371,8 @@ func newAPIMux(db *store.DB, roles acl.RoleSet, svc *service.Service, internalTo
 		}
 		methods[procedure] = rule
 	}
-	chain := rpc.NewHandler(methods, []rpc.Authenticator{internal, sessions}, acl.NewAuthorizer(db, roles), rpc.WithLogger(log))
+	chain := rpc.NewHandler(methods, []rpc.Authenticator{internal, sessions}, acl.NewAuthorizer(db, roles), rpc.WithLogger(log),
+		rpc.WithReplay(db))
 	mux := http.NewServeMux()
 	mux.Handle(apiv1connect.NewGlpbuddyServiceHandler(svc, chain))
 	mux.Handle(identityv1connect.NewSessionServiceHandler(sessionService, chain))
@@ -394,7 +398,9 @@ func newMCPHandler(db *store.DB, roles acl.RoleSet, svc *service.Service, s mcp.
 	}
 	// The store check only: the tenant's checks belong to the API listener's /healthz.
 	guard.Health = health.Handler(db.Check())
-	chain := rpc.NewHandler(methods, guard.Authenticators, acl.NewAuthorizer(db, roles), rpc.WithLogger(log))
+	// Idempotency-Key is refused here (no session principal), so a replay method's rpc.ReplayTx is a plain transaction.
+	chain := rpc.NewHandler(methods, guard.Authenticators, acl.NewAuthorizer(db, roles), rpc.WithLogger(log),
+		rpc.WithReplay(db))
 	mux := http.NewServeMux()
 	mux.Handle(apiv1connect.NewGlpbuddyServiceHandler(svc, chain))
 	server, err := mcp.NewServer(tools, mcp.ConnectDispatcher(mux))

@@ -602,10 +602,11 @@ func tenantTables(t *testing.T, e env) []string {
 	return out
 }
 
-// kitTables are the kit's stream's tables with user_id (kit v1.4.1); a kit upgrade that adds one fails
-// TestRecordTablesAreEveryTenantTable until it is listed here.
+// kitTables are the kit's stream's tables with user_id (kit v1.7.0); a kit upgrade that adds one fails
+// TestRecordTablesAreEveryTenantTable until it is listed here. idempotency_keys holds answers of replay methods only.
 var kitTables = map[string]bool{"identities": true, "sessions": true, "assignments": true, "grants": true,
-	"access_tokens": true, "directory_roles": true, "tenantkit_role_cleanup": true, "tenantkit_directory_hold": true}
+	"access_tokens": true, "directory_roles": true, "tenantkit_role_cleanup": true, "tenantkit_directory_hold": true,
+	"idempotency_keys": true}
 
 func TestRecordTablesAreEveryTenantTable(t *testing.T) {
 	e := newEnv(t)

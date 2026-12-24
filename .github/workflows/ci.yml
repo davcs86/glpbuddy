@@ -9,12 +9,19 @@ on:
 permissions:
   contents: read
 
+# One run per pull request: a new push cancels the run before it. A push to main is grouped by its own commit, so it
+# never cancels another run and is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
-  CODEGEN_IMAGE: ghcr.io/davcs86/homelab-tenant-kit/codegen:v1.4.1
+  CODEGEN_IMAGE: ghcr.io/davcs86/homelab-tenant-kit/codegen:v1.7.0
 
 jobs:
   contracts:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +54,7 @@ jobs:
 
   api:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,6 +81,7 @@ jobs:
 
   ui:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: ui
@@ -89,6 +98,13 @@ jobs:
           node-version: 24.22.3
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
+      - name: Only Ubuntu's apt sources, so a third-party one failing cannot fail Playwright's package install
+        run: |
+          shopt -s nullglob
+          for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            if grep -qE '(archive|security|ports)\.ubuntu\.com|azure\.archive\.ubuntu\.com|apt-mirrors\.txt' "$f"; then continue; fi
+            sudo mv -- "$f" "$f.disabled"
+          done
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
       - name: End-to-end tests against the API built from this commit
@@ -107,6 +123,7 @@ jobs:
   image:
     needs: [contracts, api, ui]
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -161,3 +178,35 @@ jobs:
           }
           move_main ghcr.io/davcs86/glpbuddy-api
           move_main ghcr.io/davcs86/glpbuddy-ui
+
+  # The tenant's own jobs, in the tenant-owned reusable workflow .github/workflows/tenant.yml, with no secret.
+  tenant:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/tenant.yml
+
+  # The one check a ruleset requires: green only when every other job here succeeded, whatever jobs this ci.yml holds.
+  # A skipped job fails it too: every job runs on every event this workflow runs on, so a skip means a job it needs did
+  # not succeed, or a condition kept it from running. It needs every other job of this file (TestCIGateNeedsEveryJob),
+  # the tenant's workflow's caller included.
+  gate:
+    name: CI Gate
+    if: always()
+    needs: [contracts, api, ui, image, tenant]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jobs="$(jq -r 'keys | join(", ")' <<<"$RESULTS")"
+          [ -n "$jobs" ] || { echo "the gate needs no job" >&2; exit 1; }
+          failed="$(jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<<"$RESULTS")"
+          if [ -n "$failed" ]; then
+            echo "Not every job succeeded:" >&2
+            echo "$failed" >&2
+            exit 1
+          fi
+          echo "Every job succeeded: ${jobs}"

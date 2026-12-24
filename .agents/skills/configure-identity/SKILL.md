@@ -16,7 +16,7 @@ names.
 | `identity` | `AUTH_MODE` values | Default | What people see |
 |---|---|---|---|
 | `[local]` | `local` | `local` | The password form |
-| `[sso]` | `oidc` | `oidc` | The "Sign in with SSO" button only; no password change, user creation or password reset |
+| `[sso]` | `oidc` | `oidc` | The "Sign in with single sign-on" button only; no password change, user creation or password reset |
 | `[local, sso]` | `local`, `oidc`, `both` | `both` | Both; `both` also offers linking on `/account` |
 | `[ldap]` | `local` | `local` | The password form, proved by the directory; no password change, user creation or password reset |
 | `[local, ldap]` | `local` | `local` | The password form: the local password first, then the directory's |
@@ -265,7 +265,10 @@ for example to redeem an invitation:
 1. A server route of the page calls `oidc.start(event, { tenant: 'invite' }, returnTo)`, `oidc` being `server().oidc`
    (`ui/src/lib/server/api.ts`), and redirects to the URL it returns. The name is 1 to 32 of `a-z`, `0-9` and `-`,
    starting with a letter; `returnTo` is required, a same-origin path outside `/auth/`; otherwise it returns null. The
-   provider is asked for a fresh sign-in, as for linking.
+   provider is asked for a fresh sign-in, as for linking: an ID token whose `auth_time` is missing, or more than 30 s
+   before the flow started, is refused back to `returnTo` with `sso=failed`, so a provider session left open cannot
+   redeem without signing in again. In end-to-end tests, `atProvider({ ...ssoPerson(), authTimeAgo: 120 })` (the
+   stub provider, `ui/e2e/env.ts`) signs that person in 120 s earlier.
 2. The kit's `/auth/callback` creates no session and asks the API nothing: it seals the provider's `iss`, `sub`,
    `preferred_username`, `groups` and `auth_time` into a cookie for that path only, for 300 s, and sends the person
    back there. A refusal comes back to `returnTo` with `sso=<reason>`.
