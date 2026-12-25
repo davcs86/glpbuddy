@@ -32,7 +32,7 @@ test('the page and its defaults', async ({ browser, page }) => {
 	await expect(page.getByRole('heading', { level: 2, name: 'All your data' })).toBeVisible();
 	await expect(page.getByLabel('From', { exact: true })).toHaveValue(madridDate(-89));
 	await expect(page.getByLabel('To', { exact: true })).toHaveValue(madridDate(0));
-	await expect(page.getByText('(at most 366 days)')).toBeVisible();
+	await expect(page.getByText('A range of at most 366 days.', { exact: true })).toBeVisible();
 	for (const name of [
 		'Medications and schedules',
 		'Dose history',
@@ -177,14 +177,14 @@ test('a PDF range outside 2000 to 2100 is refused as a date', async ({ browser, 
 	await expect(page.getByText('Enter a date')).toBeVisible();
 });
 
-test('Profile links here, and the navigation lists Export after Sites', async ({ browser, page }) => {
+test('Profile links here, and the navigation lists Export after Your recap', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/profile');
 	await page.getByRole('main').getByRole('link', { name: 'Export', exact: true }).click();
 	await expect(page).toHaveURL('/export');
 	const links = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link').allTextContents();
 	const names = links.map((t) => t.trim());
-	expect(names.indexOf('Export')).toBe(names.indexOf('Sites') + 1);
+	expect(names.indexOf('Export')).toBe(names.indexOf('Your recap') + 1);
 });
 
 test.describe('without JavaScript', () => {

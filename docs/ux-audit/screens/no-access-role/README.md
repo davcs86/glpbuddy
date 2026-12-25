@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-05](../../README.md#gb-05) An account with no role is told that it manages people | open |
+| major | [GB-05](../../README.md#gb-05) An account with no role is told that it manages people | fixed |
 
 ## Screenshots
 

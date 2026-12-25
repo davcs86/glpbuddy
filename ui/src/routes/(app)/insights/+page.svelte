@@ -8,12 +8,6 @@
 
 <svelte:head><title>Insights · {appName}</title></svelte:head>
 
-{#snippet bar(share: number)}
-	<svg aria-hidden="true" focusable="false" class="h-2.5 w-24" viewBox="0 0 100 10" preserveAspectRatio="none">
-		<rect width={Math.max(2, share * 100)} height="10" rx="2" class="fill-primary" />
-	</svg>
-{/snippet}
-
 <div class="flex flex-col gap-4.5 xl:mx-auto xl:w-230">
 	<PageHeader class="mb-0" title="Insights" />
 	<div class="flex max-w-180 flex-col gap-3.5 xl:max-w-none">
@@ -23,7 +17,7 @@
 					href={r.href}
 					aria-current={data.range === r.value ? 'page' : undefined}
 					class={cn(
-						'flex min-h-11 flex-1 items-center justify-center rounded-(--radius-input) px-2 text-center text-sm font-semibold text-muted-foreground',
+						'flex min-h-11 min-w-11 flex-auto items-center justify-center rounded-(--radius-input) px-1 text-sm font-semibold whitespace-nowrap text-muted-foreground',
 						data.range === r.value && 'bg-card text-foreground shadow-xs'
 					)}
 				>
@@ -34,7 +28,7 @@
 		{#if data.range === 'custom'}
 			<form method="GET" class="flex flex-col gap-3.5">
 				<input type="hidden" name="range" value="custom" />
-				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 					<Field label="From">
 						{#snippet children(control)}
 							<Input {...control} type="date" name="from" value={data.from} />
@@ -91,7 +85,6 @@
 								<p>{p.count}</p>
 								{#if p.weights}<p>{p.weights}</p>{/if}
 								{#if p.change}<p>{p.change}{p.perWeek && ` · ${p.perWeek} per week`}</p>{/if}
-								{@render bar(p.bar)}
 							</li>
 						{/each}
 					</ul>
@@ -108,7 +101,6 @@
 										<Table.Head>Change</Table.Head>
 										<Table.Head>Per week</Table.Head>
 									{/if}
-									<Table.Head><span class="sr-only">Bar</span></Table.Head>
 								</Table.Row>
 							</Table.Header>
 							<Table.Body>
@@ -123,7 +115,6 @@
 											<Table.Cell>{p.change ?? '—'}</Table.Cell>
 											<Table.Cell>{p.perWeek ?? '—'}</Table.Cell>
 										{/if}
-										<Table.Cell>{@render bar(p.bar)}</Table.Cell>
 									</Table.Row>
 								{/each}
 							</Table.Body>
@@ -145,7 +136,6 @@
 									<h3 class="font-semibold">{s.label}</h3>
 									<p>{s.count}</p>
 									<p class="wrap-anywhere">Side effects within 7 days after: {s.effects}</p>
-									{@render bar(s.bar)}
 								</li>
 							{/each}
 						</ul>
@@ -157,7 +147,6 @@
 										<Table.Head>Injections</Table.Head>
 										<Table.Head>Last used</Table.Head>
 										<Table.Head>Side effects within 7 days after</Table.Head>
-										<Table.Head><span class="sr-only">Bar</span></Table.Head>
 									</Table.Row>
 								</Table.Header>
 								<Table.Body>
@@ -167,7 +156,6 @@
 											<Table.Cell>{s.injections}</Table.Cell>
 											<Table.Cell>{s.last}</Table.Cell>
 											<Table.Cell>{s.effects}</Table.Cell>
-											<Table.Cell>{@render bar(s.bar)}</Table.Cell>
 										</Table.Row>
 									{/each}
 								</Table.Body>

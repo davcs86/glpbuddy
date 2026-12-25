@@ -1,17 +1,18 @@
-import type { SubmitFunction } from '$app/forms';
+import type { ActionResult, SubmitFunction } from '$app/forms';
 import { page } from '$app/state';
 import {
+	failedSave,
 	loadAgain,
 	once,
 	postAction,
 	saveFailure,
 	savedAs,
-	SENTENCES,
 	stillAt,
 	toast,
 	type SaveFailure,
 	type SavedOptions
 } from '@hom3lab/tenant-kit-ui';
+import { GONE } from './glp.js';
 
 // What glpbuddy's forms do beside the kit's savedAs and once.
 
@@ -19,6 +20,16 @@ import {
 export type Told = Pick<SaveFailure, 'title' | 'sentence' | 'offer'>;
 
 const TITLE = 'Couldn’t save.';
+
+/** What is said of an entry that is gone, on opening it and on deleting it; and on saving it. */
+const DELETED = 'This entry was deleted on another device.';
+const DELETED_UNSAVED = 'This entry was deleted on another device, so it can’t be saved.';
+const deleted = (action: URL) => (/^\?\/(delete|remove)\b/.test(action.search) ? DELETED : DELETED_UNSAVED);
+const isGone = (result: ActionResult): result is Extract<ActionResult, { type: 'error' }> =>
+	result.type === 'error' && result.status === 404;
+/** What is said of a 404: its own reason, or else that the entry was deleted. */
+export const goneBecause = (error: App.Error, sentence = DELETED) =>
+	Object.values(GONE).find((reason) => reason === error.message) ?? sentence;
 
 /** Whether a form page is open in a sheet over the page. */
 export const sheetOpen = () => (page.state as { drawer?: unknown } | undefined)?.drawer !== undefined;
@@ -48,8 +59,23 @@ function sent(submit: SubmitFunction): SubmitFunction {
 	});
 }
 
-/** The submit function of a form page, in its sheet or not. */
-export const saved = (options: string | SavedOptions): SubmitFunction => sent(savedAs(options));
+/** The submit function of a form page, in its sheet or not. A 404 keeps the form and what was typed, says that the entry
+ * was deleted, and loads the page under a sheet, or the one they are on now, again. */
+export const saved = (options: string | SavedOptions): SubmitFunction =>
+	sent(async (input) => {
+		const here = stillAt(input.formElement);
+		const inSheet = sheetOpen();
+		const sentence = deleted(input.action);
+		const after = await savedAs(options)(input);
+		return async (answer) => {
+			if (!isGone(answer.result)) return after?.(answer);
+			const open = await here();
+			const why = goneBecause(answer.result.error, sentence);
+			if (open) failedSave({ outcome: 'conflict', title: TITLE, sentence: why });
+			else toast.failure(why);
+			if (inSheet || !open) loadAgain();
+		};
+	});
 
 /** The late-or-early question's title (the home page spec's row heading). */
 export const QUESTION_TITLE = 'A question about a dose';
@@ -113,36 +139,44 @@ type OnPage = {
 	message?: string | ((data: Record<string, any>) => string);
 	/** What Undo in that toast posts, made from the action's data. */
 	undo?: (data: Record<string, any>) => Undo | undefined;
+	/** A form page that the toast leads to, made from the action's data; it opens in its sheet. */
+	next?: (data: Record<string, any>) => { label: string; href: string; title: string } | undefined;
 	/** The page shows what is stored: it loads again after a save, and after no answer. */
 	again?: boolean;
 };
 
 /** The submit function of a form of a page itself. A failure keeps the page and every value. */
-export const savedOnPage = ({ tell, message = '', undo, again = false }: OnPage): SubmitFunction =>
-	sent(({ formElement }) => {
+export const savedOnPage = ({ tell, message = '', undo, next, again = false }: OnPage): SubmitFunction =>
+	sent(({ formElement, action }) => {
+		const sentence = deleted(action);
 		const here = stillAt(formElement);
 		const online = navigator.onLine;
 		tell(undefined);
 		return async ({ result, update }) => {
+			// The entry's row, and an alert in it, leave with the list.
+			if (isGone(result)) {
+				toast.failure(goneBecause(result.error, sentence));
+				loadAgain();
+				return;
+			}
 			const failure = saveFailure(result, online);
-			const gone = result.type === 'error' && result.status === 404;
 			const isSaved = result.type === 'success' || (result.type === 'redirect' && !failure);
 			const data = result.type === 'success' ? (result.data ?? {}) : {};
 			const text = typeof message === 'string' ? message : message(data);
 			// The toast waits for no load.
 			const back = isSaved ? undo?.(data) : undefined;
+			const to = isSaved ? next?.(data) : undefined;
 			if (back) toastUndo(text, back);
+			else if (to) toast(text, { action: { label: to.label, onClick: () => openSheet(to.href, to.title) } });
 			else if (isSaved && text) toast(text);
 			if (!(await here())) {
 				// once's update says what did not work, and loads the page they are on now.
 				await update();
 				return;
 			}
-			// The entry's row, and an alert in it, leave with the list.
-			if (gone) toast.failure(SENTENCES.deletedElsewhere);
-			else if (failure) tell(failure);
+			if (failure) tell(failure);
 			// The redirect of a page to itself: following it would put an error page in its place if the load failed.
 			else if (!again || result.type !== 'redirect') await update({ reset: false, refreshAll: again ? false : undefined });
-			if (gone || (again && (isSaved || failure?.outcome === 'no-answer'))) loadAgain();
+			if (again && (isSaved || failure?.outcome === 'no-answer')) loadAgain();
 		};
 	});

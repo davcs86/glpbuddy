@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries | open |
-| minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | open |
+| major | [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries | fixed |
+| minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | fixed |
 
 ## Screenshots
 
@@ -40,9 +40,7 @@
 - **major:** [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Side navigation, a person with both roles, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Side navigation, a person with both roles, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Side navigation, a person with both roles, phone-360-light">
 
 ### reflow-320-light
 
@@ -63,9 +61,7 @@
 - **major:** [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Side navigation, a person with both roles, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Side navigation, a person with both roles, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Side navigation, a person with both roles, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -98,17 +94,3 @@
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Side navigation, a person with both roles, desktop-1920-light">
-
-### phone-360-dark
-
-- **major:** [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries
-- **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
-
-<img src="after/phone-360-dark.webp" width="260" alt="Side navigation, a person with both roles, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **major:** [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries
-- **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Side navigation, a person with both roles, tablet-768-dark, after">

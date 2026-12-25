@@ -89,14 +89,14 @@ No finding in this capture.
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Your own names, desktop-1920-light">
 
-### phone-360-dark
-
-No finding in this capture.
-
-<img src="after/phone-360-dark.webp" width="260" alt="Your own names, phone-360-dark, after">
-
 ### tablet-768-dark
 
 No finding in this capture.
 
 <img src="after/tablet-768-dark.webp" width="720" alt="Your own names, tablet-768-dark, after">
+
+### phone-360-dark
+
+No finding in this capture.
+
+<img src="after/phone-360-dark.webp" width="260" alt="Your own names, phone-360-dark, after">

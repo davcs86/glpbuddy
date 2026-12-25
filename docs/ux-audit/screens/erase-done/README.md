@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-33](../../README.md#gb-33) After erasing everything, nothing says that it worked | open |
+| minor | [GB-33](../../README.md#gb-33) After erasing everything, nothing says that it worked | fixed |
 
 ## Screenshots
 

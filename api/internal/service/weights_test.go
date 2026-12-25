@@ -157,6 +157,29 @@ func dailyWeights(t *testing.T, e env, tk string, last time.Time, n int, start, 
 	}
 }
 
+func TestWeightSeriesPastGoal(t *testing.T) {
+	e, c, tk := weightEnv(t, utc("2026-03-16 12:00"), "UTC")
+	at := c.now().Add(-7 * 24 * time.Hour)
+	check := func(g int64, want apiv1.BandPosition, dist int64) {
+		t.Helper()
+		at = at.Add(24 * time.Hour)
+		logWeight(t, e, tk, weighed(at, grams(g)))
+		s := series(t, e, tk, apiv1.WeightRange_WEIGHT_RANGE_WEEK, "")
+		if s.GetPastGoal() != want || s.GetGoalDistance().GetGrams() != dist {
+			t.Fatalf("at %d g: past goal %v by %v, want %v by %d", g, s.GetPastGoal(), s.GetGoalDistance(), want, dist)
+		}
+	}
+	const none, above, below = apiv1.BandPosition_BAND_POSITION_UNSPECIFIED, apiv1.BandPosition_BAND_POSITION_ABOVE, apiv1.BandPosition_BAND_POSITION_BELOW
+	setBody(t, e, tk, nil, grams(80000))
+	check(82000, none, 2000)
+	check(80000, none, 0)
+	check(79600, below, 400)
+	check(80500, none, 500)
+	setBody(t, e, tk, nil, grams(85000))
+	check(84000, none, 1000)
+	check(85300, above, 300)
+}
+
 func TestWeightSeries(t *testing.T) {
 	e, _, tk := weightEnv(t, utc("2026-03-16 12:00"), "UTC")
 	dailyWeights(t, e, tk, utc("2026-03-16 08:00"), 7, 80000, 200)

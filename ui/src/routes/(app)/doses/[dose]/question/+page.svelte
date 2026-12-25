@@ -28,7 +28,8 @@
 			<FormErrorSummary errors={summary} />
 			<RadioGroup.Root
 				name="answer"
-				legend="This dose is {data.words} than planned. What about your next doses?"
+				legend="This {data.medication} dose is {data.words} than planned. What about your next doses?"
+				class="wrap-anywhere"
 				error={errors.answer}
 			>
 				<RadioGroup.Item id="{uid}-answer" value="keep" description="next dose {data.keepNext}">
@@ -36,7 +37,7 @@
 				</RadioGroup.Item>
 				<RadioGroup.Item value="count" description="next dose {data.countNext}">Count from this dose</RadioGroup.Item>
 			</RadioGroup.Root>
-			<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+			<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 				<Button type="submit" size="lg">Continue</Button>
 				<Button href="/" variant="outline" size="lg">Decide later</Button>
 			</div>

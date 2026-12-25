@@ -135,8 +135,9 @@ test('an edit that leaves the date and time alone keeps the instant, its seconds
 	await expect(page).toHaveURL('/weight');
 	await zoneElsewhere(page, 'Europe/Madrid');
 	await page.goto('/weight?range=start');
-	const weight = (await page.getByRole('link', { name: /02:30.*80 kg$/ }).getAttribute('href')) ?? '';
+	const weight = (await page.getByRole('link', { name: /80 kg$/ }).getAttribute('href')) ?? '';
 	await hydrated(page, weight);
+	await expect(page.getByLabel('Time')).toHaveValue('02:30');
 	await page.getByLabel('Weight (kg)').fill('81');
 	await save(page);
 	await expect(page).toHaveURL('/weight');
@@ -157,7 +158,7 @@ test('"in the future" is asked of the time in the zone the form was drawn in', a
 
 	await hydrated(page, '/weight/new');
 	await page.getByLabel('Weight (kg)').fill('81');
-	const [date, time] = wall(Date.now() + 3_600_000, 'America/New_York');
+	const [date, time] = wall(Date.now() + 2 * 3_600_000, 'America/New_York');
 	await when(page, date, time);
 	await zoneElsewhere(page, 'Asia/Tokyo');
 	await save(page);

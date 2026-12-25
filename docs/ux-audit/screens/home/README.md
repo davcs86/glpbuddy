@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | fixed |
-| major | [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries | open |
+| major | [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries | fixed |
 | major | [GB-52](../../README.md#gb-52) In the light theme the current page is not marked in the side navigation | fixed |
 | major | [GB-53](../../README.md#gb-53) Navigation entries without an icon leave a hole | fixed |
 | minor | [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop | fixed |
@@ -52,9 +52,7 @@
 - **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did; [GB-63](../../README.md#gb-63) Titles stand at two heights, with a wide gap under them; [GB-84](../../README.md#gb-84) The current tab is marked by colour alone, and More never; [GB-92](../../README.md#gb-92) The text in the charts shrinks on a narrow phone and with large text
 - **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Home, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Home, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Home, phone-360-light">
 
 ### reflow-320-light
 
@@ -76,9 +74,7 @@
 - **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did; [GB-63](../../README.md#gb-63) Titles stand at two heights, with a wide gap under them
 - **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Home, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Home, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Home, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -114,17 +110,3 @@
 - **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Home, desktop-1920-light">
-
-### phone-360-dark
-
-- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did; [GB-63](../../README.md#gb-63) Titles stand at two heights, with a wide gap under them
-- **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
-
-<img src="after/phone-360-dark.webp" width="260" alt="Home, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **minor:** [GB-21](../../README.md#gb-21) Every row carries the full date with the year; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did; [GB-63](../../README.md#gb-63) Titles stand at two heights, with a wide gap under them
-- **polish:** [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Home, tablet-768-dark, after">

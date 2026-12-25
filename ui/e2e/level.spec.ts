@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dayLabel } from '../src/lib/dates';
 import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
@@ -30,7 +31,7 @@ test('the level page draws a curve, its numbers and how it is worked out', async
 	await doseOn(page, '0.5', -1);
 	await page.goto('/level');
 	await expect(page.getByText(DISCLAIMER)).toBeVisible();
-	await expect(page.getByRole('img', { name: /^Estimated level from \d+ \w+ \d{4} to \d+ \w+ \d{4}/ })).toBeVisible();
+	await expect(page.getByRole('img', { name: /^Estimated level from \d+ \w{3}( \d{4})? to \d+ \w{3}\b(?! \d)/ })).toBeVisible();
 	await expect(page.getByText(/^Ozempic: about [\d.]+ mg$/)).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Peaks and troughs in this range' })).toBeVisible();
 	await expect(page.getByText(/^Peak [\d.]+ mg on /)).toBeVisible();
@@ -74,6 +75,92 @@ test('two medications draw as a percentage of each one’s peak', async ({ brows
 	await expect(page.getByText(/^My pen: about [\d.]+ units$/)).toBeVisible();
 });
 
+/** Sets a schedule of days for the medication named, from its last dose. */
+async function scheduled(page: Page, name: string, days: string, start: number) {
+	await page.goto('/medications');
+	await page.getByRole('link', { name: `Set a schedule ${name}` }).click();
+	await page.getByLabel('Every (days)').fill(days);
+	await page.getByLabel('Starting').fill(madridDate(start));
+	await page.getByLabel('At', { exact: true }).fill('09:00');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+}
+
+test('several curves are told apart by number, shape and tone, and the planned lines name theirs', async ({ browser, page }) => {
+	test.setTimeout(90_000);
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await doseOn(page, '0.25', -10);
+	await doseOn(page, '0.25', -3);
+	await page.goto('/level');
+	const chart = page.getByRole('img', { name: /^Estimated level from/ });
+	const legend = page.getByRole('list', { name: 'Legend' });
+	// One curve has its shape, and needs no number.
+	await expect(chart.locator('[data-shape]')).toHaveCount(2);
+	await expect(page.locator('[data-number]')).toHaveCount(0);
+
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await doseOn(page, '2.5', -2, 'Mounjaro');
+	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
+	await doseOn(page, '3', -1, 'Rybelsus');
+	await scheduled(page, 'Ozempic', '7', -3);
+	await scheduled(page, 'Mounjaro', '3', -2);
+	for (const path of ['/level', '/']) {
+		await page.goto(path);
+		const drawing = page.getByRole('img', { name: /^Estimated level/ });
+		await expect(drawing.locator('text[data-number]')).toHaveText(['1', '2', '3']);
+		const numbers = await legend.getByRole('listitem').filter({ has: page.locator('[data-number]') }).allInnerTexts();
+		expect(numbers.map((t) => t.replace(/\s+/g, ' ').trim()), path).toEqual(['1 Ozempic', '2 Mounjaro', '3 Rybelsus']);
+		const marks = await legend.locator('[data-shape]').evaluateAll((all) =>
+			all.map((e) => ({ shape: e.getAttribute('d'), tone: getComputedStyle(e).fill }))
+		);
+		expect(new Set(marks.map((m) => m.shape)).size, path).toBe(3);
+		expect(new Set(marks.map((m) => m.tone)).size, path).toBe(3);
+		// No two numbers of a column meet, none leaves the drawing, and the one without a plan stands right of now.
+		const boxes = await drawing.locator('text[data-number]').evaluateAll((all) =>
+			all.map((e) => {
+				const b = (e as SVGTextElement).getBBox();
+				return { left: b.x, right: b.x + b.width, middle: b.y + b.height / 2 };
+			})
+		);
+		expect(boxes[0].left).toBe(boxes[1].left);
+		expect(Math.abs(boxes[0].middle - boxes[1].middle)).toBeGreaterThanOrEqual(11.9);
+		expect(boxes[2].left).toBeLessThan(boxes[0].left);
+		expect(Math.max(...boxes.map((b) => b.right))).toBeLessThanOrEqual(320);
+		const size = await drawing.locator('text[data-number]').first().getAttribute('font-size');
+		expect(size).toBe('12');
+	}
+
+	await page.goto('/level');
+	const now = page.getByRole('heading', { level: 2, name: 'Now', exact: true }).locator('xpath=../..').getByRole('paragraph');
+	await expect(now).toHaveText([/^1\s*Ozempic: about /, /^2\s*Mounjaro: about /, /^3\s*Rybelsus: about /]);
+	const planned = page.getByRole('heading', { level: 2, name: 'Planned' }).locator('xpath=../..').getByRole('paragraph');
+	const line = (number: string, name: string, days: number, dose: string) =>
+		new RegExp(
+			`^${number}\\s*${name} · ${dayLabel(madridDay(days), Date.now(), 'Europe/Madrid')}: about [\\d.]+ mg if you take ${dose} mg on time$`
+		);
+	const [first, second] = [line('2', 'Mounjaro', 1, '2\\.5'), line('1', 'Ozempic', 4, '0\\.25')];
+	await expect(planned.first()).toHaveText(first);
+	await expect(planned.filter({ hasText: 'Ozempic' }).first()).toHaveText(second);
+	// The lines follow the dates.
+	const order = await planned.allInnerTexts();
+	const last = order.findIndex((t) => t.includes('Ozempic'));
+	expect(last).toBeGreaterThan(0);
+});
+
+test('markers of daily doses leave the curve to be seen', async ({ browser, page }) => {
+	test.setTimeout(90_000);
+	await freshMember(browser, page);
+	await addMedication(page, 'Rybelsus (semaglutide, pill)', '3 mg');
+	for (let day = -9; day < 0; day++) await doseOn(page, '3', day);
+	await page.goto('/level?range=2w');
+	const at = await page.getByRole('img', { name: /^Estimated level from/ }).locator('[data-shape]').evaluateAll((all) =>
+		all.map((e) => Number(/translate\(([\d.]+)/.exec(e.getAttribute('transform') ?? '')?.[1]))
+	);
+	expect(at.length).toBeGreaterThan(1);
+	for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(39.8);
+});
+
 test('a custom medication without values says what is missing', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/medications/new');
@@ -84,14 +171,14 @@ test('a custom medication without values says what is missing', async ({ browser
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/medications');
 	await doseOn(page, '1', -1);
-	await page.goto('/level');
-	const missing = page.getByRole('link', { name: 'Add a half-life and a time to peak to see an estimate' });
-	await expect(missing).toBeVisible();
-	await missing.click();
-	await page.getByLabel('Half-life, in hours').fill('24');
-	await page.getByLabel('Time to peak, in hours').fill('6');
-	await page.getByRole('button', { name: 'Save' }).click();
-	await page.goto('/level');
+	await hydrated(page, '/level');
+	await expect(page.getByText('Unknown pen: add a half-life and a time to peak to see an estimate', { exact: true })).toBeVisible();
+	await page.getByRole('link', { name: 'Edit Unknown pen' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Edit medication' });
+	await sheet.getByLabel('Half-life, in hours').fill('24');
+	await sheet.getByLabel('Time to peak, in hours').fill('6');
+	await sheet.getByRole('button', { name: 'Save' }).click();
+	await expect(sheet).toBeHidden();
 	await expect(page.getByText(/^Unknown pen: about [\d.]+ mg$/)).toBeVisible();
 	await expect(
 		page.getByText('Estimated from the doses you logged and the half-life and time to peak you entered.')
@@ -121,8 +208,7 @@ test('the dates under the chart are days in the person’s time zone, and "Plann
 }) => {
 	// The one of the two zones whose date is not that of UTC now.
 	const zone = new Date().getUTCHours() >= 11 ? 'Pacific/Kiritimati' : 'Pacific/Pago_Pago';
-	const day = (ms: number) =>
-		new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms);
+	const today = () => dayLabel(Date.now(), Date.now(), zone);
 	await signInMember(page, await createMember(browser));
 	await welcome(page, zone);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
@@ -132,9 +218,9 @@ test('the dates under the chart are days in the person’s time zone, and "Plann
 	await expect(page).toHaveURL('/timeline');
 	await page.goto('/level?range=2w');
 	const ticks = page.getByRole('img', { name: /^Estimated level from/ }).locator('[data-tick]');
-	await expect(ticks.last()).toHaveText(day(Date.now()));
+	await expect(ticks.last()).toHaveText(today());
 	await page.goto('/');
-	await expect(page.getByRole('img', { name: 'Estimated level over the last interval', exact: true }).locator('[data-tick]').last()).toHaveText(day(Date.now()));
+	await expect(page.getByRole('img', { name: 'Estimated level over the last interval', exact: true }).locator('[data-tick]').last()).toHaveText(today());
 
 	await page.goto('/medications');
 	await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
@@ -152,7 +238,7 @@ test('the dates under the chart are days in the person’s time zone, and "Plann
 	await expect(page.getByText('Chart data')).toBeVisible();
 	await page.getByText('Chart data').click();
 	const cells = page.getByRole('region', { name: 'Chart data' }).getByRole('cell');
-	await expect(cells.nth(2)).toHaveText(/^\d+ \w{3,4}$/);
+	await expect(cells.nth(2)).toHaveText(/^\d+ \w{3}( \d{4})?$/);
 });
 
 test('the ranges keep the page', async ({ browser, page }) => {

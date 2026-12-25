@@ -1,18 +1,20 @@
 import type { LevelCurve, LevelSeries, LevelSideEffects } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { dayLabel } from '../dates.js';
 import { formatLevel } from '../level.js';
 import { effectLabel } from '../sideEffects.js';
-import { formatDate, formatShortDate, msOf } from './records.js';
+import { msOf } from './records.js';
 import { sideEffectView } from './sideEffects.js';
 
-/** A highest or lowest estimate: the amount in the medication's unit and the day it falls on, whole and for the table. */
-export type ExtremeView = { amount: string; on: string; day: string };
+/** A highest or lowest estimate: the amount in the medication's unit and the day it falls on. */
+export type ExtremeView = { amount: string; on: string };
 
 /** One curve as the level page and Home's card show it: its numbers as text, and the points the SVG draws. */
 export type CurveView = {
 	key: string;
 	name: string;
 	unit: string;
-	slot: number;
+	/** Its number among several curves, on the chart and before its name; 0 for the only one. */
+	number: number;
 	custom: boolean;
 	/** "Ozempic: about 1.42 mg" (the level page spec's Now row). */
 	now: string;
@@ -45,12 +47,13 @@ export type LevelView = {
 	percent: boolean;
 };
 
-function curveView(c: LevelCurve, zone: string, version: number): CurveView {
+function curveView(c: LevelCurve, zone: string, version: number, number: number): CurveView {
 	const points = c.samples.map((s) => ({ at: msOf(s.at) ?? 0, value: s.amountMinor, planned: s.planned }));
 	const highest = points.reduce((hi, p) => Math.max(hi, p.value), 0);
 	const amount = (minor: number) => formatLevel(minor, c.unit);
+	const day = (ms: number) => dayLabel(ms, Date.now(), zone);
 	const extreme = (at: number | undefined, value: number | undefined): ExtremeView | null =>
-		at === undefined || value === undefined ? null : { amount: amount(value), on: formatDate(at, zone), day: formatShortDate(at, zone) };
+		at === undefined || value === undefined ? null : { amount: amount(value), on: day(at) };
 	const source = c.custom
 		? 'Your own values.'
 		: `Source: ${c.halfLifeCitation?.document ?? ''}, ${c.halfLifeCitation?.section ?? ''}, revised ${
@@ -60,7 +63,7 @@ function curveView(c: LevelCurve, zone: string, version: number): CurveView {
 		key: c.key,
 		name: c.name,
 		unit: c.unit,
-		slot: c.colourSlot,
+		number,
 		custom: c.custom,
 		now: `${c.name}: about ${amount(c.nowMinor)}`,
 		nowAmount: amount(c.nowMinor),
@@ -75,7 +78,7 @@ function curveView(c: LevelCurve, zone: string, version: number): CurveView {
 		markers: [],
 		planned: c.planned.map((p) => ({
 			at: msOf(p.at) ?? 0,
-			text: `${formatDate(msOf(p.at) ?? 0, zone)}: about ${amount(p.levelMinor)} if you take ${amount(
+			text: `${number ? `${c.name} · ` : ''}${day(msOf(p.at) ?? 0)}: about ${amount(p.levelMinor)} if you take ${amount(
 				Number(p.amountMinor)
 			)} on time`
 		})),
@@ -91,7 +94,7 @@ export function levelView(s: LevelSeries | undefined, zone: string): LevelView |
 		from: msOf(s.from) ?? 0,
 		to: msOf(s.to) ?? 0,
 		now: msOf(s.now) ?? 0,
-		curves: s.curves.map((c) => curveView(c, zone, s.catalogVersion)),
+		curves: s.curves.map((c, i) => curveView(c, zone, s.catalogVersion, s.curves.length > 1 ? i + 1 : 0)),
 		disclaimer: s.disclaimer,
 		customDisclaimer: s.customDisclaimer,
 		withoutValues: s.medicationIdsWithoutValues,
@@ -118,7 +121,7 @@ export function sideEffectsView(
 		const v = sideEffectView(e.sideEffect, names, zone);
 		list.push({
 			id: v.id,
-			text: `${formatDate(msOf(e.sideEffect.occurredAt) ?? 0, zone)} ${v.text}`
+			text: `${dayLabel(msOf(e.sideEffect.occurredAt) ?? 0, Date.now(), zone)} ${v.text}`
 		});
 		curves
 			.find((c) => c.key === e.curveKey)

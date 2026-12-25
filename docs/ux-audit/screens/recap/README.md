@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | open |
+| minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | fixed |
 
 ## Screenshots
 
@@ -36,9 +36,7 @@ No finding in this capture.
 
 No finding in this capture.
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Recap, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Recap, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Recap, phone-360-light">
 
 ### reflow-320-light
 
@@ -56,9 +54,7 @@ No finding in this capture.
 
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Recap, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Recap, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Recap, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -87,15 +83,3 @@ No finding in this capture.
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Recap, desktop-1920-light">
-
-### phone-360-dark
-
-No finding in this capture.
-
-<img src="after/phone-360-dark.webp" width="260" alt="Recap, phone-360-dark, after">
-
-### tablet-768-dark
-
-No finding in this capture.
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Recap, tablet-768-dark, after">

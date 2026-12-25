@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
+	import { beforeNavigate, goto, preloadData } from '$app/navigation';
 	import { page } from '$app/state';
-	import { AppShell, DrawerHost, drawerRoutes, loadAgain, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
+	import { AppShell, DrawerHost, drawerRoutes, loadAgain, toast, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
 	import { givenEarly } from '../early.js';
 	import { hasRecord } from '../glp.js';
 	import { manageNav, nav } from '../nav.js';
-	import { sheetOpen } from '../saved.js';
+	import { goneBecause, sheetOpen } from '../saved.js';
 
-	// The kit's AppShell, with glpbuddy's record entries shown only to someone who has a record (design spec 5.1),
-	// and the erase-a-record entry only to someone who manages people.
+	// The kit's AppShell, with glpbuddy's record entries, but Home, shown only to someone who has a record (design
+	// spec 5.1), and the erase-a-record entry only to someone who manages people.
 	let {
 		appName,
 		entries,
@@ -57,6 +58,27 @@
 		])
 	);
 
+	// A form page that does not open in its sheet is visited by the kit. For an entry that is gone the page stays instead.
+	const ENTRY =
+		/^\/(doses|intake|medications|side-effects|weight)\/[^/]+(\/question|\/schedule(\/occurrences\/[^/]+\/skip)?)?$/;
+	let visited = '';
+	beforeNavigate(({ type, shallow, from, to, cancel }) => {
+		const href = to?.url.href ?? '';
+		if (type !== 'goto' || shallow || href === visited || !to || !ENTRY.test(to.url.pathname)) return;
+		// A form that comes back to its own page loads it again.
+		if (to.url.pathname === from?.url.pathname) return;
+		cancel();
+		void preloadData(href).then((result) => {
+			if (result.type === 'error' && result.status === 404) {
+				toast.failure(goneBecause(result.error));
+				loadAgain();
+				return;
+			}
+			visited = href;
+			return goto(href).finally(() => (visited = ''));
+		});
+	});
+
 	// Without a profile every page of the record leads back to Welcome. Only Home's load says so, so it is kept: here, and
 	// not in a module, which every person of the server would share.
 	const isWelcome = () => page.data.mode === 'welcome';
@@ -65,9 +87,9 @@
 		if (page.data.mode) welcome = isWelcome();
 	});
 
-	const own = new Set(nav.map((e) => e.href));
+	const own = new Set(nav.map((e) => e.href).filter((href) => href !== '/'));
 	const shown = $derived([
-		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && (!welcome || e.href === '/'))),
+		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && !welcome)),
 		...(user.roles.includes('admin') ? manageNav : [])
 	]);
 </script>

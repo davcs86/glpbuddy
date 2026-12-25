@@ -44,11 +44,16 @@ fixed words are copied, not reworded.
 | A dose of an injection or a pill | "dose" (never "shot" or "jab" in fixed copy) |
 | The model's output | "estimated level" |
 | A scheduled dose not yet taken | "due", then "due since" |
-| A side effect's link to a dose | "after", "within 7 days of" (never "caused by") |
+| A side effect's link to a dose | "after", "within 7 days of" (never "caused by"); the days after it are days of the calendar (spec 10.2) |
 | The person | "you" |
-| When an entry was, `{when}` in a list | "Today 08:10", "Yesterday 08:10", else its date and time, without the year when it is this year; no dot after it (owner, 2026-12-23) |
+| When an entry was, `{when}` | "09:37" today, "Yesterday 09:37", "22 Dec, 09:37" this year, "22 Dec 2025" before that; no dot after it (owner, 2026-12-24). A day of an earlier year that lies at most 30 days back keeps its clock: "31 Dec 2026, 09:37" (owner, 2026-12-25) |
+| A day, `{date}` | "22 Dec", "22 Dec 2025" of another year; as the heading of a list "Today", "Yesterday", "Tomorrow" (owner, 2026-12-24) |
+| A day on which a dose is due | with its weekday: "Tuesday" up to six days away, else "Saturday 2 January" (owner, 2026-12-24); on Medications "Next dose {date}" |
+| The longest range | "All", also where it begins at the start (owner, 2026-12-24) |
+| The range control | its segments are as wide as their words, at least 44 px, and no word breaks: on this the kit's COMPONENTS 7, equal widths, does not hold (owner, 2026-12-24) |
 | A row of a list that opens its edit form | ends with "›" (owner, 2026-12-23) |
 | A save refused after its form was closed | a toast, "Couldn't save. {reason}" (owner, 2026-12-23) |
+| An entry deleted on another device | on opening "This entry was deleted on another device.", on saving "This entry was deleted on another device, so it can't be saved."; the page stays and its list is read again (owner, 2026-12-24). Its address, visited, is the kit's 404. A question, a scheduled dose, an archived medication and an own name are no deleted entry and have their own sentence, on their page's spec (owner, 2026-12-25) |
 | A form of a page itself whose save fails | the page and every value stay; the kit's sentence stands beside the button (audit, GB-02) |
 | A download that fails | in its card: the kit's "No connection…" or "Something went wrong on our side…" (audit, GB-02) |
 | A form that adds an entry, sent twice | one entry; with other values "This was already saved, with the values from before your change…" (audit, GB-01) |

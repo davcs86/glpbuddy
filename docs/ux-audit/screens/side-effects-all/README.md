@@ -14,7 +14,7 @@
 |---|---|---|
 | minor | [GB-21](../../README.md#gb-21) Every row carries the full date with the year | fixed |
 | polish | [GB-45](../../README.md#gb-45) Dots are left over where a row wraps | fixed |
-| polish | [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day | open |
+| polish | [GB-46](../../README.md#gb-46) "0 days after a dose" for the same day | fixed |
 
 ## Screenshots
 

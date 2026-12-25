@@ -1,14 +1,11 @@
 import type { GetRecapResponse } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { dayLabel } from '../dates.js';
 import { formatAmount } from '../dose.js';
 import { effectLabel } from '../sideEffects.js';
 import { formatChange, formatMass, type MassView, type WeightUnitName } from '../weight.js';
-import { formatDate } from './records.js';
 import { massView } from './weights.js';
 
 const plural = (n: number, one: string) => (n === 1 ? `1 ${one}` : `${n} ${one}s`);
-
-/** A local date ("2026-09-01") as the pages write it. */
-const dateWords = (date: string) => formatDate(Date.parse(`${date}T12:00:00Z`), 'UTC');
 
 const exact = (m: MassView | undefined, unit: WeightUnitName) => (m ? formatMass(m, unit) : '');
 
@@ -29,6 +26,7 @@ export function recapView(r: GetRecapResponse, o: { unit: WeightUnitName; zone: 
 				: 'No weight yet'
 		]
 	});
+	const dateWords = (date: string) => dayLabel(date, Date.now(), o.zone);
 	const many = r.medications.length > 1;
 	const meds = r.medications.map((m) => {
 		const now = m.archived ? 'archived' : `now ${formatAmount(m.currentAmountMinor, m.unit)}`;

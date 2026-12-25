@@ -18,6 +18,5 @@ export const load: PageServerLoad = async (event) => {
 		if (codeOf(err) !== undefined) redirect(303, '/profile/erase?sso=refused');
 		throw toHttpError(err);
 	}
-	await signOutEverywhere(event);
-	redirect(303, '/login');
+	redirect(303, await signOutEverywhere(event));
 };

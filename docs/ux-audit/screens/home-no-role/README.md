@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-05](../../README.md#gb-05) An account with no role is told that it manages people | open |
+| major | [GB-05](../../README.md#gb-05) An account with no role is told that it manages people | fixed |
 | polish | [GB-83](../../README.md#gb-83) Home spends a line on "Signed in as", and an administrator's Home says the app's name twice | fixed |
 
 ## Screenshots

@@ -9,12 +9,12 @@ import {
 	type GetSitesResponse,
 	type Medication
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { formatShortDay, type When } from '../dates.js';
+import { dayHeading, dayLabel, when, type When } from '../dates.js';
 import { formatAmount, formatNumber, routeWord, SITES, siteLabel, type SiteView } from '../dose.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
 import { glp, zones } from './glp.js';
 
-// Times are shown and typed in the person's own time zone (design spec 6.1), in en-GB order ("15 Dec 2026").
+// Times are shown and typed in the person's own time zone (design spec 6.1), in one form (dates.ts).
 
 function parts(ms: number, zone: string) {
 	const p = new Intl.DateTimeFormat('en-US', {
@@ -90,26 +90,7 @@ export function readWhen(form: FormData, profileZone: string): { when: When; at:
 	return { when, at };
 }
 
-export const formatDate = (ms: number, zone: string) =>
-	new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short', year: 'numeric' }).format(ms);
-
-export const formatTime = (ms: number, zone: string) =>
-	new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
-		ms
-	);
-
-/** A day without its year when that is this year's: "18 Dec", "18 Dec 2025". */
-export const formatShortDate = (ms: number, zone: string) => formatShortDay(localFields(ms, zone).date, zone);
-
-/** When an entry was, for a row of a list: "Today 08:10", "Yesterday 08:10", "18 Dec 17:07"; another year is said. */
-export function formatWhen(ms: number, zone: string): string {
-	const { date, time } = localFields(ms, zone);
-	const today = localFields(Date.now(), zone).date;
-	if (date === today) return `Today ${time}`;
-	if (date === new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)) return `Yesterday ${time}`;
-	return `${formatShortDate(ms, zone)} ${time}`;
-}
-
+/** A day on which a dose is due, with its weekday (design spec 7.4): "Saturday 2 January". Every other day is a dayLabel. */
 export const formatDay = (ms: number, zone: string) =>
 	new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' }).format(ms);
 
@@ -157,8 +138,8 @@ export function medicationView(m: Medication, zone: string): MedicationView {
 		timeToPeak: m.timeToPeakHours === undefined ? '' : String(m.timeToPeakHours),
 		archived: m.archived,
 		doseCount: m.doseCount,
-		firstDose: first === undefined ? '' : formatDate(first, zone),
-		lastDose: last === undefined ? '' : formatDate(last, zone),
+		firstDose: first === undefined ? '' : dayLabel(first, Date.now(), zone),
+		lastDose: last === undefined ? '' : dayLabel(last, Date.now(), zone),
 		strength: m.strengthMinor > 0n ? formatNumber(m.strengthMinor, m.unit) : ''
 	};
 }
@@ -178,7 +159,7 @@ export type DoseView = {
 	/** The day it belongs to in the person's zone ("2026-12-15"), and that day's heading. */
 	day: string;
 	dayLabel: string;
-	/** As formatWhen says it. */
+	/** When it was, as a row of a list says it. */
 	when: string;
 	/** Added through MCP. */
 	mcp: boolean;
@@ -200,8 +181,8 @@ export function doseView(d: Dose, names: Map<string, string>, zone: string): Dos
 		date: local.date,
 		time: local.time,
 		day: local.date,
-		dayLabel: formatDay(ms, zone),
-		when: formatWhen(ms, zone),
+		dayLabel: dayHeading(ms, Date.now(), zone),
+		when: when(ms, Date.now(), zone),
 		mcp: d.source === EntrySource.MCP
 	};
 }
@@ -227,7 +208,7 @@ export function siteViews(res: GetSitesResponse, zone: string): SiteView[] {
 			site: value,
 			label: siteLabel(value),
 			enabled: s.enabled,
-			lastUsed: last === undefined ? '' : formatDate(last, zone),
+			lastUsed: last === undefined ? '' : dayLabel(last, Date.now(), zone),
 			timesUsed: s.timesUsed,
 			next: s.site === res.next
 		};

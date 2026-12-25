@@ -12,8 +12,8 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
-| minor | [GB-28](../../README.md#gb-28) Past the goal, the distance still reads as if the goal were ahead | open |
+| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | fixed |
+| minor | [GB-28](../../README.md#gb-28) Past the goal, the distance still reads as if the goal were ahead | fixed |
 
 ## Screenshots
 

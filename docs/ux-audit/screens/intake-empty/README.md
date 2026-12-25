@@ -86,14 +86,14 @@ No finding in this capture.
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Intake, nothing logged and no targets, desktop-1920-light">
 
-### phone-360-dark
-
-No finding in this capture.
-
-<img src="after/phone-360-dark.webp" width="260" alt="Intake, nothing logged and no targets, phone-360-dark, after">
-
 ### tablet-768-dark
 
 No finding in this capture.
 
 <img src="after/tablet-768-dark.webp" width="720" alt="Intake, nothing logged and no targets, tablet-768-dark, after">
+
+### phone-360-dark
+
+No finding in this capture.
+
+<img src="after/phone-360-dark.webp" width="260" alt="Intake, nothing logged and no targets, phone-360-dark, after">

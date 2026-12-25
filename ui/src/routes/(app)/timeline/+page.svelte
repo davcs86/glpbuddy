@@ -50,7 +50,7 @@
 							href="?range={r.value}{data.typesQuery}"
 							aria-current={data.range === r.value ? 'page' : undefined}
 							class={cn(
-								'flex min-h-11 flex-1 items-center justify-center rounded-(--radius-input) px-2 text-center text-sm font-semibold text-muted-foreground',
+								'flex min-h-11 min-w-11 flex-auto items-center justify-center rounded-(--radius-input) px-1 text-sm font-semibold whitespace-nowrap text-muted-foreground',
 								data.range === r.value && 'bg-card text-foreground shadow-xs'
 							)}
 						>
@@ -64,7 +64,7 @@
 						{#each data.typesQuery ? data.kinds.filter((k) => k.checked) : [] as k (k.value)}
 							<input type="hidden" name="types" value={k.value} />
 						{/each}
-						<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+						<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 							<Field label="From">
 								{#snippet children(control)}
 									<Input {...control} type="date" name="from" value={data.from} />

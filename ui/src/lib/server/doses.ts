@@ -2,9 +2,9 @@ import { Code } from '@connectrpc/connect';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
-import { Site } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { formatNumber, NOT_SURE, parseAmount, type SiteView } from '../dose.js';
-import type { When } from '../dates.js';
+import { Site, type Dose } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { formatAmount, formatNumber, NOT_SURE, parseAmount, type SiteView } from '../dose.js';
+import { dayHeading, when, type When } from '../dates.js';
 import { MAX_NOTE } from '../glp.js';
 import { PREFILL_DOSES } from './constants.js';
 import { codeOf, glp, profileOf } from './glp.js';
@@ -42,14 +42,27 @@ export type DoseFormData = {
 	values: DoseValues;
 };
 
+/** Each medication's newest dose among doses, newest first: "Last dose today 09:54 · 0.25 mg". */
+export function lastDoses(doses: Dose[], zone: string): Record<string, string> {
+	const lines: Record<string, string> = {};
+	const now = Date.now();
+	for (const d of doses) {
+		const ms = msOf(d.takenAt) ?? 0;
+		const day = dayHeading(ms, now, zone) === 'Today' ? 'today ' : '';
+		lines[d.medicationId] ??= `Last dose ${day}${when(ms, now, zone).replace('Yesterday', 'yesterday')} · ${formatAmount(d.amountMinor, d.unit)}`;
+	}
+	return lines;
+}
+
 /**
  * What the dose form needs: the medications it offers (the active ones, and keep's even when archived), each with
- * its last dose's amount, else the strength given when it was added; and the sites with the suggestion.
+ * its last dose's amount, else the strength given when it was added; when their last doses were; and the sites with
+ * the suggestion.
  */
 export async function doseFormData(
 	event: RequestEvent,
 	keep?: string
-): Promise<{ zone: string; medications: DoseMedication[]; sites: SiteView[] }> {
+): Promise<{ zone: string; medications: DoseMedication[]; lastDoses: Record<string, string>; sites: SiteView[] }> {
 	const { timeZone: zone } = await profileOf(event);
 	const all = await medications(event, zone);
 	try {
@@ -74,6 +87,7 @@ export async function doseFormData(
 					unit: m.unit,
 					amount: last.get(m.id) ?? m.strength
 				})),
+			lastDoses: lastDoses(doses.doses, zone),
 			sites: siteViews(sites, zone)
 		};
 	} catch (err) {

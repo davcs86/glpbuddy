@@ -18,7 +18,8 @@
 			<p>
 				Skip the dose due {data.due}? It stays in your timeline as skipped and your plan does not move on.
 			</p>
-			<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+			<p>You cannot take this back.</p>
+			<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 				<Button type="submit" variant="destructive" size="lg">Skip this dose</Button>
 				<FormCancel href="/" />
 			</div>

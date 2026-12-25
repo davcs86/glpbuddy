@@ -2,11 +2,11 @@ import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { EntrySource, type BuiltinEffect, type EffectRef, type Severity, type SideEffect } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import type { When } from '../dates.js';
+import { dayHeading, when, type When } from '../dates.js';
 import { MAX_NOTE } from '../glp.js';
 import { daysAfter, EFFECTS, effectLabel, SEVERITIES } from '../sideEffects.js';
 import { glp } from './glp.js';
-import { formatDay, formatWhen, localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
+import { localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
 
 /** The person's own names, in the order the API lists them. */
 export async function ownNames(event: RequestEvent): Promise<{ id: string; name: string }[]> {
@@ -29,13 +29,15 @@ export function sideEffectView(s: SideEffect, names: Map<string, string>, zone: 
 	const at = msOf(s.attributed?.takenAt);
 	const medication = names.get(s.attributed?.medicationId ?? '') ?? '';
 	const after =
-		at === undefined ? '' : `${daysAfter(ms - at)} a dose${medication ? ` of ${medication}` : ''}`;
+		at === undefined
+			? ''
+			: `${daysAfter(localFields(at, zone).date, local.date)} a dose${medication ? ` of ${medication}` : ''}`;
 	return {
 		id: s.id,
 		day: local.date,
-		dayLabel: formatDay(ms, zone),
+		dayLabel: dayHeading(ms, Date.now(), zone),
 		time: local.time,
-		when: formatWhen(ms, zone),
+		when: when(ms, Date.now(), zone),
 		effect,
 		severity,
 		text: [effect, severity, after].filter(Boolean).join(' · '),

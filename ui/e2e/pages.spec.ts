@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { person, signIn } from './env';
-import { addMedication, freshMember, hydrated } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 // What the pages share: one block at a desktop width, and a next step where nothing is recorded yet.
 
@@ -33,18 +33,34 @@ test('the pages of an administrator start there too', async ({ page }) => {
 	await expect(erase.locator('svg')).toBeVisible();
 });
 
-test('every entry of the menu has its icon, and the level is an estimate there too', async ({ browser, page }) => {
+test('the menu stands in its order, each entry with its icon and the name of its page', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto('/');
 	const nav = page.getByRole('navigation', { name: 'Primary' });
-	const own = ['Home', 'Timeline', 'Insights', 'Medications', 'Weight', 'Estimated level', 'Side effects', 'Intake'];
-	for (const name of [...own, 'Sites', 'Export', 'Recap', 'Notifications', 'Profile'])
-		await expect(nav.getByRole('link', { name, exact: true }).locator('svg'), name).toBeVisible();
+	const own = ['Home', 'Timeline', 'Insights', 'Medications', 'Injection sites', 'Weight', 'Estimated level', 'Side effects'];
+	own.push('Intake', 'Your recap', 'Export', 'Notifications', 'Profile');
+	for (const name of own) await expect(nav.getByRole('link', { name, exact: true }).locator('svg'), name).toBeVisible();
+	// The first link is the app's name.
+	const names = (await nav.getByRole('link').allTextContents()).map((t) => t.trim());
+	expect(names.slice(1)).toEqual([...own, 'Account']);
 	await expect(nav.getByRole('link', { name: 'Level', exact: true })).toHaveCount(0);
 
 	await page.setViewportSize({ width: 390, height: 844 });
 	await expect(nav.getByRole('link', { name: 'Home', exact: true }).locator('svg')).toBeVisible();
+});
+
+test('an administrator has Home in the tab bar and in the side navigation', async ({ page }) => {
+	await signIn(page, person);
+	const nav = page.getByRole('navigation', { name: 'Primary' });
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/manage/erase');
+	await expect(nav.filter({ visible: true }).locator('a, button').filter({ visible: true })).toHaveText(['Home', 'More']);
+	await nav.getByRole('link', { name: 'Home', exact: true }).click();
+	await expect(page).toHaveURL('/');
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+	await expect(nav.getByRole('link', { name: 'Timeline' })).toHaveCount(0);
 });
 
 test('Home has two columns from 1280 px and one below, in the order of its page spec', async ({ browser, page }) => {
@@ -80,6 +96,57 @@ test('Home has two columns from 1280 px and one below, in the order of its page 
 		expect(b.y, name).toBeGreaterThan(bottom);
 		bottom = b.y;
 	}
+});
+
+/** The grids whose columns take more than the grid's own width, by their first words. Runs in the page. */
+const wide = () =>
+	[...document.querySelectorAll('main *')].flatMap((el) => {
+		const { display, gridTemplateColumns, columnGap, paddingLeft, paddingRight } = getComputedStyle(el);
+		const columns = gridTemplateColumns.split(' ').map(parseFloat);
+		if (display !== 'grid' || columns.some(Number.isNaN) || !el.checkVisibility()) return [];
+		const taken = columns.reduce((sum, width) => sum + width) + (columns.length - 1) * (parseFloat(columnGap) || 0);
+		const over = taken - (el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight));
+		return over > 0.5 ? [`${Math.round(over)} px: ${(el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)}`] : [];
+	});
+
+test('at 200 % text on a phone of 360 px no field or button leaves its card, and no time touches the arrow of its row', async ({
+	browser,
+	page
+}) => {
+	test.setTimeout(120_000);
+	await freshMember(browser, page);
+	await page.setViewportSize({ width: 360, height: 1400 });
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	const edit = (await page.getByRole('link', { name: 'Delete Ozempic' }).getAttribute('href')) ?? '';
+	const yesterday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(-1));
+	await page.goto(`${edit}/schedule`);
+	await page.getByLabel('Starting').fill(yesterday);
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+	await page.goto('/');
+	const skip = (await page.getByRole('link', { name: 'Skip this dose' }).getAttribute('href')) ?? '';
+	const larger = () => page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	const forms = [skip, edit, `${edit}/schedule`, '/doses/new', '/weight/new', '/side-effects/new', '/intake/new?kind=water'];
+	const pages = ['/', '/profile', '/profile/maintenance', '/export', '/recap', '/timeline?range=custom', '/insights?range=custom'];
+	for (const path of [...forms, ...pages]) {
+		expect((await page.goto(path))?.status(), path).toBe(200);
+		await larger();
+		expect.soft(await page.evaluate(wide), path).toEqual([]);
+	}
+
+	await hydrated(page, '/doses/new');
+	await page.getByLabel('Date').fill(yesterday);
+	await page.getByLabel('Time').fill('09:00');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/\/timeline$|\/question$/);
+	await page.goto('/');
+	await larger();
+	const gap = await page.getByRole('link', { name: /^Yesterday 09:00/ }).evaluate((row) => {
+		const time = document.createRange();
+		time.selectNodeContents(row.querySelector('span')!);
+		return row.querySelector('svg')!.getBoundingClientRect().left - time.getBoundingClientRect().right;
+	});
+	expect(gap).toBeGreaterThanOrEqual(0);
 });
 
 test('an empty page names the next step', async ({ browser, page }) => {
@@ -120,13 +187,44 @@ test('with only archived medications the card does not say "yet"', async ({ brow
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 	await hydrated(page, '/medications');
-	await page.getByRole('link', { name: 'Edit Mounjaro' }).click();
-	const sheet = page.getByRole('dialog', { name: 'Edit medication' });
-	await sheet.getByText('Archive this medication', { exact: true }).click();
+	await page.getByRole('link', { name: 'Archive Mounjaro' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Archive medication' });
 	await sheet.getByRole('button', { name: 'Archive', exact: true }).click();
 	await expect(sheet).toBeHidden();
 	await expect(page.getByText('No active medications.')).toBeVisible();
 	await expect(page.getByText('No medications yet.')).toHaveCount(0);
+});
+
+test('the range control stands on one line at 390 px, and no name in it breaks at 320 px', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await page.goto('/doses/new');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/timeline');
+	await page.goto('/weight/new');
+	await page.getByLabel('Weight (kg)').fill('80');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/weight');
+	await page.goto('/side-effects/new');
+	await page.getByRole('checkbox', { name: 'Nausea', exact: true }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/side-effects');
+	for (const path of ['/weight', '/level', '/insights', '/timeline', '/side-effects']) {
+		await page.goto(path);
+		const range = page.getByRole('main').getByRole('navigation', { name: 'Range' });
+		const boxes = () =>
+			range.getByRole('link').evaluateAll((all) =>
+				all.map((a) => {
+					const { y, width, height } = a.getBoundingClientRect();
+					return { y: Math.round(y), small: width < 44, height };
+				})
+			);
+		await page.setViewportSize({ width: 390, height: 844 });
+		const wide = await boxes();
+		expect(new Set(wide.map((b) => b.y)).size, path).toBe(1);
+		await page.setViewportSize({ width: 320, height: 844 });
+		for (const b of [...wide, ...(await boxes())]) expect(b, path).toMatchObject({ small: false, height: 44 });
+	}
 });
 
 test('erasing offers a copy first, in every state', async ({ browser, page }) => {

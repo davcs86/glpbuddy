@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { dayLabel } from '../src/lib/dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
@@ -8,10 +9,7 @@ function madridDate(days: number) {
 }
 
 /** A date field's day as the pages write it. */
-const words = (days: number) =>
-	new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', year: 'numeric' }).format(
-		madridDay(days)
-	);
+const words = (days: number) => dayLabel(madridDay(days), Date.now(), 'Europe/Madrid');
 
 /** Logs a dose of the only (or the named) medication, days from today at 09:00, at the site named (an injection). */
 async function doseOn(page: Page, amount: string, days: number, site?: string) {
@@ -163,18 +161,18 @@ test('a refusal comes back to the page', async ({ browser, page }) => {
 	}
 });
 
-test('the navigation lists Recap after Export', async ({ browser, page }) => {
+test('the navigation lists Your recap before Export', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/recap');
 	const links = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link').allTextContents();
 	const names = links.map((t) => t.trim());
 	if (names.includes('Export')) {
-		expect(names.indexOf('Recap')).toBe(names.indexOf('Export') + 1);
+		expect(names.indexOf('Export')).toBe(names.indexOf('Your recap') + 1);
 		return;
 	}
 	await page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: 'More' }).click();
 	const items = (await page.getByRole('dialog', { name: 'More' }).getByRole('link').allTextContents()).map((t) => t.trim());
-	expect(items.indexOf('Recap')).toBe(items.indexOf('Export') + 1);
+	expect(items.indexOf('Export')).toBe(items.indexOf('Your recap') + 1);
 });
 
 test.describe('without JavaScript', () => {

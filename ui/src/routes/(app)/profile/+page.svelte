@@ -48,7 +48,7 @@
 			<legend class="mb-2 font-heading">Maintenance</legend>
 			{#if maintenance}
 				<p>On since {maintenance.since}. Band {maintenance.band}.</p>
-				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 					<Button href="/profile/maintenance" variant="outline" data-drawer="Edit maintenance">Edit</Button>
 					<Button href="/profile/maintenance/off" variant="outline" data-drawer="Turn off maintenance">
 						Turn off

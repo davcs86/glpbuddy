@@ -1,12 +1,12 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { WeightRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
-import { formatShortDay } from '../../../lib/dates.js';
+import { dayLabel } from '../../../lib/dates.js';
 import { formatAmount } from '../../../lib/dose.js';
 import { formatBand, formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
 import { freshProfile, glp, profileOrRedirect, settingsOf } from '../../../lib/server/glp.js';
-import { formatDate, msOf, zonedToMs } from '../../../lib/server/records.js';
-import { massView, standing, weightView } from '../../../lib/server/weights.js';
+import { msOf, zonedToMs } from '../../../lib/server/records.js';
+import { goalWords, massView, standing, weightView } from '../../../lib/server/weights.js';
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -15,14 +15,13 @@ const RANGES = [
 	{ value: 'month', label: '1 month', range: WeightRange.MONTH },
 	{ value: '3m', label: '3 months', range: WeightRange.THREE_MONTHS },
 	{ value: '6m', label: '6 months', range: WeightRange.SIX_MONTHS },
-	{ value: 'start', label: 'Since the start', range: WeightRange.SINCE_START }
+	{ value: 'start', label: 'All', range: WeightRange.SINCE_START }
 ] as const;
 
 const addDays = (date: string, days: number) => {
 	const [y, m, d] = date.split('-').map(Number);
 	return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 };
-const dateLabel = (date: string) => formatDate(Date.parse(`${date}T12:00:00Z`), 'UTC');
 
 /** The range and medication a request's URL asks for, as a query string without "?"; nothing else is kept. */
 const viewOf = (q: URLSearchParams) => {
@@ -79,7 +78,7 @@ export const load: PageServerLoad = async (event) => {
 			const trend = massView(d.trend) ?? { grams: 0, centiPounds: 0 };
 			return {
 				date: d.date,
-				label: formatShortDay(d.date, zone),
+				label: dayLabel(d.date, Date.now(), zone),
 				weight: inTable(formatMass(weight, unit)),
 				trend: inTable(formatMass(trend, unit, false)),
 				dose: d.doseAmountMinor > 0n ? amountOf(d.doseAmountMinor) : '',
@@ -114,7 +113,7 @@ export const load: PageServerLoad = async (event) => {
 			chart: {
 				from: s.fromDate,
 				to: s.toDate,
-				label: `Weight from ${dateLabel(s.fromDate)} to ${dateLabel(s.toDate)}${medName ? `, coloured by the dose of ${medName} in effect` : ''}${band ? `, with the band ${band}` : ''}`,
+				label: `Weight from ${dayLabel(s.fromDate, Date.now(), zone)} to ${dayLabel(s.toDate, Date.now(), zone)}${medName ? `, coloured by the dose of ${medName} in effect` : ''}${band ? `, with the band ${band}` : ''}`,
 				days: days.map((d) => ({ date: d.date, value: d.value, trend: d.trendValue, rank: d.rank })),
 				amounts: amountsMinor.map(amountOf),
 				coloured: s.medicationId !== '',
@@ -136,7 +135,7 @@ export const load: PageServerLoad = async (event) => {
 			offer: s.maintenanceOffer,
 			dismiss: `?${view ? `${view}&` : ''}/dismiss`,
 			maintenance: where?.text ?? '',
-			goal: !band && goal && distance ? `${formatMass(distance, unit, false)} to your goal of ${formatMass(goal, unit)}` : '',
+			goal: !band && goal && distance ? goalWords(distance, s.pastGoal, formatMass(goal, unit), unit) : '',
 			bmi: s.bmiTenths > 0 ? (s.bmiTenths / 10).toFixed(1) : '',
 			entries: list.weights.map((w) => weightView(w, unit, zone)),
 			older: list.nextPageToken ? keep({ page: list.nextPageToken }) : '',

@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | open |
+| minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | fixed |
 | minor | [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter | fixed |
-| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
+| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | fixed |
 | minor | [GB-84](../../README.md#gb-84) The current tab is marked by colour alone, and More never | fixed |
 | minor | [GB-92](../../README.md#gb-92) The text in the charts shrinks on a narrow phone and with large text | fixed |
 | polish | [GB-77](../../README.md#gb-77) The dates under the level chart can be a day off | fixed |
@@ -44,9 +44,7 @@
 - **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter; [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone; [GB-84](../../README.md#gb-84) The current tab is marked by colour alone, and More never; [GB-92](../../README.md#gb-92) The text in the charts shrinks on a narrow phone and with large text
 - **polish:** [GB-77](../../README.md#gb-77) The dates under the level chart can be a day off
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Estimated level, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Estimated level, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Estimated level, phone-360-light">
 
 ### reflow-320-light
 
@@ -67,9 +65,7 @@
 - **minor:** [GB-15](../../README.md#gb-15) Menu names and page titles differ; [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
 - **polish:** [GB-77](../../README.md#gb-77) The dates under the level chart can be a day off
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Estimated level, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Estimated level, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Estimated level, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -102,17 +98,3 @@
 - **polish:** [GB-77](../../README.md#gb-77) The dates under the level chart can be a day off
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Estimated level, desktop-1920-light">
-
-### phone-360-dark
-
-- **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
-- **polish:** [GB-77](../../README.md#gb-77) The dates under the level chart can be a day off
-
-<img src="after/phone-360-dark.webp" width="260" alt="Estimated level, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **minor:** [GB-16](../../README.md#gb-16) Filters need a second press, on a button with the name of the filter
-- **polish:** [GB-77](../../README.md#gb-77) The dates under the level chart can be a day off
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Estimated level, tablet-768-dark, after">

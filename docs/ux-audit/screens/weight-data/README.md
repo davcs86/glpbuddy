@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
+| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | fixed |
 | minor | [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone | fixed |
 | minor | [GB-92](../../README.md#gb-92) The text in the charts shrinks on a narrow phone and with large text | fixed |
 
@@ -38,9 +38,7 @@
 
 - **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone; [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone; [GB-92](../../README.md#gb-92) The text in the charts shrinks on a narrow phone and with large text
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Weight, chart data open, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Weight, chart data open, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Weight, chart data open, phone-360-light">
 
 ### reflow-320-light
 
@@ -58,9 +56,7 @@
 
 - **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Weight, chart data open, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Weight, chart data open, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Weight, chart data open, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -89,15 +85,3 @@
 - **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Weight, chart data open, desktop-1920-light">
-
-### phone-360-dark
-
-- **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone
-
-<img src="after/phone-360-dark.webp" width="260" alt="Weight, chart data open, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **minor:** [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Weight, chart data open, tablet-768-dark, after">

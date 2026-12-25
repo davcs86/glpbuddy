@@ -27,13 +27,12 @@ export const actions: Actions = {
 			if (codeOf(err) === Code.FailedPrecondition) return { typed, needSso: true };
 			throw toHttpError(err);
 		}
-		await signOutEverywhere(event);
-		redirect(303, '/login');
+		redirect(303, await signOutEverywhere(event));
 	},
 	sso: async (event) => {
 		const oidc = server().oidc;
 		const to = oidc ? await oidc.start(event, { tenant: 'erase' }, '/profile/erase/confirm') : null;
 		if (!to) return fail(503, { typed: '', needSso: true, error: 'Single sign-on is unavailable, try again soon' });
-		redirect(303, to);
+		redirect(303, to, { external: true });
 	}
 };

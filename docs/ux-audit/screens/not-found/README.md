@@ -88,14 +88,14 @@
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Unknown page, signed in, desktop-1920-light">
 
-### phone-360-dark
-
-- **major:** [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
-
-<img src="after/phone-360-dark.webp" width="260" alt="Unknown page, signed in, phone-360-dark, after">
-
 ### tablet-768-dark
 
 - **major:** [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
 
 <img src="after/tablet-768-dark.webp" width="720" alt="Unknown page, signed in, tablet-768-dark, after">
+
+### phone-360-dark
+
+- **major:** [GB-51](../../README.md#gb-51) There is no error page: 404, 403, 500 and 503 are bare text
+
+<img src="after/phone-360-dark.webp" width="260" alt="Unknown page, signed in, phone-360-dark, after">

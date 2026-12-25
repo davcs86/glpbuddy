@@ -9,7 +9,7 @@ Timeline                                   (h1)
 Range   Last 7 days | Last 30 days | Custom [from] [to]  [ Show these dates ]
 Show    [x] Doses  [x] Weight  [x] Side effects  [x] Intake      (chips)
 
-{day, in your time zone}
+{day, in your time zone: Today | Yesterday | {date}}         (owner, 2026-12-24)
   08:10  Dose · {medication} {amount} · {site}  ›
   08:30  Weight · {value}  ›
   14:00  Side effect · Nausea · mild  ›

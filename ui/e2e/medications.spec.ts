@@ -70,11 +70,12 @@ test('an archived medication keeps its doses on the timeline, and is restored', 
 	await expect(page.getByRole('link', { name: /Dose · Mounjaro 2\.5 mg · Abdomen, upper left/ })).toBeVisible();
 
 	await hydrated(page, '/medications');
-	await page.getByRole('link', { name: 'Edit Mounjaro' }).click();
-	const sheet = page.getByRole('dialog', { name: 'Edit medication' });
-	await expect(sheet.getByText('Delete this medication')).toHaveCount(0);
-	await sheet.getByText('Archive this medication').click();
+	await expect(page.getByRole('link', { name: 'Edit Mounjaro' })).toHaveCount(0);
+	await page.getByRole('link', { name: 'Archive Mounjaro' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Archive medication' });
+	await expect(sheet.getByText('Change the amount in its schedule.')).toBeVisible();
 	await expect(sheet.getByText('Its schedule ends. Its doses stay on your timeline.')).toBeVisible();
+	await axeClean(page);
 	await sheet.getByRole('button', { name: 'Archive' }).click();
 	await expect(sheet).toBeHidden();
 	await expect(page.getByText('Medication archived')).toBeVisible();
@@ -89,9 +90,41 @@ test('an archived medication keeps its doses on the timeline, and is restored', 
 
 	await hydrated(page, '/medications');
 	await page.getByRole('button', { name: 'Restore Mounjaro' }).click();
-	await expect(page.getByText('Medication restored')).toBeVisible();
+	await expect(page.locator('[data-sonner-toast]').last()).toHaveText(/^\s*Medication restored\s*$/);
 	await expect(page.getByText('Mounjaro · injection')).toBeVisible();
 	await expect(page.getByRole('heading', { level: 2, name: 'Archived' })).toHaveCount(0);
+});
+
+test('a medication from the catalogue without a dose offers Delete, and the way to its amount', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Delete Mounjaro' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Delete medication' });
+	await sheet.getByRole('link', { name: 'Schedule' }).click();
+	const schedule = page.getByRole('dialog', { name: 'Schedule for Mounjaro' });
+	await expect(schedule.getByLabel('Step 1 (mg)')).toHaveValue('2.5');
+	await schedule.getByRole('button', { name: 'Cancel' }).click();
+	await expect(schedule).toBeHidden();
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Delete Mounjaro' }).click();
+	await expect(sheet.getByText('It has no doses. Deleting it can’t be undone.')).toBeVisible();
+	await sheet.getByRole('button', { name: 'Yes, delete this medication' }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByText('No medications yet.')).toBeVisible();
+});
+
+test('on a phone the whole label of Delete is inside its button', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Delete Mounjaro' }).click();
+	const button = page.getByRole('dialog').getByRole('button', { name: 'Yes, delete this medication' });
+	for (const width of [360, 390, 430]) {
+		await page.setViewportSize({ width, height: 800 });
+		const beyond = await button.evaluate((b) => b.scrollWidth - b.clientWidth);
+		expect(beyond, `${width} px`).toBe(0);
+	}
 });
 
 test.describe('without JavaScript', () => {

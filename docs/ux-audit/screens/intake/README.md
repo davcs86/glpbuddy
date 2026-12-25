@@ -38,9 +38,7 @@
 
 - **minor:** [GB-19](../../README.md#gb-19) Small tables wrap or cut their last column on a phone; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Intake, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Intake, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Intake, phone-360-light">
 
 ### reflow-320-light
 
@@ -58,9 +56,7 @@
 
 - **minor:** [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Intake, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Intake, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Intake, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -89,15 +85,3 @@
 - **minor:** [GB-14](../../README.md#gb-14) Pages start at two different left edges on a desktop; [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Intake, desktop-1920-light">
-
-### phone-360-dark
-
-- **minor:** [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
-
-<img src="after/phone-360-dark.webp" width="260" alt="Intake, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **minor:** [GB-22](../../README.md#gb-22) Rows that open an entry do not look as if they did
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Intake, tablet-768-dark, after">

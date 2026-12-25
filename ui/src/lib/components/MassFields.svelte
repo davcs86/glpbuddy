@@ -30,7 +30,7 @@
 <input type="hidden" name="{name}_shown" value={unit} />
 <KeptFields {name} {kept} />
 {#if unit === 'st_lb'}
-	<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+	<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 		<Field {id} label="{label} (st)" {hint} {error}>
 			{#snippet children(control)}
 				<Input {...control} name="{name}_st" inputmode="numeric" autocomplete="off" value={values.main} />

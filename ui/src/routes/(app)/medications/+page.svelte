@@ -8,6 +8,8 @@
 	let { data, form } = $props();
 	/** The Restore that failed last. */
 	let failed = $state.raw<{ id: string; told?: Told }>();
+	/** What the sheet of a medication offers: from the catalogue there is nothing to edit. */
+	const offers = (m: { custom: boolean; doseCount: number }) => (m.custom ? 'Edit' : m.doseCount > 0 ? 'Archive' : 'Delete');
 	const doses = (n: number) => (n === 1 ? '1 dose' : `${n} doses`);
 </script>
 
@@ -40,7 +42,9 @@
 								{m.schedule?.scheduled ? m.schedule.plan : 'no schedule'}
 							</p>
 							{#if m.schedule?.next}
-								<p class="text-muted-foreground">Next dose {m.schedule.next.date}</p>
+								<p class="text-muted-foreground">
+									{m.schedule.next.late ? m.schedule.next.line : `Next dose ${m.schedule.next.date}`}
+								</p>
 							{:else if m.schedule?.paused}
 								<p class="text-muted-foreground">Paused</p>
 							{/if}
@@ -56,9 +60,9 @@
 							<Button
 								href="/medications/{m.id}"
 								variant="outline"
-								data-drawer="Edit medication"
+								data-drawer="{offers(m)} medication"
 							>
-								Edit<span class="sr-only"> {m.name}</span>
+								{offers(m)}<span class="sr-only"> {m.name}</span>
 							</Button>
 						</div>
 					</div>
@@ -78,7 +82,12 @@
 							class="flex flex-col gap-2 py-2"
 							use:enhance={savedOnPage({
 								tell: (told) => (failed = { id: m.id, told }),
-								message: 'Medication restored',
+								message: ({ paused }) =>
+									paused ? 'Medication restored. Its schedule is paused.' : 'Medication restored',
+								next: ({ paused }) =>
+									paused
+										? { label: 'Schedule', href: `/medications/${m.id}/schedule`, title: `Schedule for ${m.name}` }
+										: undefined,
 								again: true
 							})}
 						>

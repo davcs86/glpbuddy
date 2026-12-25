@@ -319,7 +319,10 @@ activity. The kit knows no record table, so they cannot show a record.
 An account that holds `admin` and not `member` has no record. The home page, `ui/src/routes/(app)/+page.svelte`,
 is the tenant's **(kit)** and receives the signed-in person's roles, so for such an account it shows one card,
 "This account manages people. It has no record of its own.", linking to the kit's administration, and
-glpbuddy's navigation entries are left out for it **(call)**.
+glpbuddy's navigation entries are left out for it, but for Home; its tab bar holds Home, Users and More
+**(owner, 2026-12-24)**. The Users tab comes with the kit's next version; until then Users stands in More.
+An account that can read no users either has no role: its card says "This account has no role yet. Ask an
+administrator to give you one." and offers nothing **(owner, 2026-12-24)**.
 
 ### 5.2 Accounts
 
@@ -373,7 +376,10 @@ kit's (its `configure-identity` skill, "Lock-out").
 - **The account stays.** The kit cannot delete a user (5.2), so erasure leaves an empty account: the person is
   signed out of every session (`RevokeSession` for each) and can sign in again to an empty record. The page says
   so and suggests asking an administrator to disable the account **(kit; whether that is acceptable or a
-  request to the kit comes first: accepted, 19, delegated)**.
+  request to the kit comes first: accepted, 19, delegated)**. Both ways to erase end on `/erased`, a page of the
+  app that needs no session (`ui.public_paths`), says that it worked and names nobody **(owner, 2026-12-24)**. It
+  sends a person who has a session to Home. A sign-out that fails does not stop the way there: the record is
+  erased already.
 - **Proof before erasing.** The page asks for the username typed out, checked by the page against the signed-in
   username. When the person has a single sign-on identity and the mode is `oidc` or `both`, the page also asks
   for a fresh sign-in through the kit's page step: `server().oidc.start(event, { tenant: 'erase' },
@@ -422,6 +428,10 @@ The reminder worker also skips a person whose `users` row is disabled, read at e
   `pending` occurrence again at the same clock time in the new zone (6.5, 7.3) and changes no other stored
   instant **(call)**. An entry's date and time are read in the zone its form was drawn in; left as drawn, they
   keep the stored instant.
+- The pages write an instant in one form, in the person's zone: "09:37" today, "Yesterday 09:37", "22 Dec, 09:37"
+  this year, "22 Dec 2025" before that; a due day keeps its weekday (7.4) **(owner, 2026-12-24)**. A day of an
+  earlier year that lies at most 30 days back keeps its clock, "31 Dec 2026, 09:37" **(owner, 2026-12-25)**. The
+  PDFs write every date whole.
 - The `profiles` row is created on a welcome page, `/welcome`, that every record page redirects to while the
   row is missing. It asks for the time zone (prefilled from the browser, else a list) and the three units, and
   shows once the sentences of 18, residual 4, on who can see what **(call)**.
@@ -573,9 +583,8 @@ and are not re-derived.
 - At most eight medications are active at once **(call: `MaxActiveMedications = 8`)**.
 - **One curve per substance and route.** The level (8) sums every dose of every medication row on the same
   catalogue entry, archived rows included, so changing from one brand to another of the same substance keeps
-  one curve; each custom medication is its own curve **(call)**. The eight series colours belong to curves,
-  not rows; a ninth curve with a dose in the visible range is drawn in the neutral series colour and named in
-  the legend **(call)**.
+  one curve; each custom medication is its own curve **(call)**. The marks of 8.3 belong to curves, not rows. The
+  stored colour slot stays in the contract and draws nothing **(owner, 2026-12-24)**.
 
 ### 7.2 Injection sites
 
@@ -620,7 +629,8 @@ and are not re-derived.
   is unchanged; the next dose stays on the usual day) or **count from this dose** (the anchor moves to the
   day of this dose; later occurrences are materialised again from it). This is the whole of "shifted injection day". Until it
   is answered the dose holds the question as pending and the anchor does not move (the usual day is in
-  effect). Home shows it as a row above Next dose; it lapses, keeping the usual day, when the next occurrence
+  effect). Home shows it as a row above Next dose, and row and question name the medication **(owner,
+  2026-12-25)**; it lapses, keeping the usual day, when the next occurrence
   comes due **(call)**. A dose logged through MCP is asked this way (21). A dose already answered that is
   moved keeps its answer; one that newly becomes late asks again.
 - **A skipped dose.** A `pending` occurrence can be marked `skipped`. It is history, it does not advance the
@@ -640,7 +650,10 @@ In this order **(call)**:
 
 1. **Next dose**: for each active medication with a schedule, the medication, the planned amount, the due
    time and a countdown in days and hours; "Log dose" is the page's one primary action. An overdue occurrence
-   says "Due since" and the time. This row is what Shotsy's countdown widget shows.
+   says "Due since" and the time. From seven days on, ahead or behind, the date stands beside the weekday
+   **(owner, 2026-12-24)**. Under the medication, here and in Log dose, stands its last logged dose, "Last dose today
+   09:54 · 0.25 mg", and nothing on whether another is due **(owner, 2026-12-24)**. This row is what Shotsy's
+   countdown widget shows.
 2. **Suggested site** for the next injection, with a link to the body map.
 3. **Estimated level now**: one line per medication with a curve, and a small chart of the last and next
    interval (8.2 says when there is no next), with the disclaimer of 8.4. This is what Shotsy's level widget shows.
@@ -693,8 +706,15 @@ elimination **(owner)**.
 
 ### 8.3 Chart
 
-- Ranges: 2 weeks, 1 month, 3 months, 6 months, all. One series per medication, in its colour slot and with
-  its name in the legend and in each point's readout.
+- Ranges: 2 weeks, 1 month, 3 months, 6 months, all. One series per medication, with its name
+  in the legend and in each point's readout.
+- **Series are told apart by three marks (owner, 2026-12-24)**, never by colour alone: a tone between the two
+  text colours, spread over the series drawn; a filled shape at its logged doses, at most one per 40 units of the
+  drawing's 320 (a ring stays for side effects); and, with several series, a number, 12 px, at the end of its
+  curve and before its name in the legend, under Now and under Planned. A curve with a plan ends at the right
+  edge, where the margin has room for the numbers; one without ends at now, its number on the card's colour.
+  Numbers that would touch are pushed apart in the order of the ends, a hairline joining a moved one to its curve,
+  and the chart grows by 12 units a number when they do not fit. Dashes mean the planned part and nothing else.
 - **One medication**: the vertical axis is in the medication's unit.
 - **Several medications**: their units and scales are not comparable, so each series is drawn as a percentage
   of its own highest value in the visible range, and the readout and the table give the amount in each
@@ -719,13 +739,13 @@ high or enough.
 
 ### 9.1 Entries and trend
 
-- "The start", wherever a page uses it (the weight range "Since the start", the recap, Insights), is the day of
+- "The start", wherever a page uses it (the range "All" of Weight and Insights, the recap), is the day of
   the person's first dose of any medication; before any dose, the day of their first weight **(call)**.
 - A weight has an instant and a value. Several a day are allowed; charts use the last one of each day.
 - The **trend** is the mean of the daily values in the 7 days ending on each day, drawn as a second line
   over the points **(call)**. The page states the change over the visible range and the average change per
   week, both from the trend line.
-- Ranges: 1 week, 1 month, 3 months, 6 months, since the start. The reference's "weekly, monthly, or since
+- Ranges: 1 week, 1 month, 3 months, 6 months, all since the start. The reference's "weekly, monthly, or since
   you started".
 - A goal weight is optional. With one set, the chart draws it as a labelled line and the page states the
   distance to it as a plain number. No congratulation, streak or score (3.2, item 3).
@@ -740,8 +760,8 @@ high or enough.
 
 ### 9.3 Progress by dose and by site
 
-Both have a bar per row, on the Insights page (12.1): from 1024 px a table, below that a block per row
-**(owner, 2026-12-23)**.
+Both stand on the Insights page (12.1): from 1024 px a table, below that a block per row **(owner, 2026-12-23)**, with
+their numbers and no bar **(owner, 2026-12-24)**.
 
 - **By dose**: for each period during which one amount of a medication was in effect, in time order
   (an amount that recurs after another is a new row) **(call)**: the dates it was in effect,
@@ -784,7 +804,8 @@ design's reading **(call, see 19)**:
 A side effect is **attributed** to the most recent dose taken before it, of any medication, if that dose is
 no more than 7 days earlier; otherwise to none **(call)**. Attribution is computed on read (6.5). It feeds
 9.3 (by site) and the per-dose counts of 10.3. The pages say "after" and "within 7 days of", never "caused
-by".
+by". Where a page or the PDF says how long after the dose, it counts calendar days in the person's zone (6.1):
+"the same day as", "1 day after", "7 days after"; the window itself stays 7 times 24 hours.
 
 ### 10.3 Against the level
 
@@ -1098,8 +1119,9 @@ Each plan after the second ends with: merge, the platform's bump, a deploy, and 
   before plan 3; decided under delegation (19, item 7): the kit's neutral default.
 - **Navigation**: the kit's shell draws a phone tab bar of up to three primary entries then More, and a side
   nav from 768 px **(kit)**; glpbuddy's entries come from `ui/src/lib/nav.ts`. Primary: Home, Timeline,
-  Insights; then Medications, Weight, Estimated level, Side effects, Intake, Sites, Export, Notifications,
-  Profile **(call)**, each with an icon **(owner, 2026-12-23)**. The kit appends Change theme and Sign out.
+  Insights; then Medications, Injection sites, Weight, Estimated level, Side effects, Intake, Your recap, Export,
+  Notifications, Profile **(owner, 2026-12-24)**, each with an icon **(owner, 2026-12-23)**. The kit appends
+  Change theme and Sign out.
   `ui/src/lib/slots/Layout.svelte` can replace the shell; glpbuddy keeps the kit's.
 - Screens are routes under `ui/src/routes/(app)/` that load on the server through the generated client with
   the person's session; the browser never calls the API **(kit)**. The kit owns `/login`, `/logout`,

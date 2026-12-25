@@ -7,13 +7,15 @@ import { server } from './lib/server/api.js';
 import { handle as tenantHandle } from './lib/slots/handle.js';
 
 // Reachable without a session; elsewhere an anonymous visitor goes to /login, or gets 401 from the routes client code calls.
+// The app's own, tenantkit.yaml's ui.public_paths, follow the kit's; PUBLIC_UNDER admits every path below a pattern.
 const PUBLIC = new Set([
 	'/login',
 	'/logout',
 	'/healthz',
 	'/healthz/api',
 	'/auth/login',
-	'/auth/callback'
+	'/auth/callback',
+	'/erased'
 ]);
 
 const signedIn: Handle = async ({ event, resolve }) => {

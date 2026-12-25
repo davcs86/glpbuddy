@@ -12,9 +12,9 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| major | [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries | open |
+| major | [GB-11](../../README.md#gb-11) The menu is one flat list of up to nineteen entries | fixed |
 | major | [GB-53](../../README.md#gb-53) Navigation entries without an icon leave a hole | fixed |
-| minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | open |
+| minor | [GB-15](../../README.md#gb-15) Menu names and page titles differ | fixed |
 
 ## Screenshots
 

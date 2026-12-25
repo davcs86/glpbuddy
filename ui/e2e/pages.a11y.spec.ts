@@ -91,7 +91,7 @@ for (const theme of ['light', 'dark'] as const) {
 			await expect(page).toHaveURL('/timeline');
 			const dose = await page.getByRole('link', { name: /Dose · Ozempic/ }).getAttribute('href');
 			await page.goto('/medications');
-			const med = await page.getByRole('link', { name: 'Edit Ozempic' }).getAttribute('href');
+			const med = await page.getByRole('link', { name: 'Archive Ozempic' }).getAttribute('href');
 			await check(['/', '/medications', med ?? '', '/doses/new', dose ?? '', '/sites', '/timeline']);
 			// A schedule from two days ago: the dose just logged settles that day's dose late, and asks.
 			const schedule = `${med}/schedule`;

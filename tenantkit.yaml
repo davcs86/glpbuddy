@@ -13,5 +13,5 @@ external_accounts: provision
 sessions: {ttl: 720h, sliding: true, touch_interval: 1h, roles: {admin: {ttl: 12h, sliding: false}}}
 audit: {usernames: hashed}
 store_options: {secure_delete: true}
-ui: {token_screen: false}
+ui: {token_screen: false, public_paths: ['/erased']}
 codegen_digest: sha256:82b91623297d575964f7f950009e342054e4066363c8f445166f5ce9275e1584

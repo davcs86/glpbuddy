@@ -12,6 +12,7 @@ import {
 	type ProfileSettings,
 	type ProfileSettingsSchema
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
+import { dayLabel } from '../dates.js';
 import { MAX_DISPLAY_NAME } from '../glp.js';
 import { waterUnitName } from '../intake.js';
 import {
@@ -26,7 +27,6 @@ import {
 } from '../weight.js';
 import { server } from './api.js';
 import { readTargets, targetValues, type TargetValues } from './intakes.js';
-import { formatDate } from './records.js';
 import { keptLength, keptMass, lengthView, massView, pairOf, readKept, readLength, readMass } from './weights.js';
 
 /** glpbuddy's API as the signed-in person. */
@@ -78,7 +78,7 @@ function maintenanceView(p: Profile | undefined, unit: string): ProfileView['mai
 	const shown = weightUnitName(unit);
 	return {
 		sinceDate: m.sinceDate,
-		since: formatDate(Date.parse(`${m.sinceDate}T12:00:00Z`), 'UTC'),
+		since: dayLabel(m.sinceDate, Date.now(), p?.timeZone || 'UTC'),
 		band: formatBand(low, high, shown),
 		low,
 		high

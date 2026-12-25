@@ -21,7 +21,7 @@ import {
 	MIN_WEIGHT_CENTI_POUNDS,
 	MIN_WEIGHT_GRAMS
 } from '../glp.js';
-import type { When } from '../dates.js';
+import { dayHeading, when, type When } from '../dates.js';
 import {
 	formatBand,
 	formatMass,
@@ -35,7 +35,7 @@ import {
 	type PairFields,
 	type WeightUnitName
 } from '../weight.js';
-import { formatDay, formatWhen, localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
+import { localFields, msOf, readWhen, whenNow, whenOf } from './records.js';
 
 export const massView = (m: Mass | undefined): MassView | undefined =>
 	m ? { grams: Number(m.grams), centiPounds: Number(m.centiPounds) } : undefined;
@@ -61,6 +61,13 @@ export function standing(
 	if (b.position === BandPosition.ABOVE) return { position: 'above', text: `Above the band by ${by}` };
 	if (b.position === BandPosition.BELOW) return { position: 'below', text: `Below the band by ${by}` };
 	return null;
+}
+
+/** "5 kg to your goal of 75 kg"; once it is passed "0.4 kg below your goal of 82 kg", or above for a goal of gaining. */
+export function goalWords(distance: MassView, past: BandPosition, goal: string, unit: WeightUnitName): string {
+	const side = past === BandPosition.ABOVE ? 'above' : past === BandPosition.BELOW ? 'below' : 'to';
+	// Past the goal is never "0 kg": what the tenth would drop is shown to the hundredth.
+	return `${formatMass(distance, unit, side !== 'to' && distance.grams < 50)} ${side} your goal of ${goal}`;
 }
 
 /** A stored weight as typed, with the text a form in unit draws for it; null without one. */
@@ -103,8 +110,8 @@ export function weightView(w: Weight, unit: WeightUnitName, zone: string) {
 		value: formatMass(massView(w.weight) ?? { grams: 0, centiPounds: 0 }, unit),
 		time: local.time,
 		day: local.date,
-		dayLabel: formatDay(ms, zone),
-		when: formatWhen(ms, zone),
+		dayLabel: dayHeading(ms, Date.now(), zone),
+		when: when(ms, Date.now(), zone),
 		mcp: w.source === EntrySource.MCP
 	};
 }

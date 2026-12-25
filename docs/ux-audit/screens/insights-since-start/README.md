@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-12](../../README.md#gb-12) On a phone and a tablet the tables of Insights hide the figures they are for | fixed |
-| minor | [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…" | open |
+| minor | [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…" | fixed |
 
 ## Screenshots
 
@@ -40,9 +40,7 @@
 - **major:** [GB-12](../../README.md#gb-12) On a phone and a tablet the tables of Insights hide the figures they are for
 - **minor:** [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…"
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Insights, since the start, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Insights, since the start, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Insights, since the start, phone-360-light">
 
 ### reflow-320-light
 
@@ -61,9 +59,7 @@
 - **major:** [GB-12](../../README.md#gb-12) On a phone and a tablet the tables of Insights hide the figures they are for
 - **minor:** [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…"
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Insights, since the start, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Insights, since the start, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Insights, since the start, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -92,15 +88,3 @@
 - **minor:** [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…"
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Insights, since the start, desktop-1920-light">
-
-### phone-360-dark
-
-- **minor:** [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…"
-
-<img src="after/phone-360-dark.webp" width="260" alt="Insights, since the start, phone-360-dark, after">
-
-### tablet-768-dark
-
-- **minor:** [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…"
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Insights, since the start, tablet-768-dark, after">

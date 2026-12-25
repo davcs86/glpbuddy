@@ -12,17 +12,23 @@ It is not a measurement of your body and not medical advice.
 Range   2 weeks | 1 month | 3 months | 6 months | All
 [ ] Show side effects                      (at once; without JavaScript a button Show; audit, GB-16)
 
-{chart: one line per medication in its colour; a tick for each dose on the time axis;
+{medication}: add a half-life and a time to peak to see an estimate      [ Edit {medication} ]
+                                           (a custom one without them; owner, 2026-12-24)
+
+{chart: one line per medication, told apart by its tone, a filled shape at its logged doses and, with several,
+ a number at its end and before its name in the legend (spec 8.3; owner, 2026-12-24); a tick for each dose on the time axis;
  the part from now to one dosing interval ahead dashed and labelled "Planned"; the line of a medication
  without a running schedule ends at now (spec 8.2; owner, 2026-12-23);
  a dose that is due but not logged adds nothing;
  one medication: axis in its unit
  several: axis "% of each medication's peak in this range"}
 
-Now       {medication}: about {amount} {unit}
+Now       {number} {medication}: about {amount} {unit}              (the number with several medications only)
 Peaks and troughs in this range
   {medication}   Peak {amount} on {date}   Lowest {amount} on {date}
 Planned   {date}: about {amount} if you take {planned amount} on time
+          | {number} {medication} · {date}: about …   (with several medications, in the order of the dates;
+                                                       owner, 2026-12-24)
 
 How this is worked out ›
   Each dose is assumed to be absorbed and then cleared at steady rates, using two published
@@ -36,6 +42,7 @@ With "Show side effects": a marker per side effect on its medication's line, the
 ```text
 Side effects in this range
   {date} {effect} · {severity} · {n} days after a dose of {medication}
+  ("the same day as a dose of {medication}" on the date of the dose; owner, 2026-12-24)
 When in the dosing interval
   Nausea        early {n} · middle {n} · late {n}
 ```
@@ -46,9 +53,8 @@ confirm, spec 19). For a custom medication the first becomes "Estimated from the
 half-life and time to peak you entered." and the source line becomes "Your own values."
 
 ## States
-No doses; only custom medications without values ("Add a half-life and a time to peak to see an estimate",
-linking to the medication); one medication; several; a paused schedule (no planned part); side effects on
-with none in range.
+No doses; only custom medications without values (the line above, for each); one medication; several; a paused
+schedule (no planned part); side effects on with none in range.
 
 The chart is an SVG rendered on the server; the three text blocks are its numbers as text.
 

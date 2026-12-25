@@ -14,8 +14,8 @@
 |---|---|---|
 | major | [GB-12](../../README.md#gb-12) On a phone and a tablet the tables of Insights hide the figures they are for | fixed |
 | major | [GB-52](../../README.md#gb-52) In the light theme the current page is not marked in the side navigation | fixed |
-| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | open |
-| minor | [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…" | open |
+| minor | [GB-17](../../README.md#gb-17) The range control breaks into two and three lines on a phone | fixed |
+| minor | [GB-20](../../README.md#gb-20) The bars of Insights have no heading, and an open period ends in "…" | fixed |
 | minor | [GB-63](../../README.md#gb-63) Titles stand at two heights, with a wide gap under them | fixed |
 | minor | [GB-84](../../README.md#gb-84) The current tab is marked by colour alone, and More never | fixed |
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dayLabel } from '../src/lib/dates';
 import { createMember, freshMember, hydrated, signInMember, welcome } from './glp-setup';
 
 const SENTENCE = 'Type the numbers from wherever you track food. glpbuddy has no food list.';
@@ -8,8 +9,7 @@ const card = (page: Page, heading: string) =>
 	page.getByRole('heading', { level: 2, name: heading, exact: true }).locator('xpath=../..');
 
 /** Today's date as the Day column shows it in Madrid, the zone freshMember's welcome picks. */
-const madridToday = () =>
-	new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short' }).format(Date.now());
+const madridToday = () => dayLabel(Date.now(), Date.now(), 'Europe/Madrid');
 
 /** Saves the profile form and waits for its answer. */
 async function save(page: Page) {

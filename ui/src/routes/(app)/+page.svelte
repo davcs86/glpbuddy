@@ -4,6 +4,7 @@
 	import EntryList from '../../lib/components/EntryList.svelte';
 	import EntryRow from '../../lib/components/EntryRow.svelte';
 	import LevelChart from '../../lib/components/LevelChart.svelte';
+	import NumberedLine from '../../lib/components/NumberedLine.svelte';
 	import ProfileFields from '../../lib/components/ProfileFields.svelte';
 	import SaveAlert from '../../lib/components/SaveAlert.svelte';
 	import { QUESTION_TITLE, savedOnPage, type Told } from '../../lib/saved.js';
@@ -28,6 +29,11 @@
 				<p>This account manages people. It has no record of its own.</p>
 				<Button href="/admin/users" variant="secondary">Manage people</Button>
 			</Card.Content>
+		</Card.Root>
+	{:else if data.mode === 'no-role'}
+		<PageHeader class="mb-0" title="Home" />
+		<Card.Root>
+			<Card.Content><p>This account has no role yet. Ask an administrator to give you one.</p></Card.Content>
 		</Card.Root>
 	{:else if data.mode === 'welcome'}
 		<PageHeader class="mb-0" title="Welcome to glpbuddy" description="Signed in as {data.user.username}" />
@@ -61,11 +67,12 @@
 					<Card.Content class="flex flex-col gap-3.5">
 						{#each data.questions as q (q.id)}
 							<div class="flex flex-col gap-2">
-								<p>
-									Your dose on {q.date} was {q.words} than planned. Keep your usual day, or count from that dose?
+								<p class="wrap-anywhere">
+									Your {q.medication} dose on {q.date} was {q.words} than planned. Keep your usual day, or count from that
+									dose?
 								</p>
 								<Button href="/doses/{q.id}/question" variant="outline" data-drawer={QUESTION_TITLE}>
-									Answer
+									Answer<span class="sr-only"> {q.medication}</span>
 								</Button>
 							</div>
 						{/each}
@@ -81,6 +88,9 @@
 								<p class="wrap-anywhere">
 									<span class="font-semibold">{n.name}</span>{n.next ? ` · ${n.next.amount}` : ''}
 								</p>
+								{#if data.lastDoses[n.medicationId]}
+									<p class="text-muted-foreground">{data.lastDoses[n.medicationId]}</p>
+								{/if}
 								{#if n.next}
 									<p>{n.next.line}</p>
 								{:else if n.paused}
@@ -88,7 +98,7 @@
 								{:else if !n.scheduled}
 									<p>No schedule</p>
 								{/if}
-								<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+								<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 									<Button
 										href="/doses/new?medication={n.medicationId}"
 										variant={i === 0 ? 'default' : 'outline'}
@@ -148,7 +158,7 @@
 						<Card.Content class="@container flex flex-col gap-2">
 							<div id="home-level" class="flex flex-col gap-1">
 								{#each data.level.curves as c (c.key)}
-									<p>{c.now}</p>
+									<NumberedLine number={c.number} text={c.now} />
 								{/each}
 							</div>
 							<LevelChart

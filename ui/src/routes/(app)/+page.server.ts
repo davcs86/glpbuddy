@@ -1,6 +1,7 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code } from '@connectrpc/connect';
 import { redirect } from '@sveltejs/kit';
+import { dayLabel } from '../../lib/dates.js';
 import { hasRecord } from '../../lib/glp.js';
 import {
 	codeOf,
@@ -14,7 +15,9 @@ import {
 import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { Site } from '../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { siteLabel } from '../../lib/dose.js';
-import { doseView, formatDate, medications, msOf, namesOf, siteValue } from '../../lib/server/records.js';
+import { PREFILL_DOSES } from '../../lib/server/constants.js';
+import { lastDoses } from '../../lib/server/doses.js';
+import { doseView, medications, msOf, namesOf, siteValue } from '../../lib/server/records.js';
 import { lateRow, nextDoseViews, skippedView } from '../../lib/server/schedules.js';
 import { levelView } from '../../lib/server/levels.js';
 import { dayTotalsView, intakeView } from '../../lib/server/intakes.js';
@@ -34,12 +37,12 @@ type Latest =
 	| (ReturnType<typeof sideEffectView> & { kind: 'side_effect' })
 	| (Omit<ReturnType<typeof intakeView>, 'kind'> & { kind: 'intake' });
 
-// Home: the one card for an account that manages people, the welcome form for a person with no profile yet, else
+// Home: the one card for an account that manages people or has no role, the welcome form for a person with no profile yet, else
 // the person's home: the rows of design spec 7.4 whose plans have shipped (the welcome form lives here so that
 // signing in always lands on /).
 export const load: PageServerLoad = async (event) => {
-	const { user } = await event.parent();
-	if (!hasRecord(user.roles)) return { mode: 'manager' as const };
+	const { user, canReadUsers } = await event.parent();
+	if (!hasRecord(user.roles)) return canReadUsers ? { mode: 'manager' as const } : { mode: 'no-role' as const };
 	noStore(event);
 	let profile;
 	try {
@@ -51,7 +54,7 @@ export const load: PageServerLoad = async (event) => {
 	const zone = profile.timeZone;
 	const names = namesOf(await medications(event, zone));
 	try {
-		const home = await glp(event).getHome({});
+		const [home, recent] = await Promise.all([glp(event).getHome({}), glp(event).listDoses({ pageSize: PREFILL_DOSES })]);
 		const unit = weightUnitName(profile.weightUnit);
 		const w = home.weight;
 		const waterUnit = waterUnitName(profile.waterUnit);
@@ -71,17 +74,18 @@ export const load: PageServerLoad = async (event) => {
 					? null
 					: {
 							label: siteLabel(siteValue(home.suggestedSite)),
-							lastUsed: used === undefined ? '' : formatDate(used, zone)
+							lastUsed: used === undefined ? '' : dayLabel(used, Date.now(), zone)
 						},
 			nextDoses: nextDoseViews(home.nextDoses, names, zone, Date.now()),
+			lastDoses: lastDoses(recent.doses, zone),
 			level: levelView(home.level, zone),
-			questions: home.lateQuestions.map((d) => lateRow(d, zone)),
+			questions: home.lateQuestions.map((d) => lateRow(d, names, zone)),
 			weight:
 				w?.latest && latestWeight
 					? {
 							latest: where
 								? `${formatMass(latestWeight, unit)} · ${where.text.charAt(0).toLowerCase()}${where.text.slice(1)}`
-								: `${formatMass(latestWeight, unit)} · ${formatDate(msOf(w.latest.measuredAt) ?? 0, zone)}`,
+								: `${formatMass(latestWeight, unit)} · ${dayLabel(msOf(w.latest.measuredAt) ?? 0, Date.now(), zone)}`,
 							changes: where
 								? ''
 								: [

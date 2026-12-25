@@ -7,13 +7,13 @@ Medications and Home. Spec 7.3, 11.
 
 ```text
 Schedule for {medication}                  (h1)
-Every      [ 7 ] days
+Every (days)  [ 7 ]                        (units in the labels; owner, 2026-12-24)
 Starting   [ date ]        At  [ time ]    ({your time zone})
 
 Dose plan  — what your prescriber told you —
-  1.  [ 0.25 ] mg   for [ 4 ] doses
-  2.  [ 0.5  ] mg   for [ 4 ] doses
-  3.  [ 1    ] mg   from then on
+  Step 1 (mg)  [ 0.25 ]   Step 1, doses  [ 4 ]
+  Step 2 (mg)  [ 0.5  ]   Step 2, doses  [ 4 ]
+  Step 3 (mg)  [ 1    ]   from then on
   [ Add a step ]
 Where you are  Step [ 1 ▾ ], [ 0 ] of its doses already taken     (default: the start of the plan)
 
@@ -37,8 +37,12 @@ Wide page: every, starting, at and the dose plan on the left; where you are, the
 - A row left empty is no step. "Step" names the row as it is drawn; a chosen row that is empty is refused at its
   amount: "Enter an amount, like 0.25", in mcg "Enter a whole amount, like 250".
 - Skip (from Home): "Skip the dose due {date}? It stays in your timeline as skipped and your plan does not
-  move on."
+  move on." Then "You cannot take this back.", while no method takes a skip back (owner, 2026-12-24).
   Refused, only: "This dose is no longer due, so it can't be skipped." and [ Close ] (owner, 2026-12-23).
+  Opened from a page read before the dose was logged or skipped: that page stays and says "This dose is no longer
+  due." (owner, 2026-12-25).
+- A medication archived on another device was not deleted: opening or saving its schedule says "This medication was
+  archived on another device." (owner, 2026-12-25).
 
 ## States
 New; edit (the preview shows where in the plan you are: "Step 2, dose 3 of 4"); paused; one open-ended step;

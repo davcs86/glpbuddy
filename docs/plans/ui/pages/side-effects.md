@@ -10,6 +10,8 @@ Range   Last 30 days | Last 3 months | All
 
 By effect     Nausea 6 · Fatigue 3 · Headache 1               (counts, most logged first)
 Entries       {when} Nausea · mild · 2 days after a dose of {medication}   ›
+              ("the same day as a dose of {medication}" on the date of the dose; owner, 2026-12-24)
+              (the days are those of the calendar in the person's zone, on the pages and in the PDF; spec 10.2)
 [ See them on the estimated level ]
 ```
 
@@ -32,6 +34,8 @@ Note                 [__________]
 **Your own names** (form): add, rename, remove. Removing a name with entries is refused: "You have entries
 with this name." With none: "No names of your own yet." (owner, 2026-12-23).
 Removing one toasts "Name removed" with Undo, which adds it again (audit, GB-36).
+Renaming one that was removed on another device: "This name was removed on another device, so it can't be saved." and
+the list is read again (owner, 2026-12-25).
 
 Fixed sentence under the list: "glpbuddy records what you felt and when. It cannot tell what caused it. If
 something worries you, contact your care team."

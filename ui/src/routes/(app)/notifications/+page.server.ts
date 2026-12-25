@@ -1,6 +1,6 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code, ConnectError } from '@connectrpc/connect';
-import { fail, type RequestEvent } from '@sveltejs/kit';
+import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { NOT_ON, TOO_MANY } from '../../../lib/notifications.js';
 import { PUSH_DEVICE_COOKIE, PUSH_DEVICE_COOKIE_DAYS } from '../../../lib/server/constants.js';
 import { codeOf, glp, profileOrRedirect } from '../../../lib/server/glp.js';
@@ -56,19 +56,19 @@ export const actions: Actions = {
 				return fail(400, { message: refusal(err) === 'too_many_devices' ? TOO_MANY : NOT_ON });
 			throw toHttpError(err);
 		}
-		return { toast: 'Reminders on for this device' };
+		redirect(303, '/notifications');
 	},
 	off: async (event) => {
 		const id = event.cookies.get(PUSH_DEVICE_COOKIE);
 		if (id) await removeDevice(event, id);
 		event.cookies.delete(PUSH_DEVICE_COOKIE, { path: cookiePath });
-		return { toast: 'Reminders off for this device' };
+		redirect(303, '/notifications');
 	},
 	remove: async (event) => {
 		const id = String((await event.request.formData()).get('id') ?? '');
 		await removeDevice(event, id);
 		if (event.cookies.get(PUSH_DEVICE_COOKIE) === id) event.cookies.delete(PUSH_DEVICE_COOKIE, { path: cookiePath });
-		return { toast: 'Device removed' };
+		redirect(303, '/notifications');
 	},
 	ntfy_on: async (event) => {
 		try {
@@ -76,7 +76,7 @@ export const actions: Actions = {
 		} catch (err) {
 			throw toHttpError(err);
 		}
-		return { toast: 'ntfy on' };
+		redirect(303, '/notifications');
 	},
 	ntfy_new: async (event) => {
 		try {
@@ -84,7 +84,7 @@ export const actions: Actions = {
 		} catch (err) {
 			throw toHttpError(err);
 		}
-		return { toast: 'New topic made' };
+		redirect(303, '/notifications');
 	},
 	ntfy_off: async (event) => {
 		try {
@@ -92,6 +92,6 @@ export const actions: Actions = {
 		} catch (err) {
 			throw toHttpError(err);
 		}
-		return { toast: 'ntfy off' };
+		redirect(303, '/notifications');
 	}
 };

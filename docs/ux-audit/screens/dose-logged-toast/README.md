@@ -13,7 +13,7 @@
 | Severity | Finding | Status |
 |---|---|---|
 | major | [GB-10](../../README.md#gb-10) Home is one column on a desktop, against its page spec | fixed |
-| major | [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was | open |
+| major | [GB-70](../../README.md#gb-70) Nothing beside Log dose says when the last dose was | fixed |
 | minor | [GB-74](../../README.md#gb-74) "Planned" is drawn for a medication that has no schedule | fixed |
 
 ## Screenshots

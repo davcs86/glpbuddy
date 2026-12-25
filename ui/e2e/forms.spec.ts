@@ -46,18 +46,14 @@ test('a refused form puts the focus on its first field with a message, and each 
 	await refused(page, page.getByLabel('Amount'), 'Enter');
 });
 
-test('a dose and a schedule have their unit beside the number, and two columns on a wide page', async ({ browser, page }) => {
+test('a dose and a schedule have their unit in the label, and two columns on a wide page', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
 	const box = async (l: Locator) => (await l.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
 	await page.setViewportSize({ width: 1280, height: 900 });
 
 	await hydrated(page, '/doses/new');
-	const amount = page.getByLabel('Amount');
-	await expect(amount).toHaveAccessibleDescription('mg');
-	const unit = await box(page.getByText('mg', { exact: true }));
-	expect(unit.x).toBeGreaterThan((await box(amount)).x);
-	expect(Math.abs(unit.y + unit.height / 2 - (await box(amount)).y - (await box(amount)).height / 2)).toBeLessThan(2);
+	const amount = page.getByLabel('Amount (mg)', { exact: true });
 	const note = page.getByLabel('Note');
 	expect((await box(note)).x).toBeGreaterThan((await box(amount)).x + 448);
 	expect((await box(note)).width).toBeLessThanOrEqual(448);
@@ -68,8 +64,8 @@ test('a dose and a schedule have their unit beside the number, and two columns o
 	await hydrated(page, '/medications');
 	const schedule = await page.getByRole('link', { name: 'Set a schedule Ozempic' }).getAttribute('href');
 	await hydrated(page, schedule ?? '');
-	const every = page.getByLabel('Every');
-	await expect(every).toHaveAccessibleDescription('days');
+	const every = page.getByLabel('Every (days)', { exact: true });
+	await expect(page.getByLabel('Step 1 (mg)', { exact: true })).toBeVisible();
 	expect((await box(page.getByRole('group', { name: 'Remind me' }))).x).toBeGreaterThan((await box(every)).x + 448);
 
 	await hydrated(page, '/medications/new');

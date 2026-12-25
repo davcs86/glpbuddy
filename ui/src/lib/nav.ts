@@ -14,19 +14,19 @@ import UserRound from '@lucide/svelte/icons/user-round';
 import Weight from '@lucide/svelte/icons/weight';
 import type { NavEntry } from '@hom3lab/tenant-kit-ui';
 
-/** The app's own entries in the main navigation, after the kit's; only people with a record see them. */
+/** The app's own entries in the main navigation, after the kit's; only people with a record see them, but for Home. */
 export const nav: NavEntry[] = [
 	{ href: '/', label: 'Home', icon: House, primary: true },
 	{ href: '/timeline', label: 'Timeline', icon: RotateCcwClock, primary: true },
 	{ href: '/insights', label: 'Insights', icon: ChartColumn, primary: true },
 	{ href: '/medications', label: 'Medications', icon: Pill },
+	{ href: '/sites', label: 'Injection sites', icon: MapPin },
 	{ href: '/weight', label: 'Weight', icon: Weight },
 	{ href: '/level', label: 'Estimated level', icon: ChartSpline },
 	{ href: '/side-effects', label: 'Side effects', icon: Thermometer },
 	{ href: '/intake', label: 'Intake', icon: GlassWater },
-	{ href: '/sites', label: 'Sites', icon: MapPin },
+	{ href: '/recap', label: 'Your recap', icon: FileText },
 	{ href: '/export', label: 'Export', icon: Download },
-	{ href: '/recap', label: 'Recap', icon: FileText },
 	{ href: '/notifications', label: 'Notifications', icon: Bell },
 	{ href: '/profile', label: 'Profile', icon: UserRound }
 ];

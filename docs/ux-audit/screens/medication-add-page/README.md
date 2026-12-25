@@ -92,14 +92,14 @@
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Add medication, as a page (no-JS route), desktop-1920-light">
 
-### phone-360-dark
-
-- **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
-
-<img src="after/phone-360-dark.webp" width="260" alt="Add medication, as a page (no-JS route), phone-360-dark, after">
-
 ### tablet-768-dark
 
 - **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
 
 <img src="after/tablet-768-dark.webp" width="720" alt="Add medication, as a page (no-JS route), tablet-768-dark, after">
+
+### phone-360-dark
+
+- **polish:** [GB-48](../../README.md#gb-48) The list of medications mixes brands with lower-case substances
+
+<img src="after/phone-360-dark.webp" width="260" alt="Add medication, as a page (no-JS route), phone-360-dark, after">

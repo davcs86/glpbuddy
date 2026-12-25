@@ -1,5 +1,6 @@
 import type { GetNotificationSettingsResponse } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { formatDate, msOf } from './records.js';
+import { dayLabel } from '../dates.js';
+import { msOf } from './records.js';
 
 // The closed set of words of the kit's device-label.ts, which @hom3lab/tenant-kit-server does not export.
 const BROWSERS: [RegExp, string][] = [
@@ -32,7 +33,7 @@ export type DeviceView = { id: string; label: string; added: string; text: strin
 /** What the page shows of the person's notification settings; thisDevice is the cookie's id when it is one of theirs. */
 export function settingsView(res: GetNotificationSettingsResponse, thisDevice: string | undefined, zone: string) {
 	const devices: DeviceView[] = res.devices.map((d) => {
-		const added = formatDate(msOf(d.addedAt) ?? 0, zone);
+		const added = dayLabel(msOf(d.addedAt) ?? 0, Date.now(), zone);
 		return { id: d.id, label: d.label, added, text: `${d.label} · added ${added}` };
 	});
 	const mine = devices.find((d) => d.id === thisDevice);

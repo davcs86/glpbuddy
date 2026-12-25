@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { Checkbox, Fieldset, FormErrorSummary, Page, RadioGroup } from '@hom3lab/tenant-kit-ui';
+	import { Checkbox, Field, Fieldset, FormErrorSummary, Input, Page, RadioGroup } from '@hom3lab/tenant-kit-ui';
 	import type { When } from '../dates.js';
 	import { summaryOf } from '../errors.js';
 	import type { SiteView } from '../dose.js';
 	import BodyMap from './BodyMap.svelte';
 	import NoteField from './NoteField.svelte';
-	import UnitField from './UnitField.svelte';
 	import WhenFields from './WhenFields.svelte';
 
 	// The fields of a dose (the dose page spec), for logging one and editing one; the page draws the buttons.
@@ -22,6 +21,7 @@
 	};
 	let {
 		medications,
+		lastDoses = {},
 		sites,
 		matches = {},
 		values,
@@ -29,6 +29,8 @@
 		actions
 	}: {
 		medications: Med[];
+		/** For a new dose, when the last one of each medication was. */
+		lastDoses?: Record<string, string>;
 		sites: SiteView[];
 		/** Per medication, the scheduled dose this one would settle, at the time the form opened with. */
 		matches?: Record<string, { label: string }>;
@@ -87,18 +89,18 @@
 				{/each}
 			</RadioGroup.Root>
 		{/if}
+		<!-- It is of the medication chosen, which without JavaScript only a single one is sure to be. -->
+		{#if lastDoses[medication] && (enhanced || medications.length === 1)}
+			<p class="text-muted-foreground">{lastDoses[medication]}</p>
+		{/if}
 		<!-- Without JavaScript the amount does not follow the medication: the server asks when it was for another. -->
 		<input type="hidden" name="amount_for" value={amountFor} />
 		<input type="hidden" name="amount_drawn" value={amount} />
-		<UnitField
-			id="{uid}-amount"
-			label="Amount"
-			unit={chosen?.unit}
-			name="amount"
-			inputmode="decimal"
-			bind:value={amount}
-			error={errors.amount}
-		/>
+		<Field id="{uid}-amount" label={chosen ? `Amount (${chosen.unit})` : 'Amount'} error={errors.amount}>
+			{#snippet children(control)}
+				<Input {...control} name="amount" inputmode="decimal" autocomplete="off" bind:value={amount} />
+			{/snippet}
+		</Field>
 		<WhenFields id="{uid}-when" when={values.when} error={errors.when} />
 		{#if showSite}
 			<BodyMap id="{uid}-site" {sites} mode="select" bind:value={site} error={errors.site} />

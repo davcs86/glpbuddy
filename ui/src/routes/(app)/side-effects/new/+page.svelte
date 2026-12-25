@@ -22,7 +22,7 @@
 		<input type="hidden" name="idempotency-key" value={form?.key ?? data.key} />
 		<SideEffectForm mode="log" own={data.own} values={form?.values ?? data.values} errors={form?.errors}>
 			{#snippet actions()}
-				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 					<Button type="submit" size="lg">Save</Button>
 					<FormCancel href="/side-effects" />
 				</div>

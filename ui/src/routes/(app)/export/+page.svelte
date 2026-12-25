@@ -31,7 +31,7 @@
 				{#if pdfRefusal}
 					<Alert.Root variant="destructive"><Alert.Description>{pdfRefusal}</Alert.Description></Alert.Root>
 				{/if}
-				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] items-end gap-2">
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] items-end gap-2">
 					<Field label="From">
 						{#snippet children(control)}
 							<Input {...control} aria-describedby="{uid}-limit" type="date" name="from" value={data.values.from} />
@@ -42,7 +42,7 @@
 							<Input {...control} aria-describedby="{uid}-limit" type="date" name="to" value={data.values.to} />
 						{/snippet}
 					</Field>
-					<p id="{uid}-limit" class="col-span-full flex items-center sm:col-span-1 sm:min-h-(--control-height)">(at most {MAX_PDF_RANGE_DAYS} days)</p>
+					<p id="{uid}-limit" class="col-span-full flex items-center sm:col-span-1 sm:min-h-(--control-height)">A range of at most {MAX_PDF_RANGE_DAYS} days.</p>
 				</div>
 				<Fieldset legend="Include">
 					{#each PDF_SECTIONS as s (s.value)}

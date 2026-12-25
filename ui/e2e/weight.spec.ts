@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dayLabel } from '../src/lib/dates';
 import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
@@ -53,7 +54,7 @@ test('weights added from the Weight page draw the chart, its table and the chang
 	await expect(page.getByText('Only one weight in this range, so there is no line to draw.')).toBeVisible();
 	await addWeight(page, '80', -2);
 	await addWeight(page, '79.6', -1);
-	await expect(page.getByRole('img', { name: /^Weight from \d+ \w+ \d{4} to \d+ \w+ \d{4}/ })).toBeVisible();
+	await expect(page.getByRole('img', { name: /^Weight from \d+ \w{3}( \d{4})? to \d+ \w{3}\b(?! \d)/ })).toBeVisible();
 	await expect(page.getByText('−0.4 kg · −1.4 kg per week')).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Legend' }).getByText('7-day trend')).toBeVisible();
 	await page.getByText('Chart data').click();
@@ -109,6 +110,30 @@ test('a goal and a height in Profile give the Goal and BMI rows; st and lb shows
 	await page.goto('/weight');
 	await expect(entries(page).getByRole('link', { name: /12 st 8\.37 lb$/ })).toBeVisible();
 	await expect(page.getByText('11 lb to your goal of 11 st 11.35 lb')).toBeVisible();
+});
+
+test('a goal that is passed is said to be behind: below it, or above a goal of gaining', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/weight');
+	await addWeight(page, '80', -5);
+	await addWeight(page, '74.6', -1);
+	const goal = async (kg: string) => {
+		await page.goto('/profile');
+		await page.getByLabel('Goal weight (kg)').fill(kg);
+		await save(page);
+		await page.goto('/weight');
+	};
+	await goal('75');
+	await expect(page.getByText('0.4 kg below your goal of 75 kg', { exact: true })).toBeVisible();
+	await goal('74.64');
+	await expect(page.getByText('0.04 kg below your goal of 74.64 kg', { exact: true })).toBeVisible();
+	await goal('74');
+	await expect(page.getByText('0.6 kg to your goal of 74 kg', { exact: true })).toBeVisible();
+	await hydrated(page, '/weight');
+	await addWeight(page, '85', -4);
+	await addWeight(page, '90.5', -1);
+	await goal('88');
+	await expect(page.getByText('2.5 kg above your goal of 88 kg', { exact: true })).toBeVisible();
 });
 
 test('changing units keeps height and goal', async ({ browser, page }) => {
@@ -253,7 +278,7 @@ test('long dose labels keep clear of their lines and of the axis when the first 
 	for (const [amount, day] of doses) await doseOn(page, amount, day);
 	await hydrated(page, '/weight');
 	for (const [kg, day] of [['89', -150], ['86', -75], ['82', -1]] as const) await addWeight(page, kg, day);
-	await page.getByRole('link', { name: 'Since the start' }).click();
+	await page.getByRole('link', { name: 'All', exact: true }).click();
 	await expect(page.locator('svg [data-dose]')).toHaveText(doses.map(([amount]) => `${amount} units`));
 	expect(await doseLabels(page)).toEqual({ apart: true, offAxis: true, lines: 6, atLine: true, clear: true, inside: true });
 });
@@ -290,7 +315,7 @@ test("Home's Weight row and the timeline's weight entries", async ({ browser, pa
 	const row = page.getByRole('heading', { level: 2, name: 'Weight' }).locator('xpath=../..');
 	await expect(row.getByText('No weight yet')).toBeVisible();
 	await addWeight(page, '80.4', -3);
-	await expect(row.getByText(/^80\.4 kg · \d+ \w+ \d{4}$/)).toBeVisible();
+	await expect(row.getByText(`80.4 kg · ${dayLabel(madridDay(-3), Date.now(), 'Europe/Madrid')}`, { exact: true })).toBeVisible();
 	await addWeight(page, '79.6', -1);
 	await expect(row.getByText('−0.8 kg since you started · −0.8 kg in the last 30 days')).toBeVisible();
 

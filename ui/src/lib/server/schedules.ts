@@ -8,7 +8,8 @@ import {
 	MAX_STEP_DOSES,
 	MIN_DATE
 } from '../glp.js';
-import { formatDate, formatDay, formatTime, formatWhen, localFields, msOf, zonedToMs } from './records.js';
+import { clock, dayHeading, dayLabel, when } from '../dates.js';
+import { formatDay, localFields, msOf, zonedToMs } from './records.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -26,9 +27,12 @@ export function countdown(ms: number): string {
 	return `in ${[days ? plural(days, 'day') : '', hours ? plural(hours, 'hour') : ''].filter(Boolean).join(' ')}`;
 }
 
-/** "Due Monday 09:00 · in 2 days 4 hours", or "Due since Monday 09:00" once it is due. */
+/** "Due Monday 09:00 · in 2 days 4 hours", or "Due since Monday 09:00" once it is due; from seven calendar days on,
+ * ahead or behind, with its date: "Due Saturday 2 January 08:00 · in 9 days 21 hours". */
 export function dueLine(due: number, now: number, zone: string): string {
-	const at = `${weekday(due, zone)} ${formatTime(due, zone)}`;
+	const day = (ms: number) => Date.parse(localFields(ms, zone).date);
+	const near = Math.abs(day(due) - day(now)) < 7 * DAY;
+	const at = `${near ? weekday(due, zone) : formatDay(due, zone)} ${clock(due, zone)}`;
 	return due > now ? `Due ${at} · ${countdown(due - now)}` : `Due since ${at}`;
 }
 
@@ -43,7 +47,7 @@ export type NextDoseView = {
 	paused: boolean;
 	/** "0.25 mg every 7 days": the current step's amount. */
 	plan: string;
-	next: { id: string; amount: string; line: string; date: string } | null;
+	next: { id: string; amount: string; line: string; late: boolean; date: string } | null;
 };
 
 export function nextDoseViews(list: NextDose[], names: Map<string, string>, zone: string, now: number): NextDoseView[] {
@@ -61,7 +65,8 @@ export function nextDoseViews(list: NextDose[], names: Map<string, string>, zone
 							id: n.next.id,
 							amount: formatAmount(n.next.plannedAmountMinor, n.next.unit),
 							line: dueLine(due, now, zone),
-							date: formatDate(due, zone)
+							late: due <= now,
+							date: dayLabel(due, now, zone)
 						}
 					: null
 		};
@@ -77,11 +82,12 @@ export function lateWords(dose: Dose): string {
 }
 
 /** A pending question as Home lists it. */
-export type LateRowView = { id: string; date: string; words: string };
+export type LateRowView = { id: string; medication: string; date: string; words: string };
 
-export const lateRow = (d: Dose, zone: string): LateRowView => ({
+export const lateRow = (d: Dose, names: Map<string, string>, zone: string): LateRowView => ({
 	id: d.id,
-	date: formatDate(msOf(d.takenAt) ?? 0, zone),
+	medication: names.get(d.medicationId) ?? '',
+	date: dayLabel(msOf(d.takenAt) ?? 0, Date.now(), zone),
 	words: lateWords(d)
 });
 
@@ -95,8 +101,8 @@ export const skippedView = (o: Occurrence, names: Map<string, string>, zone: str
 		amount: formatAmount(o.plannedAmountMinor, o.unit),
 		time: local.time,
 		day: local.date,
-		dayLabel: formatDay(ms, zone),
-		when: formatWhen(ms, zone)
+		dayLabel: dayHeading(ms, Date.now(), zone),
+		when: when(ms, Date.now(), zone)
 	};
 };
 

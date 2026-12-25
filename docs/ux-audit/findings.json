@@ -1986,7 +1986,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "Built the kit’s way: a sheet that cannot open leaves the page as it is, and a toast says so with Try again. The finding asked for an alert beside the row. Open: the words for an entry deleted on another device (question 2)."
+   "resolution": "Built the kit’s way: a sheet that cannot open leaves the page as it is, and a toast says so with Try again. An entry that is gone says \"This entry was deleted on another device.\" when it is opened and \"…, so it can’t be saved.\" when it is saved, and the list is read again (owner, 2026-12-24). The finding asked for an alert beside the row."
   },
   {
    "id": "GB-05",
@@ -2003,8 +2003,8 @@
     "no-access-role": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 3 in the summary."
+   "status": "fixed",
+   "resolution": "Built as written (owner, 2026-12-24)."
   },
   {
    "id": "GB-06",
@@ -2093,8 +2093,8 @@
     "home-busy": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 10 in the summary."
+   "status": "fixed",
+   "resolution": "Built as written (owner, 2026-12-24)."
   },
   {
    "id": "GB-10",
@@ -2185,8 +2185,8 @@
     "KIT-05",
     "KIT-25"
    ],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 4 in the summary."
+   "status": "fixed",
+   "resolution": "Built: the new order, with the entries of the record before the account’s (owner, 2026-12-24)."
   },
   {
    "id": "GB-12",
@@ -2346,8 +2346,8 @@
     ]
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 4 in the summary."
+   "status": "fixed",
+   "resolution": "Built: \"Injection sites\", \"Your recap\" and \"Estimated level\" in the menu, as the pages are called (owner, 2026-12-24)."
   },
   {
    "id": "GB-16",
@@ -2422,8 +2422,8 @@
     "weight-one": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 5 in the summary."
+   "status": "fixed",
+   "resolution": "Built: \"All\", and segments as wide as their words (owner, 2026-12-24)."
   },
   {
    "id": "GB-18",
@@ -2491,8 +2491,8 @@
     "insights-several": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 5 in the summary."
+   "status": "fixed",
+   "resolution": "Built: the bars are gone, and an open period ends \"to today\" (owner, 2026-12-24)."
   },
   {
    "id": "GB-21",
@@ -2555,8 +2555,8 @@
     "medications-several": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 7 in the summary."
+   "status": "fixed",
+   "resolution": "Built: Medications says \"Due since …\" for a late dose, as Home does (owner, 2026-12-24)."
   },
   {
    "id": "GB-24",
@@ -2589,8 +2589,8 @@
     "medication-edit": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 6 in the summary."
+   "status": "fixed",
+   "resolution": "Built: a medication from the catalogue shows Archive, or Delete while it has no dose, and its sheet says that the amount is changed in the schedule (owner, 2026-12-24)."
   },
   {
    "id": "GB-26",
@@ -2613,7 +2613,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "Built: units and limits stand beside their fields. Open: the unit in the label (question 7)."
+   "resolution": "Built as written (owner, 2026-12-24). The two labels of the medication form that have a sentence of their own, \"Half-life, in hours\" and \"Time to peak, in hours\", stay."
   },
   {
    "id": "GB-27",
@@ -2651,8 +2651,8 @@
     "weight-one": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 7 in the summary."
+   "status": "fixed",
+   "resolution": "Built: \"0.4 kg below your goal of 82 kg\" once the goal is passed (owner, 2026-12-24)."
   },
   {
    "id": "GB-29",
@@ -2669,8 +2669,8 @@
     "home-busy": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 7 in the summary."
+   "status": "fixed",
+   "resolution": "Built: from seven days on, ahead or behind, a due day has its date (owner, 2026-12-24)."
   },
   {
    "id": "GB-30",
@@ -2743,8 +2743,8 @@
     "erase-done": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 11 in the summary."
+   "status": "fixed",
+   "resolution": "Built as written (owner, 2026-12-24): both ways to erase end on /erased."
   },
   {
    "id": "GB-34",
@@ -2807,7 +2807,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "Built: Undo after water and after a removed name. Open: what Restore and Skip do not bring back (question 8)."
+   "resolution": "Built: Undo after water and after a removed name; Restore says that the schedule stays paused and links to it, and Skip says that it is final (owner, 2026-12-24)."
   },
   {
    "id": "GB-37",
@@ -2916,7 +2916,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "Built: one filled button. Open: the sentence that says what ntfy is (question 9)."
+   "resolution": "Built as written (owner, 2026-12-24)."
   },
   {
    "id": "GB-41",
@@ -2977,8 +2977,8 @@
     "level-several": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 10 in the summary."
+   "status": "fixed",
+   "resolution": "Built as written (owner, 2026-12-24)."
   },
   {
    "id": "GB-44",
@@ -3053,8 +3053,8 @@
     "level-side-effects": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 7 in the summary."
+   "status": "fixed",
+   "resolution": "Built: \"the same day as a dose of …\" (owner, 2026-12-24)."
   },
   {
    "id": "GB-47",
@@ -3577,8 +3577,8 @@
    "same_as": [
     "KIT-24"
    ],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 4 in the summary."
+   "status": "fixed",
+   "resolution": "Built: an administrator keeps Home (owner, 2026-12-24). Users as a tab, also decided, comes with the kit’s next version."
   },
   {
    "id": "GB-66",
@@ -3689,8 +3689,8 @@
     "dose-log-several": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 1 in the summary."
+   "status": "fixed",
+   "resolution": "Built as written (owner, 2026-12-24). The line comes from the newest 200 doses."
   },
   {
    "id": "GB-71",
@@ -3731,8 +3731,8 @@
     "level-several": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 10 in the summary."
+   "status": "fixed",
+   "resolution": "Built as written (owner, 2026-12-24)."
   },
   {
    "id": "GB-73",
@@ -3749,8 +3749,8 @@
     "notifications-ntfy": "all"
    },
    "same_as": [],
-   "status": "open",
-   "resolution": "Waits for the owner’s answer to question 9 in the summary."
+   "status": "fixed",
+   "resolution": "Built: a sentence under the buttons says to subscribe to the new topic, and the page’s buttons answer with a redirect, so a reload repeats nothing (owner, 2026-12-24)."
   },
   {
    "id": "GB-74",

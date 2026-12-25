@@ -14,9 +14,15 @@ Your devices    {label} · added {date}   [ Remove ]
 
 Which doses remind you is set on each medication's schedule.      [ Medications ]
 
-ntfy            Off  [ Turn on ]                              (only when the server has ntfy)
+ntfy            (only when the server has ntfy)
+                ntfy is a separate app that can show the same reminder. Anyone who has the topic can see it.
+                Off  [ Turn on ]
                 On: server {address} · topic {topic}  [ Copy ]  [ New topic ]  [ Turn off ]
+                After a new topic, subscribe to it in the ntfy app. The old one gets no more reminders.
 ```
+
+The two sentences: owner, 2026-12-24. Every button here answers with a redirect to the page, as the record forms do, so a
+reload repeats nothing.
 
 ## States
 - Server has no push configured: "Reminders by notification are not set up on this server. Due doses still

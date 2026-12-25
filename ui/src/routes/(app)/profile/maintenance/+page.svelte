@@ -48,7 +48,7 @@
 			The weight chart will show a band instead of the distance to your goal. Nothing about your medications or
 			reminders changes.
 		</p>
-		<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+		<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 			<Button type="submit" size="lg">{data.on ? 'Save' : 'Turn on'}</Button>
 			<FormCancel href="/profile" />
 		</div>
