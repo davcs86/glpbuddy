@@ -277,8 +277,12 @@ handler and caches nothing.
 
 ```yaml
 roles:
-  admin: [tenantkit_users:read, tenantkit_users:manage, record:erase_disabled, catalog:read]
-  member: [record:read, record:write, catalog:read]
+  admin:
+    description: Manages accounts, can erase a disabled person’s record, and sees nobody’s records
+    permissions: [tenantkit_users:read, tenantkit_users:manage, record:erase_disabled, catalog:read]
+  member:
+    description: Keeps their own record and sees nobody else’s
+    permissions: [record:read, record:write, catalog:read]
 scopes:
   record.read: [record:read, catalog:read]
   record.write: [record:read, record:write, catalog:read]
@@ -289,6 +293,9 @@ scopes:
 |---|---|---|
 | `admin` | the kit's user administration: create, disable and enable people, assign and revoke roles; erase a disabled person's record without reading it (5.5); read the medication catalogue | call any method on a record, unless the same account also holds `member`, and then only on its own record |
 | `member` | everything on their own record; their profile; export; erasure | see any other person or learn that one exists; user administration |
+
+The kit shows a role's description under its name, on the Roles page and where the role is given **(owner,
+2026-12-24)**.
 
 `catalog:read` opens the medication catalogue (7.1) and nothing else: reference data shipped in the binary, with
 nobody's data in it. The administrator holds it only because the kit's smoke test signs in as the administrator

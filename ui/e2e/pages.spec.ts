@@ -70,6 +70,19 @@ test('an administrator has Home and Users in the tab bar and in the side navigat
 	await expect(nav.getByRole('link', { name: 'Timeline' })).toHaveCount(0);
 });
 
+test('a role says what it allows, on Roles and where it is given', async ({ page }) => {
+	const says = {
+		admin: 'Manages accounts, can erase a disabled person’s record, and sees nobody’s records',
+		member: 'Keeps their own record and sees nobody else’s'
+	};
+	await signIn(page, person);
+	await page.goto('/admin/roles');
+	for (const line of Object.values(says)) await expect(page.getByText(line, { exact: true })).toBeVisible();
+	await page.goto('/admin/users/new');
+	for (const [role, line] of Object.entries(says))
+		await expect(page.getByRole('checkbox', { name: role, exact: true })).toHaveAccessibleDescription(line);
+});
+
 test('Home has two columns from 1280 px and one below, in the order of its page spec', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await addMedication(page, 'Mounjaro (tirzepatide, injection)');
