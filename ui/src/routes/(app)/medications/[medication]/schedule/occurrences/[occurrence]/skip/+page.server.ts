@@ -1,6 +1,7 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code } from '@connectrpc/connect';
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { GONE } from '../../../../../../../../lib/glp.js';
 import { codeOf, glp, noStore, profileOf } from '../../../../../../../../lib/server/glp.js';
 import { formatDay, medications, msOf } from '../../../../../../../../lib/server/records.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -13,7 +14,7 @@ async function pending(event: RequestEvent<{ medication: string; occurrence: str
 	try {
 		const res = await glp(event).listUpcoming({ medicationId: m.id, pageSize: 200 });
 		const o = res.occurrences.find((x) => x.id === event.params.occurrence);
-		if (!o) error(404, 'Not Found');
+		if (!o) error(404, GONE.dose);
 		return { due: formatDay(msOf(o.dueAt) ?? 0, zone) };
 	} catch (err) {
 		if (codeOf(err) === undefined) throw err;

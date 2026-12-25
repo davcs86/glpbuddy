@@ -1,6 +1,7 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code } from '@connectrpc/connect';
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { GONE } from '../../../../../lib/glp.js';
 import { codeOf, glp, noStore, profileOf } from '../../../../../lib/server/glp.js';
 import { formatDay, localFields, medications, msOf } from '../../../../../lib/server/records.js';
 import {
@@ -15,8 +16,8 @@ import type { Actions, PageServerLoad } from './$types';
 /** The active medication of the route, its schedule (null when none) and the person's zone. */
 async function scheduled(event: RequestEvent<{ medication: string }>) {
 	const { timeZone: zone } = await profileOf(event);
-	const m = (await medications(event, zone)).find((x) => x.id === event.params.medication && !x.archived);
-	if (!m) error(404, 'Not Found');
+	const m = (await medications(event, zone)).find((x) => x.id === event.params.medication);
+	if (!m || m.archived) error(404, m ? GONE.medication : 'Not Found');
 	try {
 		return { zone, m, schedule: (await glp(event).getSchedule({ medicationId: m.id })).schedule ?? null };
 	} catch (err) {

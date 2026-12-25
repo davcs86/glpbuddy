@@ -6,7 +6,7 @@
 	import { givenEarly } from '../early.js';
 	import { hasRecord } from '../glp.js';
 	import { manageNav, nav } from '../nav.js';
-	import { DELETED, sheetOpen } from '../saved.js';
+	import { goneBecause, sheetOpen } from '../saved.js';
 
 	// The kit's AppShell, with glpbuddy's record entries, but Home, shown only to someone who has a record (design
 	// spec 5.1), and the erase-a-record entry only to someone who manages people.
@@ -59,7 +59,8 @@
 	);
 
 	// A form page that does not open in its sheet is visited by the kit. For an entry that is gone the page stays instead.
-	const ENTRY = /^\/(doses|intake|medications|side-effects|weight)\/[^/]+$/;
+	const ENTRY =
+		/^\/(doses|intake|medications|side-effects|weight)\/[^/]+(\/question|\/schedule(\/occurrences\/[^/]+\/skip)?)?$/;
 	let visited = '';
 	beforeNavigate(({ type, shallow, from, to, cancel }) => {
 		const href = to?.url.href ?? '';
@@ -69,7 +70,7 @@
 		cancel();
 		void preloadData(href).then((result) => {
 			if (result.type === 'error' && result.status === 404) {
-				toast.failure(DELETED);
+				toast.failure(goneBecause(result.error));
 				loadAgain();
 				return;
 			}

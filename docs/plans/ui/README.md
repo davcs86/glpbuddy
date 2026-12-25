@@ -53,7 +53,7 @@ fixed words are copied, not reworded.
 | The range control | its segments are as wide as their words, at least 44 px, and no word breaks: on this the kit's COMPONENTS 7, equal widths, does not hold (owner, 2026-12-24) |
 | A row of a list that opens its edit form | ends with "›" (owner, 2026-12-23) |
 | A save refused after its form was closed | a toast, "Couldn't save. {reason}" (owner, 2026-12-23) |
-| An entry deleted on another device | on opening "This entry was deleted on another device.", on saving "This entry was deleted on another device, so it can't be saved."; the page stays and its list is read again (owner, 2026-12-24). Its address, visited, is the kit's 404 |
+| An entry deleted on another device | on opening "This entry was deleted on another device.", on saving "This entry was deleted on another device, so it can't be saved."; the page stays and its list is read again (owner, 2026-12-24). Its address, visited, is the kit's 404. A question, a scheduled dose, an archived medication and an own name are no deleted entry and have their own sentence, on their page's spec (review of 2026-12-25; the sentences wait for the owner) |
 | A form of a page itself whose save fails | the page and every value stay; the kit's sentence stands beside the button (audit, GB-02) |
 | A download that fails | in its card: the kit's "No connection…" or "Something went wrong on our side…" (audit, GB-02) |
 | A form that adds an entry, sent twice | one entry; with other values "This was already saved, with the values from before your change…" (audit, GB-01) |

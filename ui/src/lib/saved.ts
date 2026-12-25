@@ -12,6 +12,7 @@ import {
 	type SaveFailure,
 	type SavedOptions
 } from '@hom3lab/tenant-kit-ui';
+import { GONE } from './glp.js';
 
 // What glpbuddy's forms do beside the kit's savedAs and once.
 
@@ -21,10 +22,14 @@ export type Told = Pick<SaveFailure, 'title' | 'sentence' | 'offer'>;
 const TITLE = 'Couldn’t save.';
 
 /** What is said of an entry that is gone, on opening it and on deleting it; and on saving it. */
-export const DELETED = 'This entry was deleted on another device.';
+const DELETED = 'This entry was deleted on another device.';
 const DELETED_UNSAVED = 'This entry was deleted on another device, so it can’t be saved.';
 const deleted = (action: URL) => (/^\?\/(delete|remove)\b/.test(action.search) ? DELETED : DELETED_UNSAVED);
-const isGone = (result: ActionResult) => result.type === 'error' && result.status === 404;
+const isGone = (result: ActionResult): result is Extract<ActionResult, { type: 'error' }> =>
+	result.type === 'error' && result.status === 404;
+/** What is said of a 404: its own reason, or else that the entry was deleted. */
+export const goneBecause = (error: App.Error, sentence = DELETED) =>
+	Object.values(GONE).find((reason) => reason === error.message) ?? sentence;
 
 /** Whether a form page is open in a sheet over the page. */
 export const sheetOpen = () => (page.state as { drawer?: unknown } | undefined)?.drawer !== undefined;
@@ -65,8 +70,9 @@ export const saved = (options: string | SavedOptions): SubmitFunction =>
 		return async (answer) => {
 			if (!isGone(answer.result)) return after?.(answer);
 			const open = await here();
-			if (open) failedSave({ outcome: 'conflict', title: TITLE, sentence });
-			else toast.failure(sentence);
+			const why = goneBecause(answer.result.error, sentence);
+			if (open) failedSave({ outcome: 'conflict', title: TITLE, sentence: why });
+			else toast.failure(why);
 			if (inSheet || !open) loadAgain();
 		};
 	});
@@ -149,7 +155,7 @@ export const savedOnPage = ({ tell, message = '', undo, next, again = false }: O
 		return async ({ result, update }) => {
 			// The entry's row, and an alert in it, leave with the list.
 			if (isGone(result)) {
-				toast.failure(sentence);
+				toast.failure(goneBecause(result.error, sentence));
 				loadAgain();
 				return;
 			}

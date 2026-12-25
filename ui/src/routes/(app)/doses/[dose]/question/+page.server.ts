@@ -2,6 +2,7 @@ import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code } from '@connectrpc/connect';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { LateState } from '../../../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
+import { GONE } from '../../../../../lib/glp.js';
 import { codeOf, glp, noStore, profileOf } from '../../../../../lib/server/glp.js';
 import { formatDay, msOf } from '../../../../../lib/server/records.js';
 import { lateWords } from '../../../../../lib/server/schedules.js';
@@ -11,7 +12,7 @@ const weekday = (ms: number, zone: string) =>
 	new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long' }).format(ms);
 
 // The late-or-early question (the dose page spec), after Save or from Home; a dose with no pending question is the
-// kit's 404.
+// kit's 404, and Home says that the question is no longer open.
 export const load: PageServerLoad = async (event) => {
 	noStore(event);
 	const { timeZone: zone } = await profileOf(event);
@@ -22,7 +23,7 @@ export const load: PageServerLoad = async (event) => {
 		throw toHttpError(err);
 	}
 	const q = dose?.lateQuestion;
-	if (!dose || q?.state !== LateState.PENDING) error(404, 'Not Found');
+	if (!dose || q?.state !== LateState.PENDING) error(404, GONE.question);
 	return {
 		id: dose.id,
 		words: lateWords(dose),
@@ -42,8 +43,7 @@ export const actions: Actions = {
 		try {
 			await glp(event).answerLateDose({ doseId: event.params.dose, answer: state });
 		} catch (err) {
-			if (codeOf(err) === Code.FailedPrecondition)
-				return fail(409, { errors: { form: 'This question has lapsed, so your usual day stays.' } });
+			if (codeOf(err) === Code.FailedPrecondition) return fail(409, { errors: { form: GONE.question } });
 			throw toHttpError(err);
 		}
 		redirect(303, '/');

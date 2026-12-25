@@ -1,7 +1,7 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code, ConnectError } from '@connectrpc/connect';
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
-import { MAX_SIDE_EFFECT_NAME, MAX_SIDE_EFFECT_TYPES } from '../../../../lib/glp.js';
+import { GONE, MAX_SIDE_EFFECT_NAME, MAX_SIDE_EFFECT_TYPES } from '../../../../lib/glp.js';
 import { glp, profileOrRedirect } from '../../../../lib/server/glp.js';
 import { ownNames } from '../../../../lib/server/sideEffects.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -71,7 +71,7 @@ export const actions: Actions = {
 		if ('message' in read) return refuse('rename', id, typed, read.message);
 		return change(event, 'rename', id, typed, (types) => {
 			// Removed on another device.
-			if (!types.some((t) => t.id === id)) error(404, 'Not Found');
+			if (!types.some((t) => t.id === id)) error(404, GONE.name);
 			return types.map((t) => (t.id === id ? { id, name: read.name } : t));
 		});
 	},

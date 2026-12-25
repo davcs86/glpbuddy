@@ -71,3 +71,11 @@ export const MAX_WATER_CENTI_FLOZ = 33_814;
 
 /** The longest range a PDF covers, both ends included (the API's MaxPdfRangeDays). */
 export const MAX_PDF_RANGE_DAYS = 366;
+
+/** Why a page is not there though its entry was not deleted: the message of its 404, which the page before it says. */
+export const GONE = {
+	question: 'This question is no longer open.',
+	dose: 'This dose is no longer due.',
+	medication: 'This medication was archived on another device.',
+	name: 'This name was removed on another device, so it can’t be saved.'
+};

@@ -134,6 +134,29 @@ test('own names: add, rename, log, and a name with entries cannot be removed', a
 	await expect(page.getByText('You already have this name.')).toBeVisible();
 });
 
+test('own names: one removed on another device is called a name, and the list is read again', async ({
+	browser,
+	context,
+	page
+}) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/side-effects/names');
+	await addName(page, 'Brain fog');
+	const field = page.getByRole('textbox', { name: 'Name: Brain fog' });
+	await expect(field).toBeVisible();
+	const other = await context.newPage();
+	await hydrated(other, '/side-effects/names');
+	await other.getByRole('button', { name: 'Remove Brain fog' }).click();
+	await expect(other.getByText('Name removed').last()).toBeVisible();
+	await field.fill('Foggy');
+	await page.getByRole('button', { name: 'Rename Brain fog' }).click();
+	// The newest toast; the one before it may still be leaving.
+	await expect(page.locator('[data-sonner-toast]').first()).toHaveText(
+		/^\s*This name was removed on another device, so it can’t be saved\.\s*$/
+	);
+	await expect(field).toHaveCount(0);
+});
+
 test('own names: none yet is said, and an added name leaves the field ready for the next', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await hydrated(page, '/side-effects/names');

@@ -241,12 +241,107 @@ test('a dose settled on another device leaves only the sentence and Close, and H
 	await other.getByRole('button', { name: 'Continue' }).click();
 	await expect(other.getByText('Answer saved')).toBeVisible();
 	await question.getByRole('button', { name: 'Continue' }).click();
-	await expect(question.getByRole('alert')).toHaveText('This question has lapsed, so your usual day stays.');
+	await expect(question.getByRole('alert')).toHaveText('This question is no longer open.');
 	await expect(question.getByRole('radio')).toHaveCount(0);
 	await expect(question.getByRole('button', { name: 'Continue' })).toHaveCount(0);
 	await page.keyboard.press('Escape');
 	await expect(question).toBeHidden();
 	await expect(page.getByRole('link', { name: 'Answer' })).toHaveCount(0);
+});
+
+test('a question, a schedule or a skip that is gone keeps the page, which says what happened and is read again', async ({
+	browser,
+	context,
+	page
+}) => {
+	test.setTimeout(120_000);
+	await freshMember(browser, page);
+	const other = await context.newPage();
+	// The newest toast; the one before it may still be leaving.
+	const says = (sentence: string) =>
+		expect(page.locator('[data-sonner-toast]').first()).toHaveText(new RegExp(`^\\s*${sentence}\\.\\s*$`));
+	const answer = page.getByRole('link', { name: 'Answer' });
+	/** A late dose of medication asks its question, which stays on Home; its address. */
+	const asked = async (medication: string) => {
+		await weekly(page, medication, -2);
+		await hydrated(page, '/doses/new');
+		if (medication !== 'Ozempic') await page.getByRole('radio', { name: medication }).check();
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL(/\/question$/);
+		await hydrated(page, '/');
+		return (await answer.getAttribute('href')) ?? '';
+	};
+
+	// The question was answered: its dose is still there.
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	const answered = await asked('Ozempic');
+	await hydrated(other, answered);
+	await other.getByRole('radio', { name: /^Count from this dose/ }).check();
+	await other.getByRole('button', { name: 'Continue' }).click();
+	await expect(other).toHaveURL('/');
+	await answer.click();
+	await says('This question is no longer open');
+	await expect(page).toHaveURL('/');
+	await expect(answer).toHaveCount(0);
+
+	// The scheduled dose was skipped.
+	const due = nextDose(page).getByText(/^Due /);
+	const before = await due.innerText();
+	const skip = nextDose(page).getByRole('link', { name: 'Skip this dose Ozempic' });
+	const skipped = (await skip.getAttribute('href')) ?? '';
+	await hydrated(other, skipped);
+	await other.getByRole('button', { name: 'Skip this dose' }).click();
+	await expect(other).toHaveURL('/');
+	await skip.click();
+	await says('This dose is no longer due');
+	await expect(page).toHaveURL('/');
+	await expect(due).not.toHaveText(before);
+
+	// The question's dose was deleted, and then its medication, which had no other.
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	const deleted = await asked('Mounjaro');
+	await hydrated(other, deleted.replace('/question', ''));
+	await other.getByText('Delete this dose', { exact: true }).click();
+	await other.getByRole('button', { name: 'Yes, delete this dose' }).click();
+	await expect(other).toHaveURL('/timeline');
+	await answer.click();
+	await says('This entry was deleted on another device');
+	await expect(page).toHaveURL('/');
+	await expect(answer).toHaveCount(0);
+	await hydrated(page, '/medications');
+	const schedule = (name: string) => page.getByRole('link', { name: `Schedule ${name}` });
+	await hydrated(other, '/medications');
+	await other.getByRole('link', { name: 'Delete Mounjaro' }).click();
+	await other.getByRole('button', { name: 'Yes, delete this medication' }).click();
+	await expect(other.getByText('Medication deleted')).toBeVisible();
+	await schedule('Mounjaro').click();
+	await says('This entry was deleted on another device');
+	await expect(page).toHaveURL('/medications');
+	await expect(schedule('Mounjaro')).toHaveCount(0);
+
+	// An archived medication was not deleted either, on opening its schedule and on saving it.
+	const sheet = page.getByRole('dialog', { name: 'Schedule for Ozempic' });
+	const restore = (at: Page) => at.getByRole('button', { name: 'Restore Ozempic' });
+	const archive = async () => {
+		await hydrated(other, '/medications');
+		await other.getByRole('link', { name: 'Archive Ozempic' }).click();
+		await other.getByRole('dialog').getByRole('button', { name: 'Archive' }).click();
+		await expect(restore(other)).toBeVisible();
+	};
+	await archive();
+	await schedule('Ozempic').click();
+	await says('This medication was archived on another device');
+	await expect(page).toHaveURL('/medications');
+	await restore(page).click();
+	await schedule('Ozempic').click();
+	await expect(sheet).toBeVisible();
+	await archive();
+	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(sheet.getByText('This medication was archived on another device.')).toBeVisible();
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(restore(page)).toBeVisible();
+
+	for (const path of [answered, skipped, deleted]) expect((await page.goto(path))?.status(), path).toBe(404);
 });
 
 test('a skip refused after its sheet was closed is said, and Home catches up', async ({ browser, context, page }) => {
