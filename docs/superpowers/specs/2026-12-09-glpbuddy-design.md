@@ -800,7 +800,8 @@ design's reading **(call, see 19)**:
 A side effect is **attributed** to the most recent dose taken before it, of any medication, if that dose is
 no more than 7 days earlier; otherwise to none **(call)**. Attribution is computed on read (6.5). It feeds
 9.3 (by site) and the per-dose counts of 10.3. The pages say "after" and "within 7 days of", never "caused
-by".
+by". Where a page or the PDF says how long after the dose, it counts calendar days in the person's zone (6.1):
+"the same day as", "1 day after", "7 days after"; the window itself stays 7 times 24 hours.
 
 ### 10.3 Against the level
 

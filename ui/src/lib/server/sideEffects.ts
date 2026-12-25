@@ -31,7 +31,7 @@ export function sideEffectView(s: SideEffect, names: Map<string, string>, zone: 
 	const after =
 		at === undefined
 			? ''
-			: `${daysAfter(ms - at, localFields(at, zone).date === local.date)} a dose${medication ? ` of ${medication}` : ''}`;
+			: `${daysAfter(localFields(at, zone).date, local.date)} a dose${medication ? ` of ${medication}` : ''}`;
 	return {
 		id: s.id,
 		day: local.date,

@@ -174,6 +174,36 @@ func TestPdfSections(t *testing.T) {
 	wantFooters(t, pages)
 }
 
+// TestPdfCountsDaysAfterADose: the PDF says how long after a dose as the pages do, in calendar days of the person's
+// zone; Madrid's clocks go back on 25 October.
+func TestPdfCountsDaysAfterADose(t *testing.T) {
+	c := &clock{t: pdfNow}
+	e := newEnv(t, service.WithClock(c.now))
+	_, tk := e.signIn(t, "pat", "member")
+	if _, err := e.client.CreateProfile(context.Background(),
+		as(tk, &apiv1.CreateProfileRequest{Settings: settings("Europe/Madrid")})); err != nil {
+		t.Fatal(err)
+	}
+	med := addMed(t, e, tk, catalogMed("semaglutide-injection", "Ozempic"))
+	logDose(t, e, tk, doseAt(med.GetId(), utc("2026-10-20 21:30"), 250, apiv1.Site_SITE_THIGH_LEFT))
+	felt := map[string]string{
+		"2026-10-20 21:45": "20 Oct 2026 23:45 Nausea the same day as a dose of Ozempic",
+		"2026-10-20 22:30": "21 Oct 2026 00:30 Nausea 1 day after a dose of Ozempic",
+		"2026-10-22 07:00": "22 Oct 2026 09:00 Nausea 2 days after a dose of Ozempic",
+		"2026-10-22 21:15": "22 Oct 2026 23:15 Nausea 2 days after a dose of Ozempic",
+		"2026-10-27 21:00": "27 Oct 2026 22:00 Nausea 7 days after a dose of Ozempic",
+	}
+	for at := range felt {
+		logEffects(t, e, tk, effectAt(utc(at), apiv1.BuiltinEffect_BUILTIN_EFFECT_NAUSEA))
+	}
+	all := joined(pdfOf(t, e, tk, pdfReq("2026-10-19", "2026-11-02", false, apiv1.PdfSection_PDF_SECTION_SIDE_EFFECTS)))
+	for _, want := range felt {
+		if !strings.Contains(all, want) {
+			t.Errorf("the PDF lacks %q: %q", want, all)
+		}
+	}
+}
+
 func TestPdfNotesOnlyWhenAsked(t *testing.T) {
 	e, tk, _ := clinicianRecord(t)
 	all := joined(pdfOf(t, e, tk, pdfReq("2026-08-04", "2026-11-02", true)))

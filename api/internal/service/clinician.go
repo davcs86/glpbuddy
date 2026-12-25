@@ -407,13 +407,16 @@ func weightChart(days []weight.Day, byID map[string]store.Weight, doses []weight
 	return c
 }
 
-// daysAfter is "2 days after", "1 day after": whole days elapsed.
-func daysAfter(elapsed time.Duration) string {
-	n := int(elapsed / (24 * time.Hour))
-	if n == 1 {
+// daysAfter is how the pages say how long after a dose: calendar days in the person's zone.
+func daysAfter(dose, d schedule.Date) string {
+	switch n := int(dayIndex(dose, d)); n {
+	case 0:
+		return "the same day as"
+	case 1:
 		return "1 day after"
+	default:
+		return fmt.Sprintf("%d days after", n)
 	}
-	return fmt.Sprintf("%d days after", n)
 }
 
 // pdfSideEffects lists the side effects oldest first, then their counts by effect, most first.
@@ -443,11 +446,12 @@ func (s *Service) pdfSideEffects(ctx context.Context, d *pdf.Doc, r pdfRange, no
 	rows := make([][]string, 0, len(found))
 	for _, e := range found {
 		at := timeUnix(e.OccurredAt)
+		day := schedule.DateOf(at, r.loc)
 		since := ""
 		if e.Dose != nil {
-			since = daysAfter(at.Sub(timeUnix(e.Dose.TakenAt))) + " a dose of " + names[e.Dose.MedicationID]
+			since = daysAfter(schedule.DateOf(timeUnix(e.Dose.TakenAt), r.loc), day) + " a dose of " + names[e.Dose.MedicationID]
 		}
-		row := []string{words.Date(schedule.DateOf(at, r.loc)), clockOf(at, r.loc), effectWord(e.Effect, e.TypeName),
+		row := []string{words.Date(day), clockOf(at, r.loc), effectWord(e.Effect, e.TypeName),
 			words.Severity(e.Severity), since}
 		if notes {
 			row = append(row, flat(e.Note))

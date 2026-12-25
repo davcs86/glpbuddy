@@ -6,12 +6,12 @@ function madridDate(days: number) {
 	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 }
 
-/** Logs a dose of the only medication on its own page, days from today at 09:00. */
-async function doseOn(page: Page, amount: string, days: number) {
+/** Logs a dose of the only medication on its own page, days from today at 09:00 or the time given. */
+async function doseOn(page: Page, amount: string, days: number, time = '09:00') {
 	await hydrated(page, '/doses/new');
 	await page.getByLabel('Amount').fill(amount);
 	await page.getByLabel('Date').fill(madridDate(days));
-	await page.getByLabel('Time').fill('09:00');
+	await page.getByLabel('Time').fill(time);
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/timeline');
 }
@@ -75,6 +75,19 @@ test('on the day of the dose an entry says so; the next morning it is a day afte
 	await expect(entries(page).getByRole('link', { name: /Fatigue · 1 day after a dose of Ozempic$/ })).toBeVisible();
 	await page.goto('/level?effects=1');
 	await expect(page.getByText(/Nausea · the same day as a dose of Ozempic$/)).toBeVisible();
+});
+
+test('the days after a dose are days of the calendar, not periods of 24 hours', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await doseOn(page, '0.25', -4, '23:30');
+	await logOwn(page, ['Nausea'], { days: -3, time: '00:30' });
+	await logOwn(page, ['Fatigue'], { days: -2, time: '09:00' });
+	await logOwn(page, ['Headache'], { days: -2, time: '23:15' });
+	const said = [/Nausea · 1 day after a dose/, /Fatigue · 2 days after a dose/, /Headache · 2 days after a dose/];
+	for (const name of said) await expect(entries(page).getByRole('link', { name })).toBeVisible();
+	await page.goto('/level?effects=1');
+	for (const name of said) await expect(page.getByText(name)).toBeVisible();
 });
 
 test('an entry with no dose in the 7 days before has no dose part', async ({ browser, page }) => {

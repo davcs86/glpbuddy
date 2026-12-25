@@ -11,6 +11,7 @@ Range   Last 30 days | Last 3 months | All
 By effect     Nausea 6 · Fatigue 3 · Headache 1               (counts, most logged first)
 Entries       {when} Nausea · mild · 2 days after a dose of {medication}   ›
               ("the same day as a dose of {medication}" on the date of the dose; owner, 2026-12-24)
+              (the days are those of the calendar in the person's zone, on the pages and in the PDF; spec 10.2)
 [ See them on the estimated level ]
 ```
 

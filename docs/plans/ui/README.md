@@ -44,7 +44,7 @@ fixed words are copied, not reworded.
 | A dose of an injection or a pill | "dose" (never "shot" or "jab" in fixed copy) |
 | The model's output | "estimated level" |
 | A scheduled dose not yet taken | "due", then "due since" |
-| A side effect's link to a dose | "after", "within 7 days of" (never "caused by") |
+| A side effect's link to a dose | "after", "within 7 days of" (never "caused by"); the days after it are days of the calendar (spec 10.2) |
 | The person | "you" |
 | When an entry was, `{when}` | "09:37" today, "Yesterday 09:37", "22 Dec, 09:37" this year, "22 Dec 2025" before that; no dot after it (owner, 2026-12-24) |
 | A day, `{date}` | "22 Dec", "22 Dec 2025" of another year; as the heading of a list "Today", "Yesterday", "Tomorrow" (owner, 2026-12-24) |
