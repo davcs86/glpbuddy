@@ -48,8 +48,8 @@
 		if (!sheetOpen()) catchUp();
 	});
 
-	// SvelteKit would show the answer a sheet was opened with at its next opening too: it is dropped once the sheet is
-	// open, and nothing is loaded by that. The kit does this from 1.10.0 on.
+	// The kit's DrawerHost drops the answer SvelteKit keeps of a sheet's last opening (since 1.10.0), but not while a load
+	// of the page is owed. This covers that: dropped once the sheet is open, or the next opening would show it.
 	$effect(() => {
 		if (sheetOpen()) void invalidate(() => false, true);
 	});
