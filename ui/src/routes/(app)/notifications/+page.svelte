@@ -91,7 +91,7 @@
 			{:else if held !== undefined}
 				<form method="POST" action="?/on" class="flex flex-wrap items-center justify-between gap-3" use:enhance={turnOn}>
 					<p class="font-semibold">Off</p>
-					<Button type="submit" class="h-auto min-h-11 max-w-full whitespace-normal">Turn on reminders on this device</Button>
+					<Button type="submit">Turn on reminders on this device</Button>
 				</form>
 			{/if}
 			<SaveAlert told={toldAt('this')} refusal={trouble || form?.message} />

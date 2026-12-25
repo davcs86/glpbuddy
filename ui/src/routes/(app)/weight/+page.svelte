@@ -41,7 +41,6 @@
 								<Button
 									href="/profile/maintenance"
 									variant="outline"
-									class="h-auto min-h-11 max-w-full py-2 whitespace-normal"
 									data-drawer="Turn on maintenance">Set up maintenance</Button
 								>
 								<form method="POST" action={data.dismiss} use:enhance={savedOnPage({ tell: (t) => (told = t), again: true })}>

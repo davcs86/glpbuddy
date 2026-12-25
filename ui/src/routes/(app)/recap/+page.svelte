@@ -41,7 +41,7 @@
 		<Button
 			href="/recap/pdf"
 			data-sveltekit-reload
-			class="h-auto min-h-11 self-start py-2 whitespace-normal"
+			class="self-start"
 			onclick={save}>Download as a one-page PDF</Button
 		>
 	{:else}

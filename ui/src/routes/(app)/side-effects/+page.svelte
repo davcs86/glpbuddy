@@ -63,7 +63,7 @@
 					{/if}
 				</Card.Content>
 			</Card.Root>
-			<Button href={data.levelHref} variant="outline" class="h-auto min-h-11 py-2 whitespace-normal">See them on the estimated level</Button>
+			<Button href={data.levelHref} variant="outline">See them on the estimated level</Button>
 		</div>
 	{/if}
 	<p class="text-muted-foreground">{SIDE_EFFECTS_SENTENCE}</p>
