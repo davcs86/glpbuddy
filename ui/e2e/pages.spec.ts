@@ -152,6 +152,7 @@ test('at 200 % text on a phone of 360 px no field or button leaves its card, and
 		expect((await page.goto(path))?.status(), path).toBe(200);
 		await larger();
 		expect.soft(await page.evaluate(wide), path).toEqual([]);
+		expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path}: past the edge`).toBe(0);
 	}
 
 	await hydrated(page, '/doses/new');
