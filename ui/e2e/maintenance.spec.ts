@@ -117,19 +117,21 @@ test('saving the profile keeps maintenance', async ({ browser, page }) => {
 	const sheet = page.getByRole('dialog', { name: 'Turn on maintenance' });
 	await sheet.getByRole('button', { name: 'Turn on' }).click();
 	await expect(sheet).toBeHidden();
-	const text = `On since ${madridToday()}. Band 145 lb to 155 lb.`;
-	await expect(group(page).getByText(text)).toBeVisible();
+	// The day it was turned on, as each zone writes it: Mexico may still be in the year before.
+	const since = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format();
+	const text = (zone: string) => `On since ${dayLabel(since, Date.now(), zone)}. Band 145 lb to 155 lb.`;
+	await expect(group(page).getByText(text('Europe/Madrid'))).toBeVisible();
 
 	await page.goto('/profile');
 	await page.getByLabel('Time zone').selectOption('America/Mexico_City');
 	await save(page);
-	await expect(group(page).getByText(text)).toBeVisible();
+	await expect(group(page).getByText(text('America/Mexico_City'))).toBeVisible();
 
 	await page.getByRole('radio', { name: 'kg', exact: true }).check();
 	await save(page);
 	await page.getByRole('radio', { name: 'lb', exact: true }).check();
 	await save(page);
-	await expect(group(page).getByText(text)).toBeVisible();
+	await expect(group(page).getByText(text('America/Mexico_City'))).toBeVisible();
 	// The band is still typed in pounds: the sheet's kept values say so.
 	await hydrated(page, '/profile');
 	await group(page).getByRole('link', { name: 'Edit' }).click();
@@ -139,7 +141,7 @@ test('saving the profile keeps maintenance', async ({ browser, page }) => {
 	await expect(edit.locator('input[name="centre_kept_value"]')).toHaveValue('15000');
 	await expect(edit.locator('input[name="half_kept_value"]')).toHaveValue('500');
 	await page.goto('/profile');
-	await expect(group(page).getByText(text)).toBeVisible();
+	await expect(group(page).getByText(text('America/Mexico_City'))).toBeVisible();
 });
 
 test('refusals', async ({ browser, page }) => {
@@ -226,7 +228,7 @@ test('Home in maintenance', async ({ browser, page }) => {
 	await page.getByRole('button', { name: 'Turn off' }).click();
 	await expect(page).toHaveURL('/profile');
 	await page.goto('/');
-	await expect(row.getByText(/^81 kg · \d+ \w{3}$/)).toBeVisible();
+	await expect(row.getByText(`81 kg · ${dayLabel(madridDay(-1), Date.now(), 'Europe/Madrid')}`, { exact: true })).toBeVisible();
 	await expect(row.getByText('0 kg since you started · 0 kg in the last 30 days')).toBeVisible();
 	await expect(row.getByText('inside the band')).toHaveCount(0);
 });

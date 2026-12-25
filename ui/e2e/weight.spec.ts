@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dayLabel } from '../src/lib/dates';
 import { addMedication, createMember, freshMember, hydrated, madridDay, signInMember, welcome } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
@@ -314,7 +315,7 @@ test("Home's Weight row and the timeline's weight entries", async ({ browser, pa
 	const row = page.getByRole('heading', { level: 2, name: 'Weight' }).locator('xpath=../..');
 	await expect(row.getByText('No weight yet')).toBeVisible();
 	await addWeight(page, '80.4', -3);
-	await expect(row.getByText(/^80\.4 kg · \d+ \w{3}$/)).toBeVisible();
+	await expect(row.getByText(`80.4 kg · ${dayLabel(madridDay(-3), Date.now(), 'Europe/Madrid')}`, { exact: true })).toBeVisible();
 	await addWeight(page, '79.6', -1);
 	await expect(row.getByText('−0.8 kg since you started · −0.8 kg in the last 30 days')).toBeVisible();
 

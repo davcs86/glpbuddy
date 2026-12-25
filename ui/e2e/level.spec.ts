@@ -208,8 +208,7 @@ test('the dates under the chart are days in the person’s time zone, and "Plann
 }) => {
 	// The one of the two zones whose date is not that of UTC now.
 	const zone = new Date().getUTCHours() >= 11 ? 'Pacific/Kiritimati' : 'Pacific/Pago_Pago';
-	const day = (ms: number) =>
-		new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' }).format(ms);
+	const today = () => dayLabel(Date.now(), Date.now(), zone);
 	await signInMember(page, await createMember(browser));
 	await welcome(page, zone);
 	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
@@ -219,9 +218,9 @@ test('the dates under the chart are days in the person’s time zone, and "Plann
 	await expect(page).toHaveURL('/timeline');
 	await page.goto('/level?range=2w');
 	const ticks = page.getByRole('img', { name: /^Estimated level from/ }).locator('[data-tick]');
-	await expect(ticks.last()).toHaveText(day(Date.now()));
+	await expect(ticks.last()).toHaveText(today());
 	await page.goto('/');
-	await expect(page.getByRole('img', { name: 'Estimated level over the last interval', exact: true }).locator('[data-tick]').last()).toHaveText(day(Date.now()));
+	await expect(page.getByRole('img', { name: 'Estimated level over the last interval', exact: true }).locator('[data-tick]').last()).toHaveText(today());
 
 	await page.goto('/medications');
 	await page.getByRole('link', { name: 'Set a schedule Ozempic' }).click();
@@ -239,7 +238,7 @@ test('the dates under the chart are days in the person’s time zone, and "Plann
 	await expect(page.getByText('Chart data')).toBeVisible();
 	await page.getByText('Chart data').click();
 	const cells = page.getByRole('region', { name: 'Chart data' }).getByRole('cell');
-	await expect(cells.nth(2)).toHaveText(/^\d+ \w{3,4}$/);
+	await expect(cells.nth(2)).toHaveText(/^\d+ \w{3}( \d{4})?$/);
 });
 
 test('the ranges keep the page', async ({ browser, page }) => {

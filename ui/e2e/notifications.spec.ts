@@ -16,7 +16,7 @@ const IPHONE_UA =
 	'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const MAC_UA =
 	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15';
-const TODAY = dayLabel(Date.now(), Date.now(), 'Europe/Madrid');
+const today = () => dayLabel(Date.now(), Date.now(), 'Europe/Madrid');
 
 const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const turnOn = (page: Page) => page.getByRole('button', { name: 'Turn on reminders on this device' });
@@ -38,7 +38,7 @@ test('a member turns reminders on and off on this device', async ({ browser, con
 	await turnOn(page).click();
 	await expect(device.getByText('On · Chrome on Linux', { exact: true })).toBeVisible();
 	await expect(page.getByText('Reminders on for this device')).toBeVisible();
-	await expect(region(page, 'Your devices').getByText(`Chrome on Linux · added ${TODAY} · This device`, { exact: true })).toBeVisible();
+	await expect(region(page, 'Your devices').getByText(`Chrome on Linux · added ${today()} · This device`, { exact: true })).toBeVisible();
 	const key = await givenKey(page);
 	expect(Buffer.from(key ?? '', 'base64url')).toHaveLength(65);
 	expect(await heldKey(page)).toBe(key);

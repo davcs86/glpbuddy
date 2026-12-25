@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { clock } from '../src/lib/dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
@@ -87,12 +88,17 @@ test('a due day a week or more away, ahead or behind, has its date; Medications 
 		await page.goto('/');
 		return { home: await nextDose(page).getByText(/^Due /).innerText(), medications: onMedications };
 	};
+	/** How many times 24 hours that time in Madrid is away: a clock change makes it one more or less at some hours. */
+	const daysTo = (days: number, at: string) => {
+		const instants = ['+01:00', '+02:00'].map((offset) => Date.parse(`${madridDate(days)}T${at}${offset}`));
+		return Math.floor(((instants.find((ms) => clock(ms, 'Europe/Madrid') === at) ?? NaN) - Date.now()) / 86_400_000);
+	};
 	// Midnight a week from today is less than seven times 24 hours away, and has today's weekday.
 	const week = await due(7, { at: '00:00' });
-	expect(week.home).toMatch(new RegExp(`^Due ${spoken(7, true)} 00:00 · in 6 days`));
+	expect(week.home).toMatch(new RegExp(`^Due ${spoken(7, true)} 00:00 · in ${daysTo(7, '00:00')} days`));
 	expect(week.medications).toMatch(/^Next dose /);
 	const near = await due(6, { at: '23:59' });
-	expect(near.home).toMatch(new RegExp(`^Due ${spoken(6, false)} 23:59 · in 6 days`));
+	expect(near.home).toMatch(new RegExp(`^Due ${spoken(6, false)} 23:59 · in ${daysTo(6, '23:59')} days`));
 	const late = await due(-6, { every: '14', at: '00:00' });
 	expect(late.home).toBe(`Due since ${spoken(-6, false)} 00:00`);
 	expect(late.medications).toBe(late.home);

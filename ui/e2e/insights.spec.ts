@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dayLabel } from '../src/lib/dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
 	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(days));
 }
+
+/** That date as the page writes it. */
+const dateWords = (days: number) => dayLabel(madridDay(days), Date.now(), 'Europe/Madrid');
 
 /** Logs a dose of the only (or the named) medication, days from today at 09:00, at the site named (an injection). */
 async function doseOn(page: Page, amount: string, days: number, site?: string, medication?: string, asked = false) {
@@ -79,13 +83,13 @@ test('progress by dose and by site', async ({ browser, page }) => {
 	await expect(rows).toHaveCount(3);
 	await expect(dose.getByRole('columnheader', { name: 'Weight at start → end' })).toBeVisible();
 	await expect(rows.nth(1)).toContainText('0.25 mg');
-	await expect(rows.nth(1).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} – \d+ \w{3,4}$/);
+	await expect(rows.nth(1).getByRole('cell').nth(0)).toHaveText(`${dateWords(-63)} – ${dateWords(-36)}`);
 	await expect(rows.nth(1).getByRole('cell').nth(1)).toHaveText('4');
 	await expect(rows.nth(1).getByRole('cell').nth(2)).toHaveText('4');
 	await expect(rows.nth(1).getByRole('cell').nth(3)).toContainText('→');
 	await expect(rows.nth(1).getByRole('cell').nth(4)).toHaveText(/^[−+]?[\d.]+ kg$/);
 	await expect(rows.nth(2)).toContainText('0.5 mg');
-	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} to today$/);
+	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(`${dateWords(-35)} to today`);
 	await expect(rows.nth(2).getByRole('cell').nth(1)).toHaveText('4');
 	await expect(rows.nth(2).getByRole('cell').nth(3)).toContainText('→');
 	await expect(page.getByRole('main').locator('svg')).toHaveCount(0);
@@ -109,14 +113,16 @@ test('progress by dose and by site', async ({ browser, page }) => {
 		await expect(page.getByRole('table')).toHaveCount(0);
 		const periods = dose.getByRole('listitem');
 		await expect(periods).toHaveCount(2);
-		await expect(periods.nth(0).getByRole('heading', { level: 3 })).toHaveText(/^0\.25 mg \d+ \w{3,4} – \d+ \w{3,4}$/);
+		await expect(periods.nth(0).getByRole('heading', { level: 3 })).toHaveText(
+			`0.25 mg ${dateWords(-63)} – ${dateWords(-36)}`
+		);
 		await expect(periods.nth(0)).toContainText('4 doses in 4 weeks');
 		await expect(periods.nth(0)).toContainText('82 kg → 81 kg');
 		await expect(periods.nth(0)).toContainText(/−1 kg · −[\d.]+ kg per week/);
 		const used = sites.getByRole('listitem');
 		await expect(used).toHaveCount(2);
 		await expect(used.nth(1).getByRole('heading', { level: 3 })).toHaveText('Left thigh');
-		await expect(used.nth(1)).toContainText(/4 injections · last \d+ \w{3,4}/);
+		await expect(used.nth(1)).toContainText(`4 injections · last ${dateWords(-42)}`);
 		await expect(used.nth(1)).toContainText('Side effects within 7 days after: Nausea 1');
 		await expect(used.nth(0)).toContainText('Side effects within 7 days after: none logged');
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -206,8 +212,9 @@ test('weekly intake averages state targets and leave out a kind not logged', asy
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL('/intake');
 	await page.goto('/insights');
+	const sinceMonday = (new Date(madridDay(0)).getUTCDay() + 6) % 7;
 	await expect(block(page, 'Intake, weekly averages').getByRole('listitem')).toHaveText(
-		/^Week of \d+ \w{3,4}: protein 90 of 120 g$/
+		`Week of ${dateWords(-sinceMonday)}: protein 90 of 120 g`
 	);
 });
 
@@ -218,7 +225,7 @@ test('a custom range ending after today stops the last period at today', async (
 	await page.goto(`/insights?range=custom&from=${madridDate(-63)}&to=${madridDate(30)}`);
 	const rows = block(page, 'By dose').getByRole('row');
 	await expect(rows).toHaveCount(3);
-	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(/^\d+ \w{3,4} to today$/);
+	await expect(rows.nth(2).getByRole('cell').nth(0)).toHaveText(`${dateWords(-35)} to today`);
 	await expect(rows.nth(2).getByRole('cell').nth(2)).toHaveText('5.1');
 });
 
