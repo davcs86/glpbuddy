@@ -48,6 +48,7 @@ fixed words are copied, not reworded.
 | The person | "you" |
 | When an entry was, `{when}` | "09:37" today, "Yesterday 09:37", "22 Dec, 09:37" this year, "22 Dec 2025" before that; no dot after it (owner, 2026-12-24). A day of an earlier year that lies at most 30 days back keeps its clock: "31 Dec 2026, 09:37" (owner, 2026-12-25) |
 | A day, `{date}` | "22 Dec", "22 Dec 2025" of another year; as the heading of a list "Today", "Yesterday", "Tomorrow" (owner, 2026-12-24) |
+| The zone of a page’s times | they are in the person’s; where the browser is in another, one line under them, and under the date and time of a form, says "Times are in {zone}"; without JavaScript it always does. Where a page shows days alone there is none; the schedule form names the zone beside its time (kit DESIGN 9, rule 9) |
 | A day on which a dose is due | with its weekday: "Tuesday" up to six days away, else "Saturday 2 January" (owner, 2026-12-24); on Medications "Next dose {date}" |
 | The longest range | "All", also where it begins at the start (owner, 2026-12-24) |
 | The range control | its segments are as wide as their words, at least 44 px, and no word breaks: on this the kit's COMPONENTS 7, equal widths, does not hold (owner, 2026-12-24) |

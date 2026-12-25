@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Field, Fieldset, Input } from '@hom3lab/tenant-kit-ui';
 	import type { When } from '../dates.js';
+	import ZoneLine from './ZoneLine.svelte';
 
 	// When an entry was: its date and time, and one message for both, at the date.
 	let { id, when, error }: { id: string; when: When; error?: string } = $props();
@@ -21,4 +22,5 @@
 			{/snippet}
 		</Field>
 	</div>
+	<ZoneLine zone={when.zone} class="mt-1.5" />
 </Fieldset>

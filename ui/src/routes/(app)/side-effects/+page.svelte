@@ -2,6 +2,7 @@
 	import { Button, Card, cn, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
+	import ZoneLine from '../../../lib/components/ZoneLine.svelte';
 	import { SIDE_EFFECTS_SENTENCE } from '../../../lib/sideEffects.js';
 	import { appName } from '../../../lib/app.js';
 
@@ -58,6 +59,7 @@
 							<EntryRow href="/side-effects/{s.id}" title="Edit side effect" time={s.when} text={s.text} />
 						{/each}
 					</EntryList>
+					{#if data.entries.length > 0}<ZoneLine zone={data.zone} />{/if}
 					{#if data.older}
 						<Button href={data.older} variant="ghost">Older</Button>
 					{/if}

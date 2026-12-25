@@ -7,6 +7,7 @@
 	import NumberedLine from '../../lib/components/NumberedLine.svelte';
 	import ProfileFields from '../../lib/components/ProfileFields.svelte';
 	import SaveAlert from '../../lib/components/SaveAlert.svelte';
+	import ZoneLine from '../../lib/components/ZoneLine.svelte';
 	import { QUESTION_TITLE, savedOnPage, type Told } from '../../lib/saved.js';
 	import { OPERATOR_SENTENCE } from '../../lib/glp.js';
 	import { appName } from '../../lib/app.js';
@@ -258,5 +259,6 @@
 				</Card.Root>
 			{/if}
 		</div>
+		{#if data.latest.length > 0 || data.nextDoses.some((n) => n.next)}<ZoneLine zone={data.zone} />{/if}
 	{/if}
 </div>

@@ -437,8 +437,9 @@ The reminder worker also skips a person whose `users` row is disabled, read at e
   keep the stored instant.
 - The pages write an instant in one form, in the person's zone: "09:37" today, "Yesterday 09:37", "22 Dec, 09:37"
   this year, "22 Dec 2025" before that; a due day keeps its weekday (7.4) **(owner, 2026-12-24)**. A day of an
-  earlier year that lies at most 30 days back keeps its clock, "31 Dec 2026, 09:37" **(owner, 2026-12-25)**. The
-  PDFs write every date whole.
+  earlier year that lies at most 30 days back keeps its clock, "31 Dec 2026, 09:37" **(owner, 2026-12-25)**. Where
+  the browser is in another zone, or without JavaScript, one line names the person's, "Times are in Europe/Madrid"
+  **(kit)**. The PDFs write every date whole.
 - The `profiles` row is created on a welcome page, `/welcome`, that every record page redirects to while the
   row is missing. It asks for the time zone (prefilled from the browser, else a list) and the three units, and
   shows once the sentences of 18, residual 4, on who can see what **(call)**.

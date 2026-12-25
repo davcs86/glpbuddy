@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember, hydrated } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay, signInMember } from './glp-setup';
 
 // A date and a time mean what they did in the zone their form was drawn in, whatever the profile says when it is saved:
 // "Past entries do not move." The stored instants are read from the export.
@@ -164,6 +164,46 @@ test('"in the future" is asked of the time in the zone the form was drawn in', a
 	await save(page);
 	await expect(page.getByText('The time can’t be in the future.').first()).toBeVisible();
 	expect(await instants(page, 'weights')).toEqual([at]);
+});
+
+test('one line names the zone of a page’s times where the browser is in another, or cannot say in which it is', async ({
+	browser,
+	page
+}) => {
+	test.setTimeout(180_000);
+	const who = await freshMember(browser, page);
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '5 mg');
+	// A dose due since yesterday, which Medications writes with its time.
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Set a schedule Mounjaro' }).click();
+	await page.getByLabel('Starting').fill(new Date(madridDay(-1)).toISOString().slice(0, 10));
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText(/^Due since/)).toBeVisible();
+	const add = async (path: string, fill: () => Promise<void>) => {
+		await hydrated(page, path);
+		await fill();
+		await save(page);
+		await expect(page).not.toHaveURL(new RegExp('/new'));
+	};
+	await add('/weight/new', () => page.getByLabel('Weight (kg)').fill('80'));
+	await add('/side-effects/new', () => page.getByRole('checkbox', { name: 'Nausea' }).check());
+	await add('/intake/new?kind=protein', () => page.getByLabel('Amount (g)').fill('30'));
+
+	const forms = ['/doses/new', '/weight/new', '/side-effects/new', '/intake/new?kind=protein'];
+	const times = ['/', '/timeline', '/medications', '/weight', '/side-effects', '/intake', ...forms];
+	const daysAlone = ['/level', '/insights', '/sites', '/notifications', '/profile'];
+	for (const [timezoneId, javaScriptEnabled, lines] of [['Europe/Madrid', true, 0], ['America/New_York', true, 1], ['Europe/Madrid', false, 1]] as const) {
+		const context = await browser.newContext({ timezoneId, javaScriptEnabled });
+		const reader = await context.newPage();
+		await signInMember(reader, who);
+		await expect(reader.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+		for (const path of [...times, ...daysAlone]) {
+			await hydrated(reader, path);
+			const expected = times.includes(path) ? lines : 0;
+			await expect.soft(reader.getByText('Times are in Europe/Madrid', { exact: true }), `${path}, ${timezoneId}, JavaScript: ${javaScriptEnabled}`).toHaveCount(expected);
+		}
+		await context.close();
+	}
 });
 
 test.describe('without JavaScript', () => {

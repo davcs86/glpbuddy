@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Button, Card, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import SaveAlert from '../../../lib/components/SaveAlert.svelte';
+	import ZoneLine from '../../../lib/components/ZoneLine.svelte';
 	import { savedOnPage, type Told } from '../../../lib/saved.js';
 	import { appName } from '../../../lib/app.js';
 
@@ -69,6 +70,7 @@
 				{/each}
 			</Card.Content>
 		</Card.Root>
+		{#if data.active.some((m) => m.schedule?.next?.late)}<ZoneLine zone={data.zone} />{/if}
 	{/if}
 	{#if data.archived.length > 0}
 		<section class="flex flex-col gap-2" aria-labelledby="archived">

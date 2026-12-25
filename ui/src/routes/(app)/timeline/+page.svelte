@@ -3,6 +3,7 @@
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import FilterForm from '../../../lib/components/FilterForm.svelte';
+	import ZoneLine from '../../../lib/components/ZoneLine.svelte';
 	import { appName } from '../../../lib/app.js';
 
 	let { data } = $props();
@@ -155,6 +156,7 @@
 						{/if}
 					</section>
 				{/each}
+				{#if data.days.length > 0}<ZoneLine zone={data.zone} />{/if}
 				{#if data.older}
 					<Button href={data.older} variant="ghost">Older</Button>
 				{/if}

@@ -6,6 +6,7 @@
 	import FilterForm from '../../../lib/components/FilterForm.svelte';
 	import SaveAlert from '../../../lib/components/SaveAlert.svelte';
 	import WeightChart from '../../../lib/components/WeightChart.svelte';
+	import ZoneLine from '../../../lib/components/ZoneLine.svelte';
 	import { savedOnPage, type Told } from '../../../lib/saved.js';
 	import { appName } from '../../../lib/app.js';
 
@@ -150,6 +151,7 @@
 								<EntryRow href="/weight/{w.id}" title="Edit weight" time={w.when} text={w.value} />
 							{/each}
 						</EntryList>
+						{#if data.entries.length > 0}<ZoneLine zone={data.zone} />{/if}
 						{#if data.older}
 							<Button href={data.older} variant="ghost">Older</Button>
 						{/if}

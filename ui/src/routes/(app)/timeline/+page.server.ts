@@ -96,6 +96,7 @@ export const load: PageServerLoad = async (event) => {
 		}
 		if (res.nextPageToken) older.set('page', res.nextPageToken);
 		return {
+			zone,
 			range,
 			from: fromDate,
 			to: toDate || today,
