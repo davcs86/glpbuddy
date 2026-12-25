@@ -8,10 +8,10 @@ import { addMedication, freshMember } from './glp-setup';
 const AS_WRITTEN = 'A reminder says "Dose due" and nothing more.';
 
 const SRC = join(import.meta.dirname, '../src');
-const STRAIGHT = /[A-Za-z]'[A-Za-z]|[a-z] "[A-Z][a-z]+ [a-z]+"/;
+const STRAIGHT = /[A-Za-z}]'[A-Za-z]|[a-z] "[A-Z][a-z]+ [a-z]+"/;
 
 test('no sentence in the source has a straight apostrophe or quotation mark', () => {
-	const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|svelte)$/.test(f));
+	const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|svelte|html)$/.test(f));
 	const found = files.flatMap((file) => {
 		const text = readFileSync(join(SRC, file), 'utf8');
 		// The kit words its own files.

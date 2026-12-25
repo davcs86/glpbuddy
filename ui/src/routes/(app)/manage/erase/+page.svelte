@@ -22,7 +22,7 @@
 			{#each data.people as p (p.id)}
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<span class="font-mono">{p.username}</span>
-					<Button href="/manage/erase/{p.id}" variant="secondary" aria-label="Erase {p.username}'s record">
+					<Button href="/manage/erase/{p.id}" variant="secondary" aria-label="Erase {p.username}’s record">
 						Erase…
 					</Button>
 				</div>
