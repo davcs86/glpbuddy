@@ -94,8 +94,10 @@
 	});
 
 	const own = new Set(nav.map((e) => e.href).filter((href) => href !== '/'));
+	// Someone without a record who manages people has Users as a tab beside Home (design spec 5.1).
+	const asTab = (e: NavEntry) => (e.href === '/admin/users' && !hasRecord(user.roles) ? { ...e, primary: true } : e);
 	const shown = $derived([
-		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && !welcome)),
+		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && !welcome)).map(asTab),
 		...(user.roles.includes('admin') ? manageNav : [])
 	]);
 </script>

@@ -50,16 +50,23 @@ test('the menu stands in its order, each entry with its icon and the name of its
 	await expect(nav.getByRole('link', { name: 'Home', exact: true }).locator('svg')).toBeVisible();
 });
 
-test('an administrator has Home in the tab bar and in the side navigation', async ({ page }) => {
+test('an administrator has Home and Users in the tab bar and in the side navigation', async ({ page }) => {
 	await signIn(page, person);
 	const nav = page.getByRole('navigation', { name: 'Primary' });
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/manage/erase');
-	await expect(nav.filter({ visible: true }).locator('a, button').filter({ visible: true })).toHaveText(['Home', 'More']);
+	await expect(nav.filter({ visible: true }).locator('a, button').filter({ visible: true })).toHaveText([
+		'Home',
+		'Users',
+		'More'
+	]);
+	await nav.getByRole('link', { name: 'Users', exact: true }).click();
+	await expect(page).toHaveURL('/admin/users');
 	await nav.getByRole('link', { name: 'Home', exact: true }).click();
 	await expect(page).toHaveURL('/');
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+	await expect(nav.getByRole('link', { name: 'Users', exact: true })).toBeVisible();
 	await expect(nav.getByRole('link', { name: 'Timeline' })).toHaveCount(0);
 });
 
