@@ -6,13 +6,13 @@ import { addMedication, createMember, freshMember, hydrated, madridDay, signInMe
 // held back until the test lets it go.
 
 /** Holds the answers to method requests of path until the returned function lets them go. */
-async function hold(page: Page, path: string | RegExp, method = 'POST') {
+async function hold(page: Page, path: string | RegExp | ((url: URL) => boolean), method = 'POST') {
 	let release = () => {};
 	const free = new Promise<void>((resolve) => (release = resolve));
 	let sent = () => {};
 	const asked = new Promise<void>((resolve) => (sent = resolve));
 	await page.route(
-		(url) => (typeof path === 'string' ? url.pathname === path : path.test(url.pathname)),
+		typeof path === 'function' ? path : (url) => (typeof path === 'string' ? url.pathname === path : path.test(url.pathname)),
 		async (route) => {
 			if (route.request().method() !== method) return route.fallback();
 			const response = await route.fetch();
@@ -327,6 +327,39 @@ test('a sheet opened while the page under it is loaded again leaves nothing out 
 	await expect(page.getByText('Water added')).toBeVisible();
 	await intake.getByRole('button', { name: 'Cancel' }).click();
 	await expect(page.getByText('Water 250 ml', { exact: true }).first()).toBeVisible();
+});
+
+test('Log dose opened again at once knows the dose just logged, while the page under it still waits for its data', async ({
+	browser,
+	page
+}) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/');
+	const link = page.getByRole('link', { name: 'Log dose Ozempic' });
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	const save = () => sheet.getByRole('button', { name: 'Save' }).click();
+	await link.click();
+	await sheet.getByLabel('Date').fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(-1)));
+	// The second sheet stops SvelteKit's own load of the page, which so stays owed.
+	const load = await hold(
+		page,
+		(url) => url.pathname === '/__data.json' && url.searchParams.has('x-sveltekit-invalidated'),
+		'GET'
+	);
+	await save();
+	await load.asked;
+	await expect(sheet).toBeHidden();
+	await link.click();
+	await expect(sheet.getByText(/^Last dose yesterday/)).toBeVisible();
+	load.release();
+	const data = await hold(page, '/__data.json', 'GET');
+	await save();
+	await data.asked;
+	await expect(sheet).toBeHidden();
+	await link.click();
+	await expect(sheet.getByText(/^Last dose today/)).toBeVisible();
+	data.release();
 });
 
 test('a late answer leaves a sheet opened meanwhile as it is, its refusal and its fields', async ({ browser, page }) => {

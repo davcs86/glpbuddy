@@ -10,8 +10,7 @@
 <Fieldset legend="When">
 	<input type="hidden" name="when_zone" value={when.zone} />
 	<input type="hidden" name="when_at" value={when.at} />
-	<!-- min-w-0: at 200 % text the browser's own date field is wider than a phone, and the fieldset grew with it. -->
-	<div class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
+	<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 		<Field {id} label="Date" {error}>
 			{#snippet children(control)}
 				<Input {...control} type="date" name="date" value={when.date} />

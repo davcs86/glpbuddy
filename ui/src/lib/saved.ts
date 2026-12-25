@@ -4,6 +4,7 @@ import {
 	failedSave,
 	loadAgain,
 	once,
+	openDrawer,
 	postAction,
 	saveFailure,
 	savedAs,
@@ -82,16 +83,6 @@ export const QUESTION_TITLE = 'A question about a dose';
 
 const QUESTION = /^\/doses\/[^/]+\/question$/;
 
-/** Opens a form page in its sheet, as a click on a link to it does: the app's DrawerHost listens for one. */
-function openSheet(href: string, title: string) {
-	const link = document.createElement('a');
-	link.href = href;
-	link.dataset.drawer = title;
-	document.body.append(link);
-	link.click();
-	link.remove();
-}
-
 /** saved('Dose logged'); in a sheet, a dose that asks the late-or-early question opens it next, over the same page,
  * unless its person has gone on: it stays on Home. */
 export const doseLogged = (): SubmitFunction =>
@@ -103,7 +94,7 @@ export const doseLogged = (): SubmitFunction =>
 			const { result } = answer;
 			const asks = inSheet && result.type === 'redirect' && QUESTION.test(result.location) && (await here());
 			await after?.(answer);
-			if (asks) openSheet(result.location, QUESTION_TITLE);
+			if (asks) void openDrawer(result.location, QUESTION_TITLE);
 		};
 	});
 
@@ -167,7 +158,7 @@ export const savedOnPage = ({ tell, message = '', undo, next, again = false }: O
 			const back = isSaved ? undo?.(data) : undefined;
 			const to = isSaved ? next?.(data) : undefined;
 			if (back) toastUndo(text, back);
-			else if (to) toast(text, { action: { label: to.label, onClick: () => openSheet(to.href, to.title) } });
+			else if (to) toast(text, { action: { label: to.label, onClick: () => void openDrawer(to.href, to.title) } });
 			else if (isSaved && text) toast(text);
 			if (!(await here())) {
 				// once's update says what did not work, and loads the page they are on now.
