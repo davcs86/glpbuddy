@@ -2,8 +2,8 @@
 
 glpbuddy designs none of these and changes none of them; they come with `tenantkit new`. This file records
 only what glpbuddy needs to be true of them. Each line was checked against kit v1.4.1's source and generated
-tree on 2026-12-16 (spec, preamble), against v1.7.0 on 2026-12-24, and against v1.9.0 on 2026-12-25; a kit
-upgrade re-checks it.
+tree on 2026-12-16 (spec, preamble), against v1.7.0 on 2026-12-24, and against v1.9.0 and v1.10.0 on 2026-12-25;
+a kit upgrade re-checks it.
 
 | Kit page | What glpbuddy relies on |
 |---|---|
