@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { beforeNavigate, goto, preloadData } from '$app/navigation';
+	import { beforeNavigate, goto, invalidate, preloadData } from '$app/navigation';
 	import { page } from '$app/state';
 	import { AppShell, DrawerHost, drawerRoutes, loadAgain, toast, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
 	import { givenEarly } from '../early.js';
@@ -46,6 +46,12 @@
 	}
 	$effect(() => {
 		if (!sheetOpen()) catchUp();
+	});
+
+	// SvelteKit would show the answer a sheet was opened with at its next opening too: it is dropped once the sheet is
+	// open, and nothing is loaded by that. The kit does this from 1.10.0 on.
+	$effect(() => {
+		if (sheetOpen()) void invalidate(() => false, true);
 	});
 
 	// The record forms, which every page of the record opens in a sheet over itself; the shell's own host has the kit's.
