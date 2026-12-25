@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { Button, Card } from '@hom3lab/tenant-kit-ui';
 	import { appName } from '../../lib/app.js';
+
+	let { data } = $props();
 </script>
 
 <svelte:head><title>Everything was erased · {appName}</title></svelte:head>
@@ -14,7 +16,10 @@
 				Everything you recorded was erased. Your account is still there; signing in again starts an empty record.
 			</Card.Description>
 		</Card.Header>
-		<Card.Content>
+		<Card.Content class="flex flex-col gap-3.5">
+			{#if data.devices}
+				<p>Your other devices may still be signed in.</p>
+			{/if}
 			<Button href="/login" size="xl" class="w-full">Sign in</Button>
 		</Card.Content>
 	</Card.Root>

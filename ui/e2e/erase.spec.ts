@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { atProvider, openUserRow, person, roleGroup, signIn, ssoSigner, ssoSignIn } from './env';
-import { createMember, signInMember, welcome } from './glp-setup';
+import { addMedication, createMember, freshMember, signInMember, welcome } from './glp-setup';
 
 const ERASED =
 	'Everything you recorded was erased. Your account is still there; signing in again starts an empty record.';
@@ -26,6 +26,27 @@ test('erasing needs the username typed, then signs out; the next sign-in starts 
 	await expect(page).toHaveURL('/login');
 	await signInMember(page, who);
 	await expect(page.getByRole('heading', { level: 1, name: 'Welcome to glpbuddy' })).toBeVisible();
+});
+
+test('the page of an erased record leads a person who is signed in to Home', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	for (const path of ['/erased', '/erased?devices=1']) {
+		await page.goto(path);
+		await expect(page).toHaveURL('/');
+		await expect(page.getByText('Ozempic').first()).toBeVisible();
+	}
+});
+
+test('the page of an erased record says it when the other devices could not be signed out', async ({ page }) => {
+	const devices = page.getByText('Your other devices may still be signed in.', { exact: true });
+	await page.goto('/erased');
+	await expect(page.getByText(ERASED, { exact: true })).toBeVisible();
+	await expect(devices).toHaveCount(0);
+	await page.goto('/erased?devices=1');
+	await expect(page.getByText(ERASED, { exact: true })).toBeVisible();
+	await expect(devices).toBeVisible();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('erasing after a fresh single sign-on ends on the same page', async ({ page }) => {

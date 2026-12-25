@@ -27,8 +27,7 @@ export const actions: Actions = {
 			if (codeOf(err) === Code.FailedPrecondition) return { typed, needSso: true };
 			throw toHttpError(err);
 		}
-		await signOutEverywhere(event);
-		redirect(303, '/erased');
+		redirect(303, await signOutEverywhere(event));
 	},
 	sso: async (event) => {
 		const oidc = server().oidc;
