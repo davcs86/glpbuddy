@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { beforeNavigate, goto, preloadData } from '$app/navigation';
+	import { beforeNavigate, goto, invalidate, preloadData } from '$app/navigation';
 	import { page } from '$app/state';
 	import { AppShell, DrawerHost, drawerRoutes, loadAgain, toast, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
 	import { givenEarly } from '../early.js';
@@ -48,6 +48,12 @@
 		if (!sheetOpen()) catchUp();
 	});
 
+	// SvelteKit would show the answer a sheet was opened with at its next opening too: it is dropped once the sheet is
+	// open, and nothing is loaded by that. The kit does this from 1.10.0 on.
+	$effect(() => {
+		if (sheetOpen()) void invalidate(() => false, true);
+	});
+
 	// The record forms, which every page of the record opens in a sheet over itself; the shell's own host has the kit's.
 	const forms = drawerRoutes(
 		import.meta.glob([
@@ -88,8 +94,10 @@
 	});
 
 	const own = new Set(nav.map((e) => e.href).filter((href) => href !== '/'));
+	// Someone without a record who manages people has Users as a tab beside Home (design spec 5.1).
+	const asTab = (e: NavEntry) => (e.href === '/admin/users' && !hasRecord(user.roles) ? { ...e, primary: true } : e);
 	const shown = $derived([
-		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && !welcome)),
+		...entries.filter((e) => !own.has(e.href) || (hasRecord(user.roles) && !welcome)).map(asTab),
 		...(user.roles.includes('admin') ? manageNav : [])
 	]);
 </script>

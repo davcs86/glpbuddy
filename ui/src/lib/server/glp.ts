@@ -12,7 +12,7 @@ import {
 	type ProfileSettings,
 	type ProfileSettingsSchema
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { dayLabel } from '../dates.js';
+import { dayLabel } from '@hom3lab/tenant-kit-ui';
 import { MAX_DISPLAY_NAME } from '../glp.js';
 import { waterUnitName } from '../intake.js';
 import {

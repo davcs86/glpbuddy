@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { dayLabel } from '../src/lib/dates';
-import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
+import { dayLabel } from './kit-dates';
+import { addMedication, brokenWords, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
@@ -90,6 +90,24 @@ test('no weight', async ({ browser, page }) => {
 	await page.goto('/recap');
 	await expect(row(page, 'Weight')).toHaveText('No weight yet');
 	await expect(row(page, 'Side effects')).toHaveText('None logged');
+});
+
+test('a value stands beside its label, and under it where its words would break', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await doseOn(page, '0.25', -1);
+	await weightOn(page, '80.5', -1);
+	await effectOn(page, 'Constipation', -1);
+	await page.goto('/recap');
+	const facts = page.getByRole('main').locator('dl');
+	const value = async () => {
+		const [label, beside] = [await facts.locator('dt').first().boundingBox(), await facts.locator('dd').first().boundingBox()];
+		return beside!.x > label!.x ? 'beside' : beside!.y >= label!.y + label!.height ? 'under' : 'over';
+	};
+	for (const [width, size, stands] of [[320, 100, 'beside'], [390, 100, 'beside'], [1280, 100, 'beside'], [360, 200, 'under']] as const) {
+		expect.soft(await brokenWords(page, facts, width, size), `${width} px, ${size} %`).toEqual([]);
+		expect.soft(await value(), `${width} px, ${size} %`).toBe(stands);
+	}
 });
 
 test('maintenance on', async ({ browser, page }) => {

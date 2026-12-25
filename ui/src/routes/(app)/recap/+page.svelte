@@ -25,15 +25,18 @@
 	{#if data.enough}
 		<p>{data.since}</p>
 		<Card.Root>
-			<Card.Content>
-				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3">
+			<Card.Content class="@container">
+				<!-- Where the width is small for the text (360 px with 200 %), the label stands over its value. -->
+				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 @max-[15rem]:grid-cols-1">
 					{#each data.rows as row (row.label)}
-						<dt class="text-muted-foreground">{row.label}</dt>
-						<dd class="flex min-w-0 flex-col gap-1 wrap-anywhere">
-							{#each row.lines as line, i (i)}
-								<span>{line}</span>
-							{/each}
-						</dd>
+						<div class="col-span-full grid grid-cols-subgrid">
+							<dt class="text-muted-foreground">{row.label}</dt>
+							<dd class="flex min-w-0 flex-col gap-1 wrap-anywhere">
+								{#each row.lines as line, i (i)}
+									<span>{line}</span>
+								{/each}
+							</dd>
+						</div>
 					{/each}
 				</dl>
 			</Card.Content>
@@ -41,7 +44,7 @@
 		<Button
 			href="/recap/pdf"
 			data-sveltekit-reload
-			class="h-auto min-h-11 self-start py-2 whitespace-normal"
+			class="self-start"
 			onclick={save}>Download as a one-page PDF</Button
 		>
 	{:else}

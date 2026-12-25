@@ -2539,7 +2539,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "Built. At 200 % text the time stands above what was logged."
+   "resolution": "Built. At 200 % text, and on a phone of 320 px, the time stands above what was logged."
   },
   {
    "id": "GB-23",
@@ -3074,7 +3074,7 @@
    },
    "same_as": [],
    "status": "fixed",
-   "resolution": "Built in the app’s pages. No word of a fixed sentence changes. \"Dose due\" keeps the straight quotation marks of its page spec, and the text of the PDF is unchanged."
+   "resolution": "Built, and tenant kit v1.9.0 does the same in its own sentences. No word of a fixed sentence changes. \"Dose due\" keeps the straight quotation marks of its page spec, and the text of the PDF is unchanged."
   },
   {
    "id": "GB-48",
@@ -3578,7 +3578,7 @@
     "KIT-24"
    ],
    "status": "fixed",
-   "resolution": "Built: an administrator keeps Home (owner, 2026-12-24). Users as a tab, also decided, comes with the kit’s next version."
+   "resolution": "Built: an administrator keeps Home, and Users is a tab (owner, 2026-12-24)."
   },
   {
    "id": "GB-66",
@@ -4157,8 +4157,8 @@
    "same_as": [
     "KIT-32"
    ],
-   "status": "deferred",
-   "resolution": "KIT-32 is put to the owner: a new input that every app has to write, and a new field in the contract, for a refinement."
+   "status": "fixed",
+   "resolution": "Fixed by tenant kit v1.9.0. The app writes a line for each of its roles (owner, 2026-12-24)."
   },
   {
    "id": "GB-92",

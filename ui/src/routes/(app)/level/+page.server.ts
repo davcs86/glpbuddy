@@ -1,5 +1,5 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
-import { dayLabel } from '../../../lib/dates.js';
+import { dayLabel } from '@hom3lab/tenant-kit-ui';
 import { LevelRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { glp, profileOrRedirect } from '../../../lib/server/glp.js';
 import { levelView, sideEffectsView } from '../../../lib/server/levels.js';

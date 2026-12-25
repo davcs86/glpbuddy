@@ -277,8 +277,12 @@ handler and caches nothing.
 
 ```yaml
 roles:
-  admin: [tenantkit_users:read, tenantkit_users:manage, record:erase_disabled, catalog:read]
-  member: [record:read, record:write, catalog:read]
+  admin:
+    description: Manages accounts, can erase a disabled person’s record, and sees nobody’s records
+    permissions: [tenantkit_users:read, tenantkit_users:manage, record:erase_disabled, catalog:read]
+  member:
+    description: Keeps their own record and sees nobody else’s
+    permissions: [record:read, record:write, catalog:read]
 scopes:
   record.read: [record:read, catalog:read]
   record.write: [record:read, record:write, catalog:read]
@@ -289,6 +293,9 @@ scopes:
 |---|---|---|
 | `admin` | the kit's user administration: create, disable and enable people, assign and revoke roles; erase a disabled person's record without reading it (5.5); read the medication catalogue | call any method on a record, unless the same account also holds `member`, and then only on its own record |
 | `member` | everything on their own record; their profile; export; erasure | see any other person or learn that one exists; user administration |
+
+The kit shows a role's description under its name, on the Roles page and where the role is given **(owner,
+2026-12-24)**.
 
 `catalog:read` opens the medication catalogue (7.1) and nothing else: reference data shipped in the binary, with
 nobody's data in it. The administrator holds it only because the kit's smoke test signs in as the administrator
@@ -320,7 +327,7 @@ An account that holds `admin` and not `member` has no record. The home page, `ui
 is the tenant's **(kit)** and receives the signed-in person's roles, so for such an account it shows one card,
 "This account manages people. It has no record of its own.", linking to the kit's administration, and
 glpbuddy's navigation entries are left out for it, but for Home; its tab bar holds Home, Users and More
-**(owner, 2026-12-24)**. The Users tab comes with the kit's next version; until then Users stands in More.
+**(owner, 2026-12-24)**, Users since kit 1.9.0.
 An account that can read no users either has no role: its card says "This account has no role yet. Ask an
 administrator to give you one." and offers nothing **(owner, 2026-12-24)**.
 
@@ -430,8 +437,9 @@ The reminder worker also skips a person whose `users` row is disabled, read at e
   keep the stored instant.
 - The pages write an instant in one form, in the person's zone: "09:37" today, "Yesterday 09:37", "22 Dec, 09:37"
   this year, "22 Dec 2025" before that; a due day keeps its weekday (7.4) **(owner, 2026-12-24)**. A day of an
-  earlier year that lies at most 30 days back keeps its clock, "31 Dec 2026, 09:37" **(owner, 2026-12-25)**. The
-  PDFs write every date whole.
+  earlier year that lies at most 30 days back keeps its clock, "31 Dec 2026, 09:37" **(owner, 2026-12-25)**. Where
+  the browser is in another zone, or without JavaScript, one line names the person's, "Times are in Europe/Madrid"
+  **(kit)**. The PDFs write every date whole.
 - The `profiles` row is created on a welcome page, `/welcome`, that every record page redirects to while the
   row is missing. It asks for the time zone (prefilled from the browser, else a list) and the three units, and
   shows once the sentences of 18, residual 4, on who can see what **(call)**.

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { clock } from '../src/lib/dates';
+import { clock } from './kit-dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */

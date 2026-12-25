@@ -91,7 +91,7 @@
 			{:else if held !== undefined}
 				<form method="POST" action="?/on" class="flex flex-wrap items-center justify-between gap-3" use:enhance={turnOn}>
 					<p class="font-semibold">Off</p>
-					<Button type="submit" class="h-auto min-h-11 max-w-full whitespace-normal">Turn on reminders on this device</Button>
+					<Button type="submit">Turn on reminders on this device</Button>
 				</form>
 			{/if}
 			<SaveAlert told={toldAt('this')} refusal={trouble || form?.message} />
@@ -104,11 +104,12 @@
 			{:else}
 				<ul class="flex flex-col divide-y">
 					{#each data.devices as d (d.id)}
-						<li>
+						<!-- Where the width is small for the text (360 px with 200 %), Remove stands under the device. -->
+						<li class="@container">
 							<form
 								method="POST"
 								action="?/remove"
-								class="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"
+								class="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2 @max-[15rem]:grid-cols-1 @max-[15rem]:justify-items-start"
 								use:enhance={after(d.id, 'Device removed')}
 							>
 								<input type="hidden" name="id" value={d.id} />

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { dayLabel } from '../src/lib/dates';
+import { dayLabel } from './kit-dates';
 import { fakePush, givenKey, heldKey, unsubscribed } from './fake-push';
-import { freshMember, hydrated, signInMember } from './glp-setup';
+import { brokenWords, freshMember, hydrated, signInMember } from './glp-setup';
 
 // The Notifications page, with the browser's PushManager replaced by a fake (fake-push.ts).
 const FIXED = 'A reminder says "Dose due" and nothing more. It never shows a medication or an amount.';
@@ -108,6 +108,19 @@ test('the list marks this device, and Remove stands at the end of every row', as
 			expect((text?.x ?? 0) + (text?.width ?? 0), `${width} px`).toBeLessThanOrEqual(remove?.x ?? 0);
 		}
 	}
+});
+
+test('at 360 px with 200 % text no word of a device breaks, and Remove stands under it', async ({ browser, context, page }) => {
+	await fakePush(context);
+	await freshMember(browser, page);
+	await open(page);
+	await turnOn(page).click();
+	const device = region(page, 'Your devices').getByRole('listitem');
+	await expect(device).toContainText('Chrome on Linux');
+	expect.soft(await brokenWords(page, device, 360, 200)).toEqual([]);
+	const [text, remove] = [await device.getByText('· added').boundingBox(), await device.getByRole('button', { name: /^Remove/ }).boundingBox()];
+	expect(remove!.y).toBeGreaterThanOrEqual(text!.y + text!.height);
+	expect(remove!.x).toBe(text!.x);
 });
 
 test.describe('an iPhone', () => {

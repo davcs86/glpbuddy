@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { clock, dayHeading, dayLabel, when } from '../src/lib/dates';
-import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
+import { clock, dayHeading, dayLabel, when } from './kit-dates';
+import { addMedication, brokenWords, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 const madridDate = (days: number) =>
@@ -87,7 +87,7 @@ test('a date has one form, in the person’s zone', () => {
 	]);
 });
 
-test('a time stays in one piece beside a long name at 320 px', async ({ browser, page }) => {
+test('a time stays in one piece with a long name at 320 px', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/medications/new');
 	await page.getByRole('radio', { name: 'Something else' }).check();
@@ -110,6 +110,21 @@ test('a time stays in one piece beside a long name at 320 px', async ({ browser,
 		});
 		expect(lines, `the time on ${path}`).toBe(1);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} fits`).toBe(true);
+	}
+});
+
+test('no word of a side effect’s row breaks at 320 px, nor at 360 px with 200 % text', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/side-effects/new');
+	await page.getByRole('checkbox', { name: 'Constipation', exact: true }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/side-effects');
+	const row = card(page, 'Entries').getByRole('link', { name: /Constipation/ });
+	// The longest a time gets: one of the last days of a year, in January.
+	await row.locator('span').first().evaluate((time) => (time.textContent = '29 Dec 2026, 09:37'));
+	for (const [width, size] of [[320, 100], [360, 100], [360, 200]] as const) {
+		expect(await brokenWords(page, row, width, size), `${width} px, ${size} %`).toEqual([]);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px fits`).toBe(true);
 	}
 });
 

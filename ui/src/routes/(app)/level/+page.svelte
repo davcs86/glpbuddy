@@ -36,7 +36,7 @@
 						<Button
 							href="/medications/{m.id}"
 							variant="outline"
-							class="h-auto min-h-11 max-w-full whitespace-normal wrap-anywhere"
+							class="wrap-anywhere"
 							data-drawer="Edit medication">Edit {m.name}</Button
 						>
 					</div>

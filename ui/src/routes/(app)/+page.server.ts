@@ -1,7 +1,7 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { Code } from '@connectrpc/connect';
 import { redirect } from '@sveltejs/kit';
-import { dayLabel } from '../../lib/dates.js';
+import { dayLabel } from '@hom3lab/tenant-kit-ui';
 import { hasRecord } from '../../lib/glp.js';
 import {
 	codeOf,

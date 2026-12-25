@@ -1,5 +1,5 @@
 import type { GetRecapResponse } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { dayLabel } from '../dates.js';
+import { dayLabel } from '@hom3lab/tenant-kit-ui';
 import { formatAmount } from '../dose.js';
 import { effectLabel } from '../sideEffects.js';
 import { formatChange, formatMass, type MassView, type WeightUnitName } from '../weight.js';

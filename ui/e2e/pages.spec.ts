@@ -50,17 +50,37 @@ test('the menu stands in its order, each entry with its icon and the name of its
 	await expect(nav.getByRole('link', { name: 'Home', exact: true }).locator('svg')).toBeVisible();
 });
 
-test('an administrator has Home in the tab bar and in the side navigation', async ({ page }) => {
+test('an administrator has Home and Users in the tab bar and in the side navigation', async ({ page }) => {
 	await signIn(page, person);
 	const nav = page.getByRole('navigation', { name: 'Primary' });
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/manage/erase');
-	await expect(nav.filter({ visible: true }).locator('a, button').filter({ visible: true })).toHaveText(['Home', 'More']);
+	await expect(nav.filter({ visible: true }).locator('a, button').filter({ visible: true })).toHaveText([
+		'Home',
+		'Users',
+		'More'
+	]);
+	await nav.getByRole('link', { name: 'Users', exact: true }).click();
+	await expect(page).toHaveURL('/admin/users');
 	await nav.getByRole('link', { name: 'Home', exact: true }).click();
 	await expect(page).toHaveURL('/');
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+	await expect(nav.getByRole('link', { name: 'Users', exact: true })).toBeVisible();
 	await expect(nav.getByRole('link', { name: 'Timeline' })).toHaveCount(0);
+});
+
+test('a role says what it allows, on Roles and where it is given', async ({ page }) => {
+	const says = {
+		admin: 'Manages accounts, can erase a disabled person’s record, and sees nobody’s records',
+		member: 'Keeps their own record and sees nobody else’s'
+	};
+	await signIn(page, person);
+	await page.goto('/admin/roles');
+	for (const line of Object.values(says)) await expect(page.getByText(line, { exact: true })).toBeVisible();
+	await page.goto('/admin/users/new');
+	for (const [role, line] of Object.entries(says))
+		await expect(page.getByRole('checkbox', { name: role, exact: true })).toHaveAccessibleDescription(line);
 });
 
 test('Home has two columns from 1280 px and one below, in the order of its page spec', async ({ browser, page }) => {
@@ -132,6 +152,7 @@ test('at 200 % text on a phone of 360 px no field or button leaves its card, and
 		expect((await page.goto(path))?.status(), path).toBe(200);
 		await larger();
 		expect.soft(await page.evaluate(wide), path).toEqual([]);
+		expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path}: past the edge`).toBe(0);
 	}
 
 	await hydrated(page, '/doses/new');

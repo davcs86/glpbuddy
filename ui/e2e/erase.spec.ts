@@ -76,7 +76,7 @@ test("the administrator erases a disabled person's record without seeing it", as
 	await expect(row.getByText('Disabled', { exact: true })).toBeVisible();
 	await page.goto('/manage/erase');
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-	await page.getByRole('link', { name: `Erase ${who.username}'s record` }).click();
+	await page.getByRole('link', { name: `Erase ${who.username}’s record` }).click();
 	await page.getByLabel('Type the username to confirm').fill(who.username);
 	await page.getByRole('button', { name: 'Erase their record' }).click();
 	await expect(page.getByText('Erased.')).toBeVisible();

@@ -626,7 +626,7 @@ test('a dose saved after the session has ended is not announced as logged; the s
 	await context.clearCookies({ name: sessionCookie });
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet.getByRole('alert')).toHaveText(
-		/Couldn't save\. You've been signed out, so this wasn't saved\. Sign in, then save again\./
+		/Couldn’t save\. You’ve been signed out, so this wasn’t saved\. Sign in, then save again\./
 	);
 	await expect(sheet.getByRole('link', { name: 'Sign in' })).toHaveAttribute('target', '_blank');
 	await expect(toasts(page)).toHaveCount(0);

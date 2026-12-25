@@ -120,10 +120,11 @@ test('on a phone the whole label of Delete is inside its button', async ({ brows
 	await hydrated(page, '/medications');
 	await page.getByRole('link', { name: 'Delete Mounjaro' }).click();
 	const button = page.getByRole('dialog').getByRole('button', { name: 'Yes, delete this medication' });
-	for (const width of [360, 390, 430]) {
+	for (const [width, size] of [[360, 100], [390, 100], [430, 100], [360, 200]] as const) {
 		await page.setViewportSize({ width, height: 800 });
+		await page.evaluate((percent) => (document.documentElement.style.fontSize = `${percent}%`), size);
 		const beyond = await button.evaluate((b) => b.scrollWidth - b.clientWidth);
-		expect(beyond, `${width} px`).toBe(0);
+		expect(beyond, `${width} px, ${size} %`).toBe(0);
 	}
 });
 

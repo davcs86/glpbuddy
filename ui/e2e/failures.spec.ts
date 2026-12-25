@@ -5,8 +5,8 @@ import { addMedication, createMember, freshMember, hydrated, signInMember } from
 // What a form of a page itself does when a save does not happen: the page and every value stay, an alert beside the
 // button says why until the next press, and that one works.
 
-const NOT_SAVED = "Couldn't save. Something went wrong on our side and this wasn't saved. Try again in a moment.";
-const OFFLINE = "No connection. Try again when you're back online.";
+const NOT_SAVED = 'Couldn’t save. Something went wrong on our side and this wasn’t saved. Try again in a moment.';
+const OFFLINE = 'No connection. Try again when you’re back online.';
 const FAILED = 'Something went wrong on our side. Try again in a moment.';
 
 /** Answers what is posted to path as an app whose API is down, until the returned function brings it back. */

@@ -38,7 +38,7 @@ test('a dose whose answer was lost is stored once when it is saved again', async
 	await page.getByRole('link', { name: /^Log dose/ }).first().click();
 	const sheet = page.getByRole('dialog', { name: 'Log dose' });
 	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(sheet.getByRole('alert')).toContainText("We can't tell whether it worked.");
+	await expect(sheet.getByRole('alert')).toContainText('We can’t tell whether it worked.');
 	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(sheet).toBeHidden();
 	await expect(page.getByText('Dose logged')).toBeVisible();
@@ -56,7 +56,7 @@ test('a weight changed after its answer was lost is told as saved before; the pa
 	const sheet = await sheetOf(page, 'Add weight');
 	await sheet.getByLabel('Weight (kg)').fill('80');
 	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(sheet.getByRole('alert')).toContainText("We can't tell whether it worked.");
+	await expect(sheet.getByRole('alert')).toContainText('We can’t tell whether it worked.');
 	await sheet.getByLabel('Weight (kg)').fill('81');
 	await sheet.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(sheet.getByRole('alert')).toContainText(ALREADY);
@@ -79,7 +79,7 @@ test('a water button whose answer was lost shows what is stored; the next press 
 	await hydrated(page, '/intake');
 	await lose(page, '/intake');
 	await page.getByRole('button', { name: '+250 ml' }).click();
-	await expect(page.getByRole('alert')).toContainText("We can't tell whether it worked.");
+	await expect(page.getByRole('alert')).toContainText('We can’t tell whether it worked.');
 	await expect(page.getByText('Water 250 ml', { exact: true }).first()).toBeVisible();
 	await page.getByRole('button', { name: '+250 ml' }).click();
 	await expect(page.getByText('Water 500 ml', { exact: true })).toBeVisible();

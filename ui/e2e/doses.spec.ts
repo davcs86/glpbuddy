@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { when } from '../src/lib/dates';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { clock, when } from './kit-dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 async function axeClean(page: Page) {
@@ -295,4 +295,56 @@ test('the last dose in the form is that of the medication chosen', async ({ brow
 	await expect(page.getByText(/^Last dose today \d\d:\d\d · 0\.25 mg$/)).toBeVisible();
 	await page.getByRole('radio', { name: 'Rybelsus' }).check();
 	await expect(page.getByText(/Last dose/)).toHaveCount(0);
+});
+
+/** Logs a dose of the one medication now, on another device of the same person. */
+async function logElsewhere(context: BrowserContext) {
+	const other = await context.newPage();
+	await hydrated(other, '/doses/new');
+	await other.getByRole('button', { name: 'Save' }).click();
+	await expect(other).toHaveURL('/timeline');
+	await other.close();
+}
+
+test('a link that was only touched before opens with what is true now', async ({ browser, context, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/');
+	const link = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Timeline', exact: true });
+	const early = page
+		.waitForResponse((r) => new URL(r.url()).pathname === '/timeline/__data.json', { timeout: 1000 })
+		.catch(() => null);
+	await link.dispatchEvent('touchstart');
+	await early;
+	await logElsewhere(context);
+	await link.click();
+	await expect(page).toHaveURL('/timeline');
+	await expect(page.getByRole('link', { name: /Dose · Ozempic 0\.25 mg/ })).toBeVisible();
+});
+
+test('Log dose opened again has the time and the last dose of now', async ({ browser, context, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	await hydrated(page, '/');
+	// The first opening, as if it were just after midnight.
+	await page.route(
+		(url) => url.pathname === '/doses/new/__data.json',
+		async (route) => {
+			const response = await route.fetch();
+			await route.fulfill({ response, body: (await response.text()).replace(/"\d\d:\d\d"/, '"00:01"') });
+		},
+		{ times: 1 }
+	);
+	const sheet = page.getByRole('dialog', { name: 'Log dose' });
+	await page.getByRole('link', { name: 'Log dose Ozempic' }).click();
+	await expect(sheet.getByLabel('Time')).toHaveValue('00:01');
+	await expect(sheet.getByText(/Last dose/)).toHaveCount(0);
+	await sheet.getByRole('button', { name: 'Cancel' }).click();
+	await expect(sheet).toBeHidden();
+	await logElsewhere(context);
+	const before = Date.now();
+	await page.getByRole('link', { name: 'Log dose Ozempic' }).click();
+	await expect(sheet.getByText(/^Last dose today \d\d:\d\d · 0\.25 mg$/)).toBeVisible();
+	const now = [before, Date.now()].map((ms) => clock(ms, 'Europe/Madrid'));
+	expect(now).toContain(await sheet.getByLabel('Time').inputValue());
 });

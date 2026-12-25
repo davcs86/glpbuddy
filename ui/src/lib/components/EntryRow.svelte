@@ -5,8 +5,8 @@
 </script>
 
 {#snippet cells()}
-	<span class="whitespace-nowrap tabular-nums text-muted-foreground @max-[15rem]:whitespace-normal">{time}</span>
-	<span class="wrap-anywhere @max-[15rem]:col-start-1">{text}</span>
+	<span class="whitespace-nowrap tabular-nums text-muted-foreground @max-[18rem]:whitespace-normal">{time}</span>
+	<span class="wrap-anywhere @max-[18rem]:col-start-1">{text}</span>
 {/snippet}
 
 {#if href}
@@ -18,7 +18,7 @@
 			stroke-width="2"
 			stroke-linecap="round"
 			stroke-linejoin="round"
-			class="size-4 text-muted-foreground @max-[15rem]:col-start-2 @max-[15rem]:row-span-2 @max-[15rem]:row-start-1"
+			class="size-4 text-muted-foreground @max-[18rem]:col-start-2 @max-[18rem]:row-span-2 @max-[18rem]:row-start-1"
 			aria-hidden="true"
 		>
 			<path d="m9 18 6-6-6-6" />

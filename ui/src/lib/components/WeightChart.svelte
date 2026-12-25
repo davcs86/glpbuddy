@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { DRAWING, ticksFor } from '../chart.js';
-	import { dayLabel } from '../dates.js';
+	import { dayLabel } from '@hom3lab/tenant-kit-ui';
 	import { formatTick, type WeightUnitName } from '../weight.js';
 
 	// The weight chart (design spec 9.1, 9.2; COMPONENTS §12): daily values joined in segments coloured by the dose in

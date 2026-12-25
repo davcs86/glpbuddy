@@ -6,6 +6,7 @@
 	import FilterForm from '../../../lib/components/FilterForm.svelte';
 	import SaveAlert from '../../../lib/components/SaveAlert.svelte';
 	import WeightChart from '../../../lib/components/WeightChart.svelte';
+	import ZoneLine from '../../../lib/components/ZoneLine.svelte';
 	import { savedOnPage, type Told } from '../../../lib/saved.js';
 	import { appName } from '../../../lib/app.js';
 
@@ -41,7 +42,6 @@
 								<Button
 									href="/profile/maintenance"
 									variant="outline"
-									class="h-auto min-h-11 max-w-full py-2 whitespace-normal"
 									data-drawer="Turn on maintenance">Set up maintenance</Button
 								>
 								<form method="POST" action={data.dismiss} use:enhance={savedOnPage({ tell: (t) => (told = t), again: true })}>
@@ -151,6 +151,7 @@
 								<EntryRow href="/weight/{w.id}" title="Edit weight" time={w.when} text={w.value} />
 							{/each}
 						</EntryList>
+						{#if data.entries.length > 0}<ZoneLine zone={data.zone} />{/if}
 						{#if data.older}
 							<Button href={data.older} variant="ghost">Older</Button>
 						{/if}

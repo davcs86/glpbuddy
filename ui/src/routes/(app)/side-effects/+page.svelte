@@ -2,6 +2,7 @@
 	import { Button, Card, cn, PageHeader } from '@hom3lab/tenant-kit-ui';
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
+	import ZoneLine from '../../../lib/components/ZoneLine.svelte';
 	import { SIDE_EFFECTS_SENTENCE } from '../../../lib/sideEffects.js';
 	import { appName } from '../../../lib/app.js';
 
@@ -42,10 +43,13 @@
 				{/each}
 			</nav>
 			{#if data.counts}
-				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-					<dt class="text-muted-foreground">By effect</dt>
-					<dd class="min-w-0 wrap-anywhere">{data.counts}</dd>
-				</dl>
+				<!-- Where the width is small for the text (360 px with 200 %), the label stands over the counts. -->
+				<div class="@container">
+					<dl class="grid grid-cols-[auto_1fr] gap-x-4 @max-[15rem]:grid-cols-1">
+						<dt class="text-muted-foreground">By effect</dt>
+						<dd class="min-w-0 wrap-anywhere">{data.counts}</dd>
+					</dl>
+				</div>
 			{/if}
 			<Card.Root>
 				<Card.Header><Card.Title level={2}>Entries</Card.Title></Card.Header>
@@ -58,12 +62,13 @@
 							<EntryRow href="/side-effects/{s.id}" title="Edit side effect" time={s.when} text={s.text} />
 						{/each}
 					</EntryList>
+					{#if data.entries.length > 0}<ZoneLine zone={data.zone} />{/if}
 					{#if data.older}
 						<Button href={data.older} variant="ghost">Older</Button>
 					{/if}
 				</Card.Content>
 			</Card.Root>
-			<Button href={data.levelHref} variant="outline" class="h-auto min-h-11 py-2 whitespace-normal">See them on the estimated level</Button>
+			<Button href={data.levelHref} variant="outline">See them on the estimated level</Button>
 		</div>
 	{/if}
 	<p class="text-muted-foreground">{SIDE_EFFECTS_SENTENCE}</p>

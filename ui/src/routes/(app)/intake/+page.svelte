@@ -4,6 +4,7 @@
 	import EntryList from '../../../lib/components/EntryList.svelte';
 	import EntryRow from '../../../lib/components/EntryRow.svelte';
 	import SaveAlert from '../../../lib/components/SaveAlert.svelte';
+	import ZoneLine from '../../../lib/components/ZoneLine.svelte';
 	import { savedOnPage, type Told } from '../../../lib/saved.js';
 	import { appName } from '../../../lib/app.js';
 
@@ -93,6 +94,7 @@
 					<EntryRow href="/intake/{e.id}" title="Edit {e.kind}" time={e.time} text={e.text} />
 				{/each}
 			</EntryList>
+			{#if data.entries.length > 0}<ZoneLine zone={data.zone} />{/if}
 			{#if data.older}
 				<Button href={data.older} variant="ghost">Older</Button>
 			{/if}

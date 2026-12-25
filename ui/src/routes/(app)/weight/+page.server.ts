@@ -1,7 +1,7 @@
 import { toHttpError } from '@hom3lab/tenant-kit-server';
 import { timestampFromMs } from '@bufbuild/protobuf/wkt';
 import { WeightRange } from '../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
-import { dayLabel } from '../../../lib/dates.js';
+import { dayLabel } from '@hom3lab/tenant-kit-ui';
 import { formatAmount } from '../../../lib/dose.js';
 import { formatBand, formatChange, formatMass, plotValue, weightUnitName } from '../../../lib/weight.js';
 import { freshProfile, glp, profileOrRedirect, settingsOf } from '../../../lib/server/glp.js';
