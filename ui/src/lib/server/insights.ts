@@ -1,5 +1,5 @@
 import { InsightsRange, type EffectCount, type GetInsightsResponse } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { dayLabel } from '../dates.js';
+import { dayLabel } from '@hom3lab/tenant-kit-ui';
 import { formatAmount, SITES } from '../dose.js';
 import { againstTarget, unitWord, waterNumber, type WaterUnitName } from '../intake.js';
 import { effectLabel } from '../sideEffects.js';

@@ -9,12 +9,13 @@ import {
 	type GetSitesResponse,
 	type Medication
 } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { dayHeading, dayLabel, when, type When } from '../dates.js';
+import { dayHeading, dayLabel, when } from '@hom3lab/tenant-kit-ui';
+import type { When } from '../dates.js';
 import { formatAmount, formatNumber, routeWord, SITES, siteLabel, type SiteView } from '../dose.js';
 import { FUTURE_TOLERANCE_MS } from './constants.js';
 import { glp, zones } from './glp.js';
 
-// Times are shown and typed in the person's own time zone (design spec 6.1), in one form (dates.ts).
+// Times are shown and typed in the person's own time zone (design spec 6.1), in one form (the kit's).
 
 function parts(ms: number, zone: string) {
 	const p = new Intl.DateTimeFormat('en-US', {

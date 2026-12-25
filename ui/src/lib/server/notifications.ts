@@ -1,5 +1,5 @@
 import type { GetNotificationSettingsResponse } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { dayLabel } from '../dates.js';
+import { dayLabel } from '@hom3lab/tenant-kit-ui';
 import { msOf } from './records.js';
 
 // The closed set of words of the kit's device-label.ts, which @hom3lab/tenant-kit-server does not export.

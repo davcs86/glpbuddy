@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { DRAWING, ticksFor } from '../chart.js';
-	import { dayLabel } from '../dates.js';
+	import { dayLabel } from '@hom3lab/tenant-kit-ui';
 	import { formatLevel } from '../level.js';
 
 	// The estimated level chart (design spec 8.3; COMPONENTS §12): one line per curve, the part after now dashed and

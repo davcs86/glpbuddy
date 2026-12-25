@@ -8,7 +8,7 @@ import {
 	MAX_STEP_DOSES,
 	MIN_DATE
 } from '../glp.js';
-import { clock, dayHeading, dayLabel, when } from '../dates.js';
+import { clock, dayHeading, dayLabel, when } from '@hom3lab/tenant-kit-ui';
 import { formatDay, localFields, msOf, zonedToMs } from './records.js';
 
 const HOUR = 3_600_000;

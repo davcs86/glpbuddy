@@ -21,7 +21,8 @@ import {
 	MIN_WATER_CENTI_FLOZ,
 	MIN_WATER_ML
 } from '../glp.js';
-import { dayHeading, dayLabel, when, type When } from '../dates.js';
+import { dayHeading, dayLabel, when } from '@hom3lab/tenant-kit-ui';
+import type { When } from '../dates.js';
 import {
 	againstTarget,
 	centiText,

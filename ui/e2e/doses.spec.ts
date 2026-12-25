@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { when } from '../src/lib/dates';
+import { when } from './kit-dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 async function axeClean(page: Page) {

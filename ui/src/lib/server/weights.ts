@@ -21,7 +21,8 @@ import {
 	MIN_WEIGHT_CENTI_POUNDS,
 	MIN_WEIGHT_GRAMS
 } from '../glp.js';
-import { dayHeading, when, type When } from '../dates.js';
+import { dayHeading, when } from '@hom3lab/tenant-kit-ui';
+import type { When } from '../dates.js';
 import {
 	formatBand,
 	formatMass,

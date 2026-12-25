@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { dayLabel } from '../src/lib/dates';
+import { dayLabel } from './kit-dates';
 import { fakePush, givenKey, heldKey, unsubscribed } from './fake-push';
 import { freshMember, hydrated, signInMember } from './glp-setup';
 

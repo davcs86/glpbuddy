@@ -1,5 +1,5 @@
 import type { LevelCurve, LevelSeries, LevelSideEffects } from '../gen/glpbuddy/v1/glpbuddy_pb.js';
-import { dayLabel } from '../dates.js';
+import { dayLabel } from '@hom3lab/tenant-kit-ui';
 import { formatLevel } from '../level.js';
 import { effectLabel } from '../sideEffects.js';
 import { msOf } from './records.js';
