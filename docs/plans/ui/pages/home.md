@@ -11,8 +11,9 @@ The title is "Home" for everyone; who is signed in stands on Account (audit, GB-
 
 ```text
 A question about a dose                    (only while one is pending; spec 7.3)
-  Your dose on {date} was {n} days later than planned. Keep your usual day, or count from that dose?
+  Your {medication} dose on {date} was {n} days later than planned. Keep your usual day, or count from that dose?
   [ Answer ]
+  (one per dose, with its medication's own name, a custom one too; owner, 2026-12-25)
 
 Next dose
   {medication} · {planned amount}

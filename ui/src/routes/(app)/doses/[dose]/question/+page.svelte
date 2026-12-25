@@ -28,7 +28,8 @@
 			<FormErrorSummary errors={summary} />
 			<RadioGroup.Root
 				name="answer"
-				legend="This dose is {data.words} than planned. What about your next doses?"
+				legend="This {data.medication} dose is {data.words} than planned. What about your next doses?"
+				class="wrap-anywhere"
 				error={errors.answer}
 			>
 				<RadioGroup.Item id="{uid}-answer" value="keep" description="next dose {data.keepNext}">

@@ -67,11 +67,12 @@
 					<Card.Content class="flex flex-col gap-3.5">
 						{#each data.questions as q (q.id)}
 							<div class="flex flex-col gap-2">
-								<p>
-									Your dose on {q.date} was {q.words} than planned. Keep your usual day, or count from that dose?
+								<p class="wrap-anywhere">
+									Your {q.medication} dose on {q.date} was {q.words} than planned. Keep your usual day, or count from that
+									dose?
 								</p>
 								<Button href="/doses/{q.id}/question" variant="outline" data-drawer={QUESTION_TITLE}>
-									Answer
+									Answer<span class="sr-only"> {q.medication}</span>
 								</Button>
 							</div>
 						{/each}

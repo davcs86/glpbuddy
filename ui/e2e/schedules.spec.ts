@@ -157,12 +157,12 @@ test('a late dose asks the question; "Decide later" leaves it on Home, "Count fr
 	await expect(sheet.getByLabel('Amount')).toHaveValue('0.25');
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	const question = page.getByRole('dialog', { name: 'A question about a dose' });
-	await expect(question.getByText(/^This dose is [23] days later than planned\. What about your next doses\?$/)).toBeVisible();
+	await expect(question.getByText(/^This Ozempic dose is [23] days later than planned\. What about your next doses\?$/)).toBeVisible();
 	await axeClean(page);
 	await question.getByRole('link', { name: 'Decide later' }).click();
 	await expect(question).toBeHidden();
-	const row = page.getByText(/^Your dose on \d+ \w{3}( \d{4})? was [23] days later than planned\./);
-	await expect(row).toBeVisible();
+	const row = page.getByText(/^Your Ozempic dose on \d+ \w{3}( \d{4})? was [23] days later than planned\./);
+	await expect(row).toContainText('planned. Keep your usual day, or count from that dose?');
 	await page.getByRole('link', { name: 'Answer' }).click();
 	await question.getByRole('button', { name: 'Continue' }).click();
 	await expect(question.getByText('Choose one').first()).toBeVisible();
@@ -171,6 +171,55 @@ test('a late dose asks the question; "Decide later" leaves it on Home, "Count fr
 	await expect(question).toBeHidden();
 	await expect(row).toBeHidden();
 	await expect(nextDose(page).getByText(/^Due \w+ \d+ \w+ 09:00 · in [67] days/)).toBeVisible();
+});
+
+test('two late doses each ask about their own medication, a long name of one’s own at 200 % text on a phone too', async ({
+	browser,
+	page
+}) => {
+	test.setTimeout(120_000);
+	const own = 'Compounded semaglutidecyanocobalamin, pharmacy vial 5 mg/ml';
+	await freshMember(browser, page);
+	await addMedication(page, 'Zepbound (tirzepatide, injection)', '2.5 mg');
+	await page.goto('/medications/new');
+	await page.getByRole('radio', { name: 'Something else' }).check();
+	await page.getByLabel('Name', { exact: true }).fill(own);
+	await page.getByRole('radio', { name: 'units' }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+	for (const [name, amount] of [['Zepbound', '2.5'], [own, '20']]) {
+		const link = page.getByRole('link', { name: `chedule ${name}` });
+		await page.goto((await link.getAttribute('href')) ?? '');
+		await page.getByLabel('Starting').fill(madridDate(-2));
+		await page.getByLabel('Step 1 (').fill(amount);
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/medications');
+	}
+	for (const [name, amount] of [['Zepbound', '2.5'], [own, '20']]) {
+		await hydrated(page, '/doses/new');
+		await page.getByRole('radio', { name }).check();
+		await page.getByLabel('Amount').fill(amount);
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL(/^[^?]*\/doses\/[\w-]+\/question$/);
+		await expect(page.getByText(`This ${name} dose is `)).toBeVisible();
+	}
+
+	await page.setViewportSize({ width: 360, height: 800 });
+	const question = page.getByRole('dialog', { name: 'A question about a dose' });
+	for (const name of ['Zepbound', own]) {
+		await hydrated(page, '/');
+		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+		const row = page.getByText(new RegExp(`^Your ${name} dose on \\d+ \\w{3}( \\d{4})? was [23] days later than planned\\.`));
+		await expect(row).toBeVisible();
+		await page.getByRole('link', { name: `Answer ${name}`, exact: true }).click();
+		const asks = question.getByText(new RegExp(`^This ${name} dose is [23] days later than planned\\. What about your next doses\\?$`));
+		await expect(asks).toBeVisible();
+		for (const words of [row, asks]) {
+			expect(await words.evaluate((el) => el.scrollWidth <= el.clientWidth), `${name} fits`).toBe(true);
+		}
+		expect(await question.evaluate((el) => el.scrollWidth <= el.clientWidth), 'the sheet does not scroll sideways').toBe(true);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	}
 });
 
 test('a dose is skipped from Home behind its confirm and stays on the timeline as skipped', async ({

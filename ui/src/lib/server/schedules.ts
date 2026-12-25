@@ -82,10 +82,11 @@ export function lateWords(dose: Dose): string {
 }
 
 /** A pending question as Home lists it. */
-export type LateRowView = { id: string; date: string; words: string };
+export type LateRowView = { id: string; medication: string; date: string; words: string };
 
-export const lateRow = (d: Dose, zone: string): LateRowView => ({
+export const lateRow = (d: Dose, names: Map<string, string>, zone: string): LateRowView => ({
 	id: d.id,
+	medication: names.get(d.medicationId) ?? '',
 	date: dayLabel(msOf(d.takenAt) ?? 0, Date.now(), zone),
 	words: lateWords(d)
 });

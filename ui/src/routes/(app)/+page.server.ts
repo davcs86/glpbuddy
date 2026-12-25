@@ -79,7 +79,7 @@ export const load: PageServerLoad = async (event) => {
 			nextDoses: nextDoseViews(home.nextDoses, names, zone, Date.now()),
 			lastDoses: lastDoses(recent.doses, zone),
 			level: levelView(home.level, zone),
-			questions: home.lateQuestions.map((d) => lateRow(d, zone)),
+			questions: home.lateQuestions.map((d) => lateRow(d, names, zone)),
 			weight:
 				w?.latest && latestWeight
 					? {

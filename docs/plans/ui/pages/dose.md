@@ -24,7 +24,8 @@ Note         [__________]                  (optional)
 [ Save ]  Cancel
 
 — shown after Save, only when the dose is more than 12 hours from its due time —
-This dose is {n} days later|earlier than planned. What about your next doses?
+This {medication} dose is {n} days later|earlier than planned. What about your next doses?
+  (the medication's own name, a custom one too; owner, 2026-12-25)
   ( ) Keep my usual day ({weekday})        next dose {date}
   ( ) Count from this dose                 next dose {date}
 [ Continue ]                               (no default; one must be chosen)

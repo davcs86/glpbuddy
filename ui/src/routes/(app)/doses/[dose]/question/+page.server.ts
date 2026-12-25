@@ -4,7 +4,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { LateState } from '../../../../../lib/gen/glpbuddy/v1/glpbuddy_pb.js';
 import { GONE } from '../../../../../lib/glp.js';
 import { codeOf, glp, noStore, profileOf } from '../../../../../lib/server/glp.js';
-import { formatDay, msOf } from '../../../../../lib/server/records.js';
+import { formatDay, medications, msOf, namesOf } from '../../../../../lib/server/records.js';
 import { lateWords } from '../../../../../lib/server/schedules.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -26,6 +26,7 @@ export const load: PageServerLoad = async (event) => {
 	if (!dose || q?.state !== LateState.PENDING) error(404, GONE.question);
 	return {
 		id: dose.id,
+		medication: namesOf(await medications(event, zone)).get(dose.medicationId) ?? '',
 		words: lateWords(dose),
 		usualDay: weekday(msOf(dose.settles?.dueAt) ?? 0, zone),
 		keepNext: formatDay(msOf(q.keepNextAt) ?? 0, zone),

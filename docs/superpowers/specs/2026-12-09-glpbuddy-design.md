@@ -628,7 +628,8 @@ and are not re-derived.
   is unchanged; the next dose stays on the usual day) or **count from this dose** (the anchor moves to the
   day of this dose; later occurrences are materialised again from it). This is the whole of "shifted injection day". Until it
   is answered the dose holds the question as pending and the anchor does not move (the usual day is in
-  effect). Home shows it as a row above Next dose; it lapses, keeping the usual day, when the next occurrence
+  effect). Home shows it as a row above Next dose, and row and question name the medication **(owner,
+  2026-12-25)**; it lapses, keeping the usual day, when the next occurrence
   comes due **(call)**. A dose logged through MCP is asked this way (21). A dose already answered that is
   moved keeps its answer; one that newly becomes late asks again.
 - **A skipped dose.** A `pending` occurrence can be marked `skipped`. It is history, it does not advance the
