@@ -12,7 +12,7 @@
 
 | Severity | Finding | Status |
 |---|---|---|
-| polish | [GB-91](../../README.md#gb-91) Nothing says what a role allows where it is given | deferred |
+| polish | [GB-91](../../README.md#gb-91) Nothing says what a role allows where it is given | fixed |
 
 ## Screenshots
 

@@ -12,7 +12,7 @@ What matters most:
 
 Keep: the estimate sentences, every chart's numbers as text, the late-or-early question, the sheets that hold every value after a failure, the plain weight words, and the dark theme.
 
-**Progress.** 91 of the 92 findings are fixed: 28 on kit 1.4.1, 46 with the upgrade to kit 1.7.0, and 17 after the owner had said yes to all eleven questions below on 2026-12-24. Of GB-65, Users as a tab waits for the kit's next version. GB-91, a line that says what a role allows, is put off with KIT-32. Each finding says what was built, and what is left of it. While the fixes were made and checked, more faults of saving were found and fixed: a corrected dose could move when the time zone had been changed on another device, a schedule step after an empty one stored the values of the next, without JavaScript an amount could be saved for another medication than the one it was drawn for, and nobody whose account is linked to single sign-on could confirm erasing their record.
+**Progress.** All 92 findings are fixed: 28 on kit 1.4.1, 46 with the upgrade to kit 1.7.0, 17 after the owner had said yes to all eleven questions below on 2026-12-24, and GB-91, a line that says what a role allows, with the upgrade to kit 1.9.0. Each finding says what was built, and what is left of it. While the fixes were made and checked, more faults of saving were found and fixed: a corrected dose could move when the time zone had been changed on another device, a schedule step after an empty one stored the values of the next, without JavaScript an amount could be saved for another medication than the one it was drawn for, and nobody whose account is linked to single sign-on could confirm erasing their record.
 
 The pictures under "after" show every screen at 390 and 1280 px in light and dark. The points above describe the app as it was before the fixes.
 
@@ -39,7 +39,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | critical | 0 | 4 | 0 | 0 | 0 | 4 |
 | major | 0 | 19 | 0 | 0 | 0 | 19 |
 | minor | 0 | 57 | 0 | 0 | 0 | 57 |
-| polish | 0 | 11 | 0 | 1 | 0 | 12 |
+| polish | 0 | 12 | 0 | 0 | 0 | 12 |
 
 ## Consolidated: one cause, several screens
 
@@ -485,7 +485,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** This is the only way to correct or delete an entry, and a phone has no hover. Someone who recorded a wrong dose finds no Edit anywhere.
 - **Fix:** A muted chevron at the end of each row, one shared row component for the five lists, and the hover fill of --accent in place of the underline.
 - **Code:** ui/src/routes/(app)/timeline/+page.svelte:92-140; ui/src/routes/(app)/weight/+page.svelte; ui/src/routes/(app)/side-effects/+page.svelte; ui/src/routes/(app)/intake/+page.svelte; ui/src/routes/(app)/+page.svelte
-- **Resolution:** Built. At 200 % text the time stands above what was logged.
+- **Resolution:** Built. At 200 % text, and on a phone of 320 px, the time stands above what was logged.
 - **Screens:** [Timeline](screens/timeline/README.md), [Home](screens/home/README.md), [Weight](screens/weight/README.md), [Side effects](screens/side-effects/README.md), [Intake](screens/intake/README.md)
 
 ### GB-23
@@ -837,7 +837,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Fix:** In the slot Home stays for everyone, and for an administrator without the member role Users is marked primary, so the bar holds Home, Users and More. The kit changes only what a new app starts with (KIT-24). Owner question: may an administrator keep Home in the navigation, against spec 5.1, and have Users as a tab?
 - **Code:** ui/src/lib/slots/Layout.svelte (own, shown); ui/src/lib/nav.ts
 - **Same cause as:** KIT-24
-- **Resolution:** Built: an administrator keeps Home (owner, 2026-12-24). Users as a tab, also decided, comes with the kit’s next version.
+- **Resolution:** Built: an administrator keeps Home, and Users is a tab (owner, 2026-12-24).
 - **Screens:** [Home, an account that manages people](screens/home-manager/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Users](screens/admin-users/README.md) (phone-360-light, phone-390-light, phone-390-dark), [Erase a record](screens/manage-erase/README.md) (phone-360-light, phone-390-light, phone-390-dark), [An administrator without a record opens Weight](screens/no-access-record/README.md) (phone-390-light, phone-390-dark), [More sheet, an administrator without a record](screens/more-sheet-admin/README.md)
 
 ### GB-66
@@ -1082,7 +1082,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 - **Why it matters:** DESIGN 9.6 asks for typographic ones.
 - **Fix:** Replace them in the app's copy in one change, with a test that finds a straight one in visible text.
 - **Code:** visible strings in ui/src/
-- **Resolution:** Built in the app’s pages. No word of a fixed sentence changes. "Dose due" keeps the straight quotation marks of its page spec, and the text of the PDF is unchanged.
+- **Resolution:** Built, and tenant kit v1.9.0 does the same in its own sentences. No word of a fixed sentence changes. "Dose due" keeps the straight quotation marks of its page spec, and the text of the PDF is unchanged.
 - **Screens:** [Skip sheet, the dose is no longer due](screens/skip-err-gone/README.md), [Add weight sheet, a date before 2000](screens/weight-err-early/README.md), [Log dose sheet, no amount and a date in the future](screens/dose-err-blank/README.md), [Notifications, off on this device](screens/notifications-off/README.md)
 
 ### GB-48
@@ -1167,14 +1167,14 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 
 ### GB-91
 
-**Nothing says what a role allows where it is given** · content · kit · **deferred**
+**Nothing says what a role allows where it is given** · content · kit · **fixed**
 
 - **Seen:** The Roles sheet and Add user offer "admin" and "member" without a word about them.
 - **Why it matters:** An administrator who forgets "member" gives a person an app without a record (GB-05).
 - **Fix:** A role gets a description of one line in api/acl/roles.yaml, an additive field on tenantkit.identity.v1.Role, and it is shown under the name in the Roles sheet, in Add user and on the Roles page.
 - **Code:** go/acl/roles.go; proto/tenantkit/identity/v1/admin.proto; ui/packages/tenant-kit-ui/src/lib/screens/UsersScreen.svelte
 - **Same cause as:** KIT-32
-- **Resolution:** KIT-32 is put to the owner: a new input that every app has to write, and a new field in the contract, for a refinement.
+- **Resolution:** Fixed by tenant kit v1.9.0. The app writes a line for each of its roles (owner, 2026-12-24).
 - **Screens:** [Roles sheet of a user](screens/admin-users-roles/README.md), [Add user sheet](screens/admin-users-add/README.md)
 
 ## Screens
@@ -1203,7 +1203,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [More sheet, an administrator without a record](screens/more-sheet-admin/README.md) | `/` | 4 | 0 | 1 | 1 | 0 |
 | [Side navigation, a person with both roles](screens/side-nav-both/README.md) | `/sites` | 10 | 0 | 1 | 1 | 0 |
 | [Change theme sheet](screens/theme-sheet/README.md) | `/account` | 10 | 0 | 0 | 0 | 0 |
-| [Users](screens/admin-users/README.md) | `/admin/users` | 12 | 1 | 2 | 2 | 0 |
+| [Users](screens/admin-users/README.md) | `/admin/users` | 10 | 1 | 2 | 2 | 0 |
 | [Add user sheet](screens/admin-users-add/README.md) | `/admin/users/new` | 10 | 0 | 0 | 2 | 1 |
 | [Add user, as a page (no-JS route)](screens/admin-users-add-page/README.md) | `/admin/users/new` | 10 | 0 | 0 | 0 | 0 |
 | [Add user sheet, refused](screens/admin-users-add-refused/README.md) | `/admin/users/new` | 10 | 0 | 0 | 3 | 0 |
@@ -1211,7 +1211,7 @@ Not covered: real devices, Safari, screen readers, a push message or an ntfy mes
 | [Reset password sheet](screens/admin-users-password/README.md) | `/admin/users/[id]/password` | 10 | 0 | 0 | 2 | 0 |
 | [Change single sign-on sheet](screens/admin-users-relink/README.md) | `/admin/users/[id]/relink` | 10 | 0 | 1 | 1 | 0 |
 | [Unlink single sign-on dialog](screens/admin-users-unlink/README.md) | `/admin/users` | 10 | 0 | 0 | 1 | 0 |
-| [Roles](screens/admin-roles/README.md) | `/admin/roles` | 12 | 0 | 1 | 2 | 0 |
+| [Roles](screens/admin-roles/README.md) | `/admin/roles` | 10 | 0 | 1 | 2 | 0 |
 | [Add user sheet, the username is taken](screens/users-err-duplicate/README.md) | `/admin/users/new` | 5 | 0 | 0 | 1 | 0 |
 | [Reset password sheet, too short](screens/users-err-password/README.md) | `/admin/users/[id]/password` | 5 | 0 | 0 | 3 | 0 |
 | [Users, the last administrator cannot be disabled](screens/users-err-last-admin/README.md) | `/admin/users` | 5 | 1 | 0 | 0 | 0 |

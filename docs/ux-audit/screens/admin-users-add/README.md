@@ -14,7 +14,7 @@
 |---|---|---|
 | minor | [GB-59](../../README.md#gb-59) Add user tells one problem at a time, and the action changes its name | fixed |
 | minor | [GB-85](../../README.md#gb-85) One thing has several names | fixed |
-| polish | [GB-91](../../README.md#gb-91) Nothing says what a role allows where it is given | deferred |
+| polish | [GB-91](../../README.md#gb-91) Nothing says what a role allows where it is given | fixed |
 
 ## Screenshots
 

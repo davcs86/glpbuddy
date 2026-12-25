@@ -43,9 +43,7 @@
 - **critical:** [GB-49](../../README.md#gb-49) On a phone and a tablet no action of a user row is on screen
 - **minor:** [GB-65](../../README.md#gb-65) An administrator has a tab bar with one tab and no way back to Home; [GB-80](../../README.md#gb-80) A user with no role shows an empty cell
 
-| Before | After |
-|---|---|
-| <img src="before/phone-360-light.webp" width="260" alt="Users, phone-360-light, before"> | <img src="after/phone-360-light.webp" width="260" alt="Users, phone-360-light, after"> |
+<img src="before/phone-360-light.webp" width="260" alt="Users, phone-360-light">
 
 ### reflow-320-light
 
@@ -65,9 +63,7 @@
 - **major:** [GB-52](../../README.md#gb-52) In the light theme the current page is not marked in the side navigation
 - **minor:** [GB-80](../../README.md#gb-80) A user with no role shows an empty cell
 
-| Before | After |
-|---|---|
-| <img src="before/tablet-768-light.webp" width="420" alt="Users, tablet-768-light, before"> | <img src="after/tablet-768-light.webp" width="420" alt="Users, tablet-768-light, after"> |
+<img src="before/tablet-768-light.webp" width="720" alt="Users, tablet-768-light">
 
 ### tablet-1024-light
 
@@ -99,15 +95,3 @@
 - **minor:** [GB-80](../../README.md#gb-80) A user with no role shows an empty cell
 
 <img src="before/desktop-1920-light.webp" width="720" alt="Users, desktop-1920-light">
-
-### tablet-768-dark
-
-- **minor:** [GB-80](../../README.md#gb-80) A user with no role shows an empty cell
-
-<img src="after/tablet-768-dark.webp" width="720" alt="Users, tablet-768-dark, after">
-
-### phone-360-dark
-
-- **minor:** [GB-80](../../README.md#gb-80) A user with no role shows an empty cell
-
-<img src="after/phone-360-dark.webp" width="260" alt="Users, phone-360-dark, after">
