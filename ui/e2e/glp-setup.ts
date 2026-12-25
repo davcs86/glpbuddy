@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { person, signIn } from './env';
 
 /** A fresh member of glpbuddy, created by the run's administrator through the kit's Add user page. */
@@ -65,4 +65,23 @@ export function madridDay(days: number): number {
 export async function hydrated(page: Page, path: string) {
 	await page.goto(path);
 	await page.waitForLoadState('networkidle');
+}
+
+/** The words of the element that break inside themselves, at a width and a text size in percent. */
+export async function brokenWords(page: Page, el: Locator, width: number, size: number): Promise<string[]> {
+	await page.setViewportSize({ width, height: 800 });
+	await page.evaluate((percent) => (document.documentElement.style.fontSize = `${percent}%`), size);
+	return el.evaluate((root) => {
+		const words = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+		const broken: string[] = [];
+		for (let node = words.nextNode(); node; node = words.nextNode()) {
+			for (const word of node.textContent!.matchAll(/\S+/g)) {
+				const range = document.createRange();
+				range.setStart(node, word.index);
+				range.setEnd(node, word.index + word[0].length);
+				if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) broken.push(word[0]);
+			}
+		}
+		return broken;
+	});
 }
