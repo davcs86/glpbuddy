@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
+import { addMedication, brokenWords, freshMember, hydrated, madridDay } from './glp-setup';
 
 /** The date days from today in Madrid, the zone freshMember's welcome picks, as a date field holds it. */
 function madridDate(days: number) {
@@ -202,6 +202,18 @@ test('thirty own names disable Add with the reason', async ({ browser, page }) =
 	}
 	await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
 	await expect(page.getByText('You can have up to 30 names of your own.')).toBeVisible();
+});
+
+test('the counts stand beside "By effect", and under it where their words would break', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await logOwn(page, ['Nausea', 'Constipation']);
+	const label = page.getByText('By effect', { exact: true });
+	const counts = page.getByRole('main').locator('dd');
+	for (const [width, size, stands] of [[320, 100, 'beside'], [390, 100, 'beside'], [1280, 100, 'beside'], [360, 200, 'under']] as const) {
+		expect.soft(await brokenWords(page, counts, width, size), `${width} px, ${size} %`).toEqual([]);
+		const [l, c] = [(await label.boundingBox())!, (await counts.boundingBox())!];
+		expect.soft(c.x > l.x ? 'beside' : c.y >= l.y + l.height ? 'under' : 'over', `${width} px, ${size} %`).toBe(stands);
+	}
 });
 
 test('severity is optional and can be cleared', async ({ browser, page }) => {

@@ -43,10 +43,13 @@
 				{/each}
 			</nav>
 			{#if data.counts}
-				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-					<dt class="text-muted-foreground">By effect</dt>
-					<dd class="min-w-0 wrap-anywhere">{data.counts}</dd>
-				</dl>
+				<!-- Where the width is small for the text (360 px with 200 %), the label stands over the counts. -->
+				<div class="@container">
+					<dl class="grid grid-cols-[auto_1fr] gap-x-4 @max-[15rem]:grid-cols-1">
+						<dt class="text-muted-foreground">By effect</dt>
+						<dd class="min-w-0 wrap-anywhere">{data.counts}</dd>
+					</dl>
+				</div>
 			{/if}
 			<Card.Root>
 				<Card.Header><Card.Title level={2}>Entries</Card.Title></Card.Header>
