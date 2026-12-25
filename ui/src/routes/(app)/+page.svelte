@@ -97,7 +97,7 @@
 								{:else if !n.scheduled}
 									<p>No schedule</p>
 								{/if}
-								<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+								<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 									<Button
 										href="/doses/new?medication={n.medicationId}"
 										variant={i === 0 ? 'default' : 'outline'}

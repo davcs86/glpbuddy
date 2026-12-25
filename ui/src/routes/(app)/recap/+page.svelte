@@ -48,7 +48,7 @@
 		<Card.Root class="max-w-180 border-dashed">
 			<Card.Content class="flex flex-col gap-2">
 				<p>Log a dose and a weight to see your recap.</p>
-				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 					{#if data.canLog}
 						<Button href="/doses/new" data-drawer="Log dose">Log dose</Button>
 					{:else}

@@ -63,7 +63,7 @@
 				<p class="text-muted-foreground">
 					Leave these empty and everything works except the estimated level.
 				</p>
-				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 					<Button type="submit" size="lg">Save</Button>
 					<FormCancel href="/medications" />
 				</div>
@@ -117,7 +117,7 @@
 					use:enhance={saved(m.doseCount > 0 ? 'Medication archived' : 'Medication deleted')}
 				>
 					<p>{m.doseCount > 0 ? ARCHIVE : DELETE}</p>
-					<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+					<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 						{#if m.doseCount > 0}
 							<Button type="submit" size="lg">Archive</Button>
 						{:else}

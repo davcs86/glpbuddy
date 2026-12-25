@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { person, signIn } from './env';
-import { addMedication, freshMember, hydrated } from './glp-setup';
+import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 // What the pages share: one block at a desktop width, and a next step where nothing is recorded yet.
 
@@ -96,6 +96,57 @@ test('Home has two columns from 1280 px and one below, in the order of its page 
 		expect(b.y, name).toBeGreaterThan(bottom);
 		bottom = b.y;
 	}
+});
+
+/** The grids whose columns take more than the grid's own width, by their first words. Runs in the page. */
+const wide = () =>
+	[...document.querySelectorAll('main *')].flatMap((el) => {
+		const { display, gridTemplateColumns, columnGap, paddingLeft, paddingRight } = getComputedStyle(el);
+		const columns = gridTemplateColumns.split(' ').map(parseFloat);
+		if (display !== 'grid' || columns.some(Number.isNaN) || !el.checkVisibility()) return [];
+		const taken = columns.reduce((sum, width) => sum + width) + (columns.length - 1) * (parseFloat(columnGap) || 0);
+		const over = taken - (el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight));
+		return over > 0.5 ? [`${Math.round(over)} px: ${(el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)}`] : [];
+	});
+
+test('at 200 % text on a phone of 360 px no field or button leaves its card, and no time touches the arrow of its row', async ({
+	browser,
+	page
+}) => {
+	test.setTimeout(120_000);
+	await freshMember(browser, page);
+	await page.setViewportSize({ width: 360, height: 1400 });
+	await addMedication(page, 'Ozempic (semaglutide, injection)', '0.25 mg');
+	const edit = (await page.getByRole('link', { name: 'Delete Ozempic' }).getAttribute('href')) ?? '';
+	const yesterday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(madridDay(-1));
+	await page.goto(`${edit}/schedule`);
+	await page.getByLabel('Starting').fill(yesterday);
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/medications');
+	await page.goto('/');
+	const skip = (await page.getByRole('link', { name: 'Skip this dose' }).getAttribute('href')) ?? '';
+	const larger = () => page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+	const forms = [skip, edit, `${edit}/schedule`, '/doses/new', '/weight/new', '/side-effects/new', '/intake/new?kind=water'];
+	const pages = ['/', '/profile', '/profile/maintenance', '/export', '/recap', '/timeline?range=custom', '/insights?range=custom'];
+	for (const path of [...forms, ...pages]) {
+		expect((await page.goto(path))?.status(), path).toBe(200);
+		await larger();
+		expect.soft(await page.evaluate(wide), path).toEqual([]);
+	}
+
+	await hydrated(page, '/doses/new');
+	await page.getByLabel('Date').fill(yesterday);
+	await page.getByLabel('Time').fill('09:00');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/\/timeline$|\/question$/);
+	await page.goto('/');
+	await larger();
+	const gap = await page.getByRole('link', { name: /^Yesterday 09:00/ }).evaluate((row) => {
+		const time = document.createRange();
+		time.selectNodeContents(row.querySelector('span')!);
+		return row.querySelector('svg')!.getBoundingClientRect().left - time.getBoundingClientRect().right;
+	});
+	expect(gap).toBeGreaterThanOrEqual(0);
 });
 
 test('an empty page names the next step', async ({ browser, page }) => {

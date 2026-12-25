@@ -31,7 +31,7 @@
 				{#if pdfRefusal}
 					<Alert.Root variant="destructive"><Alert.Description>{pdfRefusal}</Alert.Description></Alert.Root>
 				{/if}
-				<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] items-end gap-2">
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] items-end gap-2">
 					<Field label="From">
 						{#snippet children(control)}
 							<Input {...control} aria-describedby="{uid}-limit" type="date" name="from" value={data.values.from} />

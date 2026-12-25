@@ -5,7 +5,7 @@
 </script>
 
 {#snippet cells()}
-	<span class="whitespace-nowrap tabular-nums text-muted-foreground">{time}</span>
+	<span class="whitespace-nowrap tabular-nums text-muted-foreground @max-[15rem]:whitespace-normal">{time}</span>
 	<span class="wrap-anywhere @max-[15rem]:col-start-1">{text}</span>
 {/snippet}
 

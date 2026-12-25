@@ -64,7 +64,7 @@
 							<Input {...control} name="interval" inputmode="numeric" autocomplete="off" value={values.interval} />
 						{/snippet}
 					</Field>
-					<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+					<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 						<Field id="{uid}-start" label="Starting" error={errors.start}>
 							{#snippet children(control)}
 								<Input {...control} type="date" name="start" value={values.start} />
@@ -81,7 +81,7 @@
 						<p class="text-muted-foreground">glpbuddy follows the plan you enter. It does not suggest doses.</p>
 						<input type="hidden" name="steps" value={values.steps.length} />
 						{#each values.steps as s, i (i)}
-							<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] items-end gap-2">
+							<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] items-end gap-2">
 								<Field id="{uid}-amount_{i}" label="Step {i + 1} ({m.unit})" error={errors[`amount_${i}`]}>
 									{#snippet children(control)}
 										<Input {...control} name="amount_{i}" inputmode="decimal" autocomplete="off" value={s.amount} />
@@ -108,7 +108,7 @@
 					<fieldset class="grid min-w-0 gap-3.5">
 						<legend class="mb-2 font-semibold">Where you are</legend>
 						<p class="text-muted-foreground">Set this if you started before using glpbuddy or changed the plan.</p>
-						<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+						<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 							<Field label="Step">
 								{#snippet children(control)}
 									<NativeSelect {...control} name="step" value={values.step}>

@@ -32,7 +32,7 @@
 	<input type="hidden" name="height_shown" value={heightUnit} />
 	<KeptFields name="height" kept={heightKept} />
 	{#if heightUnit === 'ft_in'}
-		<div class="grid grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2">
+		<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
 			<Field id="{uid}-height" label="Height (ft)" {hint} error={errors.height}>
 				{#snippet children(control)}
 					<Input {...control} name="height_ft" inputmode="numeric" autocomplete="off" value={height.main} />
