@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { dayLabel } from './kit-dates';
+import { dayLabel } from '@hom3lab/tenant-kit-ui/dates';
 import { freshMember, hydrated, madridDay } from './glp-setup';
 
 /** Today's date as Profile writes it in Madrid, the zone freshMember's welcome picks. */

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { dayLabel } from './kit-dates';
+import { dayLabel } from '@hom3lab/tenant-kit-ui/dates';
 import { createMember, freshMember, hydrated, signInMember, welcome } from './glp-setup';
 
 const SENTENCE = 'Type the numbers from wherever you track food. glpbuddy has no food list.';

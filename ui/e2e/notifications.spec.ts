@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { dayLabel } from './kit-dates';
+import { dayLabel } from '@hom3lab/tenant-kit-ui/dates';
 import { fakePush, givenKey, heldKey, unsubscribed } from './fake-push';
 import { brokenWords, freshMember, hydrated, signInMember } from './glp-setup';
 

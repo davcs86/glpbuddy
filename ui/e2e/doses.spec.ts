@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { clock, when } from './kit-dates';
+import { clock, when } from '@hom3lab/tenant-kit-ui/dates';
 import { addMedication, freshMember, hydrated, madridDay } from './glp-setup';
 
 async function axeClean(page: Page) {
