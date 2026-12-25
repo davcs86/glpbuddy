@@ -40,9 +40,9 @@ Wide page: every, starting, at and the dose plan on the left; where you are, the
   move on." Then "You cannot take this back.", while no method takes a skip back (owner, 2026-12-24).
   Refused, only: "This dose is no longer due, so it can't be skipped." and [ Close ] (owner, 2026-12-23).
   Opened from a page read before the dose was logged or skipped: that page stays and says "This dose is no longer
-  due." (review of 2026-12-25; the sentence waits for the owner).
+  due." (owner, 2026-12-25).
 - A medication archived on another device was not deleted: opening or saving its schedule says "This medication was
-  archived on another device." (review of 2026-12-25; the sentence waits for the owner).
+  archived on another device." (owner, 2026-12-25).
 
 ## States
 New; edit (the preview shows where in the plan you are: "Step 2, dose 3 of 4"); paused; one open-ended step;

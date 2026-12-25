@@ -36,5 +36,5 @@ Everything you recorded was erased. Your account is still there; signing in agai
 
 Both ways to erase end there, the username typed and the return from single sign-on. A person who is signed in is sent
 to Home instead: nothing of theirs was erased. When the other sessions could not be ended, this browser is signed out
-all the same and the page adds, over the button, "Your other devices may still be signed in." (review of 2026-12-25;
-the sentence waits for the owner).
+all the same and the page adds, over the button, "Your other devices may still be signed in." (owner,
+2026-12-25).

@@ -35,7 +35,7 @@ Note                 [__________]
 with this name." With none: "No names of your own yet." (owner, 2026-12-23).
 Removing one toasts "Name removed" with Undo, which adds it again (audit, GB-36).
 Renaming one that was removed on another device: "This name was removed on another device, so it can't be saved." and
-the list is read again (review of 2026-12-25; the sentence waits for the owner).
+the list is read again (owner, 2026-12-25).
 
 Fixed sentence under the list: "glpbuddy records what you felt and when. It cannot tell what caused it. If
 something worries you, contact your care team."

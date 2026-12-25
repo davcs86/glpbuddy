@@ -48,10 +48,9 @@ Wide page: medication, amount, when and site on the left; Counts as and the note
 New; new from a due occurrence (linked); new with nothing to link; edit; the late-or-early question; an
 amount that is not one of the catalogue's strengths (accepted, no warning); pill (no Site). The question answered
 too late: only "This question is no longer open." and [ Close ]. It was "This question has lapsed, so your usual day
-stays." (owner, 2026-12-23), which is false where another device answered "Count from this dose" (review of 2026-12-25;
-the new sentence waits for the owner). Home's "Answer" says the same when the question is gone and its dose is not.
+stays." (owner, 2026-12-23), which is false where another device answered "Count from this dose" (owner,
+2026-12-25). Home's "Answer" says the same when the question is gone and its dose is not.
 
 Without JavaScript the amount does not follow another medication when one is chosen. The save is then refused once, at
 the amount, with every other value kept: "Check the amount. It is now for {name}, in {unit}." The field holds the
-chosen medication's own amount, or the one that was typed; the next Save stores it. (Review of 2026-12-24; the
-sentence waits for the owner.)
+chosen medication's own amount, or the one that was typed; the next Save stores it. (Owner, 2026-12-24.)
