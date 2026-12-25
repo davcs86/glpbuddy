@@ -87,7 +87,7 @@ test('a date has one form, in the person’s zone', () => {
 	]);
 });
 
-test('a time stays in one piece beside a long name at 320 px', async ({ browser, page }) => {
+test('a time stays in one piece with a long name at 320 px', async ({ browser, page }) => {
 	await freshMember(browser, page);
 	await page.goto('/medications/new');
 	await page.getByRole('radio', { name: 'Something else' }).check();
@@ -110,6 +110,34 @@ test('a time stays in one piece beside a long name at 320 px', async ({ browser,
 		});
 		expect(lines, `the time on ${path}`).toBe(1);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} fits`).toBe(true);
+	}
+});
+
+test('no word of a side effect’s row breaks at 320 px, nor at 360 px with 200 % text', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await hydrated(page, '/side-effects/new');
+	await page.getByRole('checkbox', { name: 'Constipation', exact: true }).check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/side-effects');
+	const row = card(page, 'Entries').getByRole('link', { name: /Constipation/ });
+	for (const [width, size] of [[320, 100], [360, 100], [360, 200]] as const) {
+		await page.setViewportSize({ width, height: 800 });
+		await page.evaluate((percent) => (document.documentElement.style.fontSize = `${percent}%`), size);
+		const broken = await row.evaluate((el) => {
+			// The longest a time gets: one of the last days of a year, in January.
+			el.querySelector('span')!.textContent = '29 Dec 2026, 09:37';
+			return [...el.querySelectorAll('span')].flatMap((span) => {
+				const node = [...span.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)!;
+				return [...node.textContent!.matchAll(/\S+/g)].flatMap((word) => {
+					const range = document.createRange();
+					range.setStart(node, word.index);
+					range.setEnd(node, word.index + word[0].length);
+					return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1 ? [word[0]] : [];
+				});
+			});
+		});
+		expect(broken, `${width} px, ${size} %`).toEqual([]);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px fits`).toBe(true);
 	}
 });
 
