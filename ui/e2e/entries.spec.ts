@@ -63,7 +63,12 @@ test('a date has one form, in the person’s zone', () => {
 	const words = (at: string, z = zone, from = now) => when(Date.parse(at), from, z);
 	expect(words('2026-12-31T23:10:00Z')).toBe('00:10');
 	expect(words('2026-12-31T22:59:00Z')).toBe('Yesterday 23:59');
-	expect(words('2026-12-30T08:37:00Z')).toBe('30 Dec 2026');
+	// Over New Year a time keeps its clock while its day lies at most 30 days back.
+	expect(words('2026-12-30T08:37:00Z')).toBe('30 Dec 2026, 09:37');
+	expect(words('2026-12-01T23:00:00Z')).toBe('2 Dec 2026, 00:00');
+	expect(words('2026-12-01T22:59:00Z')).toBe('1 Dec 2026');
+	expect(words('2026-12-31T08:37:00Z', zone, Date.parse('2027-01-30T22:59:00Z'))).toBe('31 Dec 2026, 09:37');
+	expect(words('2026-12-31T08:37:00Z', zone, Date.parse('2027-01-30T23:00:00Z'))).toBe('31 Dec 2026');
 	expect(words('2027-01-04T08:37:00Z')).toBe('4 Jan, 09:37');
 	const summer = Date.parse('2026-09-30T12:00:00Z');
 	expect(words('2026-09-22T07:37:00Z', zone, summer)).toBe('22 Sep, 09:37');
