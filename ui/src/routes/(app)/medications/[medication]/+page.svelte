@@ -117,7 +117,15 @@
 					use:enhance={saved(m.doseCount > 0 ? 'Medication archived' : 'Medication deleted')}
 				>
 					<p>{m.doseCount > 0 ? ARCHIVE : DELETE}</p>
-					<div class="grid grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))] gap-2">
+					<!-- The label of Delete does not fit into half a phone's width. -->
+					<div
+						class={[
+							'grid gap-2',
+							m.doseCount > 0
+								? 'grid-cols-[repeat(auto-fit,minmax(min(9.375rem,100%),1fr))]'
+								: 'grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))]'
+						]}
+					>
 						{#if m.doseCount > 0}
 							<Button type="submit" size="lg">Archive</Button>
 						{:else}

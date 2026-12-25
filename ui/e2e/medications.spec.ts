@@ -114,6 +114,19 @@ test('a medication from the catalogue without a dose offers Delete, and the way 
 	await expect(page.getByText('No medications yet.')).toBeVisible();
 });
 
+test('on a phone the whole label of Delete is inside its button', async ({ browser, page }) => {
+	await freshMember(browser, page);
+	await addMedication(page, 'Mounjaro (tirzepatide, injection)', '2.5 mg');
+	await hydrated(page, '/medications');
+	await page.getByRole('link', { name: 'Delete Mounjaro' }).click();
+	const button = page.getByRole('dialog').getByRole('button', { name: 'Yes, delete this medication' });
+	for (const width of [360, 390, 430]) {
+		await page.setViewportSize({ width, height: 800 });
+		const beyond = await button.evaluate((b) => b.scrollWidth - b.clientWidth);
+		expect(beyond, `${width} px`).toBe(0);
+	}
+});
+
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
