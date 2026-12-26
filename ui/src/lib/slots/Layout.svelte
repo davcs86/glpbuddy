@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { beforeNavigate, goto, invalidate, preloadData } from '$app/navigation';
+	import { beforeNavigate, goto, preloadData } from '$app/navigation';
 	import { page } from '$app/state';
 	import { AppShell, DrawerHost, drawerRoutes, loadAgain, toast, type DrawerRoutes, type NavEntry } from '@hom3lab/tenant-kit-ui';
 	import { givenEarly } from '../early.js';
@@ -46,12 +46,6 @@
 	}
 	$effect(() => {
 		if (!sheetOpen()) catchUp();
-	});
-
-	// The kit's DrawerHost drops the answer SvelteKit keeps of a sheet's last opening (since 1.10.0), but not while a load
-	// of the page is owed. This covers that: dropped once the sheet is open, or the next opening would show it.
-	$effect(() => {
-		if (sheetOpen()) void invalidate(() => false, true);
 	});
 
 	// The record forms, which every page of the record opens in a sheet over itself; the shell's own host has the kit's.
