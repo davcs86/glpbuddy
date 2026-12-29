@@ -47,7 +47,7 @@ func New(d Deps) *Worker {
 func (w *Worker) Run(ctx context.Context) error {
 	if n, err := store.MarkUnconfirmed(ctx, w.d.DB, w.d.Now()); err != nil {
 		w.d.Log.WarnContext(ctx, "reminder step failed", slog.String("step", "mark_unconfirmed"),
-			slog.String("error", err.Error()))
+			slog.String("error", kitstore.ErrorClass(err)))
 	} else if n > 0 {
 		w.d.Log.InfoContext(ctx, "reminder deliveries unconfirmed", slog.Int("count", n))
 	}
@@ -82,7 +82,7 @@ func (t *tick) fail(step string, err error) {
 		return
 	}
 	t.failed[step] = true
-	t.log.WarnContext(t.ctx, "reminder step failed", slog.String("step", step), slog.String("error", err.Error()))
+	t.log.WarnContext(t.ctx, "reminder step failed", slog.String("step", step), slog.String("error", kitstore.ErrorClass(err)))
 }
 
 // Tick syncs every schedule, opens due deliveries, expires stale ones, sends what is claimable and records the tick;

@@ -670,6 +670,35 @@ func TestReminderChecks(t *testing.T) {
 	}
 }
 
+func TestFailedReminderStepLogsItsClass(t *testing.T) {
+	r := newReminderEnv(t, nil)
+	if _, err := r.db.Writer().Exec(`DROP TABLE reminder_deliveries`); err != nil {
+		t.Fatal(err)
+	}
+	w := r.worker(t, true, false)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- w.Run(ctx) }()
+	steps := []string{"mark_unconfirmed", "expire", "claim"}
+	last := `"step":"` + steps[len(steps)-1] + `"`
+	for deadline := time.Now().Add(5 * time.Second); !strings.Contains(r.wlog.String(), last) && time.Now().Before(deadline); {
+		time.Sleep(10 * time.Millisecond)
+	}
+	cancel()
+	if err := <-done; err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	logged := r.wlog.String()
+	for _, step := range steps {
+		if !strings.Contains(logged, `"step":"`+step+`","error":"sqlite_1"`) {
+			t.Errorf("step %s: its error's class is not logged: %s", step, logged)
+		}
+	}
+	if strings.Contains(logged, "no such table") {
+		t.Errorf("the worker log holds an error's own text: %s", logged)
+	}
+}
+
 func TestReminderLogsCarryNoSecrets(t *testing.T) {
 	r := newReminderEnv(t, nil)
 	_, _, _ = registerDevice(t, r.env, r.tk, 2)

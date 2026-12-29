@@ -218,9 +218,9 @@ func (s *Service) EraseDisabledUserRecord(ctx context.Context, req *connect.Requ
 // notFound is the one answer for another person's row and for no row at all.
 func notFound() error { return connect.NewError(connect.CodeNotFound, errors.New("not found")) }
 
-// internal logs the cause and returns an opaque error: the cause may name a table or a file.
-// Never log request content here.
+// internal logs the cause's class and returns an opaque error: the cause's text may quote a stored value.
+// Never log that text or request content here.
 func (s *Service) internal(ctx context.Context, op string, cause error) error {
-	s.log.ErrorContext(ctx, "service: "+op+" failed", slog.String("error", cause.Error()))
+	s.log.ErrorContext(ctx, "service: "+op+" failed", slog.String("error", kitstore.ErrorClass(cause)))
 	return connect.NewError(connect.CodeInternal, errors.New("internal error"))
 }
