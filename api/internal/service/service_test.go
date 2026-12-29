@@ -187,6 +187,22 @@ func TestProfileRoundTrip(t *testing.T) {
 	}
 }
 
+func TestStoreFailureIsLoggedNotLeaked(t *testing.T) {
+	e := newEnv(t)
+	_, token := e.signIn(t, "pat", "member")
+	if _, err := e.db.Writer().Exec(`ALTER TABLE profiles RENAME TO profiles_gone`); err != nil {
+		t.Fatal(err)
+	}
+	_, err := e.client.GetProfile(context.Background(), as(token, &apiv1.GetProfileRequest{}))
+	if connect.CodeOf(err) != connect.CodeInternal || strings.Contains(err.Error(), "profiles") {
+		t.Fatalf("err %v, want internal without the store's words", err)
+	}
+	logged := e.log.String()
+	if !strings.Contains(logged, `"error":"sqlite_1"`) || strings.Contains(logged, "no such table") {
+		t.Fatalf("log %s; want the store error's class and not its text", logged)
+	}
+}
+
 func TestUpdateBeforeCreateIsNotFound(t *testing.T) {
 	e := newEnv(t)
 	_, token := e.signIn(t, "pat", "member")
