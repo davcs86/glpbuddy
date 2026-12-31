@@ -28,6 +28,7 @@ routes:
   ui:
     service: ui
     port: 3000
+    strip_sso_cookie: true
     rate_limits:
       - {name: login, methods: [POST], paths: [/login, /account]}
       - {name: login_hourly, methods: [POST], paths: [/login, /account]}
