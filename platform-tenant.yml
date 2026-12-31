@@ -19,6 +19,7 @@ routes:
   ui:
     service: ui
     port: 3000
+    strip_sso_cookie: true
     # The password POSTs (design spec 15): the platform's login zones and the API's limiter are their throttle.
     rate_limits:
       - {name: login, methods: [POST], paths: [/login, /account]}
