@@ -28,9 +28,12 @@ routes:
   ui:
     service: ui
     port: 3000
+    strip_sso_cookie: true
     rate_limits:
       - {name: login, methods: [POST], paths: [/login, /account]}
       - {name: login_hourly, methods: [POST], paths: [/login, /account]}
+      - {name: sso_login, like: login, methods: [POST], paths: [/auth/login]}
+      - {name: sso_login_hourly, like: login_hourly, methods: [POST], paths: [/auth/login]}
 probes:
   - {name: ui-public, route: ui, path: /healthz, status: 200, certificate: true}
   - {name: api-public, route: ui, path: /healthz/api, status: 200}
@@ -41,7 +44,8 @@ probes:
   `groups` for `groups: true`), as it does for webhooks-mcp's own scope. Onboarding (2026-12-17) added
   `offline_access`, `openid` and `profile` and webhooks-mcp's lifespans (`access_token: 5m`, `refresh_token: 720h`),
   so Claude.ai keeps a refresh token instead of authorising again when the access token expires.
-- The rate limits and probes copy HBT's manifest. `/healthz/api` passes the API's `/healthz` through, which from
+- The rate limits and probes copy HBT's manifest, but for the SSO start's: `/auth/login` answers POST only, so its limits
+  name POST. `/healthz/api` passes the API's `/healthz` through, which from
   plan 9 includes the reminder checks, so no separate reminder probe exists.
 - What the platform's owner does that no manifest does: put people in the groups `glpbuddy`, `glpbuddy-member` and
   `glpbuddy-admin`; each account is made at the person's first sign-in (`external_accounts: provision`).
