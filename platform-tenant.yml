@@ -21,9 +21,12 @@ routes:
     port: 3000
     strip_sso_cookie: true
     # The password POSTs (design spec 15): the platform's login zones and the API's limiter are their throttle.
+    # The SSO start is a POST too; its own zones keep it from using up the password attempts.
     rate_limits:
       - {name: login, methods: [POST], paths: [/login, /account]}
       - {name: login_hourly, methods: [POST], paths: [/login, /account]}
+      - {name: sso_login, like: login, methods: [POST], paths: [/auth/login]}
+      - {name: sso_login_hourly, like: login_hourly, methods: [POST], paths: [/auth/login]}
   # MCP clients reach the API's MCP listener only; its other listener is never routed.
   mcp:
     service: api
